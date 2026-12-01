@@ -3838,7 +3838,10 @@ export class AgentsService extends Service implements Agents {
             const preferences = binding.session.sidebarPreferences;
             const id = crypto.randomUUID();
             try {
-              await preferences.createSection({ id, name: trimmed });
+              await preferences.createSection(
+                { id, name: trimmed },
+                AbortSignal.any([signal, binding.controller.signal]),
+              );
             } catch (error) {
               // The store re-reads after an unconfirmed creation; a saved
               // workspace is created, so a retry makes no duplicate.
@@ -3859,6 +3862,8 @@ export class AgentsService extends Service implements Agents {
             await binding.session.sidebarPreferences.renameSection(
               workspace,
               trimmed,
+              undefined,
+              AbortSignal.any([signal, binding.controller.signal]),
             );
             check(signal);
           },
@@ -3898,7 +3903,11 @@ export class AgentsService extends Service implements Agents {
               );
             if (!keys.length || new Set(keys).size !== keys.length)
               throw new Error("order must list sections once each");
-            await preferences.reorderSections(keys[0] ?? "", keys);
+            await preferences.reorderSections(
+              keys[0] ?? "",
+              keys,
+              AbortSignal.any([signal, binding.controller.signal]),
+            );
             check(signal);
             return entries();
           },
