@@ -234,6 +234,10 @@ if that desktop app is up and running.
   optionally instructions. A remote harness such as Builderlab needs no setup
   on this computer. Local harnesses need their sign-in or API key in
   **Settings → Agent setup → Harness defaults**.
+- **Builderlab identity link errors** offer **Open BuilderLab settings**. If
+  this computer’s identity is linked elsewhere or was previously unlinked,
+  Settings keeps the explanation visible and offers **Sign out**. Try the
+  account used to set up the identity; contact support if it still fails.
 - **An agent's page** has its identity and instructions, settings, **Memory**,
   **Activity** (its past sessions) and plugin tabs such as **Attention**.
   Local Claude and Codex transcripts can open on recent activity. Choose
