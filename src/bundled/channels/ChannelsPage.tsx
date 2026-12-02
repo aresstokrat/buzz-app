@@ -158,6 +158,7 @@ import {
   useRelayConnection,
 } from "../../features/relay/react";
 import {
+  panelBeside,
   panelOpening,
   type PanelOpening,
   type Panels,
@@ -2392,7 +2393,9 @@ function ChannelWorkspace({
           layer.threadId,
         );
         if (!next) return false;
-        if (!openInView(next, layer)) open(next, true);
+        // What can't be read over the view opens beside the conversation.
+        if (!openInView(next, layer))
+          open(currentId ? panelBeside(next, currentId) : next, true);
         return true;
       },
       close: () => dismissLayer(),
@@ -2408,27 +2411,30 @@ function ChannelWorkspace({
         if (entry?.target.kind !== "conversation") return;
         const target = entry.target;
         const { layer: _layer, ...under } = target;
-        if (historyPanel(opening)) {
+        // The tab is beside the conversation on screen, whichever
+        // conversation's thread the layer was read over.
+        const moved = panelBeside(opening, target.channelId);
+        if (historyPanel(moved)) {
           // The tab's own address replaces the layer's, as Move to side
           // panel does for a thread.
           dismissLayer({
             version: 1,
             kind: "conversation",
             scope: target.scope,
-            channelId: opening.channelId,
+            channelId: moved.channelId,
             detail: {
-              target: opening.target,
-              ...(opening.rootId ? { rootId: opening.rootId } : {}),
+              target: moved.target,
+              ...(moved.rootId ? { rootId: moved.rootId } : {}),
             },
           });
-          open(opening, true);
+          open(moved, true);
           return;
         }
         // A panel with no address leaves the visit beneath the layer, whose
         // return lands later and restores the tabs it had. The new tab is
         // kept over them, in the pane it opened in.
-        open(opening, true);
-        const id = panelTabId(opening);
+        open(moved, true);
+        const id = panelTabId(moved);
         keepTabForReturn(
           entry.id,
           under,
@@ -2685,7 +2691,9 @@ function ChannelWorkspace({
             const visit =
               place === "sheet" ? linkedInline(shown, target) : undefined;
             if (visit || place === "tab") {
-              tabState.leaveVisit();
+              // Selecting a tab starts no visit, so there is none to leave:
+              // Back to this one restores the tab the reader ends on.
+              if (visit) tabState.leaveVisit();
               threadTrigger.current =
                 document.activeElement instanceof HTMLElement
                   ? document.activeElement
@@ -2714,8 +2722,8 @@ function ChannelWorkspace({
           return true;
         }
       }
-      const { routedThread } = linkContext.current;
-      const channelId = viewChannel ?? linkContext.current.channelId;
+      const { routedThread, channelId: shownId } = linkContext.current;
+      const channelId = viewChannel ?? shownId;
       const next = channelId && panelOpening(panels, channelId, url, rootId);
       if (
         next &&
@@ -2723,7 +2731,7 @@ function ChannelWorkspace({
         inView.current?.(next, { channelId, rootId: view.rootId })
       )
         return true;
-      if (next) {
+      if (next && shownId) {
         setSettings(undefined);
         panelTrigger.current =
           returnFocus ??
@@ -2731,9 +2739,10 @@ function ChannelWorkspace({
             ? document.activeElement
             : null);
         // Thread-origin details cover the live thread instead of retiring it.
-        if (!fromThread && routedThread && !historyPanel(next))
-          select(channelId);
-        open(next, fromThread);
+        if (!fromThread && routedThread && !historyPanel(next)) select(shownId);
+        // A tab is beside the conversation on screen, and so is its visit,
+        // even when the link was in another conversation's thread.
+        open(panelBeside(next, shownId), fromThread);
         return true;
       }
       return false;
