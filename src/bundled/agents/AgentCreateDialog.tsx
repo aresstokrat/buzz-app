@@ -669,7 +669,8 @@ export function AgentCreateDialog({
       {SetupErrorAction && (
         <>
           {" "}
-          <SetupErrorAction error={error} />
+          {/* Settings opens in place of the dialog, not over it. */}
+          <SetupErrorAction error={error} close={close} />
         </>
       )}
     </p>
