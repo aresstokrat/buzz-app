@@ -2999,7 +2999,6 @@ export class CodexRuntime {
                 queue();
                 return;
               }
-              if (!wakeId) request.accepted?.();
               const project = communityLane
                 ? entry.project.preview(
                     request.conversation.channelId,
@@ -3017,10 +3016,24 @@ export class CodexRuntime {
                 !active.finished &&
                 request.current?.() !== false;
               const steered = (async () => {
+                if (threadId && request.wake?.retryOf) {
+                  const claimed = await this.claimedWakeThread(request);
+                  if (claimed && claimed !== threadId) {
+                    this.dropKeyed(
+                      request,
+                      key,
+                      new KeyedConflict(
+                        `The wake is keyed to thread ${claimed}, which this conversation no longer has`,
+                      ),
+                    );
+                    throw new WakeUndelivered();
+                  }
+                }
                 if (
-                  threadId &&
-                  (!(await this.dispatching(request, steerInput, threadId)) ||
-                    (request.dispatching && !current()))
+                  (threadId &&
+                    request.dispatching &&
+                    !(await this.dispatching(request, steerInput, threadId))) ||
+                  !current()
                 )
                   throw new WakeUndelivered();
                 if (wakeId && threadId) {
@@ -3039,6 +3052,7 @@ export class CodexRuntime {
                   if (!sent) throw new WakeUndelivered();
                   return;
                 }
+                request.accepted?.();
                 await active.rpc.request("turn/steer", {
                   threadId: active.threadId,
                   expectedTurnId: active.turnId,
@@ -4412,6 +4426,20 @@ export class CodexRuntime {
     } else request.dropWake?.(outcome.reason);
     return undefined;
   }
+  private async claimedWakeThread(request: Request) {
+    const wakeId = savedKey(request.wake);
+    if (!wakeId) return undefined;
+    const routeOf = async (key: string) =>
+      (await keyedRecord(this.storage, keyedStoreKey(request.agent.key, key)))
+        ?.routing.threadId;
+    return (
+      (await routeOf(wakeId)) ??
+      (request.wake?.retryOf
+        ? await routeOf(`buzz-wake:${request.wake.retryOf}`)
+        : undefined)
+    );
+  }
+
   /** Marks a saved wake as handing over, binding what goes to which thread,
    * immediately before its transport. True for any other request. */
   private async dispatching(
@@ -4514,16 +4542,7 @@ export class CodexRuntime {
     signal.throwIfAborted();
     const saved = entry.saved[key];
     const existing = resumable(saved, agent.protection);
-    const wakeId = savedKey(request.wake);
-    const routeOf = async (key: string) =>
-      (await keyedRecord(this.storage, keyedStoreKey(agent.key, key)))?.routing
-        .threadId;
-    const claimed = wakeId
-      ? ((await routeOf(wakeId)) ??
-        (request.wake?.retryOf
-          ? await routeOf(`buzz-wake:${request.wake.retryOf}`)
-          : undefined))
-      : undefined;
+    const claimed = await this.claimedWakeThread(request);
     const claimLost = () =>
       new KeyedConflict(
         `The wake is keyed to thread ${claimed}, which this conversation no longer has`,
@@ -4968,7 +4987,6 @@ export class CodexRuntime {
           return again;
         }
         signal.throwIfAborted();
-        if (!wakeId) request.accepted?.();
         // A folder assigned since it was admitted can differ from where
         // its thread works, which its Canvas states the rule from.
         if (active.elsewhere !== undefined && request.projectAt) {
@@ -5022,8 +5040,9 @@ export class CodexRuntime {
           !active.finished &&
           request.current?.() !== false;
         if (
-          !(await this.dispatching(request, startInput, threadId)) ||
-          (request.dispatching && !current())
+          (request.dispatching &&
+            !(await this.dispatching(request, startInput, threadId))) ||
+          !current()
         ) {
           request.answered();
           active.finished = true;
@@ -5032,6 +5051,7 @@ export class CodexRuntime {
         }
         // A lost start reply can leave an accepted turn running without its ID.
         turnMayBeRunning = true;
+        if (!wakeId) request.accepted?.();
         const starting = wakeId
           ? this.sendKeyedWake<StartReply>(
               request,
