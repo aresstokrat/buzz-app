@@ -3726,7 +3726,12 @@ export class AgentRunners {
         record: {
           v: 1,
           agent: agent.key,
-          occurrence: timerOccurrence(slug, ran.generation, ran.used),
+          occurrence: timerOccurrence(
+            slug,
+            ran.generation,
+            ran.used,
+            ran.cancellationId,
+          ),
           anchor: {
             id: reservationId,
             at: Date.now(),
@@ -3831,6 +3836,7 @@ export class AgentRunners {
           current,
           record.timer,
           record.anchor.id,
+          stateOf(saved) === "cancelled",
         );
       return true;
     }
@@ -3879,6 +3885,7 @@ export class AgentRunners {
           current,
           entry.record.timer,
           entry.record.anchor.id,
+          state === "cancelled",
         );
       if (state === "dispatching" || state === "accepted")
         await this.recoverWakeNotice(runner, entry);
@@ -4100,6 +4107,7 @@ export class AgentRunners {
     agent: Agent,
     timer: TimerOccurrence,
     reservationId: string,
+    cancelled: boolean,
   ) {
     const fence = fenceTimer(
       timer,
@@ -4108,6 +4116,12 @@ export class AgentRunners {
     );
     if (!fence.current) return false;
     const { state, object } = fence;
+    if (
+      cancelled &&
+      (state?.used ?? 0) < timer.n &&
+      state?.cancellationId !== timer.cancellationId
+    )
+      return false;
     this.countTimerOccurrence(
       agent.key,
       timer,
@@ -5052,9 +5066,9 @@ export class AgentRunners {
           promptTrigger,
           delivery.current,
           (key, prompt) =>
-            standalone(lifetime, (signal) => {
+            standalone(lifetime, async (signal) => {
               woke();
-              return runOnce({
+              const result = await runOnce({
                 delivery,
                 key,
                 signal,
@@ -5074,6 +5088,8 @@ export class AgentRunners {
                     : undefined;
                 },
               });
+              if (result.undelivered) handoff?.drop("refused");
+              return result;
             }),
           type.title,
         ),
