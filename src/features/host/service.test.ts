@@ -1921,9 +1921,15 @@ it("renderer disposal suppresses an opted-in acknowledgement without claiming na
   );
 });
 
-function gatewayContext(webhookGateway: boolean) {
+function gatewayContext(
+  webhookGateway: boolean,
+  memberships = ["https://relay.example.com"],
+) {
   const root = new Context();
   new HostService(root);
+  root.provide("communityReader", {
+    snapshot: () => ({ memberships: memberships.map((id) => ({ id })) }),
+  } as unknown as Context["communityReader"]);
   return root.extend({
     pluginOwner: { id: "example.plugin", revision: "abc", webhookGateway },
   });
@@ -2030,5 +2036,37 @@ it("rejects a webhook gateway failure with its status and error code", async () 
     message: "Plugin was disabled",
     status: null,
     code: null,
+  });
+});
+
+it("refuses a relay that isn't one of the user's communities before any native call", async () => {
+  const gateway = gatewayContext(true, [
+    "wss://relay.example.com",
+    "https://other.example.com",
+  ]).host.webhookGateway;
+  if (!gateway) throw new Error("Expected the webhook gateway");
+  vi.mocked(invoke).mockResolvedValue(null);
+  for (const relay of [
+    "https://attacker.example",
+    "https://relay.example.com/path",
+    "https://user@relay.example.com",
+    "http://relay.example.com",
+    "relay.example.com",
+  ]) {
+    await expect(gateway.discover(relay)).rejects.toMatchObject({
+      status: null,
+      code: null,
+      current: null,
+    });
+    await expect(
+      gateway.putIntegration(relay, "an-id", {}),
+    ).rejects.toMatchObject({ status: null, code: null });
+  }
+  expect(invoke).not.toHaveBeenCalled();
+  await gateway.discover("wss://RELAY.example.com/");
+  expect(invoke).toHaveBeenCalledWith("webhook_gateway_discover", {
+    id: "example.plugin",
+    revision: "abc",
+    relay: "https://relay.example.com",
   });
 });

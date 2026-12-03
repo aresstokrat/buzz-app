@@ -6,6 +6,8 @@ import { writeClipboardText } from "../../shared/clipboard";
 import { nativeIdentityEnabled } from "../identity/service";
 import type { SoloRegionBinding } from "../channel-navigation/solo-navigation-contract";
 import { repositoryFolders } from "../communities/repositories";
+import { communityDestination } from "../communities/destination";
+import type { CommunityReader } from "../communities/service";
 
 export type HostRequest = Readonly<{
   url: string;
@@ -331,8 +333,10 @@ export interface Host {
    * often rejects `navigator.clipboard` writes. Needs no manifest grant. */
   writeClipboardText?: (text: string) => Promise<void>;
   /** Present only on desktop, for a plugin whose manifest declares
-   * `host.webhookGateway`. `relay` is the community's HTTPS origin. Every call
-   * re-reads the gateway from its relay info and signs as the signed-in user. */
+   * `host.webhookGateway`. `relay` names one of the user's communities by its
+   * `wss://` or `https://` origin; any other is refused before a request.
+   * Every call re-reads the gateway from its relay info and signs as the
+   * signed-in user. */
   readonly webhookGateway?: WebhookGatewayHost | undefined;
 }
 
@@ -431,12 +435,27 @@ export class HostService extends Service implements Host {
   get webhookGateway(): WebhookGatewayHost | undefined {
     const owner = this.ctx.pluginOwner;
     if (!owner?.webhookGateway || !isTauri()) return undefined;
-    const call = <T>(command: string, args: Record<string, unknown>) =>
-      invoke<T>(command, {
+    const reader = this.ctx.communityReader;
+    const call = <T>(
+      command: string,
+      { relay, ...args }: { relay: string } & Record<string, unknown>,
+    ) => {
+      const community = joinedCommunity(reader, relay);
+      if (!community)
+        return Promise.reject(
+          Object.assign(new Error("Not one of your communities"), {
+            status: null,
+            code: null,
+            current: null,
+          }),
+        );
+      return invoke<T>(command, {
         id: owner.id,
         revision: owner.revision,
+        relay: community,
         ...args,
       }).catch(gatewayFailure);
+    };
     return {
       discover: (relay) =>
         call<string | null>("webhook_gateway_discover", { relay }),
@@ -1152,6 +1171,27 @@ function decodeByteFrame(frame: unknown, maxBytes: number): HostByteResponse {
 /** A native command's failure, which arrives as its message, as an Error. */
 function rethrow(error: unknown): never {
   throw typeof error === "string" ? new Error(error) : error;
+}
+
+function joinedCommunity(
+  reader: CommunityReader | undefined,
+  relay: string,
+): string | undefined {
+  const url = destinationUrl(relay);
+  if (!url || !reader) return undefined;
+  return reader
+    .snapshot()
+    .memberships.some((membership) => destinationUrl(membership.id) === url)
+    ? url
+    : undefined;
+}
+
+function destinationUrl(value: string): string | undefined {
+  try {
+    return communityDestination(value).url;
+  } catch {
+    return undefined;
+  }
 }
 
 function gatewayFailure(error: unknown): never {
