@@ -227,7 +227,9 @@ async fn execute(
     request: &Request,
 ) -> Result<Value, Failure> {
     let built = request.build(origin).map_err(Failure::local)?;
-    let client = net.client(origin).await.map_err(Failure::local)?;
+    let client = net.client(origin).await.map_err(|_| {
+        Failure::local("The webhook gateway could not be reached at a public address")
+    })?;
     let signer = host.viewer().await.map_err(Failure::local)?;
     let auth = sign_nip98(
         host,
