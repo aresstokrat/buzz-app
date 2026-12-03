@@ -353,8 +353,8 @@ export function liveControlAgents(input: unknown): string[] {
 }
 /** The relay admits at most this many agents in one control filter. */
 const CONTROL_FILTER_AGENTS = 64;
-/** First wait before asking again for agents the relay refused while it
- * admitted others; it doubles each time, up to `CONTROL_RETRY_MAX_MS`. */
+/** First wait before asking again for agents the relay refused; it doubles
+ * each time, up to `CONTROL_RETRY_MAX_MS`. */
 const CONTROL_RETRY_MS = 30_000;
 const CONTROL_RETRY_MAX_MS = 15 * 60_000;
 /** IDs, not names/previews, define interest identity. Never silently truncate. */
@@ -530,12 +530,15 @@ export function subscribeRelayTraffic(
   // The relay refuses a whole control REQ (`restricted:`) when it doesn't
   // know one of its agents as the owner's yet, or doesn't offer owner control
   // subscriptions at all. Agents it admitted on this connection keep
-  // listening without the refused ones, which are asked for again later. When
-  // it admitted none, they wait for the next connection or another set of
-  // agents. Nothing else depends on this route.
+  // listening on their established wire, and the refused ones are asked for
+  // again with backoff, since the relay may record their owner later. A
+  // refusal of agents it admitted before waits for the next connection or
+  // another set of agents. Nothing else depends on this route.
   const controlAdmitted = new Set<string>();
   const controlHeld = new Set<string>();
   let controlSent: readonly string[] = [];
+  // The agents of the control wire that reached EOSE last.
+  let controlLive: readonly string[] = [];
   let controlRetry: ReturnType<typeof setTimeout> | undefined;
   let controlRetryMs = CONTROL_RETRY_MS;
   const listening = () => controlAgents.filter((key) => !controlHeld.has(key));
@@ -2109,8 +2112,10 @@ export function subscribeRelayTraffic(
             grant(destination);
         }
       } else if (data[0] === "EOSE" && route.status === "pending") {
-        if (route.id === "control")
+        if (route.id === "control") {
           for (const key of controlSent) controlAdmitted.add(key);
+          controlLive = controlSent;
+        }
         if (route.history) {
           const { page } = route;
           let rest: string[] = [];
@@ -2248,7 +2253,7 @@ export function subscribeRelayTraffic(
           const added = controlSent.filter((key) => !controlAdmitted.has(key));
           for (const key of added.length ? added : controlSent)
             controlHeld.add(key);
-          if (added.length && controlAdmitted.size && !controlRetry) {
+          if (added.length && !controlRetry) {
             // Jittered, so clients refused together don't ask together.
             const wait = controlRetryMs * (0.5 + Math.random() / 2);
             controlRetryMs = Math.min(controlRetryMs * 2, CONTROL_RETRY_MAX_MS);
@@ -2260,7 +2265,20 @@ export function subscribeRelayTraffic(
               syncInterests();
             }, wait);
           }
-          remove(route);
+          // An established wire for exactly the agents still listened for
+          // stays open, so no frame is lost while the refused ones wait.
+          const { previous } = route;
+          if (
+            previous?.status === "live" &&
+            previous.wire &&
+            wires.get(previous.wire) === previous &&
+            JSON.stringify(controlLive) === JSON.stringify(listening())
+          ) {
+            delete route.previous;
+            closeWire(route);
+            controlSent = controlLive;
+            routes.set(route.id, previous);
+          } else remove(route);
           syncInterests();
           notify();
           return;

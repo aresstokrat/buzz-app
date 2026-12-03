@@ -4136,6 +4136,17 @@ it("observer route is optional, live-only at dispatch/retry, separately fenced a
   expect(vi.getTimerCount()).toBe(0);
 });
 
+/** Advances a second at a time, at most `limit` ms, until `socket` sends
+ * another REQ, so a jittered wait doesn't run into the setup timeout. */
+async function nextRequest(socket: Socket, limit: number) {
+  const before = socket.requests().length;
+  for (let waited = 0; waited < limit; waited += 1000) {
+    await vi.advanceTimersByTimeAsync(1000);
+    if (socket.requests().length > before) return socket.requests().at(-1);
+  }
+  return undefined;
+}
+
 it("control route listens live with room for clock skew, and keeps admitted agents when the relay refuses an added one", async () => {
   vi.useFakeTimers();
   vi.setSystemTime(1800000000000);
@@ -4169,24 +4180,52 @@ it("control route listens live with room for clock skew, and keeps admitted agen
   expect(h.callbacks.receive).not.toHaveBeenCalled();
   await h.first.receive(["EOSE", first[1]]);
   // An agent the relay doesn't know as the owner's yet: the others keep
-  // listening without it, and it is asked for again later.
+  // listening on their wire throughout, and it is asked for again later.
   const added = "f".repeat(64);
   const agentsOf = (request: unknown[] | undefined) =>
     request?.slice(2).flatMap((filter) => (filter as { "#p": string[] })["#p"]);
+  const closed = () =>
+    h.first.sent.filter(
+      (entry) => entry[0] === "CLOSE" && entry[1] === first[1],
+    );
   h.owner.controlAgents?.([...agents, added]);
   await vi.advanceTimersByTimeAsync(250);
   const second = h.first.requests().at(-1);
   expect(agentsOf(second)).toEqual([...agents, added]);
   await h.first.receive(["CLOSED", second?.[1], "restricted: not owner"]);
   await vi.advanceTimersByTimeAsync(250);
-  expect(agentsOf(h.first.requests().at(-1))).toEqual(agents);
-  await vi.advanceTimersByTimeAsync(30_000);
-  expect(agentsOf(h.first.requests().at(-1))).toEqual([...agents, added]);
+  expect(h.first.requests().at(-1)).toBe(second);
+  const later = signed(h.key, {
+    kind: 24200,
+    content: "opaque",
+    tags: [["p", agents[1] as string]],
+    created_at: Math.floor(Date.now() / 1000),
+  });
+  await h.first.receive(["EVENT", first[1], later]);
+  expect(control).toHaveBeenLastCalledWith(later);
+  const third = await nextRequest(h.first, 30_000);
+  expect(agentsOf(third)).toEqual([...agents, added]);
+  await h.first.receive(["CLOSED", third?.[1], "restricted: not owner"]);
+  await vi.advanceTimersByTimeAsync(250);
+  const latest = signed(h.key, {
+    kind: 24200,
+    content: "opaque",
+    tags: [["p", agents[2] as string]],
+    created_at: Math.floor(Date.now() / 1000),
+  });
+  await h.first.receive(["EVENT", first[1], latest]);
+  expect(control).toHaveBeenLastCalledWith(latest);
+  expect(closed()).toHaveLength(0);
+  // Once the relay knows it, the wider wire takes over.
+  const fourth = await nextRequest(h.first, 60_000);
+  expect(agentsOf(fourth)).toEqual([...agents, added]);
+  await h.first.receive(["EOSE", fourth?.[1]]);
+  expect(closed()).toHaveLength(1);
   expect(h.sockets).toHaveLength(1);
   h.owner.dispose();
 });
 
-it("control route is not asked again until reconnect when the relay admits none of its agents", async () => {
+it("control route asks again with backoff when the relay refuses its first agent before knowing its owner", async () => {
   vi.useFakeTimers();
   const h = setup([]);
   await h.first.auth();
@@ -4207,10 +4246,17 @@ it("control route is not asked again until reconnect when the relay admits none 
   const [first] = controls();
   assert.exists(first);
   await h.first.receive(["CLOSED", first[1], "restricted: not owner"]);
-  await vi.advanceTimersByTimeAsync(20 * 60_000);
   h.owner.retry();
   await vi.advanceTimersByTimeAsync(3000);
   expect(controls()).toHaveLength(1);
+  const second = await nextRequest(h.first, 30_000);
+  expect(controls()).toHaveLength(2);
+  await h.first.receive(["CLOSED", second?.[1], "restricted: not owner"]);
+  const third = await nextRequest(h.first, 60_000);
+  expect(controls()).toHaveLength(3);
+  await h.first.receive(["EOSE", third?.[1]]);
+  await vi.advanceTimersByTimeAsync(20 * 60_000);
+  expect(controls()).toHaveLength(3);
   expect(h.sockets).toHaveLength(1);
   h.owner.dispose();
 });
