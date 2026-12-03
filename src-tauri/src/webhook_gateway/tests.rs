@@ -352,3 +352,102 @@ fn a_public_gateway_origin_is_advertised_and_others_are_not() {
     }
     assert!(gateway(&json!({})).is_none());
 }
+
+struct Installed {
+    _root: tempfile::TempDir,
+    app: tauri::App<tauri::test::MockRuntime>,
+    revision: String,
+}
+
+fn installed(webhook_gateway: bool) -> Installed {
+    let root = tempfile::tempdir().unwrap();
+    let manager =
+        buzzodz_plugins::Manager::open(Some(root.path().join("data")), "test", false).unwrap();
+    let source = root.path().join("plugin");
+    std::fs::create_dir(&source).unwrap();
+    std::fs::write(source.join("plugin.js"), "export function apply() {}").unwrap();
+    std::fs::write(
+        source.join("manifest.json"),
+        serde_json::to_vec(&json!({
+            "id": "example.gateway", "name": "Gateway fixture", "apiVersion": 1,
+            "host": { "webhookGateway": webhook_gateway }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    buzzodz_plugins::sign_release(&source, &nostr::key::SecretKey::generate().to_secret_hex())
+        .unwrap();
+    let revision = manager
+        .install(&source)
+        .unwrap()
+        .plugins
+        .into_iter()
+        .find(|p| p.manifest.id == "example.gateway")
+        .unwrap()
+        .revision;
+    manager.change("enable", "example.gateway").unwrap();
+    let app = tauri::test::mock_builder()
+        .manage(crate::PluginManager(Ok(manager)))
+        .manage(IdentityHost::fixture())
+        .build(crate::app_context())
+        .unwrap();
+    Installed {
+        _root: root,
+        app,
+        revision,
+    }
+}
+
+async fn put(installed: &Installed, relay: &str) -> Result<Value, Failure> {
+    use tauri::Manager as _;
+    webhook_gateway_put_integration(
+        installed.app.state(),
+        installed.app.state(),
+        "example.gateway".into(),
+        installed.revision.clone(),
+        relay.into(),
+        ID.into(),
+        json!({}),
+    )
+    .await
+}
+
+#[tokio::test]
+async fn a_plugin_without_the_grant_is_refused_before_any_request() {
+    use tauri::Manager as _;
+    let relay = crate::federated_identity::testing::community(false).await;
+    let served = relay.serve(vec![crate::federated_identity::testing::reply(
+        "200 OK", "{}",
+    )]);
+    let installed = installed(false);
+    let discovered = webhook_gateway_discover(
+        installed.app.state(),
+        "example.gateway".into(),
+        installed.revision.clone(),
+        relay.origin.to_string(),
+    )
+    .await
+    .unwrap_err();
+    let put = put(&installed, relay.origin.as_str()).await.unwrap_err();
+    for failure in [discovered, put] {
+        assert_eq!(failure.message, "The webhook gateway is not declared");
+        assert_eq!(failure.status, None);
+    }
+    assert!(served.received().is_empty());
+}
+
+#[tokio::test]
+async fn a_relay_without_a_gateway_gets_no_put() {
+    let relay = crate::federated_identity::testing::community(false).await;
+    let served = relay.serve(vec![crate::federated_identity::testing::reply(
+        "200 OK",
+        r#"{"name":"No gateway"}"#,
+    )]);
+    let failure = put(&installed(true), relay.origin.as_str())
+        .await
+        .unwrap_err();
+    assert_eq!(failure.message, "This community has no webhook gateway");
+    let heads = served.heads().await;
+    assert_eq!(heads.len(), 1);
+    assert!(heads[0].starts_with("GET / "), "{}", heads[0]);
+}
