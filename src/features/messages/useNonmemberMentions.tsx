@@ -43,9 +43,11 @@ export function useNonmemberMentions(
     ? directMessageAddsAgents(session, channel, fixed)
     : !!channel && canAddMembers(session, channel);
   const place = dm ? "DM" : "channel";
-  // A DM whose tags add no one may still add from its Access dialog.
+  // A DM whose tags add no one may still add from its Access dialog, but not
+  // Bestie's: adding there moves the chat out of Bestie.
   const access =
     dm &&
+    channel.id !== fixed &&
     canAddToDirectMessage(
       {
         viewer: session.viewer,

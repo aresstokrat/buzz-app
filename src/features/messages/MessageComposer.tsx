@@ -2408,6 +2408,7 @@ function Composer({
             pubkey: recipient.pubkey,
             name: recipient.name,
             ...(entry.explicit ? { explicit: true as const } : {}),
+            ...(recipient.agent === true ? { agent: true as const } : {}),
           }
         : null;
     const name = valueRef.current.pending?.find((chip) => chip.id === id)?.name;
@@ -3527,16 +3528,21 @@ function Composer({
             // even where the DM adds no one, so an agent never goes unheard
             // without a word. Outside people become references without a
             // prompt. Each tag's profile says which it is, as it did in the
-            // chooser; without it the send stops rather than guess.
+            // chooser. If that read fails, a tag the chooser offered as an
+            // agent stops the send rather than go unheard; any other stays a
+            // reference.
             setSending(true);
             setError(undefined);
-            await session.profiles
+            const read = await session.profiles
               .ensure(missing.map((person) => person.pubkey))
-              .catch(() => {
-                throw new Error(
-                  "Could not check who you mentioned. Your draft is kept. Retry.",
-                );
-              });
+              .then(
+                () => true,
+                () => false,
+              );
+            if (!read && missing.some((person) => person.agent))
+              throw new Error(
+                "Could not check who you mentioned. Your draft is kept. Retry.",
+              );
             attempt.signal.throwIfAborted();
             references = missing
               .filter(
