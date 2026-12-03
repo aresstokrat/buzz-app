@@ -292,7 +292,13 @@ export type LiveCallbacks = {
 export type LiveSubscription = {
   /** Local broker handle; not a relay subscription ID. */
   identity?(): string | undefined;
-  publish?(event: VerifiedEvent, signal: AbortSignal): Promise<string>;
+  /** `observing` holds the event until the observer route is live, checked
+   * as it goes out, so an answer to it can't be missed. */
+  publish?(
+    event: VerifiedEvent,
+    signal: AbortSignal,
+    options?: Readonly<{ observing?: boolean }>,
+  ): Promise<string>;
   /** Purpose-bound host path when generic socket publication is unavailable. */
   publishTyping?(event: VerifiedEvent, signal: AbortSignal): Promise<string>;
   update(channels: readonly string[], joined?: readonly string[]): void;
@@ -2343,7 +2349,7 @@ export function subscribeRelayTraffic(
         release();
       }
     },
-    publish(event, signal) {
+    publish(event, signal, options) {
       if (closed)
         return Promise.reject(
           new SocketRequestError("Relay session disposed", false),
@@ -2355,7 +2361,13 @@ export function subscribeRelayTraffic(
             false,
           ),
         );
-      return requests.publish(event, signal);
+      return requests.publish(
+        event,
+        signal,
+        options?.observing
+          ? () => routes.get("observer")?.status === "live"
+          : undefined,
+      );
     },
     observe(value) {
       const next = observerGeneration(value);

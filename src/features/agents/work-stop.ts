@@ -14,7 +14,8 @@ export type WorkStop = {
 type Scope = {
   channelId: string;
   messageId: string;
-  threadRootId?: string | undefined;
+  /** null: the turn is confirmed to run at the channel's top level. */
+  threadRootId?: string | null | undefined;
 };
 type Activity = RelaySession["agentActivity"];
 
@@ -43,8 +44,18 @@ export function workStop(
         activity.interrupt(work.agent, scope.channelId, scope.messageId),
     };
   }
-  const root = scope.threadRootId ?? scope.messageId;
-  if (!root || !work.working || !agents?.interruptible(work.agent, activity))
+  const root =
+    scope.threadRootId === null
+      ? null
+      : (scope.threadRootId ?? scope.messageId);
+  if (
+    root === "" ||
+    !work.working ||
+    !agents ||
+    !(root === null
+      ? agents.interruptible(work.agent, activity, true)
+      : agents.interruptible(work.agent, activity))
+  )
     return;
   return {
     key,
@@ -94,11 +105,14 @@ export function conversationWorkStops(
     agent,
     channelId,
   }).turns;
+  // A turn confirmed at the channel's top level (null) stops there; one of
+  // unknown scope names nowhere to stop.
   const roots = new Set(
     turns.flatMap((turn) =>
       !turn.endedAt &&
-      typeof turn.threadRootId === "string" &&
-      (!threadRootId || turn.threadRootId === threadRootId) &&
+      (typeof turn.threadRootId === "string"
+        ? !threadRootId || turn.threadRootId === threadRootId
+        : turn.threadRootId === null && !threadRootId) &&
       snapshot.turns.some(
         (live) =>
           live.agent === agent &&
@@ -106,17 +120,17 @@ export function conversationWorkStops(
           live.turnId === turn.turnId &&
           live.state === "working",
       )
-        ? [turn.threadRootId]
+        ? [turn.threadRootId as string | null]
         : [],
     ),
   );
   return [...roots].flatMap((root) => {
     const control = workStop(
       { agent, lifecycle: false, working: true, state: "working" },
-      { channelId, messageId: root, threadRootId: root },
+      { channelId, messageId: root ?? "", threadRootId: root },
       activity,
       agents,
     );
-    return control ? [{ control, threadRootId: root }] : [];
+    return control ? [{ control, threadRootId: root ?? undefined }] : [];
   });
 }

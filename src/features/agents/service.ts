@@ -2208,10 +2208,12 @@ export type Agents = {
    * with a NIP-AO stop frame. That one is asked through `conversation`,
    * the agent activity of the conversation's own session, and must be proven
    * the owner's there: its telemetry reached that session, or the owner's
-   * agent list in that community has it elsewhere. */
+   * agent list in that community has it elsewhere. A `channelLevel` turn,
+   * confirmed at a channel's top level, stops only the second way. */
   interruptible(
     agent: AgentKey,
     conversation?: RelaySession["agentActivity"],
+    channelLevel?: boolean,
   ): boolean;
   /** A hosted agent's instructions, through its provider; undefined unless
    * the agent is hosted here and its provider offers them. Each call stops
@@ -2295,10 +2297,11 @@ export type Agents = {
   /** Stops the agent's turn in one conversation: through a hosted agent's
    * provider, or by asking the device running it. True once the turn was
    * told to stop, which may end a little later; false when nothing there was
-   * running. Rejects when the agent's device doesn't answer. */
+   * running. Rejects when the agent's device doesn't answer. A null
+   * `threadRootId` is a turn confirmed at the channel's top level. */
   interrupt(
     agent: AgentKey,
-    place: Readonly<{ channelId: string; threadRootId: string }>,
+    place: Readonly<{ channelId: string; threadRootId: string | null }>,
     conversation?: RelaySession["agentActivity"],
   ): Promise<boolean>;
   /** Leaves private context for the agent's next turn in a conversation: text at
@@ -7223,7 +7226,9 @@ export class AgentsService extends Service implements Agents {
   interruptible(
     pubkey: AgentKey,
     conversation?: RelaySession["agentActivity"],
+    channelLevel = false,
   ) {
+    if (channelLevel) return !!this.remoteStop(pubkey, conversation);
     const agent = this.state.agents.find(
       (entry) =>
         entry.pubkey === pubkey &&
@@ -7293,36 +7298,41 @@ export class AgentsService extends Service implements Agents {
   /** Stops the hosted agent's turn in `place`; false when none was running. */
   async interrupt(
     pubkey: AgentKey,
-    place: Readonly<{ channelId: string; threadRootId: string }>,
+    place: Readonly<{ channelId: string; threadRootId: string | null }>,
     conversation?: RelaySession["agentActivity"],
   ) {
     const elsewhere = this.remoteStop(pubkey, conversation);
     if (elsewhere) return this.interruptElsewhere(pubkey, elsewhere, place);
     const { agent, remote, binding } = this.hosted(pubkey);
-    if (!remote.interrupt) throw new Error("This agent can't be stopped here");
+    const { channelId, threadRootId } = place;
+    if (!remote.interrupt || threadRootId === null)
+      throw new Error("This agent can't be stopped here");
     return remote.interrupt({
       pubkey,
       community: agent.relay,
-      ...place,
+      channelId,
+      threadRootId,
       signal: binding.controller.signal,
     });
   }
 
   /** Asks the device running the owner's agent to stop its turn in `place`.
-   * A Solo chat or DM is one conversation, so it names no thread. */
+   * A DM is one conversation on every host, so it names no thread. A Solo
+   * chat keeps its thread: a host may run its threads as separate sessions,
+   * and maps the thread to its one conversation when it doesn't. */
   private async interruptElsewhere(
     pubkey: string,
     binding: Binding,
-    place: Readonly<{ channelId: string; threadRootId: string }>,
+    place: Readonly<{ channelId: string; threadRootId: string | null }>,
   ) {
     const control = binding.session.agentControl;
     if (!control) throw new Error("This agent can't be stopped here");
     const { signal } = binding.controller;
     const relay = this.bound.get(binding.origin)?.relay;
-    const reads = ownerReads(relay, pubkey);
-    const whole =
-      (await reads?.channel(place.channelId))?.dm ||
-      !!(await reads?.soloChat(binding.viewer, place.channelId, signal));
+    const { channelId, threadRootId: root } = place;
+    const dm =
+      root !== null &&
+      !!(await ownerReads(relay, pubkey)?.channel(channelId))?.dm;
     const name =
       this.state.agents.find((entry) => entry.pubkey === pubkey)?.name ??
       binding.session.profiles.snapshot().get(pubkey)?.name ??
@@ -7331,9 +7341,7 @@ export class AgentsService extends Service implements Agents {
     try {
       status = await control.cancelTurn(
         pubkey,
-        whole
-          ? { channelId: place.channelId }
-          : { channelId: place.channelId, threadRootId: place.threadRootId },
+        root === null || dm ? { channelId } : { channelId, threadRootId: root },
         signal,
       );
     } catch (error) {

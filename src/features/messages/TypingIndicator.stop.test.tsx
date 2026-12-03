@@ -244,3 +244,87 @@ it("identifies each hosted thread and stops only the selected work", async () =>
     );
   }
 });
+
+it("stops a turn confirmed at the channel's top level, and offers nothing for one of unknown scope", async () => {
+  const f = fixture();
+  const user = userEvent.setup();
+  const interrupt = vi.fn(async () => true);
+  const remote = {
+    subscribe: () => () => {},
+    snapshot: () => undefined,
+    // Only a stop frame reaches a channel's top level.
+    interruptible: (_: string, __: unknown, channelLevel?: boolean) =>
+      !!channelLevel,
+    interrupt,
+  } as unknown as Agents;
+  const turn = (turnId: string, context?: string) => ({
+    turn: {
+      agent,
+      channelId: "channel",
+      turnId,
+      state: "working" as const,
+      timestamp: 100,
+    },
+    records: [
+      ["turn_started", {}],
+      ...(context
+        ? [
+            [
+              "acp_write",
+              {
+                jsonrpc: "2.0",
+                id: 1,
+                method: "session/prompt",
+                params: {
+                  sessionId: turnId,
+                  prompt: [
+                    {
+                      type: "text",
+                      text: `<context>\n${context}\n</context>\n\nStop?`,
+                    },
+                  ],
+                },
+              },
+            ] as const,
+          ]
+        : []),
+    ].map(([kind, payload], seq) => ({
+      id: `${turnId}${seq}`,
+      agent,
+      channelIds: ["channel"],
+      createdAt: 1,
+      receivedAt: 100,
+      kind: kind as string,
+      plaintext: JSON.stringify({
+        kind,
+        channelId: "channel",
+        turnId,
+        seq,
+        timestamp: "2026-10-29T12:00:00Z",
+        payload,
+      }),
+    })),
+  });
+  const update = (...turns: ReturnType<typeof turn>[]) =>
+    f.update([], {
+      turns: turns.map((entry) => entry.turn),
+      records: turns.flatMap((entry) => entry.records),
+    });
+  update(turn("unknown"));
+  render(
+    <AgentsContext.Provider value={remote}>
+      <TypingIndicator session={f.session} channelId="channel" />
+    </AgentsContext.Provider>,
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Activity: Agent working" }),
+  );
+  expect(screen.queryByRole("button", { name: /^Stop Agent/ })).toBeNull();
+  act(() => update(turn("unknown"), turn("channel", "Scope: channel")));
+  await user.click(screen.getByRole("button", { name: "Stop Agent" }));
+  expect(interrupt).toHaveBeenCalledExactlyOnceWith(
+    agent,
+    { channelId: "channel", threadRootId: null },
+    expect.anything(),
+  );
+});
