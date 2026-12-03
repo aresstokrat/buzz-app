@@ -188,7 +188,7 @@ import {
   fenceTimer,
   revisionOf,
   stateOf,
-  timerRoute,
+  timerWakeContent,
   wakeId,
   WakeLedger,
   type WakeBinding,
@@ -1038,6 +1038,7 @@ export type Trigger =
       type: "timer";
       slug: string;
       timer: TimerWatch;
+      frozen?: true;
       /** Absent when the timer names an Interest that does not exist. */
       interest?: Interest;
       /** This is its last allowed occurrence. */
@@ -9328,8 +9329,7 @@ export class AgentsService extends Service implements Agents {
         await this.wakes.revise(
           key,
           entry.id,
-          revisionOf(fence.object.value),
-          timerRoute(fence.object.value),
+          timerWakeContent(fence.object.value, next.attention),
         );
     }
   }

@@ -266,8 +266,8 @@ type TextRequest = Request & { event: EventData; adopted?: never };
 /** `at` is when the binding last took in a message or ended a turn; bindings
  * saved before it existed have none. `tools` is the `addedKey` of the
  * thread's tools, absent when plugins added none. `protection` is the
- * `stateKey` of the protection the thread ran under, absent when unprotected;
- * only a run under the same state resumes it. */
+ * `stateKey` of the protection the thread ran under. Pending unprotected
+ * bindings use null so they can be distinguished from unstamped pending data. */
 type Saved = {
   threadId: string;
   workspace: string;
@@ -275,7 +275,7 @@ type Saved = {
   tools?: string;
   /** A lost first-turn response must not be treated as an empty session. */
   pending?: true;
-  protection?: string;
+  protection?: string | null;
   /** The base sections the thread started with, which it keeps: a turn is
    * sent the ones that differ now. `shown` is the `key` of the sections its
    * saved prompt last showed. A thread from before they were kept has none. */
@@ -500,7 +500,12 @@ const LINGER_POLL_MS = 100;
 const resumable = (
   saved: Saved | undefined,
   protection: Pick<AgentProtection, "stateKey"> | undefined,
-) => (saved?.protection === protection?.stateKey ? saved : undefined);
+) =>
+  saved &&
+  (!saved.pending || saved.protection !== undefined) &&
+  (saved.protection ?? undefined) === protection?.stateKey
+    ? saved
+    : undefined;
 /** What picks a thread's base sections: `home` is the agent's workspace when
  * the thread runs in a folder of the conversation's own. */
 const baseFacts = (
@@ -2123,6 +2128,7 @@ export class CodexRuntime {
     return `buzz.codex.sessions.v21:${scope}:${agent}${sessionKey ? `:session:${sessionKey}` : ""}`;
   }
   private save(request: Request, entry: Entry, key: string, saved: Saved) {
+    const previous = entry.saved[key];
     // Reinserted so the bounded set keeps the most recently used bindings.
     delete entry.saved[key];
     entry.saved[key] = saved;
@@ -2133,6 +2139,14 @@ export class CodexRuntime {
       JSON.stringify(entry.saved),
     );
     if (this.target) return savedWrite;
+    if (saved.pending)
+      return savedWrite.catch((error: unknown) => {
+        if (entry.saved[key] === saved) {
+          if (previous) entry.saved[key] = previous;
+          else delete entry.saved[key];
+        }
+        throw error;
+      });
     void savedWrite.catch((error: unknown) =>
       this.status(
         request.agent.key,
@@ -4953,6 +4967,7 @@ export class CodexRuntime {
         if ((this.target || savedKey(request.wake)) && !resuming)
           await this.save(request, entry, key, {
             pending: true,
+            protection: agent.protection?.stateKey ?? null,
             threadId,
             workspace,
             at: Date.now(),
