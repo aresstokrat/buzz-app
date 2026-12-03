@@ -1351,6 +1351,7 @@ export class ClaudeRuntime {
       acknowledged,
       accepted,
       dispatching,
+      dropWake,
       received,
       superseded,
       interruptible,
@@ -1694,6 +1695,7 @@ export class ClaudeRuntime {
             ? {
                 dispatching: (input: string) =>
                   dispatching({ payload: input, session: key }),
+                refused: () => dropWake?.("refused"),
               }
             : {}),
           ...(acknowledged ? { acknowledged } : {}),
