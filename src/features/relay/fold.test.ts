@@ -316,6 +316,32 @@ describe("message fold", () => {
       participants: [],
     });
   });
+  it("keeps message-data only from one non-empty tag on the current event", () => {
+    const twice = message(alice, channel, "two", 10, [
+      ["message-data", '{"v":1}'],
+      ["message-data", '{"v":2}'],
+    ]);
+    const empty = message(alice, channel, "empty", 11, [["message-data", ""]]);
+    const edited = message(alice, channel, "card", 12, [
+      ["message-data", '{"v":1}'],
+    ]);
+    const rows = foldMessages(channel, relay.pubkey, [
+      twice,
+      empty,
+      edited,
+      signed(alice, {
+        kind: 40003,
+        content: "plain",
+        created_at: 13,
+        tags: [["e", edited.id]],
+      }),
+    ]);
+    expect(rows.map((row) => row.messageData)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
   it("attributes relay-signed workflow output to its owner, never another signer's claim", () => {
     const tags = (author: string) => [
       ["p", author],

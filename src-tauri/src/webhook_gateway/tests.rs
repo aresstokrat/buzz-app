@@ -221,6 +221,21 @@ async fn a_rejection_carries_the_status_and_the_gateways_error_code() {
 }
 
 #[tokio::test]
+async fn a_redirect_is_refused_and_not_followed() {
+    let fixture = fixture(vec![
+        b"HTTP/1.1 307 Temporary Redirect\r\nlocation: /elsewhere\r\ncontent-length: 0\r\nconnection: close\r\n\r\n".to_vec(),
+    ])
+    .await;
+    let host = IdentityHost::fixture();
+    let put = Request::put_integration(ID, &json!({})).unwrap();
+    let failure = execute(&net(&fixture, "127.0.0.1"), &host, &origin(&fixture), &put)
+        .await
+        .unwrap_err();
+    assert_eq!((failure.status, failure.code), (Some(307), None));
+    assert_eq!(fixture.seen.lock().unwrap().len(), 1);
+}
+
+#[tokio::test]
 async fn production_network_policy_refuses_a_loopback_gateway_before_sending() {
     let fixture = fixture(vec![]).await;
     let host = IdentityHost::fixture();
