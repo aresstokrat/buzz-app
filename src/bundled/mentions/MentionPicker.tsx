@@ -17,7 +17,7 @@ import {
   CheckIcon,
   RobotIcon,
 } from "../../shared/design-system/icons/index";
-import { useContext, useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTeamMentions } from "./use-team-mentions";
 import { useMentionChoices } from "./use-mention-choices";
 import type { ComposerSession } from "../../features/messages/composer-session";
@@ -35,6 +35,7 @@ import {
 import { matchPerson } from "../../features/search/person-match";
 import { MatchedLabel } from "../../features/search/MatchedLabel";
 import { useSearchHighlight } from "../../features/search/use-search-highlight";
+import { useCheckedAtOpen } from "../../features/search/checked-first";
 import "../../shared/design-system/styles/scrollbars.css";
 import styles from "./Mentions.module.css";
 
@@ -74,8 +75,16 @@ export function MentionPicker({
   const searchInput = useRef<HTMLElement>(null);
   // The picker stays mounted while closed; each opening is its own lifetime.
   const [opening, setOpening] = useState(0);
-  const [addressed, setAddressed] = useState<ReadonlySet<string>>();
   const lifetime = `picker:${useId()}:${opening}`;
+  // Agents addressed at opening, or when the search last changed, list first.
+  const addressedAtOpen = useCheckedAtOpen(
+    audience?.recipients ?? [],
+    `${opening}:${search.trim()}`,
+  );
+  const addressed = useMemo(
+    () => new Set(addressedAtOpen.map((person) => person.pubkey)),
+    [addressedAtOpen],
+  );
   const model = useMentionChoices(
     session,
     channelId,
@@ -214,11 +223,6 @@ export function MentionPicker({
             : "inside";
         if (next) {
           setOpening((value) => value + 1);
-          setAddressed(
-            audience
-              ? new Set(audience.recipients.map((person) => person.pubkey))
-              : undefined,
-          );
           accepted.current = false;
           if (!draftRoster) session.channels.ensureList();
         }

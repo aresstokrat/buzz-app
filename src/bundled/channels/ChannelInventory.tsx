@@ -721,6 +721,8 @@ export function ChannelInventory({
       channel.id ===
       (target.kind === "conversation" ? target.channelId : undefined),
   );
+  const shownSelected =
+    preserveSidebar || composingMessage ? undefined : current?.id;
   const composesChats = !!visibleSoloRegions(
     regions.regions,
     sidebar.contributionOrder,
@@ -816,6 +818,9 @@ export function ChannelInventory({
   const removedRowFocus = useRef<
     { channelId: string; target: HTMLElement } | undefined
   >(undefined);
+  // Focus a mute-recovery notice asked for while a row menu was open. The menu
+  // returns focus to its own row on close, so it must return here instead.
+  const recoveryFocus = useRef<string | undefined>(undefined);
   const pendingCreate = useRef<ChannelSummary | undefined>(undefined);
   const [creatingSection, setCreatingSection] = useState(false);
   const createSectionTrigger = useRef<HTMLButtonElement>(null);
@@ -1106,6 +1111,7 @@ export function ChannelInventory({
                     kind: "channel",
                     channelId: channel.id,
                   }),
+                channel.id === shownSelected,
               ),
             }));
             const sorted = sortSidebarRows(
@@ -1118,7 +1124,14 @@ export function ChannelInventory({
               : { ...section, rows: sorted.map(({ channel }) => channel) };
           })
         : sections,
-    [sections, rowSortModes, sectionSort, rowUnread, queries.unread],
+    [
+      sections,
+      rowSortModes,
+      sectionSort,
+      rowUnread,
+      queries.unread,
+      shownSelected,
+    ],
   );
   // Conversations that wait on you lead each card that shows unreads first.
   const showsUnreadsFirst = useSidebarUnreadsFirst(scope);
@@ -1514,6 +1527,7 @@ export function ChannelInventory({
         pluginRowSectionKey(channel, sectionKey),
         rowUnread.get(channel.id) ??
           queries.unread.snapshot({ kind: "channel", channelId: channel.id }),
+        channel.id === shownSelected,
       ),
     ))
       actions.push(
@@ -1623,6 +1637,7 @@ export function ChannelInventory({
     ) => {
       readAction.reset();
       removedRowFocus.current = undefined;
+      recoveryFocus.current = undefined;
       setActingOn(channel.id);
       openMenu(channel, sectionKey, anchor, triggerId);
     },
@@ -1696,7 +1711,13 @@ export function ChannelInventory({
   const muteRecovery = handoff?.muteRecovery;
   useLayoutEffect(() => {
     if (!muteRecovery) return;
-    const callbacks = { focus: setRowFocus, closeMenu: closeRowMenu };
+    const callbacks = {
+      focus: (channelId: string) => {
+        if (currentRowMenu.current) recoveryFocus.current = channelId;
+        setRowFocus(channelId);
+      },
+      closeMenu: closeRowMenu,
+    };
     muteRecovery.current = callbacks;
     return () => {
       if (muteRecovery.current === callbacks) muteRecovery.current = undefined;
@@ -1708,6 +1729,14 @@ export function ChannelInventory({
       pendingCreate.current = undefined;
     }
   }, []);
+  const rowFocusState = useRef({
+    channelSectionKey,
+    collapsed: sidebar.collapsed,
+  });
+  rowFocusState.current = {
+    channelSectionKey,
+    collapsed: sidebar.collapsed,
+  };
   const rowFocusTarget = useCallback(
     (channelId: string) => {
       const list = sidebar.list.current;
@@ -1715,21 +1744,25 @@ export function ChannelInventory({
         (candidate) => candidate.dataset.channelId === channelId,
       );
       if (row) return row;
-      const sectionKey = channelSectionKey(channelId);
-      if (!sidebar.collapsed.includes(sectionKey)) return;
+      const { channelSectionKey: sectionFor, collapsed } =
+        rowFocusState.current;
+      const sectionKey = sectionFor(channelId);
+      if (!collapsed.includes(sectionKey)) return;
       return list?.querySelector<HTMLElement>(
         `[data-sidebar-section="${CSS.escape(sectionKey)}"] :is(details > summary, button[aria-expanded]:not([aria-haspopup]))`,
       );
     },
-    [channelSectionKey, sidebar.collapsed, sidebar.list],
+    [sidebar.list],
   );
   const rowMenuFinalFocus = useCallback(
     (channelId: string) =>
       pendingCreate.current
         ? false
-        : removedRowFocus.current?.channelId === channelId
-          ? removedRowFocus.current.target
-          : (rowFocusTarget(channelId) ?? false),
+        : recoveryFocus.current
+          ? (rowFocusTarget(recoveryFocus.current) ?? false)
+          : removedRowFocus.current?.channelId === channelId
+            ? removedRowFocus.current.target
+            : (rowFocusTarget(channelId) ?? false),
     [rowFocusTarget],
   );
   const sidebarFocusFallback = useCallback(
@@ -2824,6 +2857,7 @@ export function ChannelInventory({
             if (!open) {
               const closedId = lastActionsMenu.current?.channelId;
               lastActionsMenu.current = undefined;
+              recoveryFocus.current = undefined;
               if (closedId) rowMenuClosed(closedId);
             }
           }}
