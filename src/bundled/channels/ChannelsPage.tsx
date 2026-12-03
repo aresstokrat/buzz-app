@@ -1585,6 +1585,11 @@ function ChannelWorkspace({
     >(undefined);
   const secondary = useConversationTabs({
     openInView: (opening, view) => inView.current?.(opening, view) ?? false,
+    inlinePanelKey:
+      (addressed?.layer?.channelId ?? addressed?.channelId) === currentId &&
+      addressed?.layer?.target?.startsWith("channel-panel:")
+        ? addressed.layer.target.slice("channel-panel:".length)
+        : undefined,
     state: tabState,
     relay,
     session: queries,
@@ -2288,6 +2293,7 @@ function ChannelWorkspace({
   const openInView = (
     opening: PanelOpening,
     view: Readonly<{ channelId: string; rootId?: string | undefined }>,
+    trigger?: HTMLElement | null,
   ) => {
     if (
       placeIn(
@@ -2300,11 +2306,14 @@ function ChannelWorkspace({
       return false;
     setSettings(undefined);
     panelTrigger.current =
-      document.activeElement instanceof HTMLElement
+      trigger ??
+      (document.activeElement instanceof HTMLElement
         ? document.activeElement
-        : null;
+        : null);
     showLayer({
-      target: opening.target,
+      target: opening.channelContext
+        ? `channel-panel:${opening.panel.key}`
+        : opening.target,
       ...(opening.rootId ? { threadId: opening.rootId } : {}),
       channelId: view.channelId,
       ...(view.rootId ? { rootId: view.rootId } : {}),
@@ -2314,13 +2323,25 @@ function ChannelWorkspace({
   inView.current = openInView;
   // Draws the addressed panel layer. Its own links stay in its view.
   const renderLayer = (layer: PanelLayerAddress) => {
-    const panel = panels.resolve(layer.target);
+    const menuPanel = layer.target.startsWith("channel-panel:");
+    const panel = menuPanel
+      ? available.find((panel) => layer.target === `channel-panel:${panel.key}`)
+      : panels.resolve(layer.target);
     if (!panel) return undefined;
+    if (
+      menuPanel &&
+      (!drawerContext ||
+        drawerContext.channelId !== layer.channelId ||
+        !current ||
+        !panel.channelMenu?.eligible(current, queries))
+    )
+      return undefined;
     const opening: PanelOpening = {
       channelId: layer.channelId,
       ...(layer.threadId ? { rootId: layer.threadId } : {}),
       panel,
-      target: layer.target,
+      target: menuPanel ? layer.channelId : layer.target,
+      ...(menuPanel && drawerContext && { channelContext: drawerContext }),
     };
     const content = secondary.renderLayerPanel(opening, {
       navigate: (target) => {
@@ -3482,16 +3503,22 @@ function ChannelWorkspace({
                             )
                               return;
                             drawer.close();
+                            const opening = {
+                              panel,
+                              channelId: channel.id,
+                              target: channel.id,
+                              channelContext: drawerContext,
+                            };
+                            if (
+                              openInView(
+                                opening,
+                                opening,
+                                settingsTrigger.current,
+                              )
+                            )
+                              return;
                             panelTrigger.current = settingsTrigger.current;
-                            open(
-                              {
-                                panel,
-                                channelId: channel.id,
-                                target: channel.id,
-                                channelContext: drawerContext,
-                              },
-                              true,
-                            );
+                            open(opening, true);
                           }}
                         />
                         {current && hasChannelPanel && !showingChannelPanel && (
