@@ -521,6 +521,7 @@ type Runner = {
   /** Saved wakes not yet queued, as while attention is off or the lanes
    * are full, sent again as the agent drains. */
   readonly parked: Set<string>;
+  readonly reserving: Set<string>;
   readonly wakeBackoff: Set<string>;
   readonly cancelling: Set<string>;
   attentionShown: boolean;
@@ -1892,6 +1893,7 @@ export class AgentRunners {
       delivered: new Set(),
       watched: new Set(),
       parked: new Set(),
+      reserving: new Set(),
       wakeBackoff: new Set(),
       cancelling: new Set(),
       attentionShown: this.host.attentionShown(),
@@ -3760,6 +3762,10 @@ export class AgentRunners {
     { progress, due }: Reservation & { due: NonNullable<Reservation["due"]> },
   ) {
     const epoch = runner.epoch;
+    const timer = due.record.timer;
+    const { [timer.slug]: reservation, ...others } = progress;
+    if (!reservation) return false;
+    if (Object.keys(others).length) this.host.progress(agent.key, others);
     let prepared: Awaited<ReturnType<WakeLedger["prepare"]>>;
     try {
       prepared = await this.host.wakes.prepare(due.record);
@@ -3771,11 +3777,12 @@ export class AgentRunners {
       return false;
     }
     await this.host.changed(agent.key);
+    if (this.runners.get(runner.key) !== runner || !this.runs(runner.key))
+      return false;
     const current = this.host.agent(agent.key);
     if ("conflict" in prepared) return false;
     const saved = prepared.entry;
     const record = saved?.record;
-    const timer = due.record.timer;
     const fence =
       current &&
       fenceTimer(timer, {
@@ -3784,8 +3791,6 @@ export class AgentRunners {
         timers: this.host.timers(agent.key),
       });
     if (!current || !fence?.current || epoch !== runner.epoch) {
-      const { [timer.slug]: _, ...others } = progress;
-      if (Object.keys(others).length) this.host.progress(agent.key, others);
       if (saved && stateOf(saved) === "prepared")
         await this.cancelSavedWake(
           runner,
@@ -3803,15 +3808,11 @@ export class AgentRunners {
     ) {
       // Saved before, its answer lost: the saved occurrence is the one that
       // runs, with its own trigger and schedule, as a recovered one does.
-      const { [record.timer.slug]: _, ...others } = progress;
-      if (Object.keys(others).length) this.host.progress(agent.key, others);
       if (stateOf(saved) === "prepared")
         this.redispatch(runner, current, saved);
       else return this.restoreTimerProgress(current, record.timer);
       return true;
     }
-    const reservation = progress[timer.slug];
-    if (!reservation) return false;
     const now = seconds();
     const ran =
       reservation.next.nextDue <= now
@@ -3821,7 +3822,6 @@ export class AgentRunners {
           }
         : reservation.next;
     this.host.progress(agent.key, {
-      ...progress,
       [timer.slug]: { ...reservation, next: ran },
     });
     if (saved && stateOf(saved) === "prepared") {
@@ -4366,9 +4366,22 @@ export class AgentRunners {
       const next = this.next(runner, agent, waitingInterests);
       if (!next) break;
       if (next.reserve) {
-        // A timer whose occurrence can't be saved waits for a later pass.
-        if (!(await this.reserve(runner, agent, next.reserve)))
-          waitingInterests.add(next.reserve.due.interest);
+        const { interest } = next.reserve.due;
+        waitingInterests.add(interest);
+        runner.reserving.add(interest);
+        void this.reserve(runner, agent, next.reserve)
+          .catch((error) => {
+            console.warn(
+              `Agent ${agent.name}'s timer reservation failed`,
+              error,
+            );
+            return false;
+          })
+          .then((saved) => {
+            runner.reserving.delete(interest);
+            if (saved && this.runners.get(runner.key) === runner)
+              this.wake(runner.key);
+          });
         continue;
       }
       // Taking a job made room: held and backlogged work may go in now.
@@ -4408,7 +4421,13 @@ export class AgentRunners {
         : interestOf(trigger);
     };
     const lane = (job: Job) => `interest/${queuedInterest(job)}`;
-    const index = watch.findIndex((job) => !runner.busy.has(lane(job)));
+    const index = watch.findIndex((job) => {
+      const interest = queuedInterest(job);
+      return (
+        (interest === undefined || !runner.reserving.has(interest)) &&
+        !runner.busy.has(lane(job))
+      );
+    });
     if (index >= 0) {
       const [queued] = watch.splice(index, 1) as [Job];
       return { lane: lane(queued), job: this.take(runner, agent, queued) };
@@ -4434,6 +4453,7 @@ export class AgentRunners {
       agent,
       (interest) =>
         !waitingInterests.has(interest) &&
+        !runner.reserving.has(interest) &&
         !runner.busy.has(`interest/${interest}`) &&
         !parkedInterests.has(interest) &&
         !watch.some((job) => queuedInterest(job) === interest),
