@@ -204,9 +204,15 @@ type McpEvent =
  * itself and grant every client the same authority. Defaults to false. */
 export type HostMcpOptions = Readonly<{ sharedSession?: boolean }>;
 /** What a rejected gateway call carries: the HTTP status and the gateway's
- * `error` code, each `null` when the gateway never answered with one. */
+ * `error` code, each `null` when the gateway never answered with one, and
+ * `current`, the gateway's revision when it reports one, as a
+ * `stale_revision` conflict does. */
 export type WebhookGatewayError = Error &
-  Readonly<{ status: number | null; code: string | null }>;
+  Readonly<{
+    status: number | null;
+    code: string | null;
+    current: number | null;
+  }>;
 export interface WebhookGatewayHost {
   /** Gateway management origin from `relay`'s NIP-11 `webhook_gateway_api`, or null. */
   discover(relay: string): Promise<string | null>;
@@ -1156,14 +1162,20 @@ function gatewayFailure(error: unknown): never {
         : new Error(
             typeof error === "string" ? error : "Webhook gateway failed",
           );
-    throw Object.assign(failure, { status: null, code: null });
+    throw Object.assign(failure, { status: null, code: null, current: null });
   }
-  const { status, code, message } = error as Record<string, unknown>;
+  const { status, code, current, message } = error as Record<string, unknown>;
   throw Object.assign(
     new Error(typeof message === "string" ? message : "Webhook gateway failed"),
     {
       status: typeof status === "number" ? status : null,
       code: typeof code === "string" ? code : null,
+      current:
+        typeof current === "number" &&
+        Number.isSafeInteger(current) &&
+        current >= 0
+          ? current
+          : null,
     },
   );
 }

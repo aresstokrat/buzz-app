@@ -215,7 +215,11 @@ async fn management_signs_the_exact_url_method_and_body() {
 async fn a_rejection_carries_the_status_and_the_gateways_error_code() {
     let fixture = fixture(vec![
         json_reply("403 Forbidden", r#"{"error":"not_owner","detail":"x"}"#),
-        json_reply("500 Internal Server Error", r#"{"error":"bad code!"}"#),
+        json_reply("409 Conflict", r#"{"error":"stale_revision","current":4}"#),
+        json_reply(
+            "500 Internal Server Error",
+            r#"{"error":"bad code!","current":9007199254740992}"#,
+        ),
         reply("200 OK", "text/html", "<html>sign in</html>"),
         json_reply("200 OK", "[]"),
     ])
@@ -228,10 +232,20 @@ async fn a_rejection_carries_the_status_and_the_gateways_error_code() {
         .unwrap_err();
     assert_eq!(failure.status, Some(403));
     assert_eq!(failure.code.as_deref(), Some("not_owner"));
+    assert_eq!(failure.current, None);
     let failure = execute(&net, &host, &origin(&fixture), &put)
         .await
         .unwrap_err();
-    assert_eq!((failure.status, failure.code), (Some(500), None));
+    assert_eq!(failure.status, Some(409));
+    assert_eq!(failure.code.as_deref(), Some("stale_revision"));
+    assert_eq!(failure.current, Some(4));
+    let failure = execute(&net, &host, &origin(&fixture), &put)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        (failure.status, failure.code, failure.current),
+        (Some(500), None, None)
+    );
     let failure = execute(&net, &host, &origin(&fixture), &put)
         .await
         .unwrap_err();

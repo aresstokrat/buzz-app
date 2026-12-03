@@ -24,14 +24,17 @@ use url::Url;
 const SUCCESS_CAP: usize = 64 * 1024;
 const BODY_MAX: usize = 64 * 1024;
 const TEXT_MAX: usize = 128;
+const REVISION_MAX: u64 = (1 << 53) - 1;
 
 /// What the plugin sees on failure: the gateway's status and `error` code when
-/// it answered, neither when the request never got that far.
+/// it answered, neither when the request never got that far. `current` is the
+/// gateway's revision when it reports one, as with `stale_revision`.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Failure {
     status: Option<u16>,
     code: Option<String>,
+    current: Option<u64>,
     message: String,
 }
 
@@ -40,6 +43,7 @@ impl Failure {
         Self {
             status: None,
             code: None,
+            current: None,
             message: message.into(),
         }
     }
@@ -251,6 +255,7 @@ async fn classify(mut response: reqwest::Response) -> Result<Value, Failure> {
     let failure = |code: Option<String>, message: &str| Failure {
         status: Some(status),
         code,
+        current: None,
         message: message.into(),
     };
     if intercepted(&response) {
@@ -273,7 +278,14 @@ async fn classify(mut response: reqwest::Response) -> Result<Value, Failure> {
             .and_then(|value| value.get("error")?.as_str())
             .filter(|code| code_shape(code))
             .map(str::to_owned);
-        return Err(failure(code, "The webhook gateway rejected the request"));
+        let current = value
+            .as_ref()
+            .and_then(|value| value.get("current")?.as_u64())
+            .filter(|current| *current <= REVISION_MAX);
+        return Err(Failure {
+            current,
+            ..failure(code, "The webhook gateway rejected the request")
+        });
     }
     value
         .filter(Value::is_object)

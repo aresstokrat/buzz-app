@@ -1997,6 +1997,12 @@ it("rejects a webhook gateway failure with its status and error code", async () 
       code: "not_owner",
       message: "The webhook gateway rejected the request",
     })
+    .mockRejectedValueOnce({
+      status: 409,
+      code: "stale_revision",
+      current: 4,
+      message: "The webhook gateway rejected the request",
+    })
     .mockRejectedValueOnce({ status: null, code: null, message: "No gateway" })
     .mockRejectedValueOnce("Plugin was disabled");
   await expect(
@@ -2005,13 +2011,18 @@ it("rejects a webhook gateway failure with its status and error code", async () 
     message: "The webhook gateway rejected the request",
     status: 403,
     code: "not_owner",
+    current: null,
   });
+  await expect(
+    gateway.putIntegration("https://relay.example.com", "an-id", {}),
+  ).rejects.toMatchObject({ status: 409, code: "stale_revision", current: 4 });
   await expect(
     gateway.putIntegration("https://relay.example.com", "an-id", {}),
   ).rejects.toMatchObject({
     message: "No gateway",
     status: null,
     code: null,
+    current: null,
   });
   await expect(
     gateway.putIntegration("https://relay.example.com", "an-id", {}),
