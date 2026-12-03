@@ -4074,6 +4074,53 @@ it("live channel provenance excludes observer telemetry while preserving members
   }
 });
 
+it("holds an observing publication until the observer route is live, as it goes out", async () => {
+  vi.useFakeTimers();
+  const h = setup([]);
+  try {
+    await h.first.auth();
+    await vi.advanceTimersByTimeAsync(500);
+    assert.exists(h.owner.publish);
+    const events = () => h.first.sent.filter((frame) => frame[0] === "EVENT");
+    const route = () => {
+      const request = h.first
+        .requests()
+        .filter((frame) => frame[2]?.kinds?.[0] === 24200)
+        .at(-1);
+      assert.exists(request);
+      return request[1] as string;
+    };
+    const stop = (content: string) =>
+      signed(h.key, { kind: 24200, content, tags: [] });
+    // Queued before the observer route is live: it waits for its EOSE.
+    h.owner.observe?.(1);
+    await vi.advanceTimersByTimeAsync(250);
+    const first = stop("first");
+    void h.owner
+      .publish(first, new AbortController().signal, { observing: true })
+      .catch(() => undefined);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(events()).toEqual([]);
+    await h.first.receive(["EOSE", route()]);
+    expect(events()).toEqual([["EVENT", JSON.parse(JSON.stringify(first))]]);
+    // Replaced while queued, as after an access change: it waits again.
+    h.owner.observe?.(2);
+    const second = stop("second");
+    void h.owner
+      .publish(second, new AbortController().signal, { observing: true })
+      .catch(() => undefined);
+    await vi.advanceTimersByTimeAsync(250);
+    expect(events()).toHaveLength(1);
+    await h.first.receive(["EOSE", route()]);
+    expect(events().at(-1)).toEqual([
+      "EVENT",
+      JSON.parse(JSON.stringify(second)),
+    ]);
+  } finally {
+    h.owner.dispose();
+  }
+});
+
 it("observer route is optional, live-only at dispatch/retry, separately fenced and never ordinary replay", async () => {
   vi.useFakeTimers();
   vi.setSystemTime(1800000000000);

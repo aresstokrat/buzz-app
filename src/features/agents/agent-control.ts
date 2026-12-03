@@ -92,6 +92,7 @@ export function createAgentControl(deps: {
     payload: CancelTurn,
     signal: AbortSignal,
   ): Promise<RelayEvent>;
+  /** Sends the frame only while the observer route is live. */
   publish(event: RelayEvent, signal: AbortSignal): Promise<unknown>;
   activity: Listening;
 }) {
@@ -162,9 +163,9 @@ export function createAgentControl(deps: {
         const send = async () => {
           const event = await deps.sign(agent, payload, bounded);
           bounded.throwIfAborted();
-          // Checked after signing, which can outlast a reconnect, and in the
-          // same task as publishing: a frame sent before the observer is
-          // live again could have its answer lost.
+          // Checked after signing, which can outlast a reconnect. A frame
+          // sent before the observer is live again could have its answer
+          // lost, so `publish` checks again as the frame goes out.
           while (!deps.activity.listening())
             await new Promise<void>((ready, failed) => {
               const check = () => {

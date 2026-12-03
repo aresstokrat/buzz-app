@@ -3424,7 +3424,7 @@ export function createRelaySession(
                 return Promise.reject(
                   new Error("Agent control needs a live connection"),
                 );
-              return traffic.publish(event, signal);
+              return traffic.publish(event, signal, { observing: true });
             },
             activity: {
               activate: activity.queries.activate,
