@@ -1350,6 +1350,8 @@ export class ClaudeRuntime {
       action,
       acknowledged,
       accepted,
+      dispatching,
+      received,
       superseded,
       interruptible,
       named,
@@ -1684,7 +1686,16 @@ export class ClaudeRuntime {
           activityScope: topLevel ? channel : replyRoot,
           ...(step ? { step } : {}),
           ...(action ? { action } : {}),
-          delivered: () => acceptProject?.(),
+          delivered: () => {
+            acceptProject?.();
+            received?.();
+          },
+          ...(dispatching
+            ? {
+                dispatching: (input: string) =>
+                  dispatching({ payload: input, session: key }),
+              }
+            : {}),
           ...(acknowledged ? { acknowledged } : {}),
           accepted: () => {
             // A background continuation can use the tools after the prompt
