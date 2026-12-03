@@ -11,6 +11,7 @@ import {
   type GitHubDetails,
 } from "./data";
 import {
+  GhSignedOut,
   GhUnavailable,
   GitHubError,
   type GitHubCli,
@@ -56,6 +57,12 @@ export const PULLS_PER_READ = 10;
 /** Pull request diffs kept for showing again, up to 1 MB each
  * (MAX_DIFF_CHARS); the most recently asked for are kept. */
 export const KEPT_DIFFS = 4;
+
+/** Whether GitHub said this account cannot read it: not found, or not
+ * allowed, as under SSO enforcement. Its outages are not. */
+const refusesAccess = (error: unknown) =>
+  error instanceof GitHubError &&
+  (error.type === "NOT_FOUND" || error.type === "FORBIDDEN");
 
 /** What a reader wants of a pull request. Every level has its state:
  * - `state`: its title, draft, merged or closed, checks and conflicts, as
@@ -257,9 +264,15 @@ export type PullStates = Readonly<{
    * head, read once for everyone who asks while it is kept: until its head,
    * base or size as last read changes, nobody has watched or asked for it in
    * a while, or other diffs were asked for since. Readers asking while it is
-   * read share the read; one that failed is read again. Throws where diffs
-   * cannot be read. */
+   * read share the read; one that failed is read again. One is not kept once
+   * the pull request cannot be read or `gh` is unavailable, so nobody is shown
+   * a diff they can no longer read; one on screen is left only while offline.
+   * Throws where diffs cannot be read. */
   diff(url: string, pull: Parameters<GitHubDiff>[0]): Promise<string>;
+  /** How many times the diff kept for `url` was dropped because it can no
+   * longer be read; its watchers are told. Whoever shows that diff reads it
+   * again when this changes, so it is not left on screen. */
+  diffDrops(url: string): number;
 }>;
 
 type Rollup = "SUCCESS" | "FAILURE" | "ERROR" | "PENDING" | "EXPECTED";
@@ -553,9 +566,15 @@ async function readStates(
     pages.map((page) => readPage(gh, page, asks, signal)),
   );
   const [first] = read;
+  // GitHub answered for none, for one reason: refused, or not. Refused for
+  // some pages only, each page keeps its own reason.
+  const refused = read.filter(
+    (page) => page.status === "rejected" && refusesAccess(page.reason),
+  ).length;
   if (
     first?.status === "rejected" &&
-    read.every((page) => page.status === "rejected")
+    read.every((page) => page.status === "rejected") &&
+    (refused === 0 || refused === read.length)
   )
     throw first.reason;
   const states = pages.flatMap((page, i) => {
@@ -617,12 +636,19 @@ async function readPage(
     if (issue)
       return issueOf(issue.state === "CLOSED", issue.stateReason, issue.title);
     const pull = repository?.pullRequest;
+    // GitHub's own error for this alias, else the request's.
+    const type =
+      failure?.errors?.find((error) => error.path?.[0] === `r${i}`)?.type ??
+      failure?.type;
     if (!repository || !pull)
-      return failure?.type === "NOT_FOUND" || !failure
-        ? new Error(
+      return type === "NOT_FOUND" || !failure
+        ? new GitHubError(
             "GitHub couldn’t find this, or your GitHub account can’t see it.",
+            "NOT_FOUND",
           )
-        : new Error(failure.message);
+        : type === "FORBIDDEN"
+          ? new GitHubError(failure.message, "FORBIDDEN")
+          : new Error(failure.message);
     const state = stateOf(pull);
     const reference = parseGitHubReference(url);
     const { feedback, details, held } = asks(url);
@@ -857,6 +883,41 @@ export function createPullStates(
     const kept = diffs.get(url);
     if (kept && diffExpired(url, kept.at, now)) diffs.delete(url);
   };
+  /** See `diffDrops`. */
+  const drops = new Map<string, number>();
+  /** Those whose diff was read and given to readers since last dropped: one
+   * may still be on screen after it is no longer kept. */
+  const given = new Set<string>();
+  /** Drops the diffs kept for `urls`, which GitHub says this account cannot
+   * read: whoever shows one is told, and reads it again, also one no longer
+   * kept but still on screen. */
+  const revokeDiffs = (urls: Iterable<string>) => {
+    for (const url of [...urls]) {
+      const kept = diffs.get(url);
+      if (kept) {
+        diffs.delete(url);
+        // Its read in flight is no longer wanted either.
+        kept.controller.abort();
+      } else if (!given.has(url)) continue;
+      // Told once, not again on every poll that fails.
+      given.delete(url);
+      drops.set(url, (drops.get(url) ?? 0) + 1);
+      for (const listener of listeners.get(url) ?? [])
+        try {
+          listener.notify();
+        } catch (error) {
+          console.warn("A pull request reader failed", error);
+        }
+    }
+  };
+  /** Drops every kept diff when `gh` is unavailable: none is shown again
+   * before it is read again. Signed out, whoever shows one is told too; only
+   * offline, one on screen stays. */
+  const dropDiffs = (error: GhUnavailable) => {
+    if (error instanceof GhSignedOut)
+      revokeDiffs(new Set([...diffs.keys(), ...given]));
+    else diffs.clear();
+  };
   /** Drops idle diffs on time while nothing is watched or read, so their
    * text is not held for good. */
   let sweepTimer: ReturnType<typeof setTimeout> | undefined;
@@ -983,6 +1044,8 @@ export function createPullStates(
           polledAt.delete(url);
           notBefore.delete(url);
           needed.delete(url);
+          drops.delete(url);
+          given.delete(url);
         }
       }
   };
@@ -1144,6 +1207,10 @@ export function createPullStates(
         if (error) {
           errors.set(url, error);
           unreadable.add(url);
+          // Not found, or not readable by this account any more: its diff
+          // is not shown again until it is read again.
+          if (refusesAccess(error)) revokeDiffs([url]);
+          else if (error instanceof GhSignedOut) dropDiffs(error);
         } else {
           errors.delete(url);
           unreadable.delete(url);
@@ -1175,6 +1242,9 @@ export function createPullStates(
         polledAt.set(url, now);
         if (plannedAll(url)) needed.delete(url);
       }
+      // GitHub refused the whole read, as under SSO enforcement: none of
+      // their diffs is shown again until read again. Its outages keep them.
+      if (refusesAccess(failure)) revokeDiffs(reading);
       notify([], failing);
     } finally {
       // A reader not answered gets what is held, with why it was not read
@@ -1215,6 +1285,8 @@ export function createPullStates(
       } catch (error) {
         // Offline or signed out for now; gh is tried again next public read.
         if (!(error instanceof GhUnavailable)) throw error;
+        // Signed out, offline or no gh: no kept diff is shown until read again.
+        dropDiffs(error);
         publicUntil = Date.now() + PULL_SLOW_REFRESH_MS;
         // GitHub may still be refusing public reads from the last time: only
         // those someone in the app asked for try it.
@@ -1385,11 +1457,22 @@ export function createPullStates(
       // Shared, so no one reader's leaving cancels it: a panel closed while
       // it reads ignores the answer, and the next one opened takes it.
       const controller = new AbortController();
-      const diff = readDiff(pull, controller.signal).catch((error: unknown) => {
-        // A read since replaced says nothing of the one that replaced it.
-        if (diffs.get(url)?.diff === diff) diffs.delete(url);
-        throw error;
-      });
+      const diff = readDiff(pull, controller.signal).then(
+        (text) => {
+          // On screen now, maybe after it is no longer kept.
+          given.add(url);
+          return text;
+        },
+        (error: unknown) => {
+          // A read since replaced or revoked says nothing of the rest; one
+          // pushed out of what is kept still does.
+          if (controller.signal.aborted) throw error;
+          if (diffs.get(url)?.diff === diff) diffs.delete(url);
+          // Offline or signed out: as when a pull request's read finds it.
+          if (error instanceof GhUnavailable) dropDiffs(error);
+          throw error;
+        },
+      );
       diffs.set(url, { key, diff, at: now, controller });
       for (const old of diffs.keys()) {
         if (diffs.size <= KEPT_DIFFS) break;
@@ -1397,6 +1480,10 @@ export function createPullStates(
       }
       sweepLater();
       return diff;
+    },
+    diffDrops(raw) {
+      const url = keyOf(raw);
+      return url ? (drops.get(url) ?? 0) : 0;
     },
   };
 }
