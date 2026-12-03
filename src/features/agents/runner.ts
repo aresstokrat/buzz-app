@@ -70,6 +70,7 @@ import type { ChannelSummary } from "../relay/contracts";
 import {
   addressedTo,
   CHAT_KINDS,
+  watchable,
   watchMatches,
   type AttentionObject,
   type AttentionValue,
@@ -3104,21 +3105,29 @@ export class AgentRunners {
     // While its relay set is read, its watches may differ from the ones
     // here, so one none of them takes waits too: catch-up reads only up to
     // the connect on a channel live covers, and the set's watches match it
-    // once it is read.
+    // once it is read. Not one no watch could take, or in a channel it can't
+    // read.
     if (!matches.length) {
-      if (!(waiting && pending)) return { triggers: [] };
+      if (
+        !(waiting && pending) ||
+        !watchable(event) ||
+        this.host.reads(agent, event) === false
+      )
+        return { triggers: [] };
       this.heldPending.add(agent.key);
       return { triggers: [], held: true };
     }
     if (waiting) {
       // Not for a stream last seen hidden: Attention was off then, so showing
-      // it wakes nothing from before.
+      // it wakes nothing from before. While its relay set is read, a watch
+      // that set brings may still take it.
       const hidden = (match: (typeof matches)[number]) => {
         const key = streamOf(agent.key, { ...match, event });
         return !!key && !!this.checkpoints[key]?.hidden;
       };
       const discarded = matches.filter(hidden).map(({ slug }) => slug);
-      if (discarded.length === matches.length) return { triggers: [] };
+      if (discarded.length === matches.length && !pending)
+        return { triggers: [] };
       if (pending) this.heldPending.add(agent.key);
       else this.heldForStartup = true;
       return { triggers: [], held: true, discarded };

@@ -18233,7 +18233,7 @@ async function relayAttentionSetup(
       synced = false;
     },
     /** Changes a record without the live sync telling anyone. */
-    async behind(slug: string, value: AttentionValue) {
+    async behind(slug: string, value: AttentionValue | null) {
       const d = await attentionD(home, slug);
       const head = heads.get(d);
       heads.set(
@@ -18243,9 +18243,9 @@ async function relayAttentionSetup(
             channel: home,
             d,
             slug,
-            op: head ? "update" : "create",
+            op: value === null ? "delete" : head ? "update" : "create",
             prev: head?.id,
-            value,
+            value: value ?? undefined,
           }),
         ),
       );
@@ -18498,6 +18498,19 @@ it("gives a relay agent a live event after its connect that only the new set's w
     const widened = message(author, channel, "widened", start + 61);
     f.history.push(eventDto(widened));
     f.emit({ events: [widened], channelId: channel });
+    // What no watch could take does not wait with it, so does not push it
+    // out.
+    f.emit({
+      events: Array.from({ length: 300 }, (_, index) =>
+        signed(author, {
+          kind: 1,
+          content: `note ${index}`,
+          created_at: start + 62,
+          tags: [["h", channel]],
+        }),
+      ),
+      channelId: channel,
+    });
     await settle();
     expect(f.run).not.toHaveBeenCalled();
     f.sync();
@@ -18940,6 +18953,24 @@ it("refuses Remove unreadable once another writer repaired the record", async ()
     f.service.save(bot, { attention: { "interest/broken": null } }),
   ).rejects.toThrow();
   expect(f.heads.get(d)?.id).toBe(repaired?.id);
+});
+
+it("saves an owner write after an unreadable record it did not touch was deleted elsewhere", async () => {
+  const f = await relayAttentionSetup();
+  await f.seed("interest/broken", {
+    type: "interest",
+  } as unknown as AttentionValue);
+  await vi.waitFor(() =>
+    expect(f.service.find(bot)?.skipped["interest/broken"]).toBeDefined(),
+  );
+  // Another member deletes it before this device's live view shows that.
+  await f.behind("interest/broken", null);
+  await f.service.save(bot, {
+    attention: { "interest/other": { type: "interest", instructions: "Hi." } },
+  });
+  const d = await attentionD(f.home, "interest/other");
+  expect(f.heads.get(d)).toBeDefined();
+  expect(f.service.find(bot)?.skipped["interest/broken"]).toBeUndefined();
 });
 
 it("runs nothing from a relay set dropped while it waited to be applied", async () => {

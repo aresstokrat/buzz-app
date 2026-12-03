@@ -836,6 +836,8 @@ describe("the kept-current set", () => {
       signal: new AbortController().signal,
     });
     expect(attention.problem()).toBe("This community can't store attention");
+    // Nothing runs, and nothing waits for a set that can't come.
+    expect(attention.lost()).toBe(true);
     await expect(attention.read()).rejects.toThrow("can't store attention");
     expect(find).not.toHaveBeenCalled();
     attention.dispose();

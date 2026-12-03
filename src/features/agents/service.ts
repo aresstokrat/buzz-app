@@ -9113,8 +9113,13 @@ export class AgentsService extends Service implements Agents {
             }
           }
           const { relay, set } = fresh;
+          // Only one still there when read: a record deleted elsewhere
+          // since is not this change's removal.
           const removed = Object.keys(skipped).filter(
-            (slug) => !next?.skipped?.[slug] && !next?.attention[slug],
+            (slug) =>
+              (base?.skipped?.[slug] || base?.attention[slug]) &&
+              !next?.skipped?.[slug] &&
+              !next?.attention[slug],
           );
           if (removed.some((slug) => set.heads[slug]?.id !== shown?.[slug]?.id))
             throw new Error(

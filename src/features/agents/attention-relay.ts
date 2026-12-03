@@ -633,8 +633,9 @@ export type RelayAttention = Readonly<{
   current(): AttentionSet | undefined;
   /** Why there is no set, or why the last one may be old. */
   problem(): string | undefined;
-  /** Whether the agent has no attention channel it can use: none was found,
-   * it is not a member, or the channel can't be read. Nothing runs then. */
+  /** Whether the agent has no attention channel it can use: the community
+   * can't store attention, none was found, it is not a member, or the channel
+   * can't be read. Nothing runs then. */
   lost(): boolean;
   /** A fresh complete set from a fresh find, for a writer. */
   read(): Promise<AttentionSet>;
@@ -900,7 +901,7 @@ export function relayAttention(input: {
   return {
     current: () => set,
     problem: () => problem,
-    lost: () => lost,
+    lost: () => lost || !!unsupported,
     read: async () => readOnce(input.sync, await locate()),
     dispose: stop,
   };
