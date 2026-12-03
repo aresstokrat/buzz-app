@@ -60,7 +60,6 @@ export async function attentionD(channel: string, slug: string) {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-/** One record's current revision. */
 /** One record's current revision, and its tags outside the envelope (client
  * tags and `root`), which an edit over it keeps (NIP-AR Client behavior). */
 export type RelayHead = Readonly<{
@@ -468,6 +467,13 @@ export async function publishChange(
   change: Readonly<{ slug: string; value: AttentionValue | null }>,
 ): Promise<RelayHead | null> {
   const { slug, value } = change;
+  // It can't check what a record it skipped holds, so only a removal may
+  // replace one (Writing attention).
+  if (value !== null && set.skipped[slug])
+    throw new AttentionError(
+      "invalid-operation",
+      `${slug} is stored in a form this app cannot read; remove it first`,
+    );
   const head = set.heads[slug];
   const d = head?.d ?? (await attentionD(set.channel, slug));
   const changed = () =>
@@ -605,7 +611,8 @@ export function readOnce(
     };
     const check = (snapshot: ArtifactSyncSnapshot) => {
       if (snapshot.status === "live") finish(snapshot.events);
-      else if (snapshot.status !== "loading")
+      // A CLOSED before EOSE fails the read now, even one the view retries.
+      else if (snapshot.status !== "loading" || snapshot.error)
         finish(undefined, snapshot.error ?? snapshot.status);
     };
     const timer = setTimeout(() => finish(undefined, "timed out"), timeoutMs);
@@ -633,7 +640,15 @@ export type RelayAttention = Readonly<{
 }>;
 
 /** No usable attention channel, as a complete lookup showed. */
-class LostChannel extends Error {}
+class LostChannel extends Error {
+  /** The channel Find found without the agent in it, if it found one. */
+  constructor(
+    message: string,
+    readonly channel?: string,
+  ) {
+    super(message);
+  }
+}
 
 /** The longest wait before Find runs again after failures in a row. */
 const RETRY_MAX_MS = 10 * 60_000;
@@ -672,6 +687,8 @@ export function relayAttention(input: {
   let view: ArtifactSyncView | undefined;
   let stopView = () => {};
   let stopFollow = () => {};
+  /** The channel `stopFollow` follows. */
+  let followed: string | undefined;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let generation = 0;
   let checks = 0;
@@ -690,6 +707,7 @@ export function relayAttention(input: {
     if (!keepFollow) {
       stopFollow();
       stopFollow = () => {};
+      followed = undefined;
     }
     view?.dispose();
     view = undefined;
@@ -709,6 +727,7 @@ export function relayAttention(input: {
     if (!found.members?.includes(input.agent))
       throw new LostChannel(
         "This agent is not a member of its attention channel",
+        found.id,
       );
     return found.id;
   };
@@ -737,14 +756,55 @@ export function relayAttention(input: {
   /** Lost access: nothing runs until a later Find finds a channel again,
    * at once when the channel's metadata or roster changes, else after the
    * backoff. */
-  const loseAccess = (reason: string) => {
+  const loseAccess = (reason: string, found?: string) => {
     lost = true;
     later(reason, backoff(), true, true);
+    // Find saw the channel without the agent: its roster tells when the
+    // agent is back, even when nothing followed it before.
+    if (found && found !== followed && !signal.aborted)
+      try {
+        follow(found, generation);
+      } catch (error) {
+        console.warn("Attention channel not followed", error);
+      }
   };
   const failed = (run: number, error: unknown) => {
     if (run !== generation || signal.aborted) return;
-    if (error instanceof LostChannel) loseAccess(error.message);
-    else later(`Attention channel unavailable: ${message(error)}`, backoff());
+    if (error instanceof LostChannel) loseAccess(error.message, error.channel);
+    // Still lost: the kept follow goes on hearing the channel.
+    else
+      later(
+        `Attention channel unavailable: ${message(error)}`,
+        backoff(),
+        false,
+        lost,
+      );
+  };
+  /** Follows `id`'s metadata and roster for the run `run`: Find runs again
+   * when they change, at once while access is lost. */
+  const follow = (id: string, run: number) => {
+    stopFollow();
+    stopFollow = () => {};
+    followed = undefined;
+    stopFollow = input.follow(
+      id,
+      (events) => {
+        if (
+          !events.some((event) => event.kind === 39000 || event.kind === 39002)
+        )
+          return;
+        if (run === generation && channel) recheck();
+        // Kept while access is lost: Find again now, not at the backoff.
+        else if (lost && !channel && !signal.aborted) {
+          clearTimeout(retry);
+          void start();
+        }
+      },
+      () => {
+        if (run === generation && channel) recheck();
+      },
+    );
+    followed = id;
   };
   /** Find again after the channel's metadata or roster changed: the same
    * channel goes on, another one starts over, and none stops it. */
@@ -782,26 +842,7 @@ export function relayAttention(input: {
     view = opened;
     channel = id;
     try {
-      stopFollow = input.follow(
-        id,
-        (events) => {
-          if (
-            !events.some(
-              (event) => event.kind === 39000 || event.kind === 39002,
-            )
-          )
-            return;
-          if (run === generation) recheck();
-          // Kept while access is lost: Find again now, not at the backoff.
-          else if (lost && !channel && !signal.aborted) {
-            clearTimeout(retry);
-            void start();
-          }
-        },
-        () => {
-          if (run === generation) recheck();
-        },
-      );
+      follow(id, run);
     } catch (error) {
       later(`Attention can't follow its channel: ${message(error)}`, backoff());
       return;
@@ -831,6 +872,7 @@ export function relayAttention(input: {
         later(
           "Attention may be out of date; reading it again",
           Math.min(retryMs, 1000 * 2 ** resyncs++),
+          true,
           true,
         );
       else if (snapshot.status === "stale")

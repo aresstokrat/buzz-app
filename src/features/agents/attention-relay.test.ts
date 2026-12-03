@@ -1000,6 +1000,87 @@ it("runs Find at once when a roster change lets a lost agent back in", async () 
   controller.abort();
 });
 
+it.each([
+  ["starts without the agent in its channel", false],
+  ["loses access after a resync", true],
+])(
+  "runs Find at once when the agent is let back in after it %s",
+  async (_case, resync) => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const agent = "a".repeat(64);
+    let members = resync ? [agent] : ["b".repeat(64)];
+    const followers = new Set<(events: readonly RelayEvent[]) => void>();
+    const views = new Set<() => void>();
+    let closed = false;
+    const controller = new AbortController();
+    const attention = relayAttention({
+      agent,
+      find: async () => ({ id, archived: false, members }),
+      artifactSync: true,
+      sync: () => ({
+        snapshot: () =>
+          closed
+            ? {
+                status: "stale",
+                events: [],
+                error: "resync: channel access changed",
+              }
+            : { status: "live", events: [] },
+        subscribe(listener) {
+          views.add(listener);
+          return () => views.delete(listener);
+        },
+        dispose() {},
+      }),
+      follow(_channel, changed) {
+        followers.add(changed);
+        return () => followers.delete(changed);
+      },
+      changed: () => {},
+      reported: () => {},
+      signal: controller.signal,
+      // A lost channel's first retry is 15 to 30 seconds.
+      retryMs: 30_000,
+    });
+    if (resync) {
+      await vi.waitFor(() => expect(attention.current()).toBeDefined());
+      // The owner takes it out; the relay closes the sync to resync.
+      members = ["b".repeat(64)];
+      closed = true;
+      for (const view of [...views]) view();
+      closed = false;
+    }
+    await vi.waitFor(() => expect(attention.lost()).toBe(true), {
+      timeout: 2_000,
+    });
+    // Its owner lets it back in (NIP-AP Lost access: Find runs at once).
+    members = [agent];
+    for (const follower of [...followers])
+      follower([{ kind: 39002, tags: [["d", id]] } as RelayEvent]);
+    await vi.waitFor(() => expect(attention.lost()).toBe(false), {
+      timeout: 1_000,
+    });
+    controller.abort();
+  },
+);
+
+it("fails a read at once when the relay closes it before EOSE", async () => {
+  const read = readOnce(
+    () => ({
+      snapshot: () => ({
+        status: "loading",
+        events: [],
+        error: "error: shutting down",
+      }),
+      subscribe: () => () => {},
+      dispose() {},
+    }),
+    "11111111-1111-4111-8111-111111111111",
+    60_000,
+  );
+  await expect(read).rejects.toThrow(/shutting down/);
+});
+
 it("waits longer after each failed Find in a row", async () => {
   vi.useFakeTimers();
   vi.spyOn(Math, "random").mockReturnValue(1);

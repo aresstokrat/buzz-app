@@ -5172,7 +5172,7 @@ export class AgentsService extends Service implements Agents {
         finish: (key, object, revision) =>
           this.runners.completeSource(key, object, revision),
         revision: (key, slug) => this.attentionRevision(key, slug),
-        emit: (key, object, text, current) => {
+        emit: (key, object, text, current, revision) => {
           const agent = this.state.running.find((agent) => agent.key === key);
           if (
             !agent?.attentionEnabled ||
@@ -5196,6 +5196,7 @@ export class AgentsService extends Service implements Agents {
             },
             object,
             current,
+            revision,
           );
         },
       },
@@ -9070,35 +9071,55 @@ export class AgentsService extends Service implements Agents {
     return this.queued(key, async () => {
       try {
         let base = this.records[key];
+        const onRelay = !!writer && base?.attentionStorage === "relay";
+        // An unreadable record is removed only at the revision shown,
+        // never at one that replaced it since (Writing attention).
+        const shown = this.relayAttention.get(key)?.relay.current()?.heads;
+        const skipped = base?.skipped ?? {};
+        /** Reads the set fresh (Writing attention, steps 1 and 2): what it
+         * found shows, even when the change then fails. */
+        const read = async (from: AgentRecord) => {
+          const relay = this.relayWriter(key, writer as "agent" | "owner");
+          const set = await relay.attention.read();
+          const fresh = mirrored(from, set);
+          if (fresh !== from) {
+            await this.commit(key, from, fresh);
+            this.update();
+          }
+          return { relay, set, fresh };
+        };
+        // An explicit write is checked against the fresh set, never the
+        // mirror, so it runs once, on that set.
+        let early: Awaited<ReturnType<typeof read>> | undefined;
+        if (onRelay && checked && base) {
+          early = await read(base);
+          base = early.fresh;
+        }
         let next = await apply(base);
         // Only a change to its objects goes to the relay; run state stays
         // here, so it saves even when the relay can't be reached.
         if (
-          writer &&
-          base?.attentionStorage === "relay" &&
+          onRelay &&
+          base &&
           next &&
           (checked || attentionChanges(base, next).length)
         ) {
-          const relay = this.relayWriter(key, writer);
-          // An unreadable record is removed only at the revision shown,
-          // never at one that replaced it since (Writing attention).
-          const shown = this.relayAttention.get(key)?.relay.current()?.heads;
-          const removed = Object.keys(base.skipped ?? {}).filter(
+          let fresh = early;
+          if (!fresh) {
+            fresh = await read(base);
+            if (fresh.fresh !== base) {
+              base = fresh.fresh;
+              next = await apply(base);
+            }
+          }
+          const { relay, set } = fresh;
+          const removed = Object.keys(skipped).filter(
             (slug) => !next?.skipped?.[slug] && !next?.attention[slug],
           );
-          const set = await relay.attention.read();
           if (removed.some((slug) => set.heads[slug]?.id !== shown?.[slug]?.id))
             throw new Error(
               "This record changed in its community. Review it and try again.",
             );
-          // What the read found shows, even when the change then fails.
-          const fresh = mirrored(base, set);
-          if (fresh !== base) {
-            await this.commit(key, base, fresh);
-            this.update();
-            base = fresh;
-            next = await apply(base);
-          }
           // A runtime removal applies only to the revision its run started
           // from. Another head is a new registration, even with the same
           // value: it keeps none of the old one's run state.
@@ -9129,6 +9150,8 @@ export class AgentsService extends Service implements Agents {
             setTimeout(() => {
               if (this.attentionWritten.get(key)?.at !== at) return;
               if (this.relayAttention.get(key)?.relay !== entry) return;
+              // Its minute is over, even when the timer fires a little early.
+              this.attentionWritten.delete(key);
               const current = entry.current();
               if (current)
                 void this.applyRelaySet(key, current).catch((error) =>
@@ -9340,6 +9363,9 @@ export class AgentsService extends Service implements Agents {
           void this.applyRelaySet(key, set).then(
             () => {
               if (this.relayAttention.get(key)?.relay !== relay) return;
+              // A set dropped while it was applied runs nothing: a resync or
+              // lost access since then cleared it (Reading attention, step 5).
+              if (relay.current() !== set) return;
               if (this.attentionLive.has(key)) return;
               this.attentionLive.add(key);
               this.update();
@@ -9364,6 +9390,8 @@ export class AgentsService extends Service implements Agents {
     return this.change(key, (saved) => {
       // A record that moved off the relay, or is gone, stays as it is.
       if (saved?.attentionStorage !== "relay") return saved as AgentRecord;
+      // Nor does a set dropped or replaced while this change waited its turn.
+      if (this.relayAttention.get(key)?.relay.current() !== set) return saved;
       const written = this.attentionWritten.get(key);
       if (!written || Date.now() - written.at >= WRITTEN_MS) {
         this.attentionWritten.delete(key);

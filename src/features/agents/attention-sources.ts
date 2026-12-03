@@ -68,6 +68,8 @@ export class AttentionSources {
         object: SourceObject,
         text: string,
         current: () => boolean,
+        /** The relay head the run started from, if any. */
+        revision: string | undefined,
       ): void;
       completed(agent: string, object: SourceObject): boolean;
       /** `revision` is the relay head the run started from, if any. */
@@ -141,7 +143,8 @@ export class AttentionSources {
           throw new Error("This source watch is no longer running");
         // A harness change stops new output from the old producer. Accepted output belongs to
         // the registration and remains valid until the watch is invalidated.
-        if (text.trim()) this.host.emit(agent.key, object, text, current);
+        if (text.trim())
+          this.host.emit(agent.key, object, text, current, revision);
       };
       const previous = this.tails.get(key);
       const done = Promise.resolve(previous).then(async () => {

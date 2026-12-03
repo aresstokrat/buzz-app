@@ -1275,6 +1275,9 @@ export class AgentRunners {
     trigger: Extract<Trigger, { type: "source" }>,
     object: AttentionObject,
     sourceCurrent: () => boolean,
+    /** The relay head its producer's run started from: a job it emits
+     * after the watch was replaced still removes only the old one. */
+    revision: string | undefined,
   ) {
     const runner = this.runners.get(key);
     if (!runner || !this.runs(key) || !this.host.ready(key))
@@ -1284,7 +1287,7 @@ export class AgentRunners {
       matched: {
         object,
         epoch: runner.epoch,
-        revision: this.host.revision?.(key, object.slug),
+        revision,
       },
       sourceCurrent,
     };
@@ -1665,10 +1668,6 @@ export class AgentRunners {
           }
           const channel = event.tags.find((tag) => tag[0] === "h")?.[1];
           if (this.hasSeen(runner, event.id, channel)) continue;
-          // Left unseen, so a later replay or catch-up can still deliver it:
-          // while its relay set is read, the watches it would match are not
-          // known yet, and catch-up reads it once they are.
-          if (agent.attentionPending) continue;
           if (runner.backlog.length >= BACKLOG_LIMIT) {
             overflow++;
             continue;
@@ -1868,10 +1867,6 @@ export class AgentRunners {
     }
     const addressable = this.host.unattended(agent, event, true);
     const heard = this.heard(runner, agent, event, addressable);
-    // While its relay set is read, its watches may differ from the ones
-    // here: an event none of them takes stays unseen and out of its
-    // checkpoints, so catch-up gives it to the watches the set brings.
-    if (agent.attentionPending && !heard.triggers.length && !heard.held) return;
     this.markSeen(runner, event.id, channel);
     this.deliver(runner, agent, event, channelId, addressable, heard);
   }
@@ -3106,7 +3101,15 @@ export class AgentRunners {
     const matches = this.watches(runner, agent).filter(
       ({ slug, watch }) => !done.has(slug) && watchMatches(watch, event),
     );
-    if (!matches.length) return { triggers: [] };
+    // While its relay set is read, its watches may differ from the ones
+    // here, so one none of them takes waits too: catch-up reads only up to
+    // the connect on a channel live covers, and the set's watches match it
+    // once it is read.
+    if (!matches.length) {
+      if (!(waiting && pending)) return { triggers: [] };
+      this.heldPending.add(agent.key);
+      return { triggers: [], held: true };
+    }
     if (waiting) {
       // Not for a stream last seen hidden: Attention was off then, so showing
       // it wakes nothing from before.

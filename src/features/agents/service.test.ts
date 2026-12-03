@@ -18235,7 +18235,7 @@ async function relayAttentionSetup(
     /** Changes a record without the live sync telling anyone. */
     async behind(slug: string, value: AttentionValue) {
       const d = await attentionD(home, slug);
-      const head = heads.get(d) as RelayEvent;
+      const head = heads.get(d);
       heads.set(
         d,
         asAgent(
@@ -18243,8 +18243,8 @@ async function relayAttentionSetup(
             channel: home,
             d,
             slug,
-            op: "update",
-            prev: head.id,
+            op: head ? "update" : "create",
+            prev: head?.id,
             value,
           }),
         ),
@@ -18462,6 +18462,51 @@ it("gives a relay agent an event heard while its set was read that only the new 
   }
 });
 
+it("gives a relay agent a live event after its connect that only the new set's watch matches", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    const start = nowSeconds();
+    const storage = memoryStorage() as AgentStore;
+    const first = await setup({ storage, identities: [echo] });
+    // Here, its watch hears only the owner.
+    await first.service.save(bot, {
+      attentionEnabled: true,
+      attention: {
+        "watch/channel": null,
+        "watch/chat": { ...chat["watch/chat"], authors: [viewer] },
+      },
+    });
+    await settle();
+    const attention = first.service.find(bot)?.attention ?? {};
+    first.recover();
+    await settle();
+    first.connect(false);
+    vi.setSystemTime((start + 60) * 1000);
+    const f = await relayAttentionSetup({
+      storage,
+      synced: false,
+      history: [...first.history],
+    });
+    // Another device widened it to everyone.
+    for (const [slug, object] of Object.entries(attention))
+      await f.seed(slug, object.value);
+    await f.seed("watch/chat", chat["watch/chat"]);
+    await vi.waitFor(() => expect(f.finds()).toBe(1));
+    await settle();
+    expect(f.service.find(bot)?.attentionPending).toBe(true);
+    // After the connect: catch-up reads a live channel only up to it.
+    const widened = message(author, channel, "widened", start + 61);
+    f.history.push(eventDto(widened));
+    f.emit({ events: [widened], channelId: channel });
+    await settle();
+    expect(f.run).not.toHaveBeenCalled();
+    f.sync();
+    await vi.waitFor(() => expect(heard(f.run)).toEqual(["widened"]));
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("catches up a relay agent's lost mentions while its watches wait for its set", async () => {
   vi.useFakeTimers({ now: 1_000_000_000 });
   try {
@@ -18635,6 +18680,31 @@ it("fails a relay agent's write with conflict when the relay changed, from the f
   expect(
     f.service.find(bot)?.attention["interest/default"]?.value,
   ).toMatchObject({ instructions: "Theirs." });
+});
+
+it("checks a relay agent's write against its fresh read, not the mirror", async () => {
+  const f = await relayAttentionSetup();
+  await f.seed("interest/default", {
+    type: "interest",
+    instructions: "Be brief.",
+  });
+  await vi.waitFor(() =>
+    expect(f.service.find(bot)?.attention["interest/default"]).toBeDefined(),
+  );
+  const { attention } = await handleOf(f.run, f.emit);
+  // Another device added an Interest the live sync has not shown yet.
+  await f.behind("interest/later", {
+    type: "interest",
+    instructions: "Later.",
+  });
+  expect(f.service.find(bot)?.attention["interest/later"]).toBeUndefined();
+  await attention.write(
+    "watch/later",
+    { ...chat["watch/chat"], interest_id: "later" },
+    { expected: "object-v1:absent" },
+  );
+  expect(f.agentWrites()).toHaveLength(1);
+  expect(f.service.find(bot)?.attention["watch/later"]).toBeDefined();
 });
 
 it("checks a relay agent's no-op write against a fresh read", async () => {
@@ -18827,6 +18897,28 @@ it("keeps an unreadable Interest while a skipped watch still names it", async ()
   expect(f.service.find(bot)?.skipped[interest]).toBeDefined();
 });
 
+it("refuses an owner write over a record it skipped", async () => {
+  const f = await relayAttentionSetup();
+  await f.seed("interest/broken", {
+    type: "interest",
+  } as unknown as AttentionValue);
+  await vi.waitFor(() =>
+    expect(f.service.find(bot)?.skipped["interest/broken"]).toBeDefined(),
+  );
+  const d = await attentionD(f.home, "interest/broken");
+  const unread = f.heads.get(d);
+  // It can't check what it would replace: only a removal may.
+  await expect(
+    f.service.save(bot, {
+      attention: {
+        "interest/broken": { type: "interest", instructions: "Mine." },
+      },
+    }),
+  ).rejects.toThrow(/cannot read/);
+  expect(f.heads.get(d)?.id).toBe(unread?.id);
+  expect(f.ownerWrites).toHaveLength(0);
+});
+
 it("refuses Remove unreadable once another writer repaired the record", async () => {
   const f = await relayAttentionSetup();
   // An unreadable record: an Interest with no instructions.
@@ -18848,6 +18940,43 @@ it("refuses Remove unreadable once another writer repaired the record", async ()
     f.service.save(bot, { attention: { "interest/broken": null } }),
   ).rejects.toThrow();
   expect(f.heads.get(d)?.id).toBe(repaired?.id);
+});
+
+it("runs nothing from a relay set dropped while it waited to be applied", async () => {
+  const f = await relayAttentionSetup({ enabled: true });
+  await f.seed("interest/default", { type: "interest", instructions: "Hi." });
+  await vi.waitFor(() =>
+    expect(f.service.find(bot)?.attentionEnabled).toBe(true),
+  );
+  // An owner write holds this agent's changes while the relay answers.
+  const writer = (
+    f.session as unknown as {
+      configArtifactWriter: { publish(event: RelayEvent): Promise<void> };
+    }
+  ).configArtifactWriter;
+  const publish = writer.publish;
+  let release = () => {};
+  writer.publish = async (event: RelayEvent) => {
+    await new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await publish(event);
+  };
+  const saving = f.service.save(bot, {
+    attention: { "watch/chat": chat["watch/chat"] },
+  });
+  await settle();
+  // A new set waits behind it, then access may have changed.
+  await f.seed("interest/other", { type: "interest", instructions: "Hey." });
+  f.resync();
+  await settle();
+  expect(f.service.find(bot)?.attentionEnabled).toBe(false);
+  release();
+  await saving;
+  await settle();
+  // The set it dropped stays dropped until Find and a new set verify one.
+  expect(f.service.find(bot)?.attentionEnabled).toBe(false);
+  expect(f.service.find(bot)?.attention["interest/other"]).toBeUndefined();
 });
 
 it("drops a watch this device created once the relay deleted it, with the channel idle", async () => {
