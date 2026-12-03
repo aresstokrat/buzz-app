@@ -18,6 +18,7 @@ import {
   keyedStoreKey,
   savedKey,
   sendKeyed,
+  replaceablePreparedKey,
   wakeKey,
 } from "./keyed-wake";
 import { isHuddleRoom } from "../../features/huddle/lifecycle";
@@ -3300,6 +3301,8 @@ export class CodexRuntime {
         team: delivery.team ?? "",
         current: () => !turnSignal.aborted && delivery.current(),
         unaddressed: { prompt, signal: turnSignal },
+        ...(delivery.received ? { received: delivery.received } : {}),
+        ...(delivery.dropWake ? { dropWake: delivery.dropWake } : {}),
         activityScope: COMMUNITY_SESSION,
         conversation: {
           channelId: COMMUNITY_SESSION,
@@ -3416,6 +3419,7 @@ export class CodexRuntime {
     const followed = follow(server.rpc, signal, once);
     entry.onces.add(once);
     let hookBridge: Awaited<ReturnType<typeof openHookBridge>> | undefined;
+    let submitting = false;
     try {
       const rpc = await server.opening;
       signal.throwIfAborted();
@@ -3464,7 +3468,11 @@ export class CodexRuntime {
       bridge?.bind(once.threadId);
       server.threads.set(once.threadId, agent.key);
       signal.throwIfAborted();
-      if (!delivery.current()) return { ok: true };
+      if (!delivery.current()) {
+        delivery.dropWake?.("refused");
+        return { ok: true };
+      }
+      submitting = true;
       const turnStarted = await rpc.request<{ turn: { id: string } }>(
         "turn/start",
         {
@@ -3482,6 +3490,10 @@ export class CodexRuntime {
           ),
         },
       );
+      delivery.received?.({
+        threadId: once.threadId,
+        turnId: turnStarted.turn.id,
+      });
       once.turnId ??= turnStarted.turn.id;
       this.status(agent.key, key, "Working", notice);
       const status = await followed.completed;
@@ -3495,6 +3507,8 @@ export class CodexRuntime {
       else this.forget(agent.key, key);
       return { ok: true };
     } catch (error) {
+      if (!submitting || error instanceof Refused)
+        delivery.dropWake?.("refused");
       if (!once.finished && once.threadId && once.turnId)
         await server.rpc
           .request("turn/interrupt", {
@@ -4428,6 +4442,8 @@ export class CodexRuntime {
       storeKey: keyedStoreKey(request.agent.key, key),
       current,
       beforeSend,
+      replacePreparedThread:
+        !this.target && request.wake?.recoveredPrepared === true,
       isRefused: (error) => error instanceof Refused,
     });
     const receipt = (
@@ -4470,7 +4486,13 @@ export class CodexRuntime {
       keyedRecord(this.storage, keyedStoreKey(request.agent.key, key));
     try {
       const own = await recordOf(wakeId);
-      if (own) return own.routing.threadId;
+      if (
+        own &&
+        (this.target ||
+          !request.wake?.recoveredPrepared ||
+          !replaceablePreparedKey(own))
+      )
+        return own.routing.threadId;
       if (request.wake?.retryOf) {
         const parent = await recordOf(`buzz-wake:${request.wake.retryOf}`);
         if (
@@ -4904,6 +4926,7 @@ export class CodexRuntime {
         request.unaddressed &&
         (standaloneText === undefined || !request.current?.())
       ) {
+        if (standaloneText !== undefined) request.dropWake?.("refused");
         active.finished = true;
         ready();
         return;
@@ -5115,6 +5138,7 @@ export class CodexRuntime {
           return true;
         };
         if (!wakeId && !(await beforeSend())) {
+          if (request.unaddressed) request.dropWake?.("refused");
           request.answered();
           active.finished = true;
           ready();
@@ -5145,7 +5169,9 @@ export class CodexRuntime {
         const turn = await starting.catch(async (error: unknown) => {
           const refused =
             error instanceof WakeRefused ||
-            (!wakeId && request.dispatching && error instanceof Refused);
+            (!wakeId &&
+              (request.dispatching || request.unaddressed) &&
+              error instanceof Refused);
           if (refused) request.dropWake?.("refused");
           if (error instanceof Refused) {
             if (!active.turnId) turnMayBeRunning = false;
@@ -5263,6 +5289,13 @@ export class CodexRuntime {
       turnFailed = true;
       if (request.wake?.keyed && !(error instanceof WakeRefused))
         this.dropKeyed(request, key, error);
+      if (
+        request.unaddressed &&
+        !turnMayBeRunning &&
+        !active.turnId &&
+        !(error instanceof WakeRefused)
+      )
+        request.dropWake?.("refused");
       // Refused before any turn began, it took nothing in.
       if (error instanceof Refused && !active.turnId) restoreNotes(request);
       for (const taken of active.requests) taken.failActivity(message(error));
