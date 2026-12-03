@@ -2996,6 +2996,17 @@ export class CodexRuntime {
                 queue();
                 return;
               }
+              const wakeId = wakeKey(request.wake, active.rpc, "turn/steer");
+              if (wakeId) {
+                const record = await keyedRecord(
+                  this.storage,
+                  keyedStoreKey(request.agent.key, wakeId),
+                );
+                if (record?.method === "turn/start") {
+                  queue();
+                  return;
+                }
+              }
               const shown: string[] = [];
               const context = await this.history(
                 request,
@@ -3021,7 +3032,6 @@ export class CodexRuntime {
                 return;
               }
               const { threadId } = active;
-              const wakeId = wakeKey(request.wake, active.rpc, "turn/steer");
               if (savedKey(request.wake) && !threadId) {
                 queue();
                 return;
@@ -3154,8 +3164,8 @@ export class CodexRuntime {
               // A completion racing the request, or a turn that never
               // started, means this is the next ordinary turn.
               if (
-                !active.turnId ||
-                message(error) === "no active turn to steer"
+                !(error instanceof WakeRefused) &&
+                (!active.turnId || message(error) === "no active turn to steer")
               ) {
                 queue();
                 return;
