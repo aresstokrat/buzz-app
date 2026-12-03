@@ -891,6 +891,7 @@ export class PiRuntime {
       let instructed: string | undefined;
       let notes: readonly string[] | undefined;
       let claimed = false;
+      let offeredPrompt = false;
       let acceptProject: (() => void) | undefined;
       const turn = async (
         sections: SectionChoices | undefined,
@@ -974,7 +975,7 @@ export class PiRuntime {
             claimed = await dispatching({ payload: text, session: key });
             if (!claimed || interrupted || current?.() === false) return;
           }
-          accepted?.();
+          offeredPrompt = true;
           return {
             text,
             steer: steerPrompt(text),
@@ -1035,10 +1036,11 @@ export class PiRuntime {
       // outcome is unknown, as when it threw, stay taken: a lost note rather
       // than one given twice.
       if (submitted === false) {
-        if (claimed) dropWake?.("refused");
+        if (claimed || (accepted && offeredPrompt)) dropWake?.("refused");
         if (notes) agent.restoreNotes?.(channel, notes, replyRoot);
       }
       if (!submitted) return;
+      if (offeredPrompt) accepted?.();
       received?.({
         submission: String(submitted.submission),
         conversation: String(submitted.conversation),
@@ -1249,8 +1251,11 @@ export class PiRuntime {
         delivery.model,
         delivery.effort,
       );
-      signal.throwIfAborted();
-      if (delivery.current && !delivery.current()) return { ok: true };
+      if (signal.aborted || delivery.current?.() === false) {
+        delivery.dropWake?.("refused");
+        signal.throwIfAborted();
+        return { ok: true };
+      }
       request = `${key}/${crypto.randomUUID()}`;
       entry.standalone.add(request);
       if (community)
@@ -1280,6 +1285,7 @@ export class PiRuntime {
           ? { key: COMMUNITY_SESSION, at: Date.now() / 1000, context: {} }
           : {}),
       });
+      delivery.received?.();
       if (community) {
         entry.project.resolve(undefined, NO_PROJECT);
         this.remember(
