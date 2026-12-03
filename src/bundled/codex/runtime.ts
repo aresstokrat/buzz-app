@@ -3012,10 +3012,15 @@ export class CodexRuntime {
               const steerInput = input(
                 `${context}${project ? `${project}\n\n` : ""}${(active.elsewhere === undefined ? request.project : request.projectAt?.(active.elsewhere)) ?? ""}${turnInput(request.agent.key, request.event, request.conversation, true, noteOf(request), wake, this.reads(request.agent.key)?.authorNames?.(request.event.pubkey))}`,
               );
+              const current = () =>
+                !active.stopped &&
+                !active.finished &&
+                request.current?.() !== false;
               const steered = (async () => {
                 if (
                   threadId &&
-                  !(await this.dispatching(request, steerInput, threadId))
+                  (!(await this.dispatching(request, steerInput, threadId)) ||
+                    (request.dispatching && !current()))
                 )
                   throw new WakeUndelivered();
                 if (wakeId && threadId) {
@@ -3029,6 +3034,7 @@ export class CodexRuntime {
                       routing: { threadId, expectedTurnId: active.turnId },
                       payload: { input: steerInput, settings: {} },
                     },
+                    current,
                   );
                   if (!sent) throw new WakeUndelivered();
                   return;
@@ -4364,6 +4370,7 @@ export class CodexRuntime {
     sessionKey: string,
     key: string,
     send: KeyedSend,
+    current: () => boolean,
   ) {
     const { outcome, response } = await sendKeyed<T>({
       rpc,
@@ -4371,6 +4378,7 @@ export class CodexRuntime {
       send,
       store: this.storage,
       storeKey: keyedStoreKey(request.agent.key, key),
+      current,
     });
     const receipt = (
       response as { receipt?: Record<string, unknown> } | undefined
@@ -5008,7 +5016,15 @@ export class CodexRuntime {
           input: startInput,
           ...startSettings
         } = turnParams;
-        if (!(await this.dispatching(request, startInput, threadId))) {
+        const current = () =>
+          !signal.aborted &&
+          !active.stopped &&
+          !active.finished &&
+          request.current?.() !== false;
+        if (
+          !(await this.dispatching(request, startInput, threadId)) ||
+          (request.dispatching && !current())
+        ) {
           request.answered();
           active.finished = true;
           ready();
@@ -5017,11 +5033,18 @@ export class CodexRuntime {
         // A lost start reply can leave an accepted turn running without its ID.
         turnMayBeRunning = true;
         const starting = wakeId
-          ? this.sendKeyedWake<StartReply>(request, rpc, key, wakeId, {
-              method: "turn/start",
-              routing: { threadId: active.threadId },
-              payload: { input: startInput, settings: startSettings },
-            })
+          ? this.sendKeyedWake<StartReply>(
+              request,
+              rpc,
+              key,
+              wakeId,
+              {
+                method: "turn/start",
+                routing: { threadId: active.threadId },
+                payload: { input: startInput, settings: startSettings },
+              },
+              current,
+            )
           : rpc.request<StartReply>("turn/start", turnParams).then((reply) => {
               request.received?.({
                 threadId,
