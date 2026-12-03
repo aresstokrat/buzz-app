@@ -774,6 +774,7 @@ export type RunnerHost = {
   changed(key: AgentKey): Promise<void>;
   /** Its timers' run state, with progress still being saved. */
   timers(key: AgentKey): Readonly<Record<string, TimerState>>;
+  refreshTimerRecord(key: AgentKey): Promise<void>;
   /** Saves a timer pass's progress. Its timers see it at once, and it stays
    * in memory even if the save fails, so a timer does not run again at once. */
   progress(key: AgentKey, progress: TimerProgress): void;
@@ -3839,6 +3840,7 @@ export class AgentRunners {
    * unfinished is shown as such, and one never handed over is sent. */
   private async recoverWakes(runner: Runner) {
     const { wakes } = this.host;
+    await this.host.refreshTimerRecord(runner.key);
     const entries = await wakes.load(runner.key);
     for (const entry of entries) {
       await this.host.changed(runner.key);
@@ -4313,7 +4315,7 @@ export class AgentRunners {
         wakesTried = true;
         try {
           await this.recoverWakes(runner);
-          runner.wakesRead = true;
+          if (this.runs(runner.key)) runner.wakesRead = true;
         } catch (error) {
           console.warn(
             `Agent ${agent.name}'s saved wakes were not read`,
@@ -4411,6 +4413,7 @@ export class AgentRunners {
       const [queued] = watch.splice(index, 1) as [Job];
       return { lane: lane(queued), job: this.take(runner, agent, queued) };
     }
+    if (!runner.wakesRead) return undefined;
     const parkedInterests = new Set<string>();
     for (const id of runner.parked) {
       const entry = this.host.wakes.entry(agent.key, id);
