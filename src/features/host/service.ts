@@ -205,10 +205,13 @@ type McpEvent =
  * This permits token reuse after initialization. The handler must bind identity
  * itself and grant every client the same authority. Defaults to false. */
 export type HostMcpOptions = Readonly<{ sharedSession?: boolean }>;
-/** What a rejected gateway call carries: the HTTP status and the gateway's
- * `error` code, each `null` when the gateway never answered with one, and
- * `current`, the gateway's revision when it reports one, as a
- * `stale_revision` conflict does. */
+/** What a rejected gateway call carries. A call rejects on a non-2xx answer,
+ * a 2xx that isn't a JSON object, a redirect, a sign-in or proxy page, or a
+ * local failure. `status` and the gateway's `error` code are `null` when the
+ * gateway never answered with one: `status: null` means not sent or unknown,
+ * and a retry with the same `operation_id` and revision is safe. `current` is
+ * the gateway's revision when it reports one, as a `stale_revision` conflict
+ * does. */
 export type WebhookGatewayError = Error &
   Readonly<{
     status: number | null;
