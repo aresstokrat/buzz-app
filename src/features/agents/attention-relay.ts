@@ -320,7 +320,9 @@ export async function publishChanges(
     current = {
       ...current,
       heads: head ? { ...heads, [change.slug]: head } : heads,
-      count: current.count + (head && !prior ? 1 : 0),
+      // A deleted head is no longer live, so it no longer counts.
+      count:
+        current.count + (head && !prior ? 1 : 0) - (prior && !head ? 1 : 0),
     };
   }
   return replaced;

@@ -423,6 +423,19 @@ describe("the mirror", () => {
     expect([...after.settled].sort()).toEqual(["interest/x", "interest/y"]);
     expect(Object.keys(after.set.attention)).toEqual(["interest/y"]);
   });
+  it("counts a delete it publishes, so an add after it fits at the head limit", async () => {
+    const r = relay();
+    await publishChange(r.io, await r.set(), {
+      slug: "watch/old",
+      value: timer,
+    });
+    const full = { ...(await r.set()), count: HEAD_LIMIT };
+    await publishChanges(r.io, full, [
+      { slug: "watch/old", value: null },
+      { slug: "interest/x", value: interest },
+    ]);
+    expect(Object.keys((await r.set()).attention)).toEqual(["interest/x"]);
+  });
 });
 
 describe("one writer revision", () => {
