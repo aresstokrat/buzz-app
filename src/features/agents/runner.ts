@@ -519,6 +519,7 @@ type Runner = {
   /** Saved wakes not yet queued, as while attention is off or the lanes
    * are full, sent again as the agent drains. */
   readonly parked: Set<string>;
+  readonly cancelling: Set<string>;
   attentionShown: boolean;
   /** Replayed events waiting, oldest first, until the agent has room for the
    * jobs each makes. */
@@ -1089,14 +1090,17 @@ export class AgentRunners {
     const interrupted = wakes.interrupted(key).find((entry) => entry.id === id);
     if (interrupted && !knownWakeFailure(interrupted))
       throw new Error("Delivery uncertain. Check the conversation.");
-    const record =
-      interrupted?.record ??
-      wakes.unfinished(key).find((entry) => entry.id === id)?.record;
+    const parent =
+      interrupted ?? wakes.unfinished(key).find((entry) => entry.id === id);
+    const record = parent?.record;
     if (!record)
       throw new Error("That wake is not interrupted, or was retried");
     const { retryAttempt: _, ...original } = record;
     let retry: WakeRecord = {
       ...original,
+      ...("plugin" in record && parent.authorization
+        ? { pluginRevision: parent.authorization.revision }
+        : {}),
       occurrence: `retry:${record.occurrence}`,
       retryOf: id,
       anchor: {
@@ -1202,12 +1206,7 @@ export class AgentRunners {
             for (const id of runner.parked) {
               const record = this.host.wakes.entry(runner.key, id)?.record;
               if (!record || !("timer" in record)) continue;
-              runner.parked.delete(id);
-              void this.host.wakes
-                .cancel(runner.key, id, "voided")
-                .catch((error) =>
-                  console.warn("A voided wake was kept", error),
-                );
+              this.cancelTimerWake(runner, id);
             }
           }
         }
@@ -1876,6 +1875,7 @@ export class AgentRunners {
       delivered: new Set(),
       watched: new Set(),
       parked: new Set(),
+      cancelling: new Set(),
       attentionShown: this.host.attentionShown(),
       backlog: [],
       working: 0,
@@ -3517,10 +3517,25 @@ export class AgentRunners {
       this.inflight.delete(occurrence.id);
       if (preserveTimers) runner.parked.add(occurrence.id);
       else if (trigger.type !== "plugin")
-        void this.host.wakes
-          .cancel(runner.key, occurrence.id, "voided")
-          .catch((error) => console.warn("A voided wake was kept", error));
+        this.cancelTimerWake(runner, occurrence.id);
     }
+  }
+  private cancelTimerWake(runner: Runner, id: string) {
+    runner.parked.delete(id);
+    if (runner.cancelling.has(id)) return;
+    runner.cancelling.add(id);
+    const save = () => {
+      void this.host.wakes.cancel(runner.key, id, "voided").then(
+        () => runner.cancelling.delete(id),
+        (error) => {
+          console.warn("A voided wake was not saved", error);
+          setTimeout(() => {
+            if (this.runners.get(runner.key) === runner) save();
+          }, CATCH_UP_WAIT_MS);
+        },
+      );
+    };
+    save();
   }
   /** Whether `job`, already started, should still run: the rule `current()`
    * applies to a queued job, asked again for work a type queued itself. */
@@ -3791,7 +3806,12 @@ export class AgentRunners {
    * schedule; one a change voided is cancelled. */
   private redispatch(runner: Runner, agent: Agent, entry: WakeEntry) {
     const { record } = entry;
-    if (!record || stateOf(entry) !== "prepared" || this.inflight.has(entry.id))
+    if (
+      !record ||
+      stateOf(entry) !== "prepared" ||
+      this.inflight.has(entry.id) ||
+      runner.cancelling.has(entry.id)
+    )
       return;
     if (record.retryOf) {
       const parent = this.host.wakes.entry(agent.key, record.retryOf);
@@ -5039,6 +5059,7 @@ export class AgentRunners {
     let receipt: Promise<boolean> | undefined;
     let receiptRetry: ReturnType<typeof setTimeout> | undefined;
     let finishWhenSaved: boolean | undefined;
+    let completionRetry: ReturnType<typeof setTimeout> | undefined;
     let receiptIds: Readonly<Record<string, string>> | undefined;
     let dropped: WakeDropReason | undefined;
     const settle = (outcome: WakeOutcome) => occurrence.settled?.(outcome);
@@ -5072,13 +5093,26 @@ export class AgentRunners {
     };
     const finishReceipt = async (ok: boolean) => {
       if (ok && !dropped) {
-        await wakes
-          .complete(agent.key, id)
-          .catch(warn("completion was not saved"));
+        try {
+          await wakes.complete(agent.key, id);
+        } catch (error) {
+          warn("completion was not saved")(error);
+          completionRetry = setTimeout(async () => {
+            completionRetry = undefined;
+            try {
+              if (this.runners.get(agent.key) === runner)
+                await finishReceipt(ok);
+            } finally {
+              if (completionRetry === undefined) this.inflight.delete(id);
+            }
+          }, CATCH_UP_WAIT_MS);
+          return;
+        }
         const saved = wakes.entry(agent.key, id);
         const object = job.matched?.object;
         if (
           trigger.type === "timer" &&
+          trigger.spent &&
           object &&
           saved &&
           stateOf(saved) === "completed" &&
@@ -5107,7 +5141,7 @@ export class AgentRunners {
       try {
         if (accepted) await finishReceipt(finishWhenSaved);
       } finally {
-        this.inflight.delete(id);
+        if (completionRetry === undefined) this.inflight.delete(id);
       }
     };
     return {
@@ -5188,6 +5222,7 @@ export class AgentRunners {
               agent.key,
               id,
               dropped === "unsupported" ||
+                dropped === "refused" ||
                 (claimed === true && !handedOff && dropped !== "interrupted"),
             );
             this.host.interrupted.changed();
@@ -5197,8 +5232,7 @@ export class AgentRunners {
             (claimFailed &&
               (job.trigger.type !== "plugin" || !job.guardedWake)) ||
             (!dropped && record?.retryOf) ||
-            (dropped === "pending" &&
-              (job.trigger.type === "timer" || record?.retryOf))
+            (dropped === "pending" && (!job.guardedWake || record?.retryOf))
           ) {
             this.retryWakeLater(runner, id);
             return settle({ status: "dropped", reason: "pending" });
@@ -5240,7 +5274,8 @@ export class AgentRunners {
           warn("outcome was not saved")(error);
           settle({ status: "dropped", reason: "pending" });
         } finally {
-          if (!requeued) this.inflight.delete(id);
+          if (!requeued && completionRetry === undefined)
+            this.inflight.delete(id);
         }
       },
     };
