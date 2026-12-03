@@ -1605,14 +1605,18 @@ it.each([
 
 it("shows a pull request's changes under Changes, with its line counts", async () => {
   const user = userEvent.setup();
-  const gh = vi.fn(async () => pullData());
-  const diff = vi.fn(async () => patch);
+  let additions = 3;
+  const gh = vi.fn(async () => pullData({ additions }));
+  let read = patch;
+  const diff = vi.fn(async () => read);
+  const states = createPullStates(gh as unknown as GitHubCli, diff);
   render(
     <GitHubPanel
       target={pull}
       close={() => {}}
       gh={gh as unknown as GitHubCli}
       diff={diff}
+      states={states}
     />,
     { wrapper: ToastProvider },
   );
@@ -1667,6 +1671,14 @@ it("shows a pull request's changes under Changes, with its line counts", async (
   await user.click(changes);
   expect(screen.getByRole("region", { name: "src/app.ts" })).toBeVisible();
   expect(diff).toHaveBeenCalledTimes(1);
+  // A base rewritten under the same head changes the size: read it again.
+  additions = 4;
+  read = patch.replaceAll("src/app.ts", "src/main.ts");
+  await states.read(pull, { maxAge: 0, level: "details" });
+  expect(
+    await screen.findByRole("region", { name: "src/main.ts" }),
+  ).toBeVisible();
+  expect(diff).toHaveBeenCalledTimes(2);
 });
 
 it("opens a pull request again on the view and unsent review it was left with", async () => {
@@ -1675,14 +1687,16 @@ it("opens a pull request again on the view and unsent review it was left with", 
     query.startsWith("mutation") ? {} : pullData(),
   );
   const diff = vi.fn(async () => patch);
-  // The plugin's, so it outlives a panel the channel unmounts on leaving.
+  // The plugin's, so they outlive a panel the channel unmounts on leaving.
   const memory = createPanelMemory();
+  const states = createPullStates(gh as unknown as GitHubCli, diff);
   const panel = () => (
     <GitHubPanel
       target={pull}
       close={() => {}}
       gh={gh as unknown as GitHubCli}
       diff={diff}
+      states={states}
       memory={memory}
     />
   );
@@ -1703,11 +1717,11 @@ it("opens a pull request again on the view and unsent review it was left with", 
     "aria-selected",
     "true",
   );
-  // The diff is read again, as the pull request is on every open.
+  // The store kept the diff for the same head, so it is not read again.
   expect(
     await screen.findByRole("region", { name: "src/app.ts" }),
   ).toBeVisible();
-  expect(diff).toHaveBeenCalledTimes(2);
+  expect(diff).toHaveBeenCalledTimes(1);
   expect(
     screen.queryByRole("heading", { name: "Private change #9" }),
   ).not.toBeInTheDocument();
@@ -2095,7 +2109,12 @@ it("reads a merged pull request's changes by its number", async () => {
     await screen.findByRole("region", { name: "src/app.ts" }),
   ).toBeInTheDocument();
   expect(diff).toHaveBeenCalledWith(
-    { repository: "block/private", base: "main", head: "abc123", merged: 9 },
+    {
+      repository: "block/private",
+      base: "main",
+      head: "abc123",
+      merged: 9,
+    },
     expect.any(AbortSignal),
   );
 });
