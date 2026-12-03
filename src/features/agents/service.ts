@@ -8212,6 +8212,7 @@ export class AgentsService extends Service implements Agents {
         );
         return "failed";
       }
+      await this.wakes.remove(member.key);
       await native.remove(member);
       this.setArchiveUnchecked(member.key, false);
       this.unlist(binding.origin, pubkey);
@@ -8245,6 +8246,7 @@ export class AgentsService extends Service implements Agents {
       throw new Error("Only an agent whose Delete started can be forgotten");
     await native.holdRemoval(member);
     try {
+      await this.wakes.remove(member.key);
       await native.remove(member);
       this.setArchiveUnchecked(key, false);
       this.unlist(originOf(member.relay) ?? "", member.pubkey);
@@ -9956,6 +9958,8 @@ export class AgentsService extends Service implements Agents {
         signal,
         stopped,
       );
+      await stillDeleted();
+      await this.wakes.remove(member.key);
       this.unlist(originOf(relay) ?? "", pubkey);
       await this.native?.forget(member);
       await forgetConversationInstructions(this.storage, member.key);
