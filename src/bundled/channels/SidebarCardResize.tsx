@@ -39,19 +39,27 @@ function savedSizes(scope: string): Record<string, number> {
  * opens a card full, and closes a full card back to the default.
  */
 export function useSidebarCardSize(scope: string, card: string) {
-  const size = useSyncExternalStore(
-    (change) => subscribeView(scope, change),
-    () => savedSizes(scope)[card],
+  const subscribe = useCallback(
+    (change: () => void) => subscribeView(scope, change, sizesKey),
+    [scope],
   );
-  const resize = (next: number | undefined) => {
-    const { [card]: _, ...rest } = savedSizes(scope);
-    writeView(
-      scope,
-      sizesKey,
-      next === undefined ? rest : { ...rest, [card]: next },
-    );
-  };
-  const toggle = () => resize(size === ALL ? undefined : ALL);
+  const get = useCallback(() => savedSizes(scope)[card], [scope, card]);
+  const size = useSyncExternalStore(subscribe, get, get);
+  const resize = useCallback(
+    (next: number | undefined) => {
+      const { [card]: _, ...rest } = savedSizes(scope);
+      writeView(
+        scope,
+        sizesKey,
+        next === undefined ? rest : { ...rest, [card]: next },
+      );
+    },
+    [scope, card],
+  );
+  const toggle = useCallback(
+    () => resize(size === ALL ? undefined : ALL),
+    [resize, size],
+  );
   return [size, resize, toggle] as const;
 }
 
@@ -465,19 +473,50 @@ export function SidebarCardResize({
  */
 function clip(list: HTMLElement, size: number | undefined): number {
   unpin(list);
-  const ends = stops(list);
-  const total = ends.length;
-  const wanted = Math.min(size ?? DEFAULT_SIZE, total);
-  // A hidden card has no layout, so every stop is zero: show the count as it
-  // is until the card is shown and can be measured.
-  const laidOut = (ends.at(-1) ?? 0) > 0;
-  const shown =
-    laidOut && wanted > 0
-      ? Math.min(through(ends, ends[wanted - 1] ?? 0), total)
-      : wanted;
-  const clipped = shown < total;
-  const end = ends[shown - 1] ?? 0;
   const rows = [...list.querySelectorAll<HTMLElement>("[data-card-row]")];
+  const total = rows.length;
+  const wanted = Math.min(size ?? DEFAULT_SIZE, total);
+  let shown: number;
+  let laidOut: boolean;
+  let end = 0;
+  let ends: number[] | undefined;
+  let listTop: number | undefined;
+  if (wanted >= total) {
+    // Full/unclipped card needs no per-row geometry reads at all.
+    shown = total;
+    laidOut = true;
+  } else if (wanted > 0) {
+    // Fast path for vertical lists (and exact tile-row boundaries): if the
+    // row right after `wanted` starts strictly below `rows[wanted - 1]`,
+    // `wanted` already ends a line and no rows past it need measuring.
+    listTop = list.getBoundingClientRect().top - list.scrollTop;
+    const lastRow = rows[wanted - 1];
+    const nextRow = rows[wanted];
+    const lastTop = lastRow
+      ? lastRow.getBoundingClientRect().top - listTop - slideOffset(lastRow)
+      : 0;
+    const nextTop = nextRow
+      ? nextRow.getBoundingClientRect().top - listTop - slideOffset(nextRow)
+      : 0;
+    if (nextTop > lastTop + 1) {
+      end = Math.round(nextTop);
+      laidOut = end > 0;
+      shown = wanted;
+    } else {
+      ends = stops(list);
+      laidOut = (ends.at(-1) ?? 0) > 0;
+      shown = laidOut
+        ? Math.min(through(ends, ends[wanted - 1] ?? 0), total)
+        : wanted;
+      end = ends[shown - 1] ?? 0;
+    }
+  } else {
+    ends = stops(list);
+    laidOut = (ends.at(-1) ?? 0) > 0;
+    shown = wanted;
+    end = 0;
+  }
+  const clipped = shown < total;
   // The open conversation never hides past the edge: it shows as one more row
   // (or tile line) under the last one, until another is opened. A row held in
   // view, one just moved here, takes that place first while it is held.
@@ -488,13 +527,36 @@ function clip(list: HTMLElement, size: number | undefined): number {
     );
     return index >= shown ? index : -1;
   };
-  const held = past(HELD);
-  const open = held >= 0 ? held : past('[aria-current="page"]');
+  const held = clipped && laidOut ? past(HELD) : -1;
+  const open =
+    clipped && laidOut
+      ? held >= 0
+        ? held
+        : past('[aria-current="page"]')
+      : -1;
   const pinned = clipped && laidOut && open >= 0 ? rows[open] : undefined;
+  if (!!pinned !== list.hasAttribute("data-card-has-pinned"))
+    list.toggleAttribute("data-card-has-pinned", !!pinned);
   let room = 0;
   if (pinned) {
-    const top = list.getBoundingClientRect().top - list.scrollTop;
-    room = (ends[open] ?? 0) - (pinned.getBoundingClientRect().top - top);
+    const top = listTop ?? list.getBoundingClientRect().top - list.scrollTop;
+    const pinnedRect = pinned.getBoundingClientRect();
+    let openEnd: number;
+    if (ends) {
+      openEnd = ends[open] ?? 0;
+    } else {
+      const pinnedTop = pinnedRect.top - top - slideOffset(pinned);
+      const afterPinned = rows[open + 1];
+      const afterTop = afterPinned
+        ? afterPinned.getBoundingClientRect().top -
+          top -
+          slideOffset(afterPinned)
+        : list.scrollHeight;
+      openEnd = Math.round(
+        afterTop > pinnedTop + 1 ? afterTop : list.scrollHeight,
+      );
+    }
+    room = openEnd - (pinnedRect.top - top);
     // Writes only what changed: style and attribute writes wake the unread cue.
     const at = `${end}px`;
     if (pinned.style.getPropertyValue("--card-pin-top") !== at)
@@ -518,6 +580,7 @@ function clip(list: HTMLElement, size: number | undefined): number {
 function unpin(list: HTMLElement) {
   const pinned = list.querySelector<HTMLElement>("[data-card-pinned]");
   pinned?.removeAttribute("data-card-pinned");
+  list.removeAttribute("data-card-has-pinned");
   return !!pinned;
 }
 
@@ -652,10 +715,30 @@ function stops(list: HTMLElement) {
   const tops = [...list.querySelectorAll<HTMLElement>("[data-card-row]")].map(
     (row) => row.getBoundingClientRect().top - top - slideOffset(row),
   );
-  return tops.map((own, index) => {
-    const next = tops.find((other, later) => later > index && other > own + 1);
-    return Math.round(next ?? list.scrollHeight);
-  });
+  const scrollHeight = list.scrollHeight;
+  const result = new Array<number>(tops.length);
+  // Single O(N) backward pass instead of O(N^2) forward scan.
+  let nextLineTop = scrollHeight;
+  let groupEnd = scrollHeight;
+  for (let i = tops.length - 1; i >= 0; i--) {
+    const own = tops[i] ?? 0;
+    if (i < tops.length - 1 && (tops[i + 1] ?? 0) > own + 1) {
+      nextLineTop = tops[i + 1] ?? scrollHeight;
+      groupEnd = nextLineTop;
+    } else if (i < tops.length - 1 && nextLineTop <= own + 1) {
+      // Non-monotonic fallback (e.g. out-of-order transform); preserve exact find behavior.
+      let found = scrollHeight;
+      for (let j = i + 1; j < tops.length; j++) {
+        if ((tops[j] ?? 0) > own + 1) {
+          found = tops[j] ?? scrollHeight;
+          break;
+        }
+      }
+      groupEnd = found;
+    }
+    result[i] = Math.round(groupEnd);
+  }
+  return result;
 }
 
 /** How far a sliding row's transform has it from its place. */

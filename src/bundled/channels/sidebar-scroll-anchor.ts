@@ -130,6 +130,7 @@ export function sidebarScrollAnchor(
   adjust: (top: number) => void,
 ) {
   let scrollTop = 0;
+  let mayHaveScrolled = true;
   let anchors: { row: Element; offset: number; fallback: boolean }[] = [];
   let inputFrame = 0;
   let pointerDown = false;
@@ -137,6 +138,7 @@ export function sidebarScrollAnchor(
   const inputOptions = { passive: true, signal: events.signal };
 
   function onInput() {
+    mayHaveScrolled = true;
     cancelAnimationFrame(inputFrame);
     inputFrame = requestAnimationFrame(() => {
       inputFrame = requestAnimationFrame(() => {
@@ -170,6 +172,7 @@ export function sidebarScrollAnchor(
       inputOptions,
     );
   function scrolled() {
+    mayHaveScrolled = true;
     if (inputFrame || pointerDown) onInput();
     capture();
   }
@@ -177,7 +180,11 @@ export function sidebarScrollAnchor(
   function capture() {
     scrollTop = viewport.scrollTop;
     anchors = [];
-    if (scrollTop <= 0) return;
+    if (scrollTop <= 0) {
+      mayHaveScrolled = false;
+      return;
+    }
+    mayHaveScrolled = true;
 
     const { left, top, width } = viewport.getBoundingClientRect();
     const bottom = top + viewport.clientHeight;
@@ -233,6 +240,10 @@ export function sidebarScrollAnchor(
   }
 
   function refresh(slideSettled = false) {
+    // When the sidebar rests at the top (no anchors, no scroll/input since last
+    // capture at scrollTop=0), reading viewport.scrollTop inside MutationObserver
+    // would force synchronous style+layout on every background unread update.
+    if (!anchors.length && !mayHaveScrolled) return;
     const current = viewport.scrollTop;
     // A browser can move the scrollport during the DOM commit. Treat that
     // move as drift only when layout changed and no input is in flight.
