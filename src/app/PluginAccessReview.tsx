@@ -184,18 +184,18 @@ function hostDeclarations(
           {
             key: "webhookGateway",
             signature:
-              "Webhook gateway: the gateway a community advertises · set up integrations · signed as you",
+              "Webhook gateway: the gateway a community advertises · create, update, list and delete your webhooks · signed as you",
             title: "Webhook gateway:",
-            label: "Set up webhook integrations for a community",
-            hint: "Buzz can save integration settings at the webhook gateway a community advertises, signed as you.",
+            label: "Create, list and delete your webhooks in a community",
+            hint: "Buzz can create, update, list and delete your webhooks at the webhook gateway a community advertises, signed as you.",
             icon: GlobeIcon,
             details: (
               <p className="m-0">
-                The plugin names a community, never an address. Buzz reads that
-                community's relay info for its webhook gateway, sends that
-                gateway only integration settings, and signs each request with
-                your identity. Settings the plugin sends, including a provider's
-                secret, go to the gateway.
+                The plugin names one of your communities, never an address. Buzz
+                reads that community's relay info for its webhook gateway, then
+                creates, updates, lists and deletes your webhooks there, signing
+                each request with your identity. Settings the plugin sends,
+                including a provider's secret, go to the gateway.
               </p>
             ),
           },

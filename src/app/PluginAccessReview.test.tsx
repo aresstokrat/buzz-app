@@ -339,7 +339,7 @@ it("discloses webhook gateway access and that the plugin never names an address"
   render(<PluginAccessReview manifest={webhookGateway(true)} />);
   fireEvent.click(
     screen.getByRole("button", {
-      name: /Set up webhook integrations for a community/,
+      name: /Create, list and delete your webhooks in a community/,
     }),
   );
   await waitFor(() =>
@@ -350,7 +350,7 @@ it("shows no webhook gateway access when it isn't declared", () => {
   render(<PluginAccessReview manifest={webhookGateway(false)} />);
   expect(
     screen.queryByRole("button", {
-      name: /Set up webhook integrations for a community/,
+      name: /Create, list and delete your webhooks in a community/,
     }),
   ).toBeNull();
 });
