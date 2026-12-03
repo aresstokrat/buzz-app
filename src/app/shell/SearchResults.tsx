@@ -169,6 +169,7 @@ import {
   verifiedLabel,
 } from "../../features/profiles/name-preference";
 import {
+  dmIdentity,
   dmNamedParticipants,
   sortParticipantNames,
 } from "../../features/identity-names/participant-order";
@@ -1624,16 +1625,17 @@ export function SearchResults({
       ? `Last message ${relativeTimestamp(channel.lastActivityAt)}`
       : "Direct message";
   };
-  // A DM shows who it is with, as person rows do: their avatar for one
-  // person (squircle for an agent), the people icon for a group.
+  // A DM shows who it is with, as person rows do and as its name does: their
+  // avatar for one (squircle for an agent), the people icon for more.
   const dmFace = (
     channel: ChannelSummary,
   ): Pick<SearchDestination, "icon" | "avatar"> => {
-    const others = channel.participants ?? [];
-    if (channel.channelType !== "dm" || !others.length)
-      return { icon: channelIcon(channel) };
-    if (others.length > 1) return { icon: UsersIcon };
-    const pubkey = others[0] ?? "";
+    const identity =
+      channel.channelType === "dm" &&
+      dmIdentity(channel.participants ?? [], profiles);
+    if (!identity) return { icon: channelIcon(channel) };
+    if (!("face" in identity)) return { icon: UsersIcon };
+    const pubkey = identity.face;
     const profile = profiles.get(pubkey);
     const agent =
       !!profile?.isAgent ||
