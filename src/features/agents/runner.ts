@@ -5655,7 +5655,9 @@ export class AgentRunners {
           const retryingPluginSetup =
             job.trigger.type === "plugin" &&
             !job.guardedWake &&
-            (!dropped || dropped === "unavailable");
+            (!dropped ||
+              dropped === "unavailable" ||
+              (dropped === "refused" && !record?.retryOf));
           if (
             (claimFailed &&
               (job.trigger.type !== "plugin" || !job.guardedWake)) ||
