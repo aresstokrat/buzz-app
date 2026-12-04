@@ -1,3 +1,7 @@
+import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
+import { i18n } from "../../features/localization/service";
 import { ProviderDialog } from "./ProviderDialog";
 import { useId, useRef, useState, type ReactNode } from "react";
 import type {
@@ -123,9 +127,9 @@ export function useAgentSettingsHost({
   };
 }
 
-const CARRY_LABELS: Record<keyof Carry, string> = {
-  instructions: "Instructions",
-  workspace: "Workspace",
+const CARRY_LABELS: Record<keyof Carry, MessageDescriptor> = {
+  instructions: msg`Instructions`,
+  workspace: msg`Workspace`,
 };
 const CARRY_KEYS = Object.keys(CARRY_LABELS) as (keyof Carry)[];
 
@@ -148,6 +152,7 @@ function TypeField({
   action?: ReactNode;
   onSelect(type: { key: string; config: unknown } | undefined): void;
 }) {
+  const { t } = useLingui();
   const others = types.filter((item) => item.key !== agent.type);
   const unavailable = others.filter((item) => type?.remote || item.remote);
   const selectedType = types.find((item) => item.key === selected) ?? type;
@@ -204,16 +209,19 @@ function TypeField({
       setChecking(false);
     }
   };
+  const currentHarness = selectedType?.title ?? t`unavailable harness`;
+  const agentName = agent.name;
+  const migrationTargetTitle = migration?.target.title;
   const value = (
     <span className="flex min-w-0 items-center gap-2">
       {TypeIcon && <TypeIcon size={20} aria-hidden="true" />}
-      {selectedType?.title ?? "Type unavailable"}
+      {selectedType?.title ?? t`Type unavailable`}
     </span>
   );
   return (
     <>
       <PreferenceRow
-        title="Harness"
+        title={t`Harness`}
         trailing={
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
             {others.length > 0 ? (
@@ -225,7 +233,7 @@ function TypeField({
                   }}
                 >
                   <MenuTrigger
-                    aria-label={`Change harness from ${selectedType?.title ?? "unavailable harness"}`}
+                    aria-label={t`Change harness from ${currentHarness}`}
                     render={
                       <Button
                         ref={providerButton}
@@ -255,6 +263,8 @@ function TypeField({
                     >
                       {[true, false].map((remote) => {
                         const label = remote ? "Remote" : "Local";
+                        // label is a logic key; its display word is localized.
+                        const labelWord = remote ? t`Remote` : t`Local`;
                         const choices = types.filter(
                           (item) => Boolean(item.remote) === remote,
                         );
@@ -265,7 +275,7 @@ function TypeField({
                         return (
                           <MenuGroup key={label}>
                             <MenuGroupLabel emphasis="quiet">
-                              <span className="text-caption">{label}</span>
+                              <span className="text-caption">{labelWord}</span>
                             </MenuGroupLabel>
                             {choices
                               .filter((item) => !unavailable.includes(item))
@@ -328,8 +338,8 @@ function TypeField({
         }}
         title={
           migration
-            ? `Move ${agent.name} to ${migration.target.title}?`
-            : "Move agent?"
+            ? t`Move ${agentName} to ${migrationTargetTitle}?`
+            : t`Move agent?`
         }
         headerGap="compact"
         actions={
@@ -339,14 +349,14 @@ function TypeField({
               disabled={checking}
               onClick={() => setMigration(undefined)}
             >
-              Cancel
+              {t`Cancel`}
             </Button>
             <Button
               variant="primary"
               loading={checking}
               onClick={() => void prepare()}
             >
-              Continue
+              {t`Continue`}
             </Button>
           </>
         }
@@ -387,11 +397,14 @@ function UnavailableHarnessChoices({
   open: boolean;
   onOpenChange(open: boolean): void;
 }) {
+  const { t } = useLingui();
   const triggerId = useId();
   const trigger = useRef<HTMLDivElement>(null);
   const description = useId();
   // Builderlab is currently the only registered remote harness.
   const hosted = types[0];
+  const sourceTitle = source?.title;
+  const hostedTitle = hosted?.title;
   return (
     <PopoverRoot
       open={open}
@@ -416,7 +429,7 @@ function UnavailableHarnessChoices({
         openOnHover="control"
         nativeButton={false}
         role="group"
-        aria-label="Unavailable harnesses"
+        aria-label={t`Unavailable harnesses`}
         aria-haspopup={false}
         aria-expanded={undefined}
         tabIndex={-1}
@@ -458,21 +471,18 @@ function UnavailableHarnessChoices({
       <PopoverPopup
         side="right"
         align="start"
-        aria-label="Harness availability"
+        aria-label={t`Harness availability`}
         initialFocus={false}
         finalFocus={false}
       >
         <PopoverDescription id={description}>
           {source?.remote ? (
             <>
-              This agent runs on {source.title}. You can’t switch it to a local
-              harness yet. To run locally, create a new agent.
+              {t`This agent runs on ${sourceTitle}. You can’t switch it to a local harness yet. To run locally, create a new agent.`}
             </>
           ) : (
             <>
-              This agent runs on your device. You can’t switch it to{" "}
-              {hosted?.title} yet. To run hosted, create a new {hosted?.title}{" "}
-              agent.
+              {t`This agent runs on your device. You can’t switch it to ${hostedTitle} yet. To run hosted, create a new ${hostedTitle} agent.`}
             </>
           )}
         </PopoverDescription>
@@ -492,6 +502,7 @@ export function MigrationPreview({
   preview: ReturnType<Agents["previewRetype"]>;
   discardDraft: boolean;
 }) {
+  const { t } = useLingui();
   const SourceIcon = source?.icon;
   const TargetIcon = target.icon;
   const carry = CARRY_KEYS.filter(
@@ -503,7 +514,7 @@ export function MigrationPreview({
       <div className="flex items-center gap-3 text-body">
         <span className="flex items-center gap-2">
           {SourceIcon && <SourceIcon size={24} aria-hidden="true" />}
-          {source?.title ?? "Unavailable type"}
+          {source?.title ?? t`Unavailable type`}
         </span>
         <ArrowRightIcon size={16} aria-hidden="true" />
         <span className="flex items-center gap-2">
@@ -512,13 +523,12 @@ export function MigrationPreview({
         </span>
       </div>
       <p className="m-0 text-body-sm text-secondary">
-        The provider changes when you save settings. Your agent will continue
-        the conversation in Buzz.
+        {t`The provider changes when you save settings. Your agent will continue the conversation in Buzz.`}
         {warning && ` ${warning}`}
       </p>
       {discardDraft && (
         <p className="m-0 text-body-sm text-warning">
-          Unsaved Settings changes will be discarded when you continue.
+          {t`Unsaved Settings changes will be discarded when you continue.`}
         </p>
       )}
       {(carry.length > 0 || preview.settings.length > 0) && (
@@ -528,11 +538,11 @@ export function MigrationPreview({
             const dropped = preview.dropped.includes(key);
             return (
               <div className="flex justify-between gap-3" key={key}>
-                <dt>{CARRY_LABELS[key]}</dt>
+                <dt>{i18n._(CARRY_LABELS[key])}</dt>
                 <dd
                   className={`m-0 text-body-sm ${dropped ? "text-danger" : "text-secondary"}`}
                 >
-                  {dropped ? "Dropped" : moved ? "Moves" : null}
+                  {dropped ? t`Dropped` : moved ? t`Moves` : null}
                 </dd>
               </div>
             );
@@ -543,7 +553,7 @@ export function MigrationPreview({
               <dd
                 className={`m-0 text-body-sm ${setting.outcome === "reset" ? "text-warning" : "text-danger"}`}
               >
-                {setting.outcome === "reset" ? "Resets" : "Dropped"}
+                {setting.outcome === "reset" ? t`Resets` : t`Dropped`}
               </dd>
             </div>
           ))}

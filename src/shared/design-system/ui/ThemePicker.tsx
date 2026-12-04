@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { Radio, RadioGroup } from "./RadioGroup";
 import { Field } from "./Field";
 
@@ -70,11 +71,12 @@ export function ThemePicker({
   value: ThemeMode;
   onValueChange: (value: ThemeMode) => void;
 }) {
+  const { t } = useLingui();
   return (
     <div data-buzz-ui="" className="buzz-theme-picker">
-      <Field label="Color mode" labelVisibility="hidden" nativeLabel={false}>
+      <Field label={t`Color mode`} labelVisibility="hidden" nativeLabel={false}>
         <RadioGroup
-          aria-label="Color mode"
+          aria-label={t`Color mode`}
           value={value}
           onValueChange={onValueChange}
         >
@@ -94,10 +96,10 @@ export function ThemePicker({
                   </span>
                   <span className="sr-only">
                     {mode === "system"
-                      ? "System"
+                      ? t`System`
                       : mode === "light"
-                        ? "Light"
-                        : "Dark"}
+                        ? t`Light`
+                        : t`Dark`}
                   </span>
                 </span>
               }

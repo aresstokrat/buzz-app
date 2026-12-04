@@ -1,3 +1,5 @@
+import { useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
 import { requestWork, isSettledWork } from "../agents/request-work";
 import { ActivityDisclosure } from "./ActivityDisclosure";
 import { ActivityOutcome } from "./ActivityOutcome";
@@ -264,6 +266,7 @@ function MessageRowContent({
   onOpenMediaReview,
   agentPubkeys,
 }: MessageContentProps) {
+  const { t } = useLingui();
   const [avatarFocused, setAvatarFocused] = useState(false);
   // Compact is a flat list: everyone's rows start at the left, with no own surface.
   const flat = useMessageDensity() === "compact";
@@ -328,26 +331,43 @@ function MessageRowContent({
     (messageTimestamps === "hide-solo" && !solo);
   const unreadLabel =
     threadUnread?.manual === "local-only"
-      ? "Thread marked unread on this device only"
+      ? t`Thread marked unread on this device only`
       : threadUnread?.manual === "remote"
-        ? "Thread marked unread"
+        ? t`Thread marked unread`
         : (threadUnread?.observedCount ?? 0) > 0
-          ? `Observed unread replies${threadUnread?.freshness === "stale" ? "; may be out of date" : ""}. Not an exact total.`
+          ? threadUnread?.freshness === "stale"
+            ? t`Observed unread replies; may be out of date. Not an exact total.`
+            : t`Observed unread replies. Not an exact total.`
           : undefined;
+  const workingNames = threadAgents
+    .map(({ pubkey, name }) => resolveName(pubkey, name))
+    .join(", ");
   const workingLabel = threadAgents.length
-    ? `${threadAgents
-        .map(({ pubkey, name }) => resolveName(pubkey, name))
-        .join(", ")} ${threadWaiting ? "waiting" : "working"}`
+    ? threadWaiting
+      ? t`${workingNames} waiting`
+      : t`${workingNames} working`
     : undefined;
   const firstThreadAgent = threadAgents[0];
+  const firstThreadAgentName = firstThreadAgent
+    ? resolveName(firstThreadAgent.pubkey, firstThreadAgent.name)
+    : undefined;
+  const threadAgentCount = threadAgents.length;
   const threadWorkingLabel =
-    threadAgents.length === 1 && firstThreadAgent
-      ? `${resolveName(firstThreadAgent.pubkey, firstThreadAgent.name)} is ${threadWaiting ? "waiting" : "working"}`
-      : `${threadAgents.length} agents are ${threadWaiting ? "waiting" : "working"}`;
+    threadAgentCount === 1 && firstThreadAgent
+      ? threadWaiting
+        ? t`${firstThreadAgentName} is waiting`
+        : t`${firstThreadAgentName} is working`
+      : threadWaiting
+        ? t`${threadAgentCount} agents are waiting`
+        : t`${threadAgentCount} agents are working`;
   const name = resolveName(
     row.authorId,
     profile?.name ?? row.authorId.slice(0, 10),
   );
+  const sentFromExcerpt = row.sentFromThread?.excerpt;
+  const sentFromLabel = sentFromExcerpt
+    ? t`Thread — ${sentFromExcerpt}`
+    : t`Thread`;
   const workflowOwnerName = row.workflowOwnerId
     ? resolveName(
         row.workflowOwnerId,
@@ -390,7 +410,7 @@ function MessageRowContent({
       <MenuIcon>
         <ListBulletsIcon />
       </MenuIcon>
-      View activity
+      {t`View activity`}
     </MenuItem>
   );
   const avatarShape =
@@ -409,12 +429,13 @@ function MessageRowContent({
     agentAuthor && !stackPrevious ? row.authorId : undefined,
   );
   // The viewer's own agents do not need an owner attribution.
+  const ownerName =
+    owner && owner.profile && !owner.profile.nameIsFallback
+      ? resolveName(owner.id, owner.profile.name)
+      : undefined;
   const ownerLabel =
-    owner &&
-    owner.id !== viewer &&
-    owner.profile &&
-    !owner.profile.nameIsFallback
-      ? `${resolveName(owner.id, owner.profile.name)}’s agent`
+    owner && owner.id !== viewer && ownerName
+      ? t`${ownerName}’s agent`
       : undefined;
   const presenceId = useId();
   const shown = shownRow ?? row;
@@ -650,7 +671,7 @@ function MessageRowContent({
   }
   const body = row.diff ? (
     <div>
-      <p className="text-label-sm">{row.diff.filePath || "Diff"}</p>
+      <p className="text-label-sm">{row.diff.filePath || t`Diff`}</p>
       {row.diff.description && (
         <p className="text-body-sm">{row.diff.description}</p>
       )}
@@ -660,13 +681,13 @@ function MessageRowContent({
         // biome-ignore lint/a11y/noNoninteractiveTabindex: The raw scroll owner must support keyboard scrolling.
         tabIndex={0}
         role="region"
-        aria-label="Raw diff"
+        aria-label={t`Raw diff`}
       >
-        {row.content || "No diff content"}
+        {row.content || t`No diff content`}
       </pre>
       {row.diff.truncated && (
         <p className="text-body-sm">
-          Diff truncated. View the full diff at the source repository.
+          {t`Diff truncated. View the full diff at the source repository.`}
         </p>
       )}
     </div>
@@ -698,8 +719,8 @@ function MessageRowContent({
   const avatar = row.workflowOwnerId ? (
     <span className={styles.nestedAvatar}>
       <Avatar
-        alt="Workflow"
-        fallback="Workflow"
+        alt={t`Workflow`}
+        fallback={t`Workflow`}
         fallbackContent={<LightningIcon size={16} />}
         shape="squircle"
         size={avatarSize}
@@ -722,7 +743,7 @@ function MessageRowContent({
         <IconButton
           size="sm"
           shape="round"
-          aria-label={`View ${name} profile`}
+          aria-label={t`View ${name} profile`}
           aria-describedby={presence !== "unknown" ? presenceId : undefined}
           icon={
             <>
@@ -736,7 +757,7 @@ function MessageRowContent({
               />
               {presence !== "unknown" && (
                 <span className="sr-only select-none" id={presenceId}>
-                  Presence: {presence}
+                  {t`Presence: ${presence}`}
                 </span>
               )}
             </>
@@ -752,8 +773,8 @@ function MessageRowContent({
           presence === "unknown"
             ? ""
             : avatarShape === "squircle"
-              ? "Agent"
-              : `${name} avatar`
+              ? t`Agent`
+              : t`${name} avatar`
         }
         fallback={name}
         size={avatarSize}
@@ -906,7 +927,7 @@ function MessageRowContent({
         <ToastNotice
           tone="success"
           timeout={5000}
-          title="Report submitted to community moderators"
+          title={t`Report submitted to community moderators`}
           onDismiss={() => setReporting(undefined)}
         />
       )}
@@ -916,6 +937,7 @@ function MessageRowContent({
   const summaryThread =
     startsThreads || row.replyCount > 0 ? onOpenThread : undefined;
   const renderMessageSummary = (activity?: MessageSummaryActivity) => {
+    const replyCount = row.replyCount;
     const remainingThreadAgents = threadAgents.filter(
       (agent) => !activity?.participants.includes(agent.pubkey),
     );
@@ -946,7 +968,7 @@ function MessageRowContent({
             type="button"
             aria-label={
               row.replyCount > 0
-                ? `View thread: ${row.replyCount} ${row.replyCount === 1 ? "reply" : "replies"}${unreadLabel ? `. ${unreadLabel}` : ""}${workingLabel ? `. ${workingLabel}` : ""}${activity ? `. ${activity.label}` : ""}${threadDraft ? ". Draft reply" : ""}`
+                ? `${t`View thread: ${plural(replyCount, { one: "# reply", other: "# replies" })}`}${unreadLabel ? `. ${unreadLabel}` : ""}${workingLabel ? `. ${workingLabel}` : ""}${activity ? `. ${activity.label}` : ""}${threadDraft ? ". Draft reply" : ""}`
                 : `View thread: ${[
                     ...(activity
                       ? [remainingWorkingLabel, activity.label]
@@ -1228,7 +1250,7 @@ function MessageRowContent({
                           openProfileTranscript(transcriptView, openLink);
                       }}
                     >
-                      View activity
+                      {t`View activity`}
                     </button>
                   </span>
                 )}
@@ -1248,18 +1270,14 @@ function MessageRowContent({
             </div>
             {row.sentFromThread && (
               <div className={styles.sentFromThread}>
-                Sent from{" "}
+                {t`Sent from `}
                 <MessageLink
                   url={`buzz://message?${new URLSearchParams({ channel: row.channelId, id: row.sentFromThread.rootId, thread: row.sentFromThread.rootId })}`}
                   registry={extensions?.links}
                   session={session}
                   scope={scope}
                   onOpenLink={openLink}
-                  label={
-                    row.sentFromThread.excerpt
-                      ? `Thread — ${row.sentFromThread.excerpt}`
-                      : "Thread"
-                  }
+                  label={sentFromLabel}
                 />
               </div>
             )}
@@ -1313,7 +1331,7 @@ function MessageRowContent({
                         <Button
                           variant="subtle"
                           size="inline"
-                          title="Open video"
+                          title={t`Open video`}
                           type="button"
                           onClick={() => onMediaTime(timeReply.anchor.seconds)}
                         >
@@ -1370,9 +1388,15 @@ function MessageRowContent({
                       (item) => item.kind === "image",
                     );
                     const mediaLabel = imageOnly
-                      ? "images"
-                      : "photos and videos";
+                      ? t`images`
+                      : t`photos and videos`;
                     const files = group[0]?.kind === "file";
+                    const groupSize = group.length;
+                    const groupKindLabel = imageOnly
+                      ? groupSize === 1
+                        ? t`image`
+                        : t`images`
+                      : t`photos and videos`;
                     // Only collapse when the host can open the complete gallery.
                     const collapsed =
                       images && group.length > 4 && !!onOpenMediaReview;
@@ -1381,6 +1405,8 @@ function MessageRowContent({
                       const url = safeMessageUrl(attachment.url);
                       if (!url) return null;
                       const source = media(url);
+                      const position = index + 1;
+                      const itemLabel = imageOnly ? t`image` : t`item`;
                       if (attachment.kind === "file")
                         return (
                           <FileAttachment
@@ -1460,10 +1486,10 @@ function MessageRowContent({
                             keepMounted={keepRowMounted}
                             label={
                               collapsed && index === 3
-                                ? `View all ${group.length} ${mediaLabel}, starting at ${imageOnly ? "image" : "item"} 4`
+                                ? t`View all ${groupSize} ${mediaLabel}, starting at ${itemLabel} 4`
                                 : group.length > 1
-                                  ? `Open image ${index + 1} of ${group.length}`
-                                  : "Open image attachment"
+                                  ? t`Open image ${position} of ${groupSize}`
+                                  : t`Open image attachment`
                             }
                             {...(onOpenMediaReview
                               ? {
@@ -1508,8 +1534,8 @@ function MessageRowContent({
                           }
                           label={
                             collapsed && index === 3
-                              ? `View all ${group.length} ${mediaLabel}, starting at item 4`
-                              : `Open video ${index + 1} of ${group.length}`
+                              ? t`View all ${groupSize} ${mediaLabel}, starting at item 4`
+                              : t`Open video ${position} of ${groupSize}`
                           }
                           mode={mediaMode}
                           {...(attachment.kind === "video" &&
@@ -1550,7 +1576,7 @@ function MessageRowContent({
                           className={`${styles.imageList} ${group.length >= 4 ? styles.imageGrid : ""}`}
                           data-image-grid={group.length >= 4 || undefined}
                           role="group"
-                          aria-label={`${group.length} ${imageOnly ? (group.length === 1 ? "image" : "images") : "photos and videos"}`}
+                          aria-label={t`${groupSize} ${groupKindLabel}`}
                         >
                           {items}
                         </div>
@@ -1679,6 +1705,7 @@ export const MessageRow = memo(function AudienceMessageRow(
 });
 
 function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
+  const { t } = useLingui();
   const {
     row,
     session,
@@ -1762,6 +1789,8 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
       />
     </span>
   );
+  const toggleLabel = open ? t`Collapse` : t`Show`;
+  const authorName = author.name;
   const content = (
     <FullMessageRow
       {...props}
@@ -1778,7 +1807,7 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
               expanded={open}
               onToggle={() => setOpen((value) => !value)}
               trigger={trigger}
-              label={`${open ? "Collapse" : "Show"} activity history: ${author.name}: Couldn’t finish`}
+              label={t`${toggleLabel} activity history: ${authorName}: Couldn’t finish`}
               summary={<ActivityOutcome state="error" />}
               expandedSummary={<ActivityOutcome state="error" />}
               actions={
@@ -1788,7 +1817,7 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
                   <IconButton
                     size="sm"
                     variant="subtle"
-                    aria-label="View transcript"
+                    aria-label={t`View transcript`}
                     icon={<InfoIcon aria-hidden="true" />}
                     onClick={() => {
                       const target = profileActivityViewTarget(author.pubkey);
@@ -1861,7 +1890,7 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
                     active={active}
                   />
                 )}
-                {open && bubble && "Collapse"}
+                {open && bubble && t`Collapse`}
                 {!open && (
                   <span className={styles.audiencePreviewText}>
                     <ShimmerText active={active}>{visiblePreview}</ShimmerText>

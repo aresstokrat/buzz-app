@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { memo, useEffect, useId, useLayoutEffect } from "react";
 import {
   ConversationTimeline,
@@ -38,6 +39,7 @@ export const ChannelBody = memo(function ChannelBody({
     | ((messageId: string, threadRootId: string, intent?: "reply") => void)
     | undefined;
 }) {
+  const { t } = useLingui();
   // The owner's Solo chat is a chat-style timeline that loads history on scroll.
   const {
     session: queries,
@@ -103,7 +105,7 @@ export const ChannelBody = memo(function ChannelBody({
           type="button"
           onClick={() => queries.channels.ensure(channelId)}
         >
-          Retry messages
+          {t`Retry messages`}
         </Button>
       </div>
     );
@@ -114,7 +116,7 @@ export const ChannelBody = memo(function ChannelBody({
         role="status"
         data-buzz-launch-pending={!cached ? "required" : undefined}
       >
-        Loading messages…
+        {t`Loading messages…`}
       </div>
     );
   return (

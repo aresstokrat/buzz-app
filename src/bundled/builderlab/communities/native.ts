@@ -1,6 +1,8 @@
 // Packaged-desktop Builderlab account backend, mirroring browser-host/builderlab.mjs route for
 // route. It uses the plugin's shared Builderlab sign-in; native code owns host HTTP
 // and the kind 24243 binding signature.
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../../features/localization/service";
 import { invoke } from "@tauri-apps/api/core";
 import type { HostResponse } from "../../../features/host/service";
 import { oauthTarget } from "../oauth/browser";
@@ -66,11 +68,11 @@ export function createNativeBackend(
     });
   const parse = (body: string) => {
     if (new TextEncoder().encode(body).byteLength > MAX_RESPONSE_BYTES)
-      throw new Error("Builderlab response was too large");
+      throw new Error(i18n._(msg`Builderlab response was too large`));
     try {
       return JSON.parse(body) as unknown;
     } catch {
-      throw new Error("Builderlab returned an invalid response");
+      throw new Error(i18n._(msg`Builderlab returned an invalid response`));
     }
   };
   // Results from an earlier sign-in never describe or act for the current one.
@@ -79,7 +81,7 @@ export function createNativeBackend(
       session.snapshot().status !== "signed-in" ||
       session.credential() !== credential
     )
-      throw new Error("Builderlab session changed");
+      throw new Error(i18n._(msg`Builderlab session changed`));
   };
   const request = async (
     path: string,
@@ -95,11 +97,14 @@ export function createNativeBackend(
       },
       body: JSON.stringify(body),
     });
+    const status = response.status;
     ensureCurrent(credential);
-    if (response.status === 401)
-      throw new Error("Your Builderlab session expired. Sign in again.");
+    if (status === 401)
+      throw new Error(
+        i18n._(msg`Your Builderlab session expired. Sign in again.`),
+      );
     const value = parse(response.body);
-    const ok = response.status >= 200 && response.status < 300;
+    const ok = status >= 200 && status < 300;
     // Structured `{ error: { code, ... } }` bodies pass through for friendly UI messages.
     if (
       value &&
@@ -108,7 +113,9 @@ export function createNativeBackend(
       (ok || (value as { error?: unknown }).error)
     )
       return { status: response.status, value };
-    throw new Error(`Builderlab request failed (HTTP ${response.status}).`);
+    throw new Error(
+      i18n._(msg`Builderlab request failed (HTTP ${status}).`.id, { status }),
+    );
   };
   const auth = async (): Promise<Account | null> => {
     if (session.snapshot().status !== "signed-in") return null;
@@ -118,11 +125,14 @@ export function createNativeBackend(
     await linked();
     ensureCurrent(credential);
     const response = await http(credential, { path: "/v1/auth/me" });
+    const status = response.status;
     ensureCurrent(credential);
-    if (response.status === 401) return null;
-    if (response.status < 200 || response.status >= 300)
+    if (status === 401) return null;
+    if (status < 200 || status >= 300)
       throw new Error(
-        `Builderlab session check failed with HTTP ${response.status}`,
+        i18n._(msg`Builderlab session check failed with HTTP ${status}`.id, {
+          status,
+        }),
       );
     const { email, name, expires_at, capabilities } = (parse(response.body) ??
       {}) as {
@@ -132,7 +142,7 @@ export function createNativeBackend(
       capabilities?: { can_delete_buzz_communities?: unknown };
     };
     if (typeof expires_at !== "string")
-      throw new Error("Builderlab returned an invalid response");
+      throw new Error(i18n._(msg`Builderlab returned an invalid response`));
     return {
       ...(typeof email === "string" ? { email } : {}),
       ...(typeof name === "string" ? { name } : {}),
@@ -189,7 +199,7 @@ export function createNativeBackend(
   };
   const call = (action: string, input?: Record<string, unknown>) => {
     const route = Object.hasOwn(ROUTES, action) ? ROUTES[action] : undefined;
-    if (!route) throw new Error("Unknown Builderlab route");
+    if (!route) throw new Error(i18n._(msg`Unknown Builderlab route`));
     const [path, fields] = route;
     const body: Record<string, string | number> = {};
     for (const field of fields) {

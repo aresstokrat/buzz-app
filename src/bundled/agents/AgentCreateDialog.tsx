@@ -1,4 +1,5 @@
 // Avatar selection above the agent identity and type-owned setup fields.
+import { useLingui } from "@lingui/react/macro";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { AgentCardDraft } from "../../features/agents/agent-card";
 import {
@@ -91,7 +92,12 @@ export function AgentCreateDialog({
     onSave(input: NewAgent): Promise<void>;
   }>;
 }) {
+  const { t } = useLingui();
   const edited = update?.agent;
+  const editedName = edited?.name;
+  const requesterName = update
+    ? update.request.requesterName
+    : request?.requesterName;
   const [open, setOpen] = useState(true);
   const [name, setName] = useState(
     update
@@ -249,11 +255,11 @@ export function AgentCreateDialog({
   const harnessControl = (
     <PreferenceRow
       id={harnessId}
-      title="Harness"
+      title={t`Harness`}
       trailing={
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           <Select
-            label="Harness"
+            label={t`Harness`}
             variant="compact"
             align="end"
             value={type?.key ?? ""}
@@ -261,7 +267,7 @@ export function AgentCreateDialog({
             disabled={pending || types.length < 2}
             groups={[true, false]
               .map((remote) => ({
-                label: remote ? "Remote" : "Local",
+                label: remote ? t`Remote` : t`Local`,
                 options: types
                   .filter((item) => Boolean(item.remote) === remote)
                   .map((item) => ({
@@ -305,24 +311,24 @@ export function AgentCreateDialog({
       }}
       title={
         showRemoteIntro
-          ? "Meet your remote agent"
+          ? t`Meet your remote agent`
           : edited
-            ? `Edit ${edited.name}`
-            : "Create agent"
+            ? t`Edit ${editedName}`
+            : t`Create agent`
       }
       description={
         showRemoteIntro
           ? undefined
           : update
-            ? `${update.request.requesterName} proposed these changes. Nothing changes until you save.`
+            ? t`${requesterName} proposed these changes. Nothing changes until you save.`
             : request
-              ? `${request.requesterName} requested this agent. Review its settings before creating it.`
+              ? t`${requesterName} requested this agent. Review its settings before creating it.`
               : draft
-                ? "From an agent card. Review its settings before creating it."
+                ? t`From an agent card. Review its settings before creating it.`
                 : undefined
       }
       size={showRemoteIntro ? "compact" : "default"}
-      closeLabel={showRemoteIntro ? "Back to agent settings" : "Close"}
+      closeLabel={showRemoteIntro ? t`Back to agent settings` : t`Close`}
       height="content"
       chromeSpacing="padded"
       initialFocus={nameField}
@@ -341,7 +347,7 @@ export function AgentCreateDialog({
               disabled={pending}
               onClick={() => setShowRemoteIntro(false)}
             >
-              Back
+              {t`Back`}
             </Button>
             <Button
               ref={introContinue}
@@ -350,7 +356,7 @@ export function AgentCreateDialog({
               disabled={!canCreate || avatarBusy}
               onClick={() => void create(true)}
             >
-              Let’s go
+              {t`Let’s go`}
             </Button>
           </>
         ) : (
@@ -364,7 +370,7 @@ export function AgentCreateDialog({
               avatarBusy || pending || !type || !canCreate || !name.trim()
             }
           >
-            {update ? "Save changes" : "Create agent"}
+            {update ? t`Save changes` : t`Create agent`}
           </Button>
         )
       }
@@ -375,14 +381,14 @@ export function AgentCreateDialog({
         id={form}
         className={styles.form}
         data-error={error ? "" : undefined}
-        aria-label={edited ? `Edit ${edited.name}` : "New agent"}
+        aria-label={edited ? t`Edit ${editedName}` : t`New agent`}
         onSubmit={(event) => {
           event.preventDefault();
           void create();
         }}
       >
         <div className={styles.createStack}>
-          <section aria-label="Identity" className={styles.profileIdentity}>
+          <section aria-label={t`Identity`} className={styles.profileIdentity}>
             <div>
               <AgentAvatarPicker
                 name={name}
@@ -401,19 +407,19 @@ export function AgentCreateDialog({
           </section>
           <div>
             <Field
-              label="Name"
+              label={t`Name`}
               error={
                 namePrompt.attempts
                   ? update
-                    ? "Name the agent"
-                    : "Add a name to create your agent"
+                    ? t`Name the agent`
+                    : t`Add a name to create your agent`
                   : undefined
               }
             >
               <div ref={nameControl}>
                 <Input
                   ref={nameField}
-                  placeholder="Name"
+                  placeholder={t`Name`}
                   value={name}
                   disabled={pending}
                   onChange={(event) => {
@@ -427,7 +433,7 @@ export function AgentCreateDialog({
             </Field>
           </div>
           <section
-            aria-label="AI configuration"
+            aria-label={t`AI configuration`}
             className={styles.configuration}
             onFocusCapture={(event) =>
               reveal(event.target instanceof HTMLElement ? event.target : null)
@@ -448,7 +454,7 @@ export function AgentCreateDialog({
                 {harnessControl}
                 {Model && (
                   <PreferenceRow
-                    title="Model"
+                    title={t`Model`}
                     trailing={
                       <Model
                         key={type.key}
@@ -463,7 +469,7 @@ export function AgentCreateDialog({
                 )}
                 {Thinking && (
                   <PreferenceRow
-                    title="Thinking"
+                    title={t`Thinking`}
                     trailing={
                       <Thinking
                         key={type.key}
@@ -490,7 +496,7 @@ export function AgentCreateDialog({
             />
           ) : (
             <p className="m-0 text-body-sm text-secondary">
-              Set it up after it is made.
+              {t`Set it up after it is made.`}
             </p>
           )}
           {preview && type && (

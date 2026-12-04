@@ -13,6 +13,7 @@ import {
 } from "../../shared/view-state";
 import { ResizeHandle } from "./ResizeHandle";
 import styles from "./Panels.module.css";
+import { useLingui } from "@lingui/react/macro";
 
 // The revision records which saved value an in-memory width replaced or
 // became, so a failed save survives notifications about other keys.
@@ -107,6 +108,7 @@ function PanelSplitHandle({
   min: number;
   primary: { defaultWidth: number; maxRatio: number } | undefined;
 }) {
+  const { t } = useLingui();
   const [available, setAvailable] = useState(0);
   useEffect(() => {
     const element = ref.current;
@@ -134,7 +136,7 @@ function PanelSplitHandle({
   }, [ref, available, width, automatic]);
   return (
     <ResizeHandle
-      label="Resize main and secondary panels"
+      label={t`Resize main and secondary panels`}
       direction={-1}
       target={ref}
       property="--secondary-panel-width"

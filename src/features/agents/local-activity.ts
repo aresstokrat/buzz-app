@@ -1,3 +1,6 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../localization/service";
+
 export const REPLY_CORRELATION_MS = 120_000;
 
 export type LocalWorkState =
@@ -134,7 +137,7 @@ export function createLocalAgentActivity() {
         )
           return retry();
       }
-      throw new Error("This request can't be retried");
+      throw new Error(i18n._(msg`This request can't be retried`));
     },
   };
   return {
@@ -378,7 +381,7 @@ export function createLocalAgentActivity() {
             result.stopped ? "stopped" : result.ok ? "done" : "error",
             result.ok
               ? undefined
-              : result.error || "Could not finish this request",
+              : result.error || i18n._(msg`Could not finish this request`),
           ),
         /** The harness's way to stop this request's turn, offered as Stop. */
         interruptible: (stop: () => Promise<void>) => {
@@ -453,17 +456,18 @@ export function localActivity(
 export function localWorkLabel(
   row: Pick<LocalWork, "state" | "error" | "step">,
 ) {
-  if (row.state === "superseded") return "Continued on a later message";
-  if (row.state === "stopped") return "Stopped";
+  if (row.state === "superseded")
+    return i18n._(msg`Continued on a later message`);
+  if (row.state === "stopped") return i18n._(msg`Stopped`);
   return row.state === "waiting"
-    ? "Received · waiting to start"
+    ? i18n._(msg`Received · waiting to start`)
     : row.state === "working"
       ? row.step
         ? stepText(row.step)
-        : "Starting"
+        : i18n._(msg`Starting`)
       : row.state === "error"
-        ? row.error || "Could not finish this request"
-        : "Finished";
+        ? row.error || i18n._(msg`Could not finish this request`)
+        : i18n._(msg`Finished`);
 }
 
 /** Fallback phrases for steps without a target. No model rewrites harness text. */

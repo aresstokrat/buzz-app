@@ -12,6 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Toaster, toast } from "sonner";
+import { useLingui } from "@lingui/react/macro";
 import { XIcon } from "../icons";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
@@ -114,8 +115,12 @@ type ToastCardProps = {
   description?: string | undefined;
   children?: ReactNode;
   tone: Tone;
-  closeLabel?: string;
+  closeLabel?: string | undefined;
   onClose?: (() => void) | undefined;
+  /** Language of host copy rendered outside the originating region. */
+  lang?: string | undefined;
+  /** Source language of an untranslated description under a translated host. */
+  descriptionLang?: string | undefined;
   navigation?: { label: string; open(): void } | undefined;
 };
 
@@ -124,15 +129,20 @@ function ToastCard({
   description,
   children,
   tone,
-  closeLabel = "Dismiss notification",
+  closeLabel,
   onClose,
+  lang,
+  descriptionLang,
   navigation,
 }: ToastCardProps) {
+  const { t, i18n } = useLingui();
+  const dismissLabel = closeLabel ?? t`Dismiss notification`;
   const titleId = useId();
   const descriptionId = useId();
   return (
     <div
       role="dialog"
+      lang={lang}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       data-buzz-ui=""
@@ -157,16 +167,22 @@ function ToastCard({
             {title}
           </div>
           {description && (
-            <p id={descriptionId} className="text-body-sm">
+            <p id={descriptionId} className="text-body-sm" lang={descriptionLang}>
               {description}
             </p>
           )}
         </div>
         {onClose && (
-          <div className="buzz-toast-dismiss">
+          // The translated default control speaks the current app locale even
+          // in a caller-English dialog; a caller-provided label follows the
+          // caller's region language.
+          <div
+            className="buzz-toast-dismiss"
+            lang={closeLabel ? lang : i18n.locale}
+          >
             <IconButton
               size="sm"
-              aria-label={closeLabel}
+              aria-label={dismissLabel}
               icon={<XIcon size={16} aria-hidden="true" />}
               onClick={onClose}
             />
@@ -214,9 +230,11 @@ export function ToastNotice({
   description,
   children,
   onDismiss,
-  closeLabel = "Dismiss notification",
+  closeLabel,
   timeout = 0,
   tone = "error",
+  lang,
+  descriptionLang,
   navigation,
 }: {
   title: string;
@@ -227,12 +245,15 @@ export function ToastNotice({
   /** Zero keeps recovery visible until its source resolves or explicitly dismisses. */
   timeout?: number;
   tone?: Tone;
+  lang?: string;
+  /** Source language of an untranslated description under a translated host. */
+  descriptionLang?: string;
   navigation?: ToastCardProps["navigation"];
 }) {
   const id = useId();
   const toasterId = useContext(ToastHost);
   const [source] = useState(() =>
-    noticeContent({ title, description, tone, children }),
+    noticeContent({ title, description, tone, children, lang, descriptionLang }),
   );
   const dismissed = useEffectEvent(() => onDismiss?.());
   const dismissible = timeout > 0 || !!onDismiss;
@@ -273,6 +294,8 @@ export function ToastNotice({
       tone,
       children,
       closeLabel,
+      lang,
+      descriptionLang,
       navigation,
       onClose: dismissible
         ? () => {
@@ -288,6 +311,8 @@ export function ToastNotice({
     tone,
     children,
     closeLabel,
+    lang,
+    descriptionLang,
     dismissible,
     navigation,
   ]);

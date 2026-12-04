@@ -1,3 +1,6 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { pubkeyOf } from "../../features/agents/membership";
 import { ownerReads } from "../../features/agents/reads";
 import { MeshGoose } from "./meshGoose";
@@ -268,6 +271,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
     });
   }
 
+  /** Widget-open failures store the raw reason; the prefix localizes at render. */
+  const WIDGET_OPEN_ERROR = msg`Couldn’t open activity widget: {reason}`;
+
   function CommunityComputePage({
     community,
     setupOnly = false,
@@ -282,13 +288,13 @@ export const apply: PluginModule["apply"] = (ctx) => {
       ctx.relay.snapshot,
     );
     const [status, setStatus] = useState<MeshStatus | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<string | { widgetReason: string } | null>(null);
     useEffect(() => {
       let active = true;
       if (isTauri() && status?.sharing)
         void openWidget().catch((reason) => {
           if (active && !disposed)
-            setError(`Couldn’t open activity widget: ${String(reason)}`);
+            setError({ widgetReason: String(reason) });
         });
       return () => {
         active = false;
@@ -346,6 +352,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         active = false;
       };
     }, [snapshot.viewer, snapshot.scope]);
+    const { t } = useLingui();
     const [replaceConfirmed, setReplaceConfirmed] = useState(false);
     const viewedCommunity =
       snapshot.status === "ready" && snapshot.viewer && snapshot.scope
@@ -355,6 +362,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     const otherCommunity = Boolean(
       viewedCommunity && boundCommunity && viewedCommunity !== boundCommunity,
     );
+    const shareName = community?.name ?? t`this community`;
     const replace = async () => {
       if (!viewedCommunity || busy) return;
       setBusy(true);
@@ -551,6 +559,11 @@ export const apply: PluginModule["apply"] = (ctx) => {
         clearTimeout(timer);
       };
     }, [status, busy, error, snapshot]);
+    // Owned widget failures keep the raw reason; the prefix localizes at render.
+    const errorText =
+      error === null || typeof error === "string"
+        ? error
+        : i18n._({ ...WIDGET_OPEN_ERROR, values: { reason: error.widgetReason } });
     if (setupOnly)
       return (
         <MeshCreateSetup
@@ -559,7 +572,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
           disabled={disabled || snapshot.status !== "ready"}
           leaseReady={leaseReady}
           otherCommunity={otherCommunity}
-          error={error}
+          error={errorText}
           share={() => void share(false, true)}
           refresh={() => void refresh()}
         />
@@ -570,7 +583,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
           isTauri() && status && !otherCommunity ? (
             <div className={styles.sharingControl}>
               <Switch
-                aria-label="Share compute"
+                aria-label={t`Share compute`}
                 checked={shareOn}
                 onCheckedChange={(next) => {
                   if (next) void share();
@@ -591,14 +604,14 @@ export const apply: PluginModule["apply"] = (ctx) => {
         }
         status={
           !isTauri()
-            ? "Open Buzz desktop to use shared compute."
+            ? t`Open Buzz desktop to use shared compute.`
             : !status
-              ? "Checking shared compute…"
+              ? t`Checking shared compute…`
               : leaseReady
                 ? shareStatus(status, phase, community?.name, modelNames)
-                : "Checking shared compute…"
+                : t`Checking shared compute…`
         }
-        error={error ?? status?.settingsError ?? status?.reason}
+        error={errorText ?? status?.settingsError ?? status?.reason}
         attention={
           !isTauri() ||
           phase === "failed" ||
@@ -614,54 +627,54 @@ export const apply: PluginModule["apply"] = (ctx) => {
         {community?.name &&
           (status?.sharing && !otherCommunity ? (
             <p className="m-0 text-body">
-              Sharing{" "}
-              <strong title={status.sharing}>
-                {modelNames[status.sharing] ?? status.sharing}
-              </strong>{" "}
-              with <strong>{community.name}</strong>
+              <Trans>
+                Sharing{" "}
+                <strong title={status.sharing}>
+                  {modelNames[status.sharing] ?? status.sharing}
+                </strong>{" "}
+                with <strong>{community.name}</strong>
+              </Trans>
             </p>
           ) : (
             <p className="m-0 text-body-sm text-secondary">
-              Shared compute for <strong>{community.name}</strong>
+              <Trans>
+                Shared compute for <strong>{community.name}</strong>
+              </Trans>
             </p>
           ))}
         {otherCommunity && (
-          <section aria-label="Bound compute community">
+          <section aria-label={t`Bound compute community`}>
             <p>
-              {status?.sharing ? "Sharing" : "Compute connected"} in{" "}
-              {boundCommunity}. Navigation does not move it.
+              {status?.sharing
+                ? t`Sharing in ${boundCommunity}. Navigation does not move it.`
+                : t`Compute connected in ${boundCommunity}. Navigation does not move it.`}
             </p>
             {replaceConfirmed ? (
               <>
                 <p>
-                  Stop that community’s local Mesh agents and compute before
-                  switching to {viewedCommunity}?
+                  {t`Stop that community’s local Mesh agents and compute before switching to ${viewedCommunity}?`}
                 </p>
                 <Button disabled={busy} onClick={() => void replace()}>
-                  Stop agents and switch compute
+                  {t`Stop agents and switch compute`}
                 </Button>
                 <Button
                   disabled={busy}
                   onClick={() => setReplaceConfirmed(false)}
                 >
-                  Cancel
+                  {t`Cancel`}
                 </Button>
               </>
             ) : (
               <Button disabled={busy} onClick={() => setReplaceConfirmed(true)}>
-                Use compute in this community instead
+                {t`Use compute in this community instead`}
               </Button>
             )}
           </section>
         )}
         {isTauri() && status && !otherCommunity && (
-          <section aria-label="Share compute">
+          <section aria-label={t`Share compute`}>
             <p className="m-0 text-body-sm text-secondary">
-              Let {community?.name ?? "this community"} run prompts on this
-              machine. Auto picks the best model for your hardware; you can also
-              choose one. Members serving your helper’s model can read its
-              prompts, conversation history and, in Agent mode, tool output and
-              core memory. Sharing resumes when you reopen Buzz.
+              {t`Let ${shareName} run prompts on this machine. Auto picks the best model for your hardware; you can also choose one. Members serving your helper’s model can read its prompts, conversation history and, in Agent mode, tool output and core memory. Sharing resumes when you reopen Buzz.`}
             </p>
             {status.sharing && status.download && !status.download.done && (
               <DownloadProgress download={status.download} />
@@ -685,8 +698,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
                     <div className={styles.widgetPopout}>
                       <IconButton
                         size="xs"
-                        aria-label="Open activity widget"
-                        title="Open activity widget"
+                        aria-label={t`Open activity widget`}
+                        title={t`Open activity widget`}
                         icon={<ArrowSquareOutIcon size={16} />}
                         variant="subtle"
                         disabled={!status.sharing}
@@ -694,9 +707,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
                           setError(null);
                           void openWidget().catch((reason) => {
                             if (!disposed)
-                              setError(
-                                `Couldn’t open activity widget: ${String(reason)}`,
-                              );
+                              setError({ widgetReason: String(reason) });
                           });
                         }}
                       />
@@ -743,7 +754,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
               items={[
                 {
                   value: "Community and activity",
-                  title: "Community and activity",
+                  title: t`Community and activity`,
                   content: (
                     <>
                       {phase === "ready" && !otherCommunity && (
@@ -781,7 +792,7 @@ function shareStatus(
   communityName: string | undefined,
   modelNames: Record<string, string> = {},
 ): string {
-  const where = communityName ?? "your community";
+  const where = communityName ?? i18n._(msg`your community`);
   const model =
     status.sharing && (modelNames[status.sharing] ?? status.sharing);
   const enabled = Boolean(model || status.savedSharing?.enabled);
@@ -790,29 +801,38 @@ function shareStatus(
       ? ` ${status.lifecycle.reason}.`
       : "";
     return enabled
-      ? `Mesh needs recovery.${cause} Sharing is still enabled for next launch; turn it off to disable automatic sharing. Restart Buzz before starting Mesh again.`
-      : `Mesh needs recovery.${cause} Shutdown could not be confirmed. Restart Buzz before starting Mesh again.`;
+      ? i18n._({
+          ...msg`Mesh needs recovery.{cause} Sharing is still enabled for next launch; turn it off to disable automatic sharing. Restart Buzz before starting Mesh again.`,
+          values: { cause },
+        })
+      : i18n._({
+          ...msg`Mesh needs recovery.{cause} Shutdown could not be confirmed. Restart Buzz before starting Mesh again.`,
+          values: { cause },
+        });
   }
   if (phase === "stopping")
     return status.finishingJoin
-      ? "Stopping, finishing a peer connection…"
-      : "Stopping…";
+      ? i18n._(msg`Stopping, finishing a peer connection…`)
+      : i18n._(msg`Stopping…`);
   if (!model) {
     if (status.savedSharing?.enabled)
-      return "Sharing is enabled but not running. Turn it off and on to start it again.";
+      return i18n._(
+        msg`Sharing is enabled but not running. Turn it off and on to start it again.`,
+      );
     // Consumer-only node (started for agents): Thomas's "connected" wording.
     if (phase === "starting")
-      return "Sharing is off. Connecting to community compute…";
+      return i18n._(msg`Sharing is off. Connecting to community compute…`);
     if (phase === "ready")
-      return "Sharing is off. Connected to community compute.";
-    return "Sharing is off.";
+      return i18n._(msg`Sharing is off. Connected to community compute.`);
+    return i18n._(msg`Sharing is off.`);
   }
-  if (phase === "starting") return `Starting ${model}…`;
+  if (phase === "starting")
+    return i18n._({ ...msg`Starting {model}…`, values: { model } });
   if (phase === "ready")
     return status.modelReady
-      ? `Sharing ${model} with ${where}.`
-      : `Preparing ${model} — not serving yet.`;
-  return `Selected for sharing: ${model}`;
+      ? i18n._({ ...msg`Sharing {model} with {where}.`, values: { model, where } })
+      : i18n._({ ...msg`Preparing {model} — not serving yet.`, values: { model } });
+  return i18n._({ ...msg`Selected for sharing: {model}`, values: { model } });
 }
 
 function DownloadProgress({
@@ -820,23 +840,27 @@ function DownloadProgress({
 }: {
   download: NonNullable<MeshStatus["download"]>;
 }) {
+  const { t } = useLingui();
   const received = download.downloadedBytes ?? 0;
   const total = download.totalBytes ?? 0;
+  const file = download.file ?? download.label;
   const percent =
     total > 0 ? Math.min(100, Math.round((received / total) * 100)) : undefined;
+  const receivedGb = (received / 1e9).toFixed(2);
+  const totalGb = (total / 1e9).toFixed(2);
   return (
     <div>
       <progress
-        aria-label="Model download"
+        aria-label={t`Model download`}
         max={100}
         value={percent}
         className="w-full"
       />
       <span className="text-body-sm text-secondary">
-        {`Downloading ${download.file ?? download.label}`}
+        {t`Downloading ${file}`}
         {percent === undefined
           ? "…"
-          : ` · ${percent}% (${(received / 1e9).toFixed(2)} GB / ${(total / 1e9).toFixed(2)} GB)`}
+          : t` · ${percent}% (${receivedGb} GB / ${totalGb} GB)`}
       </span>
     </div>
   );

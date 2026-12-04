@@ -1,3 +1,5 @@
+import { useLingui } from "@lingui/react/macro";
+import { i18n } from "../features/localization/service";
 import { useCallback, useEffect, useState } from "react";
 import { Header, InlineHeader } from "../shared/design-system/ui/Header";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
@@ -14,7 +16,7 @@ import {
 } from "../features/credential-pairing/service";
 
 const date = (seconds: number) =>
-  new Date(seconds * 1000).toLocaleDateString(undefined, {
+  new Date(seconds * 1000).toLocaleDateString(i18n.locale, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -27,6 +29,7 @@ export function SecuritySettings({
   /** Available only when the host has a native identity. */
   viewer?: string | undefined;
 }) {
+  const { t } = useLingui();
   const [tools, setTools] = useState<PairedTool[] | null>(null);
   const [error, setError] = useState("");
   const [revoking, setRevoking] = useState<string | null>(null);
@@ -59,10 +62,13 @@ export function SecuritySettings({
     <section aria-labelledby="security-settings-title">
       <Header
         id="security-settings-title"
-        title="Security"
-        subtitle="Tools paired on this device, and applications you authorize to act as you."
+        title={t`Security`}
+        subtitle={t`Tools paired on this device, and applications you authorize to act as you.`}
       />
-      <InlineHeader id="paired-tools-title" title="Paired command-line tools" />
+      <InlineHeader
+        id="paired-tools-title"
+        title={t`Paired command-line tools`}
+      />
       {error && (
         <p role="alert" className="text-body-sm text-danger">
           {error}
@@ -71,8 +77,8 @@ export function SecuritySettings({
       {tools?.length === 0 ? (
         <EmptyState
           icon={<LockIcon />}
-          title="No paired tools"
-          description="Run buzz auth desktop pair in a terminal to let a command-line tool use Buzz as you."
+          title={t`No paired tools`}
+          description={t`Run buzz auth desktop pair in a terminal to let a command-line tool use Buzz as you.`}
         />
       ) : (
         tools && (
@@ -81,14 +87,14 @@ export function SecuritySettings({
               <PreferenceRow
                 key={tool.id}
                 title={tool.client}
-                subtitle={`${tool.relay} · Paired ${date(tool.created)} · Last used ${date(tool.lastUsed)} · Expires ${date(tool.expires)} unless used`}
+                subtitle={t`${tool.relay} · Paired ${date(tool.created)} · Last used ${date(tool.lastUsed)} · Expires ${date(tool.expires)} unless used`}
                 trailing={
                   <Button
                     loading={revoking === tool.id}
                     disabled={revoking !== null}
                     onClick={() => void revoke(tool.id)}
                   >
-                    Revoke
+                    {t`Revoke`}
                   </Button>
                 }
               />

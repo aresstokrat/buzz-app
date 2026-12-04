@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { Field } from "../shared/design-system/ui/Field";
 import { Input } from "../shared/design-system/ui/Input";
@@ -29,6 +31,7 @@ import {
   type GitUpdateSource,
 } from "../plugins/updates";
 import type { GitPluginSource } from "../features/navigation/targets";
+import { i18n } from "../features/localization/service";
 
 // The native importer has one slot, shared by successive dialogs.
 const importOperations = new WeakMap<object, Promise<void>>();
@@ -62,7 +65,9 @@ export function importRollbackWarning(
   existing: PluginInfo | undefined,
 ) {
   return candidate?.publisher && existing && !existing.hasSignature
-    ? "You cannot roll back to the unsigned revision after this update."
+    ? i18n._(
+        msg`You cannot roll back to the unsigned revision after this update.`,
+      )
     : candidate?.revision === existing?.revision &&
         existing?.rollbackBlockedReason
       ? `${existing.rollbackBlockedReason}.`
@@ -126,6 +131,7 @@ export function PluginImport({
     repository: string,
   ) => Promise<{ repository: string; token: string } | null>;
 }) {
+  const { t } = useLingui();
   const imports = plugins.imports;
   const [open, setOpen] = useState(!!initialGit);
   const [dragging, setDragging] = useState(false);
@@ -366,6 +372,15 @@ export function PluginImport({
   const candidate = preview?.candidates.find((p) => p.path === selected);
   const updating = !!existing;
   const installedSource = existing?.updateSource;
+  const conflictName = existing?.manifest.name ?? "";
+  const conflictExistingSource =
+    installedSource && "repository" in installedSource
+      ? sourceLabel(installedSource.repository, installedSource.path)
+      : installedSource && "url" in installedSource
+        ? installedSource.url
+        : installedSource
+          ? sourceLabel(installedSource.root, installedSource.path)
+          : t`an unknown source`;
   const conflict =
     requested &&
     existing?.source === "external" &&
@@ -377,15 +392,7 @@ export function PluginImport({
       trimSlash(installedSource.repository) === trimSlash(preview.source) &&
       installedSource.path === candidate.path
     )
-      ? `${existing.manifest.name} is already installed from ${
-          installedSource && "repository" in installedSource
-            ? sourceLabel(installedSource.repository, installedSource.path)
-            : installedSource && "url" in installedSource
-              ? installedSource.url
-              : installedSource
-                ? sourceLabel(installedSource.root, installedSource.path)
-                : "an unknown source"
-        }; remove it first to install it from ${sourceLabel(preview.source, candidate.path)}.`
+      ? t`${conflictName} is already installed from ${conflictExistingSource}; remove it first to install it from ${sourceLabel(preview.source, candidate.path)}.`
       : null;
   const constraint =
     updateAction?.source ?? (bound ? bound.source : initialGit);
@@ -397,7 +404,7 @@ export function PluginImport({
     : constraint?.commit;
   const pinError =
     pinned && preview && preview.commit?.toLowerCase() !== pinned
-      ? "This repository is not at the commit that was requested. Nothing was installed."
+      ? t`This repository is not at the commit that was requested. Nothing was installed.`
       : null;
   const duplicate = updating && !updateId && (!requested || !!conflict);
   const updateTarget = updateId
@@ -534,7 +541,7 @@ export function PluginImport({
     try {
       const result = await acquisition;
       if (!result && updateId && savedSource)
-        throw new Error("No update source found. Try again.");
+        throw new Error(t`No update source found. Try again.`);
       const next =
         result && updateId
           ? {
@@ -565,8 +572,8 @@ export function PluginImport({
           throw new Error(
             warning ??
               (savedSource
-                ? "The saved folder or repository no longer contains this plugin at its installed path."
-                : "This source does not contain the installed plugin. Choose a source with the same plugin ID."),
+                ? t`The saved folder or repository no longer contains this plugin at its installed path.`
+                : t`This source does not contain the installed plugin. Choose a source with the same plugin ID.`),
           );
         }
       }
@@ -625,7 +632,7 @@ export function PluginImport({
     if (candidates.length) return { ...result, candidates };
     await imports?.discard(result.token).catch(() => {});
     throw new Error(
-      `This repository has no plugin at ${path}. Nothing was installed.`,
+      t`This repository has no plugin at ${path}. Nothing was installed.`,
     );
   }
   async function dismiss() {
@@ -715,7 +722,7 @@ export function PluginImport({
     }
     void checkSource(async () => {
       const result = await acquire();
-      if (!result) throw new Error("No update source found");
+      if (!result) throw new Error(t`No update source found`);
       const candidate = result.candidates.find(
         (item) => item.manifest.id === updateId && item.path === source.path,
       );
@@ -726,7 +733,7 @@ export function PluginImport({
               `${source.path === "." ? "Selected folder" : source.path}:`,
             ),
           ) ??
-            "The saved repository no longer contains this plugin at its installed path.",
+            t`The saved repository no longer contains this plugin at its installed path.`,
         );
       return candidate.revision;
     });
@@ -757,7 +764,7 @@ export function PluginImport({
           JSON.stringify(existing.updateSource)
       ) {
         showError(
-          "The installed plugin changed. Close this review and check again.",
+          t`The installed plugin changed. Close this review and check again.`,
           installButton.current,
         );
         return;
@@ -770,7 +777,7 @@ export function PluginImport({
         updateSourceKey(source) !== updateSourceKey(updateAction.source)
       ) {
         showError(
-          "The plugin source changed. Close this review and check again.",
+          t`The plugin source changed. Close this review and check again.`,
           installButton.current,
         );
         return;
@@ -798,7 +805,7 @@ export function PluginImport({
         if (!current.active) return;
         showError(
           plugins.snapshot().error ??
-            "Plugin installation wasn’t confirmed. Check the preview and try again.",
+            t`Plugin installation wasn’t confirmed. Check the preview and try again.`,
           installButton.current,
         );
         return;
@@ -885,15 +892,34 @@ export function PluginImport({
         (automaticToken.current !== preview.token ||
           lifetime.current.installing)));
   if (!imports) return null;
+  const fallbackPluginName = t`plugin`;
+  const updatingName = currentPlugin?.manifest.name ?? fallbackPluginName;
+  const existingName = existing?.manifest.name ?? "";
+  const reviewName = candidate?.manifest.name ?? t`Unknown`;
+  const unsigned = t`Unsigned`;
+  const newPublisher = candidate?.publisher ?? unsigned;
+  const previousPublisher = existing?.publisher ?? unsigned;
+  const followReference = requestedReference || t`the repository default`;
+  const previousFollowReference =
+    trackedReference || t`the repository default`;
+  const boundOriginText = bound ? requester(bound.origin) : "";
+  const constraintCommit = constraint?.commit
+    ? shortCommit(constraint.commit)
+    : "";
+  const constraintPath = constraint?.path ?? "";
+  const skippedCount = preview?.warnings.length ?? 0;
+  const previewCommitText = preview?.commit
+    ? shortCommit(preview.commit)
+    : "";
+  const savedReferenceLabel =
+    savedSource && "repository" in savedSource
+      ? (savedSource.reference || t`Repository default`)
+      : "";
   const addButton = (
     <Button
       ref={trigger}
       size="sm"
-      aria-label={
-        updateId
-          ? `Update ${catalog.plugins.find((item) => item.manifest.id === updateId)?.manifest.name ?? "plugin"}`
-          : undefined
-      }
+      aria-label={updateId ? t`Update ${updatingName}` : undefined}
       disabled={blocked}
       loading={discarding && !open}
       onClick={async () => {
@@ -911,7 +937,7 @@ export function PluginImport({
         }
       }}
     >
-      {updateId ? "Update" : "Add"}
+      {updateId ? t`Update` : t`Add`}
     </Button>
   );
   const updateActions = (
@@ -925,7 +951,7 @@ export function PluginImport({
           disabled={blocked || checking}
           onClick={() => checkSavedGit()}
         >
-          Check for updates
+          {t`Check for updates`}
         </Button>
       )}
       {updateAvailable && (
@@ -938,7 +964,7 @@ export function PluginImport({
             prepareReview();
           }}
         >
-          Update
+          {t`Update`}
         </Button>
       )}
     </>
@@ -948,11 +974,11 @@ export function PluginImport({
       {!updateId &&
         (actionTarget ? createPortal(addButton, actionTarget) : addButton)}
       {updateId && !updateAction && (
-        <section aria-label="Plugin updates" className="text-body-sm">
+        <section aria-label={t`Plugin updates`} className="text-body-sm">
           <h3 className={`${styles.sourceHeading} text-caption`}>
             {savedSource && "repository" in savedSource
-              ? "Source repository"
-              : "Source folder"}
+              ? t`Source repository`
+              : t`Source folder`}
           </h3>
           {savedSource ? (
             <code className={styles.sourcePath}>
@@ -961,27 +987,25 @@ export function PluginImport({
                     { source: savedSource.root, commit: null },
                     savedSource.path,
                   )
-                : `${savedSource.repository} · ${savedSource.reference || "Repository default"} · ${savedSource.path}`}
+                : `${savedSource.repository} · ${savedReferenceLabel} · ${savedSource.path}`}
             </code>
           ) : (
             <p className="m-0 text-muted">
-              No saved source. Choose a folder or repository to update this
-              plugin.
+              {t`No saved source. Choose a folder or repository to update this plugin.`}
             </p>
           )}
           <LoadingRegion
             pending={checking || (loading && !open)}
-            label="Checking for updates…"
+            label={t`Checking for updates…`}
           >
             {null}
           </LoadingRegion>
           {error && !open ? (
             <p role="alert">
-              Source{" "}
               {savedSource && "repository" in savedSource
-                ? "repository"
-                : "folder"}{" "}
-              unavailable. {error}
+                ? t`Source repository unavailable. `
+                : t`Source folder unavailable. `}
+              {error}
             </p>
           ) : null}
           {(preview || checkedRevision !== undefined) &&
@@ -989,9 +1013,9 @@ export function PluginImport({
           !error &&
           !updateAvailable ? (
             statusTarget ? (
-              createPortal(<span role="status">Up to date</span>, statusTarget)
+              createPortal(<span role="status">{t`Up to date`}</span>, statusTarget)
             ) : (
-              <p role="status">Up to date</p>
+              <p role="status">{t`Up to date`}</p>
             )
           ) : null}
           {actionTarget
@@ -1006,47 +1030,47 @@ export function PluginImport({
         }}
         title={
           automaticUpdate ? (
-            `Updating ${currentPlugin?.manifest.name ?? "plugin"}`
+            t`Updating ${updatingName}`
           ) : showUnchanged ? (
-            "Unchanged declarations"
+            t`Unchanged declarations`
           ) : error || !preview ? (
             updateId ? (
-              "Update plugin"
+              t`Update plugin`
             ) : (
-              "Add a plugin"
+              t`Add a plugin`
             )
           ) : reviewing ? (
             duplicate ? (
-              "Already installed"
+              t`Already installed`
             ) : existing ? (
-              `Update ${existing.manifest.name}`
+              t`Update ${existingName}`
             ) : (
               <>
-                Review{" "}
-                <strong>{candidate?.manifest.name ?? "Unknown"} Plugin</strong>{" "}
-                access
+                {t`Review `}
+                <strong>{reviewName} {t`Plugin`}</strong>{" "}
+                {t`access`}
               </>
             )
           ) : preview.candidates.length ? (
-            "Choose a plugin"
+            t`Choose a plugin`
           ) : (
-            "No plugins found"
+            t`No plugins found`
           )
         }
         description={
           updateAction
-            ? "Save unfinished forms and stop active plugin workers before you update. Updating an enabled plugin reloads it immediately."
+            ? t`Save unfinished forms and stop active plugin workers before you update. Updating an enabled plugin reloads it immediately.`
             : error || showUnchanged
               ? undefined
               : preview
                 ? reviewing
                   ? updating
                     ? undefined
-                    : "Only install code you trust."
+                    : t`Only install code you trust.`
                   : preview.candidates.length
-                    ? "Select a plugin to review before installing."
-                    : "Try another folder or repository."
-                : "Load built plugins containing manifest.json and plugin.js. Buzz doesn’t build source code or run install scripts."
+                    ? t`Select a plugin to review before installing.`
+                    : t`Try another folder or repository.`
+                : t`Load built plugins containing manifest.json and plugin.js. Buzz doesn’t build source code or run install scripts.`
         }
         size={
           automaticUpdate || error || (reviewing && updating)
@@ -1063,7 +1087,7 @@ export function PluginImport({
           updateTarget?.source === "external" &&
           !updateTarget.enabled ? (
             <p className="m-0 text-body-sm text-muted">
-              This plugin will stay disabled.
+              {t`This plugin will stay disabled.`}
             </p>
           ) : reviewing &&
             candidate &&
@@ -1071,7 +1095,7 @@ export function PluginImport({
             (!existing || loading) &&
             !error ? (
             <Switch
-              label="Enable plugin"
+              label={t`Enable plugin`}
               checked={enableOnInstall}
               disabled={blocked}
               onCheckedChange={setEnableOnInstall}
@@ -1090,11 +1114,11 @@ export function PluginImport({
                 else setError(null);
               }}
             >
-              {!preview && savedSource ? "Try again" : "Back"}
+              {!preview && savedSource ? t`Try again` : t`Back`}
             </Button>
           ) : showUnchanged ? (
             <Button ref={unchangedBack} onClick={() => setShowUnchanged(false)}>
-              Back
+              {t`Back`}
             </Button>
           ) : preview ? (
             <>
@@ -1113,7 +1137,7 @@ export function PluginImport({
                     } else void dismiss();
                   }}
                 >
-                  Back
+                  {t`Back`}
                 </Button>
               )}
               {reviewing && duplicate && onOpenInstalled && (
@@ -1125,12 +1149,12 @@ export function PluginImport({
                     if (await close()) onOpenInstalled(id);
                   }}
                 >
-                  Open in Buzz
+                  {t`Open in Buzz`}
                 </Button>
               )}
               {reviewing && (duplicate ? !onOpenInstalled : upToDate) && (
                 <Button disabled={blocked} onClick={() => void close()}>
-                  Done
+                  {t`Done`}
                 </Button>
               )}
               {!reviewing && preview.candidates.length > 1 && (
@@ -1147,7 +1171,7 @@ export function PluginImport({
                     setReviewing(true);
                   }}
                 >
-                  Continue
+                  {t`Continue`}
                 </Button>
               )}
               {reviewing &&
@@ -1165,7 +1189,7 @@ export function PluginImport({
                     }
                     onClick={() => void installCandidate()}
                   >
-                    {updating ? "Update" : "Install plugin"}
+                    {updating ? t`Update` : t`Install plugin`}
                   </Button>
                 )}
             </>
@@ -1194,14 +1218,14 @@ export function PluginImport({
             unchangedOnly
           />
         )}
-        {automaticUpdate && <p role="status">Updating plugin…</p>}
+        {automaticUpdate && <p role="status">{t`Updating plugin…`}</p>}
         <div hidden={automaticUpdate || !!error || showUnchanged}>
           <div hidden={!!preview || (!!updateId && !!savedSource)}>
             {(!updateId || !savedSource) && (
               <div className={styles.columns}>
                 {!bound && (
                   <section
-                    aria-label="Add from folder"
+                    aria-label={t`Add from folder`}
                     className={styles.folder}
                     data-dragging={dragging || undefined}
                     onDragOver={(event) => {
@@ -1224,7 +1248,7 @@ export function PluginImport({
                       const current = lifetime.current;
                       void load(async () => {
                         if (!entry?.isDirectory)
-                          throw new Error("Drop one folder, or choose Browse.");
+                          throw new Error(t`Drop one folder, or choose Browse.`);
                         const upload = await readPluginFolder(entry);
                         if (!current.active) return null;
                         const next = await imports.files(
@@ -1241,22 +1265,20 @@ export function PluginImport({
                     }}
                   >
                     <FolderOpenIcon size={32} aria-hidden="true" />
-                    <p className="m-0 text-body-sm">
-                      Drop a plugin folder here
-                    </p>
+                    <p className="m-0 text-body-sm">{t`Drop a plugin folder here`}</p>
                     <Button
                       size="sm"
                       ref={browse}
-                      aria-label="Browse plugin folder"
+                      aria-label={t`Browse plugin folder`}
                       disabled={blocked}
                       onClick={() => void load(() => imports.folder())}
                     >
-                      Browse
+                      {t`Browse`}
                     </Button>
                   </section>
                 )}
                 <form
-                  aria-label="Add from Git"
+                  aria-label={t`Add from Git`}
                   className={styles.git}
                   onSubmit={(event) => {
                     event.preventDefault();
@@ -1264,7 +1286,7 @@ export function PluginImport({
                   }}
                 >
                   <SettingsGroup layout="form">
-                    <Field label="Git or GitHub repository">
+                    <Field label={t`Git or GitHub repository`}>
                       <Input
                         required
                         value={repository}
@@ -1274,45 +1296,42 @@ export function PluginImport({
                         onChange={(event) => setRepository(event.target.value)}
                       />
                     </Field>
-                    <Field label="Branch or tag (optional)">
+                    <Field label={t`Branch or tag (optional)`}>
                       <Input
                         value={reference}
                         disabled={blocked}
                         readOnly={!!bound || linkConstrained}
-                        placeholder="Repository default"
+                        placeholder={t`Repository default`}
                         onChange={(event) => setReference(event.target.value)}
                       />
                     </Field>
                     {(bound || linkConstrained) && (
                       <p className="m-0 break-all text-caption text-muted">
                         {bound
-                          ? `Opened from ${requester(bound.origin)}. `
-                          : "Opened from a link. "}
+                          ? t`Opened from ${boundOriginText}. `
+                          : t`Opened from a link. `}
                         {constraint?.commit
-                          ? `Pinned to commit ${shortCommit(constraint.commit)}. Nothing is installed unless the fetched repository matches it. `
+                          ? t`Pinned to commit ${constraintCommit}. Nothing is installed unless the fetched repository matches it. `
                           : ""}
                         {constraint?.path
-                          ? `Plugin folder: ${constraint.path}. `
+                          ? t`Plugin folder: ${constraintPath}. `
                           : ""}
                         {bound
-                          ? "Review the source, then choose Find to read it. Nothing is installed until you confirm."
-                          : "Nothing is installed until you confirm."}
+                          ? t`Review the source, then choose Find to read it. Nothing is installed until you confirm.`
+                          : t`Nothing is installed until you confirm.`}
                       </p>
                     )}
                     <p className="m-0 text-caption text-muted">
-                      HTTPS or SSH; GitHub owner/repository also works. SSH uses
-                      your agent and known hosts. Password prompts and
-                      credential helpers are not used. Buzz git repositories in
-                      this community sign in with your account.
+                      {t`HTTPS or SSH; GitHub owner/repository also works. SSH uses your agent and known hosts. Password prompts and credential helpers are not used. Buzz git repositories in this community sign in with your account.`}
                     </p>
                     <div className="justify-self-start">
                       <Button
                         type="submit"
                         size="sm"
-                        aria-label="Find plugins"
+                        aria-label={t`Find plugins`}
                         disabled={blocked || !repository.trim()}
                       >
-                        Find
+                        {t`Find`}
                       </Button>
                     </div>
                   </SettingsGroup>
@@ -1327,18 +1346,18 @@ export function PluginImport({
           )}
           {loading && preview && (
             <p role="status">
-              {updating ? "Updating plugin…" : "Installing plugin…"}
+              {updating ? t`Updating plugin…` : t`Installing plugin…`}
             </p>
           )}
           {preview && (
-            <section ref={previewRegion} aria-label="Plugin import preview">
+            <section ref={previewRegion} aria-label={t`Plugin import preview`}>
               <div className="flex flex-col gap-4">
                 {!reviewing &&
                   (preview.candidates.length === 0 || preview.commit) && (
                     <div className="min-w-0 text-body-sm">
                       {preview.candidates.length === 0 && (
                         <p className="m-0 break-all text-caption text-muted">
-                          Source:{" "}
+                          {t`Source: `}
                           <code className={styles.sourcePath}>
                             {preview.source}
                           </code>
@@ -1346,22 +1365,20 @@ export function PluginImport({
                       )}
                       {preview.commit && (
                         <p className="m-0 break-all text-caption text-muted">
-                          Commit: {preview.commit}
+                          {t`Commit: `}{preview.commit}
                         </p>
                       )}
                     </div>
                   )}
                 {preview.candidates.length === 0 ? (
                   <p className="m-0">
-                    No built plugins found. Build the plugin first, then choose
-                    its output folder, or use a repository that includes built
-                    artifacts.
+                    {t`No built plugins found. Build the plugin first, then choose its output folder, or use a repository that includes built artifacts.`}
                   </p>
                 ) : !reviewing && preview.candidates.length > 1 ? (
-                  <Field label="Choose a plugin" labelVisibility="hidden">
+                  <Field label={t`Choose a plugin`} labelVisibility="hidden">
                     <RadioGroup
                       name="plugin-folder"
-                      aria-label="Choose a plugin"
+                      aria-label={t`Choose a plugin`}
                       value={selected}
                       disabled={busy}
                       onValueChange={(value) => {
@@ -1390,15 +1407,14 @@ export function PluginImport({
                 {preview.warnings.length > 0 &&
                   (!reviewing || preview.candidates.length === 1) && (
                     <section
-                      aria-label="Skipped folders"
+                      aria-label={t`Skipped folders`}
                       className="text-body-sm"
                     >
                       <p className="m-0 text-label">
-                        Folders skipped ({preview.warnings.length})
+                        {t`Folders skipped (${skippedCount})`}
                       </p>
                       <p className="mb-0 mt-1 text-muted">
-                        These folders couldn’t be loaded as plugins. Other
-                        listed plugins can still be installed.
+                        {t`These folders couldn’t be loaded as plugins. Other listed plugins can still be installed.`}
                       </p>
                       <ul className="mb-0 mt-2 list-disc space-y-1 break-words pl-4">
                         {preview.warnings.map((warning) => (
@@ -1413,22 +1429,19 @@ export function PluginImport({
                   (candidate.publisher ?? null) !==
                     (existing.publisher ?? null) && (
                     <p className="m-0 break-all text-body-sm">
-                      Publisher: {candidate.publisher ?? "Unsigned"}. Previous
-                      publisher: {existing.publisher ?? "Unsigned"}.
+                      {t`Publisher: ${newPublisher}. Previous publisher: ${previousPublisher}.`}
                     </p>
                   )}
                 {reviewing && candidate && updateTarget && changesReference && (
                   <p className="m-0 break-all text-body-sm">
-                    Future updates will follow{" "}
-                    {requestedReference || "the repository default"} instead of{" "}
-                    {trackedReference || "the repository default"}.
+                    {t`Future updates will follow ${followReference} instead of ${previousFollowReference}.`}
                   </p>
                 )}
                 {reviewing && updating && (
-                  <section aria-label="Update source" className="text-body-sm">
+                  <section aria-label={t`Update source`} className="text-body-sm">
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-muted">
-                        {preview.commit ? "Source" : "Source folder"}
+                        {preview.commit ? t`Source` : t`Source folder`}
                       </span>
                     </div>
                     <code className={styles.sourcePath}>
@@ -1438,23 +1451,22 @@ export function PluginImport({
                 )}
                 {reviewing && bound && (
                   <p className="m-0 text-caption text-muted">
-                    Opened from {requester(bound.origin)}.
+                    {t`Opened from ${boundOriginText}.`}
                   </p>
                 )}
                 {reviewing && pinError && <p className="m-0">{pinError}</p>}
                 {reviewing && (requested || pinned) && preview.commit && (
                   <p className="m-0 break-all text-caption text-muted">
-                    Commit {shortCommit(preview.commit)}
+                    {t`Commit ${previewCommitText}`}
                     {pinned && !pinError
-                      ? " (matches the requested commit)"
+                      ? t` (matches the requested commit)`
                       : ""}
                   </p>
                 )}
                 {reviewing && conflict && <p className="m-0">{conflict}</p>}
                 {reviewing && updating && !updateId && !requested && (
                   <p>
-                    This plugin is already installed. Open its details to manage
-                    it.
+                    {t`This plugin is already installed. Open its details to manage it.`}
                   </p>
                 )}
                 {reviewing &&
@@ -1471,8 +1483,7 @@ export function PluginImport({
                   )}
                 {reviewing && existing?.source === "bundled" && !loading && (
                   <p className="m-0 text-body-sm">
-                    This plugin is included with Buzz. Update Buzz to get its
-                    latest version.
+                    {t`This plugin is included with Buzz. Update Buzz to get its latest version.`}
                   </p>
                 )}
                 {reviewing &&

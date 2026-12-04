@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 import { canMessageAgent } from "../../features/agents/choices";
 import type { Navigation } from "../../features/navigation/controller";
@@ -20,6 +21,7 @@ export function AgentMessageButton({
   navigator: Navigation | undefined;
   navigation: PageNavigation | undefined;
 }) {
+  const { t } = useLingui();
   const connection = useRelayConnection(relay);
   const attempt = useRef<AbortController | null>(null);
   const [opening, setOpening] = useState(false);
@@ -81,8 +83,8 @@ export function AgentMessageButton({
         throw new Error(
           choices.error ??
             (choices.pending
-              ? "Agent details are still loading. Try again."
-              : "This agent is unavailable in this community. Refresh its details and try again."),
+              ? t`Agent details are still loading. Try again.`
+              : t`This agent is unavailable in this community. Refresh its details and try again.`),
         );
       const channelId = await connection.session.directMessages.open(
         [pubkey],
@@ -107,7 +109,7 @@ export function AgentMessageButton({
         setError(
           reason instanceof Error
             ? reason.message
-            : "Could not open the conversation. Try again.",
+            : t`Could not open the conversation. Try again.`,
         );
     } finally {
       navigation?.signal.removeEventListener("abort", abort);
@@ -125,7 +127,7 @@ export function AgentMessageButton({
         loading={opening}
         onClick={() => void open()}
       >
-        Message
+        {t`Message`}
       </Button>
       {error && (
         <p role="alert" className="m-0 text-body-sm text-danger">
@@ -136,7 +138,7 @@ export function AgentMessageButton({
             disabled={!available || opening}
             onClick={() => void open(true)}
           >
-            Retry
+            {t`Retry`}
           </Button>
         </p>
       )}

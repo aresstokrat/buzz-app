@@ -5,6 +5,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { useLingui } from "@lingui/react/macro";
 import type { Contribution } from "../../plugins/contributions";
 import type {
   ComposerTool,
@@ -26,6 +27,7 @@ export function ComposerTools({
   /** Host layout for tools ordered before the default group; preserves DOM order. */
   renderLeading?: (tools: ReactNode) => ReactNode;
 }) {
+  const { t } = useLingui();
   const tools = useSyncExternalStore(
     registry.subscribe,
     registry.snapshot,
@@ -41,7 +43,7 @@ export function ComposerTools({
   const render = (tool: Contribution<ComposerTool>) => (
     <ContributionBoundary
       key={contributionKey(tool)}
-      fallback={<span role="status">{tool.title} unavailable</span>}
+      fallback={<span role="status">{t`${tool.title} unavailable`}</span>}
     >
       <OwnedTool tool={tool} registry={registry} {...props} />
     </ContributionBoundary>
@@ -62,6 +64,7 @@ function OwnedTool({
   tool: Contribution<ComposerTool>;
   registry: ContributionReader<ComposerTool>;
 }) {
+  const { t } = useLingui();
   const current = useRef(props);
   useLayoutEffect(() => {
     current.current = props;
@@ -116,7 +119,7 @@ function OwnedTool({
       insertResource: (resource) =>
         active()
           ? current.current.insertResource(resource)
-          : "The message can't be edited right now",
+          : t`The message can't be edited right now`,
       focus: () => {
         if (active()) current.current.focus();
       },

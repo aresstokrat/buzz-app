@@ -1,3 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../localization/service";
 import { AvatarStack } from "../../shared/design-system/ui/AvatarStack";
 import { canMessageAgent } from "../agents/choices";
 import { avatarMedia } from "../../shared/avatar-source";
@@ -120,7 +123,7 @@ function recovered(operations: readonly OutgoingEvent[], viewer?: string) {
   const people = validRecipients(value.people, viewer);
   const channelId = item.event.tags.find(([name]) => name === "h")?.[1];
   if (item.event.kind !== 9 || !channelId || !people.length)
-    throw new Error("The saved new message could not be restored.");
+    throw new Error(i18n._(msg`The saved new message could not be restored.`));
   return {
     id: item.event.id,
     channelId,
@@ -159,6 +162,7 @@ export function NewMessage({
   ): void;
   onStarted(channelId: string, messageId: string): void;
 }) {
+  const { t } = useLingui();
   // A message held for delivery or retry stays a Back stop even when its
   // draft view is gone or it carries only attachments.
   const held = useRef(false);
@@ -289,7 +293,7 @@ export function NewMessage({
           setError(
             reason instanceof Error
               ? reason.message
-              : "Could not restore the message.",
+              : t`Could not restore the message.`,
           );
       }
     })();
@@ -314,7 +318,7 @@ export function NewMessage({
       )
     )
       throw new Error(
-        "A selected agent is no longer available. Remove it or refresh its details and try again.",
+        t`A selected agent is no longer available. Remove it or refresh its details and try again.`,
       );
   }
   function change(people: Recipient[]) {
@@ -375,7 +379,7 @@ export function NewMessage({
       ) {
         if (session.directMessages.delivery(current.id) !== "failed")
           throw new Error(
-            "Retry the earlier message to confirm its delivery before editing.",
+            t`Retry the earlier message to confirm its delivery before editing.`,
           );
         validateAgents();
         await outbox?.dismiss(current.id);
@@ -445,7 +449,7 @@ export function NewMessage({
         setError(
           reason instanceof Error
             ? reason.message
-            : "Could not send your message. Try again.",
+            : t`Could not send your message. Try again.`,
         );
     } finally {
       if (!controller.signal.aborted) setBusy(undefined);
@@ -485,7 +489,7 @@ export function NewMessage({
   return (
     <section
       className={styles.page}
-      aria-label="New message"
+      aria-label={t`New message`}
       data-attachment-drop-zone
     >
       <RecipientPicker
@@ -531,17 +535,17 @@ export function NewMessage({
       <div className={styles.feedback}>
         {busy && (
           <p role="status">
-            {busy === "uploading" ? "Uploading files…" : "Sending message…"}
+            {busy === "uploading" ? t`Uploading files…` : t`Sending message…`}
           </p>
         )}
         {uploadFailed && (
           <p role="status">
-            A file couldn’t upload. Retry or remove it, then send again.
+            {t`A file couldn’t upload. Retry or remove it, then send again.`}
           </p>
         )}
         {!session.directMessages.available && (
           <p role="status">
-            Starting direct messages is unavailable on this connection.
+            {t`Starting direct messages is unavailable on this connection.`}
           </p>
         )}
         {pending && !failed && !busy && !error && (
@@ -549,7 +553,7 @@ export function NewMessage({
             type="button"
             onClick={() => pending && void send(pending.draft)}
           >
-            Retry send
+            {t`Retry send`}
           </Button>
         )}
         {error && (
@@ -561,7 +565,7 @@ export function NewMessage({
                 disabled={!!busy}
                 onClick={() => pending && void send(pending.draft)}
               >
-                Retry send
+                {t`Retry send`}
               </Button>
             )}
           </div>
@@ -575,8 +579,8 @@ export function NewMessage({
           extensions={extensions}
           channelId={draftChannel}
           focusRequest={composerFocus}
-          channelName={recipientNames || "new message"}
-          label={recipientNames ? `Message ${recipientNames}` : "New message"}
+          channelName={recipientNames || t`new message`}
+          label={recipientNames ? t`Message ${recipientNames}` : t`New message`}
           placeholder={recipientNames ? undefined : ""}
           disabled={!recipients.length}
           submission={{
@@ -621,6 +625,7 @@ function ExistingDiscussion({
   onOpen(messageId: string, threadRootId: string, intent?: "reply"): void;
   onRecovered(): void;
 }) {
+  const { t } = useLingui();
   const window = useChannelWindow(session.channels, channel.id);
   const retry = useRef<HTMLButtonElement>(null);
   const [recovering, setRecovering] = useState(false);
@@ -637,7 +642,7 @@ function ExistingDiscussion({
         className={styles.feedback}
         role={window.status === "error" ? "alert" : "status"}
       >
-        <p>{window.status === "error" ? window.error : "Loading messages…"}</p>
+        <p>{window.status === "error" ? window.error : t`Loading messages…`}</p>
         {(window.status === "error" || recovering) && (
           <Button
             ref={retry}
@@ -648,7 +653,7 @@ function ExistingDiscussion({
               session.channels.ensure(channel.id);
             }}
           >
-            Retry messages
+            {t`Retry messages`}
           </Button>
         )}
       </div>

@@ -1,4 +1,7 @@
 // Block-hosted community accounts through a Builderlab account backend.
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../../features/localization/service";
+import type { MessageDescriptor } from "@lingui/core";
 export const HOST_SUFFIX = "communities.buzz.xyz";
 export const VALID_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const ACKNOWLEDGEMENT_VERSION = 1;
@@ -61,33 +64,33 @@ export type Reply = {
 };
 type Body = Record<string, string | number>;
 
-const messages: Record<string, string> = {
-  missing_mapping: "Connect your Buzz identity before creating a community.",
-  invalid_name: "Use lowercase letters, numbers, and hyphens.",
-  taken: "That Buzz address is already taken.",
-  limit_reached: "You've reached your community limit.",
+const messages: Record<string, MessageDescriptor> = {
+  missing_mapping: msg`Connect your Buzz identity before creating a community.`,
+  invalid_name: msg`Use lowercase letters, numbers, and hyphens.`,
+  taken: msg`That Buzz address is already taken.`,
+  limit_reached: msg`You've reached your community limit.`,
   unauthorized:
-    "This Builderlab account can't manage Buzz identities right now. Try signing in again.",
-  relay_unavailable: "Community provisioning is temporarily unavailable.",
+    msg`This Builderlab account can't manage Buzz identities right now. Try signing in again.`,
+  relay_unavailable: msg`Community provisioning is temporarily unavailable.`,
   identity_already_bound:
-    "This Builderlab account is connected to another Buzz identity.",
+    msg`This Builderlab account is connected to another Buzz identity.`,
   pubkey_already_bound:
-    "This Buzz identity is connected to another Builderlab account.",
-  not_owner: "Only the community owner can do that.",
+    msg`This Buzz identity is connected to another Builderlab account.`,
+  not_owner: msg`Only the community owner can do that.`,
   transferee_not_registered:
-    "That person needs a connected Buzz identity before you can transfer ownership to them.",
-  invalid_request: "The deletion request is invalid.",
-  confirmation_mismatch: "The host confirmation does not match exactly.",
-  must_archive: "Archive the community before deleting it.",
-  protected_target: "This community cannot be deleted.",
+    msg`That person needs a connected Buzz identity before you can transfer ownership to them.`,
+  invalid_request: msg`The deletion request is invalid.`,
+  confirmation_mismatch: msg`The host confirmation does not match exactly.`,
+  must_archive: msg`Archive the community before deleting it.`,
+  protected_target: msg`This community cannot be deleted.`,
   deletion_conflict:
-    "This deletion conflicts with another community lifecycle change.",
+    msg`This deletion conflicts with another community lifecycle change.`,
   unsupported_acknowledgement_version:
-    "This deletion confirmation version is not supported.",
+    msg`This deletion confirmation version is not supported.`,
   acceptance_unknown:
-    "Deletion status is unknown. Keep this request and check its status; do not start a new deletion.",
+    msg`Deletion status is unknown. Keep this request and check its status; do not start a new deletion.`,
   unknown:
-    "The deletion service returned an invalid response. Check deletion status before trying anything else.",
+    msg`The deletion service returned an invalid response. Check deletion status before trying anything else.`,
 };
 
 export class ApiFailure extends Error {
@@ -97,17 +100,25 @@ export class ApiFailure extends Error {
     readonly correlationId?: string,
   ) {
     super(
-      correlationId ? `${message} Correlation ID: ${correlationId}` : message,
+      correlationId
+        ? i18n._(msg`${message} Correlation ID: ${correlationId}`.id, {
+            message,
+            correlationId,
+          })
+        : message,
     );
     this.name = "ApiFailure";
   }
 }
 
 export function quotaLimitMessage(limit?: number | null) {
-  if (limit === 0) return "You can't create more communities right now.";
+  if (limit === 0)
+    return i18n._(msg`You can't create more communities right now.`);
   return limit && Number.isSafeInteger(limit) && limit > 0
-    ? `You've reached your limit of ${limit} communities.`
-    : "You've reached your community limit.";
+    ? i18n._(msg`You've reached your limit of ${limit} communities.`.id, {
+        limit,
+      })
+    : i18n._(msg`You've reached your community limit.`);
 }
 
 /** A Builderlab account backend: the development broker or the packaged-app adapter. */
@@ -145,10 +156,14 @@ export const broker: Backend = {
       return auth;
     if (response.ok || response.status === 404)
       throw new Unsupported(
-        "Hosted communities need the Buzz development broker and are unavailable in this build.",
+        i18n._(
+          msg`Hosted communities need the Buzz development broker and are unavailable in this build.`,
+        ),
       );
+    const status = response.status;
     throw new Error(
-      value?.error ?? `Builderlab request failed (${response.status})`,
+      value?.error ??
+        i18n._(msg`Builderlab request failed (${status})`.id, { status }),
     );
   },
   async send(action, body, signal) {
@@ -164,21 +179,22 @@ export const broker: Backend = {
     });
     const text = await response.text();
     if (new TextEncoder().encode(text).byteLength > MAX_RESPONSE_BYTES)
-      throw new Error("Builderlab response was too large");
+      throw new Error(i18n._(msg`Builderlab response was too large`));
     let value: unknown;
     try {
       value = JSON.parse(text);
     } catch {
-      throw new Error("Builderlab returned an invalid response");
+      throw new Error(i18n._(msg`Builderlab returned an invalid response`));
     }
     if (!value || typeof value !== "object" || Array.isArray(value))
-      throw new Error("Builderlab returned an invalid response");
+      throw new Error(i18n._(msg`Builderlab returned an invalid response`));
     const error = (value as { error?: unknown }).error;
+    const status = response.status;
     if (!response.ok && (!error || typeof error !== "object"))
       throw new Error(
         typeof error === "string"
           ? error
-          : `Builderlab request failed (${response.status})`,
+          : i18n._(msg`Builderlab request failed (${status})`.id, { status }),
       );
     return { status: response.status, value };
   },
@@ -218,11 +234,14 @@ export const brokerApi = createApi(broker);
 export function check(reply: Reply, fallback: string, quotaLimit?: number) {
   if (!reply.error) return reply;
   const code = reply.error.code ?? "";
+  const known = messages[code];
   throw new ApiFailure(
     code,
     code === "limit_reached"
       ? quotaLimitMessage(quotaLimit)
-      : (messages[code] ?? reply.error.message ?? fallback),
+      : known
+        ? i18n._(known)
+        : (reply.error.message ?? fallback),
     reply.correlation_id,
   );
 }
@@ -442,15 +461,20 @@ function deletionResult(
     !value.error &&
     value.status === "aborted" &&
     matchesDeletion(value, request)
-  )
+  ) {
+    const host = request.host;
     throw new ApiFailure(
       "deletion_aborted",
-      `Deletion of ${request.host} stopped. This community is not being deleted.`,
+      i18n._(
+        msg`Deletion of ${host} stopped. This community is not being deleted.`.id,
+        { host },
+      ),
       value.correlation_id,
     );
+  }
   throw new ApiFailure(
     "acceptance_unknown",
-    messages.acceptance_unknown as string,
+    i18n._(messages.acceptance_unknown as MessageDescriptor),
     value.correlation_id,
   );
 }
@@ -467,19 +491,21 @@ async function admitDeletion(
   } catch {
     throw new ApiFailure(
       "acceptance_unknown",
-      messages.acceptance_unknown as string,
+      i18n._(messages.acceptance_unknown as MessageDescriptor),
     );
   }
   const code = response.value.error?.code ?? "";
+  const known = messages[code];
   if (
     DEFINITIVE_DELETION_REJECTIONS.get(code) === response.status &&
     (attempt === "fresh" || !FRESH_ONLY_DELETION_REJECTIONS.has(code))
   )
     throw new DefinitiveDeletionRejection(
       code,
-      messages[code] ??
-        response.value.error?.message ??
-        "Could not start deletion.",
+      known
+        ? i18n._(known)
+        : (response.value.error?.message ??
+          i18n._(msg`Could not start deletion.`)),
       response.value.correlation_id,
     );
   return deletionResult(response, request);

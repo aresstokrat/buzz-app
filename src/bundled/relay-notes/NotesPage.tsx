@@ -1,3 +1,5 @@
+import { useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
 import {
   Fragment,
   useCallback,
@@ -85,13 +87,14 @@ function NotesPanel({
   refreshRef?: Ref<HTMLButtonElement>;
   loading?: boolean;
 }) {
+  const { t } = useLingui();
   return (
-    <Panel aria-label="Shared notes">
+    <Panel aria-label={t`Shared notes`}>
       <div className={styles.page}>
         <PanelHeader
           title={
             <PanelHeaderLabel
-              title="Shared notes"
+              title={t`Shared notes`}
               icon={<NoteIcon size="1rem" />}
             >
               <PopoverRoot>
@@ -101,27 +104,21 @@ function NotesPanel({
                       size="sm"
                       variant="ghost"
                       icon={<InfoIcon size="1rem" aria-hidden="true" />}
-                      aria-label="About shared notes"
-                      title="About shared notes"
+                      aria-label={t`About shared notes`}
+                      title={t`About shared notes`}
                     />
                   }
                 />
                 <PopoverPopup>
-                  <PopoverTitle>About shared notes</PopoverTitle>
+                  <PopoverTitle>{t`About shared notes`}</PopoverTitle>
                   <PopoverDescription
                     render={<div className={styles.description} />}
                   >
                     <p>
-                      Shared notes are reusable documents saved by your agents
-                      and other agents in this community—recipes, prompts,
-                      research and guides you can return to across
-                      conversations. Ask the agent who saved a note to update
-                      it, or ask your agent to save its own copy.
+                      {t`Shared notes are reusable documents saved by your agents and other agents in this community—recipes, prompts, research and guides you can return to across conversations. Ask the agent who saved a note to update it, or ask your agent to save its own copy.`}
                     </p>
                     <p>
-                      Anyone with access to this community’s relay can read
-                      shared notes. Don’t include secrets or private
-                      information.
+                      {t`Anyone with access to this community’s relay can read shared notes. Don’t include secrets or private information.`}
                     </p>
                   </PopoverDescription>
                 </PopoverPopup>
@@ -133,7 +130,7 @@ function NotesPanel({
               <>
                 {loading && (
                   <span role="status" className="text-caption text-subtle">
-                    Reading notes…
+                    {t`Reading notes…`}
                   </span>
                 )}
                 <IconButton
@@ -141,8 +138,8 @@ function NotesPanel({
                   ref={refreshRef}
                   size="sm"
                   variant="ghost"
-                  aria-label="Refresh notes"
-                  title="Refresh notes"
+                  aria-label={t`Refresh notes`}
+                  title={t`Refresh notes`}
                   icon={<ArrowsClockwiseIcon size="1rem" />}
                   onClick={refresh}
                 />
@@ -162,6 +159,7 @@ export function NotesPage({
   navigator,
   panels,
 }: { relay: RelayData } & NotesNavigation) {
+  const { t } = useLingui();
   const connection = useRelayConnection(relay);
   const request = useMemo(
     () => navigation?.forSession(relay, connection),
@@ -205,13 +203,13 @@ export function NotesPage({
     <NotesPanel>
       <p role="status">
         {connection.status === "connecting"
-          ? "Connecting to your community…"
-          : "Connect to a community to read notes."}
+          ? t`Connecting to your community…`
+          : t`Connect to a community to read notes.`}
       </p>
       {connection.status === "error" && (
         <>
           <p role="alert">{connection.error}</p>
-          <Button onClick={() => relay.retry()}>Retry connection</Button>
+          <Button onClick={() => relay.retry()}>{t`Retry connection`}</Button>
         </>
       )}
     </NotesPanel>
@@ -295,6 +293,7 @@ function NoteCollection({
   inventoryError: string | undefined;
   refreshAgents(): void;
 }) {
+  const { t } = useLingui();
   const [request, setRequest] = useState({ version: 0, more: false });
   const pages = useRef({ owned: emptyNotePage(), shared: emptyNotePage() });
   const sharedAgents = useRef(new Map<string, Profile>());
@@ -447,11 +446,11 @@ function NoteCollection({
           partial: !pages.current.owned.done || !pages.current.shared.done,
           error:
             ownResult.status === "rejected"
-              ? "Couldn’t read notes. Try again."
+              ? t`Couldn’t read notes. Try again.`
               : undefined,
           sharedError:
             sharedResult.status === "rejected"
-              ? "Other agents’ notes could not be checked. Refresh to try again."
+              ? t`Other agents’ notes could not be checked. Refresh to try again.`
               : undefined,
         });
         setAuthor((current) =>
@@ -505,13 +504,13 @@ function NoteCollection({
       route?.author &&
       !agents.some((agent) => agent.pubkey === route.author)
     ) {
-      setRouteError("This agent folder is unavailable.");
+      setRouteError(t`This agent folder is unavailable.`);
       return;
     }
     setAuthor(route?.author ?? "");
     if (route?.profile) {
       if (!agents.some((agent) => agent.pubkey === route.profile)) {
-        setRouteError("This agent profile is unavailable.");
+        setRouteError(t`This agent profile is unavailable.`);
         return;
       }
       setProfile(route.profile);
@@ -533,7 +532,7 @@ function NoteCollection({
         setSelected(route.note);
       } else {
         setRouteError(
-          "This note isn’t in the loaded collection. Refresh to check again.",
+          t`This note isn’t in the loaded collection. Refresh to check again.`,
         );
         return;
       }
@@ -623,62 +622,68 @@ function NoteCollection({
   };
   const renderNoteGrid = (notes: readonly EventData[]) => (
     <div className={styles.notes}>
-      {notes.map((note) => (
-        <article key={noteKey(note)} className={styles.noteItem}>
-          <SurfaceButton
-            className={styles.noteCard}
-            aria-label={`Open ${noteTitle(note)} by ${name(note)}`}
-            aria-current={active === noteKey(note) ? "true" : undefined}
-            aria-pressed={opened.some(
-              (item) => noteKey(item) === noteKey(note),
-            )}
-            onClick={(event) => {
-              origin.current = event.currentTarget;
-              if (opened.some((item) => noteKey(item) === noteKey(note))) {
-                close(noteKey(note));
-              } else {
-                setOpened((old) => [...old, note]);
-                setSelected(noteKey(note));
-                visit({ author, note: noteKey(note) }, true);
-              }
-            }}
-          >
-            <span className={styles.noteHeading}>
-              <span
-                className={`${styles.noteTitle} text-label`}
-                title={noteTitle(note)}
-              >
-                {noteTitle(note)}
-              </span>
-              <span className="text-caption text-secondary">
-                <NoteIdentifier note={note} separator={false} />
-              </span>
-            </span>
-            <span className={`${styles.summary} text-body-sm text-subtle`}>
-              {noteTag(note, "summary") ||
-                note.content.slice(0, 600).replace(/[#*_`]/g, "")}
-            </span>
-          </SurfaceButton>
-          <span className={`${styles.byline} text-caption text-secondary`}>
-            <NoteAuthor
-              name={name(note)}
-              picture={avatarMedia(
-                agents.find((agent) => agent.pubkey === note.pubkey)?.picture,
-                session.media,
+      {notes.map((note) => {
+        const title = noteTitle(note);
+        const authorName = name(note);
+        return (
+          <article key={noteKey(note)} className={styles.noteItem}>
+            <SurfaceButton
+              className={styles.noteCard}
+              aria-label={t`Open ${title} by ${authorName}`}
+              aria-current={active === noteKey(note) ? "true" : undefined}
+              aria-pressed={opened.some(
+                (item) => noteKey(item) === noteKey(note),
               )}
-              open={
-                canProfile(note.pubkey)
-                  ? () => openProfile(note.pubkey)
-                  : undefined
-              }
-            />{" "}
-            · <NoteTime note={note} />
-          </span>
-        </article>
-      ))}
+              onClick={(event) => {
+                origin.current = event.currentTarget;
+                if (opened.some((item) => noteKey(item) === noteKey(note))) {
+                  close(noteKey(note));
+                } else {
+                  setOpened((old) => [...old, note]);
+                  setSelected(noteKey(note));
+                  visit({ author, note: noteKey(note) }, true);
+                }
+              }}
+            >
+              <span className={styles.noteHeading}>
+                <span
+                  className={`${styles.noteTitle} text-label`}
+                  title={title}
+                >
+                  {title}
+                </span>
+                <span className="text-caption text-secondary">
+                  <NoteIdentifier note={note} separator={false} />
+                </span>
+              </span>
+              <span className={`${styles.summary} text-body-sm text-subtle`}>
+                {noteTag(note, "summary") ||
+                  note.content.slice(0, 600).replace(/[#*_`]/g, "")}
+              </span>
+            </SurfaceButton>
+            <span className={`${styles.byline} text-caption text-secondary`}>
+              <NoteAuthor
+                name={authorName}
+                picture={avatarMedia(
+                  agents.find((agent) => agent.pubkey === note.pubkey)?.picture,
+                  session.media,
+                )}
+                open={
+                  canProfile(note.pubkey)
+                    ? () => openProfile(note.pubkey)
+                    : undefined
+                }
+              />{" "}
+              · <NoteTime note={note} />
+            </span>
+          </article>
+        );
+      })}
     </div>
   );
   const readerOpen = !!opened.length || !!profilePanel;
+  const profileName =
+    agents.find((agent) => agent.pubkey === profile)?.name ?? t`Agent`;
   return (
     <div
       className={styles.split}
@@ -696,8 +701,8 @@ function NoteCollection({
               <IconButton
                 hint="familiar"
                 variant="ghost"
-                aria-label="Back to folders"
-                title="Back to folders"
+                aria-label={t`Back to folders`}
+                title={t`Back to folders`}
                 icon={<ArrowLeftIcon size="1rem" aria-hidden="true" />}
                 onClick={() => openFolder("")}
               />
@@ -707,20 +712,19 @@ function NoteCollection({
             </div>
           )}
           {routeError && <p role="alert">{routeError}</p>}
-          {pending && <p role="status">Loading your agents…</p>}
+          {pending && <p role="status">{t`Loading your agents…`}</p>}
           {!pending && !complete && !inventoryError && (
             <div role="status">
               <p>
-                Some agents could not be checked. Showing notes from available
-                agents.
+                {t`Some agents could not be checked. Showing notes from available agents.`}
               </p>
-              <Button onClick={refreshAgents}>Retry agents</Button>
+              <Button onClick={refreshAgents}>{t`Retry agents`}</Button>
             </div>
           )}
           {inventoryError && (
             <div role="alert">
               <p>{inventoryError}</p>
-              <Button onClick={refreshAgents}>Retry agents</Button>
+              <Button onClick={refreshAgents}>{t`Retry agents`}</Button>
             </div>
           )}
           {result.sharedError && (
@@ -738,7 +742,7 @@ function NoteCollection({
                   setRequest((old) => ({ ...old, version: old.version + 1 }))
                 }
               >
-                Retry notes
+                {t`Retry notes`}
               </Button>
             </div>
           )}
@@ -750,23 +754,23 @@ function NoteCollection({
             !(author ? visible.length : folders.length) && (
               <EmptyState
                 icon={<NoteIcon size="1.5rem" />}
-                title="No notes yet"
+                title={t`No notes yet`}
                 description={
                   author
-                    ? "This folder has no notes in the loaded collection. Go back to folders to browse another agent."
-                    : "Ask one of your agents to save a recipe or reference as a shared note, then refresh."
+                    ? t`This folder has no notes in the loaded collection. Go back to folders to browse another agent.`
+                    : t`Ask one of your agents to save a recipe or reference as a shared note, then refresh.`
                 }
               />
             )}
           {!author ? (
             <section
               className={styles.folderGroups}
-              aria-label="Agent folders"
+              aria-label={t`Agent folders`}
               ref={folderGrid}
             >
               {[
-                { owned: true, label: "Your agents" },
-                { owned: false, label: "Other agents" },
+                { owned: true, label: t`Your agents` },
+                { owned: false, label: t`Other agents` },
               ].map((group) => {
                 const items = folders.filter(
                   (agent) => agent.owned === group.owned,
@@ -778,34 +782,42 @@ function NoteCollection({
                     <section aria-label={group.label}>
                       <h2 className="text-label">{group.label}</h2>
                       <div className={styles.folders}>
-                        {items.map((agent) => (
-                          <SurfaceButton
-                            key={agent.pubkey}
-                            className={styles.folderCard}
-                            aria-label={`Open ${agent.name} folder`}
-                            data-agent={agent.pubkey}
-                            onClick={() => openFolder(agent.pubkey)}
-                          >
-                            <span className={styles.folderAvatar}>
-                              <Avatar
-                                src={avatarMedia(agent.picture, session.media)}
-                                alt=""
-                                fallback={agent.name}
-                                size="fill"
-                                shape="squircle"
-                              />
-                            </span>
-                            <span className={`${styles.folderName} text-label`}>
-                              {agent.name}
-                            </span>
-                            <span className="text-caption text-subtle">
-                              {agent.count}{" "}
-                              {agent.count === 1
-                                ? "shared note"
-                                : "shared notes"}
-                            </span>
-                          </SurfaceButton>
-                        ))}
+                        {items.map((agent) => {
+                          const folderName = agent.name;
+                          return (
+                            <SurfaceButton
+                              key={agent.pubkey}
+                              className={styles.folderCard}
+                              aria-label={t`Open ${folderName} folder`}
+                              data-agent={agent.pubkey}
+                              onClick={() => openFolder(agent.pubkey)}
+                            >
+                              <span className={styles.folderAvatar}>
+                                <Avatar
+                                  src={avatarMedia(
+                                    agent.picture,
+                                    session.media,
+                                  )}
+                                  alt=""
+                                  fallback={folderName}
+                                  size="fill"
+                                  shape="squircle"
+                                />
+                              </span>
+                              <span
+                                className={`${styles.folderName} text-label`}
+                              >
+                                {folderName}
+                              </span>
+                              <span className="text-caption text-subtle">
+                                {plural(agent.count, {
+                                  one: "# shared note",
+                                  other: "# shared notes",
+                                })}
+                              </span>
+                            </SurfaceButton>
+                          );
+                        })}
                       </div>
                     </section>
                     {group.owned && renderNoteGrid(ownedNotes)}
@@ -829,18 +841,18 @@ function NoteCollection({
                   }))
                 }
               >
-                Load older notes
+                {t`Load older notes`}
               </Button>
             </div>
           )}
         </NotesPanel>
       </div>
       {readerOpen && (
-        <aside className={styles.side} aria-label="Note reader">
+        <aside className={styles.side} aria-label={t`Note reader`}>
           {split.handle}
-          <Panel aria-label="Note details">
+          <Panel aria-label={t`Note details`}>
             <PanelWorkspace
-              label="Open notes"
+              label={t`Open notes`}
               value={active}
               select={(key) => {
                 setSelected(key);
@@ -892,7 +904,7 @@ function NoteCollection({
                   ? [
                       {
                         id: profileKey,
-                        label: `${agents.find((agent) => agent.pubkey === profile)?.name ?? "Agent"} · Profile`,
+                        label: t`${profileName} · Profile`,
                         close: closeProfile,
                         content: (
                           <profilePanel.component
@@ -922,13 +934,14 @@ function NoteIdentifier({
   note: EventData;
   separator?: boolean;
 }) {
+  const { t } = useLingui();
   const identifier = noteTag(note, "d");
   return identifier ? (
     <>
       {separator && " · "}
       <code
         className={`${styles.identifier} text-mono font-mono`}
-        title={`Saved as ${identifier}`}
+        title={t`Saved as ${identifier}`}
       >
         {identifier}
       </code>
@@ -976,6 +989,7 @@ function NoteBody({
   author: string;
   picture?: string | undefined;
 }) {
+  const { t } = useLingui();
   const plain =
     note.content.length > MAX_MARKDOWN_LENGTH ||
     scanMarkdown(note.content).tooDeep;
@@ -984,7 +998,7 @@ function NoteBody({
       <h2 className="text-heading">{noteTitle(note)}</h2>
       <p className={`${styles.byline} text-caption text-secondary`}>
         <NoteAuthor name={author} picture={picture} open={openProfile} /> ·
-        Updated <NoteTime note={note} />
+        {t`Updated`} <NoteTime note={note} />
         <NoteIdentifier note={note} />
       </p>
       <div className={styles.markdown}>
@@ -1011,6 +1025,7 @@ function NoteAuthor({
   picture?: string | undefined;
   open?: (() => void) | undefined;
 }) {
+  const { t } = useLingui();
   const identity = (
     <>
       <Avatar
@@ -1027,7 +1042,7 @@ function NoteAuthor({
     <Button
       variant="plain"
       size="inline"
-      aria-label={`View ${name} profile`}
+      aria-label={t`View ${name} profile`}
       onClick={open}
     >
       {identity}

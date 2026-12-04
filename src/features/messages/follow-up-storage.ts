@@ -1,9 +1,11 @@
+import { msg } from "@lingui/core/macro";
 import {
   clearView,
   readView,
   viewRevision,
   writeView,
 } from "../../shared/view-state";
+import { i18n } from "../localization/service";
 import type { UploadedAttachment } from "../relay/attachments";
 import type { MentionPicks } from "../relay/messages";
 
@@ -39,7 +41,8 @@ export function followUpStorage(scope: string) {
   let owner: Promise<string> | undefined;
   return {
     owner() {
-      if (!navigator.locks) throw new Error("Window ownership is unavailable.");
+      if (!navigator.locks)
+        throw new Error(i18n._(msg`Window ownership is unavailable.`));
       owner ??= new Promise<string>((resolve, reject) => {
         const name = `buzz-follow-up-window:${crypto.randomUUID()}`;
         void navigator.locks
@@ -85,7 +88,9 @@ export function followUpStorage(scope: string) {
         const value = readView<unknown>(scope, pair[1], null);
         if (!valid(value) || pair[1] !== key(value.id))
           throw new Error(
-            "A saved queued message could not be read. Its saved copy has been kept.",
+            i18n._(
+              msg`A saved queued message could not be read. Its saved copy has been kept.`,
+            ),
           );
         records.push(value);
       }
@@ -96,17 +101,23 @@ export function followUpStorage(scope: string) {
     has(id: string) {
       const revision = viewRevision(scope, key(id));
       if (revision === undefined)
-        throw new Error("Queued message storage is unavailable. Try again.");
+        throw new Error(
+          i18n._(msg`Queued message storage is unavailable. Try again.`),
+        );
       return revision !== null;
     },
     sending(id: string, sending: boolean) {
       const saved = readView<unknown>(scope, key(id), null);
       if (!valid(saved))
-        throw new Error("The saved queued message is unavailable.");
+        throw new Error(
+          i18n._(msg`The saved queued message is unavailable.`),
+        );
       if (
         !writeView(scope, key(id), { ...saved, sending: sending || undefined })
       )
-        throw new Error("Could not save queued message delivery. Try again.");
+        throw new Error(
+          i18n._(msg`Could not save queued message delivery. Try again.`),
+        );
     },
     isSending(id: string) {
       return (
@@ -116,7 +127,9 @@ export function followUpStorage(scope: string) {
     save(value: SavedFollowUp) {
       if (!writeView(scope, key(value.id), value))
         throw new Error(
-          "Could not save the queued message. Your draft has been kept.",
+          i18n._(
+            msg`Could not save the queued message. Your draft has been kept.`,
+          ),
         );
     },
     remove(id: string) {
@@ -140,17 +153,21 @@ export function followUpStorage(scope: string) {
         ((value as FollowUpHandoff).complete !== undefined &&
           (value as FollowUpHandoff).complete !== true)
       )
-        throw new Error("Queued message ordering is unavailable. Try again.");
+        throw new Error(
+          i18n._(msg`Queued message ordering is unavailable. Try again.`),
+        );
       return value as FollowUpHandoff;
     },
     claim(channelId: string, handoff: FollowUpHandoff) {
       if (!writeView(scope, `follow-up-handoff:${channelId}`, handoff))
-        throw new Error("Could not save queued message ordering. Try again.");
+        throw new Error(
+          i18n._(msg`Could not save queued message ordering. Try again.`),
+        );
     },
     async lockChat<T>(channelId: string, run: () => Promise<T>) {
       if (!navigator.locks)
         throw new Error(
-          "This browser cannot safely send saved queued messages.",
+          i18n._(msg`This browser cannot safely send saved queued messages.`),
         );
       return navigator.locks.request(
         `buzz-follow-up-chat:${scope}:${channelId}`,
@@ -170,7 +187,9 @@ export function followUpStorage(scope: string) {
     async lock<T>(id: string, run: () => Promise<T>) {
       if (!navigator.locks)
         throw new Error(
-          "This browser cannot safely send saved queued messages. Use a current browser.",
+          i18n._(
+            msg`This browser cannot safely send saved queued messages. Use a current browser.`,
+          ),
         );
       return navigator.locks.request(`buzz-follow-up:${scope}:${id}`, run);
     },

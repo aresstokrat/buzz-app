@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../../features/localization/service";
 import { relayAddress } from "../../../features/communities/destination";
 import type { HostResponse } from "../../../features/host/service";
 import type { BuilderlabSession, Credential } from "../session";
@@ -47,7 +49,9 @@ function unexpected(status: number): Refusal {
   if (status >= 400 && status < 500 && status !== 408 && status !== 429)
     return { kind: "rejected", status };
   throw Object.assign(
-    new Error(`Builderlab request failed (HTTP ${status}).`),
+    new Error(
+      i18n._(msg`Builderlab request failed (HTTP ${status}).`.id, { status }),
+    ),
     {
       status,
     },
@@ -81,7 +85,10 @@ export function createKnownCommunitiesClient(session: BuilderlabSession) {
       session.snapshot().status !== "signed-in" ||
       session.credential() !== credential
     )
-      throw new DOMException("Builderlab session changed.", "AbortError");
+      throw new DOMException(
+        i18n._(msg`Builderlab session changed.`),
+        "AbortError",
+      );
   }
   /** Posts under the current credential and parses the body on every status:
    * the service answers its refusals in JSON, while the framework's own
@@ -103,7 +110,7 @@ export function createKnownCommunitiesClient(session: BuilderlabSession) {
       });
     } catch {
       check(credential, signal);
-      throw new Error("Couldn’t reach Builderlab.");
+      throw new Error(i18n._(msg`Couldn’t reach Builderlab.`));
     }
     check(credential, signal);
     let value: unknown;

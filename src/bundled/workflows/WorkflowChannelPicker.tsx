@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useMemo, useState } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import { matchName } from "../../features/search/match";
@@ -11,6 +12,7 @@ export function WorkflowChannelPicker({
   channels: readonly ChannelSummary[];
   onSelect: (id: string) => void;
 }) {
+  const { t } = useLingui();
   const [typed, setTyped] = useState("");
   // Order matches as the other pickers do, so Enter on the highlighted first
   // row picks an exact name before a longer one that contains it.
@@ -41,12 +43,12 @@ export function WorkflowChannelPicker({
         autoHighlight
       >
         <Combobox.Control
-          label="Choose a channel"
-          triggerLabel="Browse channels"
-          placeholder="Search channels…"
+          label={t`Choose a channel`}
+          triggerLabel={t`Browse channels`}
+          placeholder={t`Search channels…`}
           autoFocus
         />
-        <Combobox.Popup empty="No matching channels.">
+        <Combobox.Popup empty={t`No matching channels.`}>
           <Combobox.List>
             {(channel: ChannelSummary) => {
               const Icon = channelIcon(channel);

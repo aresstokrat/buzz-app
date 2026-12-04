@@ -1,5 +1,7 @@
+import { msg } from "@lingui/core/macro";
 import { communityDestination } from "./destination";
 import type { Membership } from "./service";
+import { i18n } from "../localization/service";
 
 export const COMMUNITY_NAME_MAX_LENGTH = 100;
 const prefix = "buzz-community-name.v1:";
@@ -29,9 +31,10 @@ export const communityName = (
 /** Consequential notices retain the captured name and exact destination. */
 export function communityActionLabel(community: Membership) {
   const name = communityDefaultName(community);
+  const localName = community.localName;
   const local =
-    community.localName && community.localName !== name
-      ? ` (shown as ${community.localName} on this device)`
+    localName && localName !== name
+      ? i18n._(msg` (shown as ${localName} on this device)`)
       : "";
   return `${name}${local} — ${communityDestination(community.id).url}`;
 }

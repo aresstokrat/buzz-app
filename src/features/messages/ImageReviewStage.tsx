@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useImageGalleryMotion } from "./use-image-gallery-motion";
 import { MIN_ZOOM, useImageViewport } from "./use-image-viewport";
 import { useMediaControls } from "./use-media-controls";
@@ -55,6 +56,7 @@ export function ImageReviewStage({
   onOpenLink,
   allowCopy = true,
 }: ImageReviewStageProps) {
+  const { t } = useLingui();
   const stage = useRef<HTMLDivElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const previousButton = useRef<HTMLButtonElement>(null);
@@ -111,6 +113,8 @@ export function ImageReviewStage({
   const idle = useMediaControls(stage, source, feedbackVisible);
   const pannable = zoom > 1;
   const nextZoom = ZOOM_PRESETS.find((preset) => preset > zoom) ?? MIN_ZOOM;
+  const percent = Math.round(zoom * 100);
+  const nextPercent = Math.round(nextZoom * 100);
   const { departing, prepare } = useImageGalleryMotion(
     stage,
     image,
@@ -227,7 +231,7 @@ export function ImageReviewStage({
   if (!selected)
     return (
       <p className={styles.mediaReviewUnavailable} role="status">
-        Image unavailable
+        {t`Image unavailable`}
       </p>
     );
   return (
@@ -235,7 +239,7 @@ export function ImageReviewStage({
     <div
       ref={stage}
       role="group"
-      aria-label="Image gallery"
+      aria-label={t`Image gallery`}
       tabIndex={-1}
       data-controls-idle={idle || undefined}
       data-controls-revealed={feedbackVisible || undefined}
@@ -307,7 +311,7 @@ export function ImageReviewStage({
             data-gallery-departing={!current ? "" : undefined}
             data-review-chrome={!current ? "" : undefined}
             src={item.source}
-            alt={current ? "Attachment preview" : ""}
+            alt={current ? t`Attachment preview` : ""}
             aria-describedby={current ? zoomHint : undefined}
             aria-hidden={!current || undefined}
             draggable={false}
@@ -320,12 +324,12 @@ export function ImageReviewStage({
             className={styles.mediaReviewUnavailable}
             role="status"
           >
-            Image unavailable
+            {t`Image unavailable`}
           </p>
         );
       })}
       <p id={zoomHint} className="sr-only">
-        Click the image to zoom.
+        {t`Click the image to zoom.`}
       </p>
       <div
         className={styles.imageReviewToolbar}
@@ -339,7 +343,7 @@ export function ImageReviewStage({
               size="sm"
               type="button"
               ref={previousButton}
-              aria-label="Previous image"
+              aria-label={t`Previous image`}
               disabled={selectedIndex === 0}
               onClick={() => choose(selectedIndex - 1)}
               icon={<CaretLeftIcon size={18} aria-hidden="true" />}
@@ -351,7 +355,7 @@ export function ImageReviewStage({
               size="sm"
               type="button"
               ref={nextButton}
-              aria-label="Next image"
+              aria-label={t`Next image`}
               disabled={selectedIndex === attachments.length - 1}
               onClick={() => choose(selectedIndex + 1)}
               icon={<CaretRightIcon size={18} aria-hidden="true" />}
@@ -362,7 +366,7 @@ export function ImageReviewStage({
           <IconButton
             size="sm"
             type="button"
-            aria-label="Zoom out"
+            aria-label={t`Zoom out`}
             disabled={zoom <= MIN_ZOOM}
             onClick={() => setBoundedZoom(zoom - ZOOM_STEP)}
             icon={<MinusIcon size={16} aria-hidden="true" />}
@@ -371,15 +375,15 @@ export function ImageReviewStage({
             variant="ghost"
             size="sm"
             type="button"
-            aria-label={`Image zoom: ${Math.round(zoom * 100)}%. Zoom to ${nextZoom * 100}%`}
+            aria-label={t`Image zoom: ${percent}%. Zoom to ${nextPercent}%`}
             onClick={() => setBoundedZoom(nextZoom)}
           >
-            {Math.round(zoom * 100)}%
+            {percent}%
           </Button>
           <IconButton
             size="sm"
             type="button"
-            aria-label="Zoom in"
+            aria-label={t`Zoom in`}
             disabled={zoom >= maxZoom}
             onClick={() => setBoundedZoom(zoom + ZOOM_STEP)}
             icon={<PlusIcon size={16} aria-hidden="true" />}
@@ -390,8 +394,8 @@ export function ImageReviewStage({
             hint="familiar"
             size="sm"
             type="button"
-            aria-label="Copy image"
-            title="Copy image"
+            aria-label={t`Copy image`}
+            title={t`Copy image`}
             disabled={!canCopyImage}
             loading={copying}
             onClick={() => void copyImage()}
@@ -400,7 +404,9 @@ export function ImageReviewStage({
         )}
         {copyNotice && (
           <span role={copyNotice === "error" ? "alert" : "status"}>
-            {copyNotice === "success" ? "Image copied" : "Couldn't copy image"}
+            {copyNotice === "success"
+              ? t`Image copied`
+              : t`Couldn't copy image`}
           </span>
         )}
         {nativeSource && source && (
@@ -418,8 +424,8 @@ export function ImageReviewStage({
             role="link"
             render={<a href={source} download />}
             size="sm"
-            aria-label="Download image"
-            title="Download image"
+            aria-label={t`Download image`}
+            title={t`Download image`}
             icon={<DownloadIcon size={17} />}
           />
         )}
@@ -439,8 +445,8 @@ export function ImageReviewStage({
               />
             }
             size="sm"
-            aria-label="Open image in browser"
-            title="Open image in browser"
+            aria-label={t`Open image in browser`}
+            title={t`Open image in browser`}
             icon={<ArrowSquareOutIcon size={17} />}
           />
         )}

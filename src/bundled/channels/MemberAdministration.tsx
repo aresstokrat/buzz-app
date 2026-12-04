@@ -1,3 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
+import { i18n } from "../../features/localization/service";
+import { msg } from "@lingui/core/macro";
 import {
   useEffect,
   useRef,
@@ -29,14 +32,14 @@ import styles from "./ChannelMembersDialog.module.css";
 
 export function memberAccessLabel(role: MemberChange["expectedRole"]) {
   return {
-    owner: "Owner",
-    admin: "Admin",
-    member: "Participating",
-    bot: "Participating",
-    guest: "Viewing only",
-    unknown: "Unconfirmed access",
-    none: "No access",
-    absent: "No access",
+    owner: i18n._(msg`Owner`),
+    admin: i18n._(msg`Admin`),
+    member: i18n._(msg`Participating`),
+    bot: i18n._(msg`Participating`),
+    guest: i18n._(msg`Viewing only`),
+    unknown: i18n._(msg`Unconfirmed access`),
+    none: i18n._(msg`No access`),
+    absent: i18n._(msg`No access`),
   }[role];
 }
 
@@ -110,6 +113,7 @@ export function MemberRow({
     | undefined;
   children: ReactNode;
 }) {
+  const { t } = useLingui();
   const capability = session.memberAdministration;
   const state = useSyncExternalStore(
     capability.subscribe,
@@ -173,7 +177,7 @@ export function MemberRow({
           openingProfile.current = onViewProfile?.() ?? false;
         }}
       >
-        View profile
+        {t`View profile`}
       </MenuItem>
       {onViewOwnerProfile && (
         <MenuItem
@@ -181,12 +185,12 @@ export function MemberRow({
             openingProfile.current = onViewOwnerProfile();
           }}
         >
-          View owner profile
+          {t`View owner profile`}
         </MenuItem>
       )}
       {onSendMessage && (
         <MenuItem disabled={messagePending} onClick={onSendMessage}>
-          Send message
+          {t`Send message`}
         </MenuItem>
       )}
       {(canEdit || canRemove) && !locked && (
@@ -212,7 +216,7 @@ export function MemberRow({
           {canEdit && <MenuSeparator />}
           {canRemove && (
             <MenuItem tone="danger" onClick={() => choose("remove")}>
-              Remove from {place}
+              {t`Remove from ${place}`}
             </MenuItem>
           )}
         </>
@@ -294,14 +298,14 @@ export function MemberRow({
                     variant="bare"
                     size="sm"
                     shape="row-end"
-                    aria-label={`Actions for ${name}`}
+                    aria-label={t`Actions for ${name}`}
                     data-member={pubkey}
                     icon={<DotsThreeIcon size={18} aria-hidden="true" />}
                   />
                 }
               />
               <MenuPopup
-                aria-label={`Actions for ${name}`}
+                aria-label={t`Actions for ${name}`}
                 align="end"
                 finalFocus={finalFocus}
               >
@@ -312,7 +316,7 @@ export function MemberRow({
         )}
       </ContextMenuTrigger>
       <MenuPopup
-        aria-label={`Actions for ${name}`}
+        aria-label={t`Actions for ${name}`}
         anchor={menuAnchor}
         align={menuAnchor ? "end" : "start"}
         finalFocus={finalFocus}

@@ -1,3 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { useCallback, useSyncExternalStore } from "react";
 import type { PluginModule } from "../../plugins/api";
 import type {
@@ -20,14 +23,15 @@ export const apply: PluginModule["apply"] = (ctx) => {
     pressed,
     available,
   }: ChannelLauncherProps) {
+    const { t } = useLingui();
     return (
       <IconButton
         size="sm"
         variant="ghost"
         data-channel-panel-toggle=""
         icon={<ListChecksIcon size={16} aria-hidden="true" />}
-        aria-label="Toggle channel todos"
-        title="Todos"
+        aria-label={t`Toggle channel todos`}
+        title={t`Todos`}
         aria-expanded={pressed}
         onClick={(event) => {
           event.currentTarget.focus();
@@ -37,6 +41,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     );
   }
   function Panel({ channelContext, close, context: host }: PanelProps) {
+    const { t } = useLingui();
     const state = useSyncExternalStore(ctx.relay.subscribe, ctx.relay.snapshot);
     const isActive = useCallback(
       () => active && ctx.relay.snapshot() === state,
@@ -47,7 +52,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
       state.status !== "ready" ||
       state.scope !== channelContext.scope
     )
-      return <p role="status">Connect to this channel to view todos.</p>;
+      return (
+        <p role="status">{t`Connect to this channel to view todos.`}</p>
+      );
     return (
       <TodosPanel
         key={`${state.scope}:${state.generation}:${channelContext.channelId}`}
@@ -62,7 +69,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   }
   ctx.panels.register({
     id: "todos",
-    title: "Todos",
+    title: i18n._(msg`Todos`),
     matches: () => false,
     channelLauncher: Launcher,
     channelPlacement: "side",

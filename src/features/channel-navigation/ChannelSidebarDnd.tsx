@@ -22,6 +22,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { frame, motion, useReducedMotion } from "motion/react";
+import { useLingui } from "@lingui/react/macro";
 import { SidebarSection } from "../../bundled/channels/SidebarSection";
 import { PlusIcon } from "../../shared/design-system/icons";
 import styles from "../../bundled/channels/Channels.module.css";
@@ -140,6 +141,7 @@ export function ChannelSidebarDnd({
 }
 
 function CreateSectionDropTarget() {
+  const { t } = useLingui();
   const { active, measureDroppableContainers } = useDndContext();
   const enabled =
     useContext(Writable) && !!active && !active.data.current?.group;
@@ -194,7 +196,7 @@ function CreateSectionDropTarget() {
           data-drop-target={isOver || undefined}
         >
           <PlusIcon size={24} />
-          <span>Add to new section</span>
+          <span>{t`Add to new section`}</span>
         </div>
       </motion.div>
     </div>

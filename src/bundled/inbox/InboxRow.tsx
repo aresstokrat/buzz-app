@@ -1,3 +1,5 @@
+import { useLingui } from "@lingui/react/macro";
+import { msg, plural } from "@lingui/core/macro";
 import { useState } from "react";
 import type { InboxReaction } from "../../features/relay/inbox-reactions";
 import { groupReactions } from "../../features/relay/fold";
@@ -11,6 +13,7 @@ import type { InboxFeedSnapshot } from "../../features/relay/inbox-feed";
 import type { RelaySession } from "../../features/relay/session";
 import { workflowLabel } from "../../features/relay/workflow-attribution";
 import { messagePreview } from "../../features/notifications/content";
+import { i18n } from "../../features/localization/service";
 import { avatarMedia } from "../../shared/avatar-source";
 import { LightningIcon } from "../../shared/design-system/icons";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
@@ -38,8 +41,8 @@ export const incompletePreview = (
 ) =>
   ids.some((id) => id !== undefined && feed.incomplete.includes(id))
     ? feed.status === "error"
-      ? "Preview unavailable. Retry activity."
-      : "Preview updating…"
+      ? i18n._(msg`Preview unavailable. Retry activity.`)
+      : i18n._(msg`Preview updating…`)
     : undefined;
 
 /** Who sent a row and where, as the Inbox page and its sidebar preview name it. */
@@ -53,16 +56,25 @@ export function rowIdentity(
   const profile = profiles.get(displayId);
   const resolved = name(
     displayId,
-    profile?.name ?? formatPublicKey(displayId) ?? "Unknown sender",
+    profile?.name ?? formatPublicKey(displayId) ?? i18n._(msg`Unknown sender`),
     channel?.members,
   );
   const sender = item.workflowOwnerId ? workflowLabel(resolved) : resolved;
-  const context =
+  const dmName =
     channel?.channelType === "dm"
-      ? `DM · ${dmLabel(channel.participants, profiles, name, channel.name ?? "Direct message")}`
+      ? dmLabel(
+          channel.participants,
+          profiles,
+          name,
+          channel.name ?? i18n._(msg`Direct message`),
+        )
+      : undefined;
+  const context =
+    dmName !== undefined
+      ? i18n._(msg`DM · ${dmName}`.id, { dmName })
       : channel
         ? channelText(channel)
-        : "Conversation";
+        : i18n._(msg`Conversation`);
   return { sender, context, profile };
 }
 
@@ -97,11 +109,12 @@ export function InboxRowButton({
   ComponentProps<typeof NavigationItem>,
   "icon" | "label" | "trailing" | "aria-label"
 >) {
+  const { t } = useLingui();
   const unread = hasUnread(item);
   return (
     <MessageListRow
       {...props}
-      aria-label={`Open ${sender} in ${context}`}
+      aria-label={t`Open ${sender} in ${context}`}
       aria-describedby={previewId}
       avatar={
         <Avatar
@@ -155,6 +168,7 @@ export function ReactionRowButton({
   name: ResolveName;
   channel: ChannelSummary | undefined;
 } & Pick<ComponentProps<typeof NavigationItem>, "selected" | "onClick">) {
+  const { t } = useLingui();
   const reactionName = useReactionName();
   const authors = [...new Set(item.events.map((event) => event.pubkey))];
   const names = authors
@@ -162,23 +176,38 @@ export function ReactionRowButton({
     .map((id) =>
       name(
         id,
-        profiles.get(id)?.name ?? formatPublicKey(id) ?? "Someone",
+        profiles.get(id)?.name ?? formatPublicKey(id) ?? t`Someone`,
         channel?.members,
       ),
     );
+  const [firstName, secondName, thirdName] = names;
+  const listed = names.join(", ");
+  const rest = authors.length - 2;
+  const restLabel = plural(rest, { one: "# other", other: "# others" });
   const sender =
     authors.length > 3
-      ? `${names.join(", ")} and ${authors.length - 2} others`
+      ? t`${listed} and ${restLabel}`
       : authors.length === 3
-        ? `${names[0]}, ${names[1]} and ${names[2]}`
-        : names.join(" and ");
+        ? t`${firstName}, ${secondName} and ${thirdName}`
+        : authors.length === 2
+          ? t`${firstName} and ${secondName}`
+          : names.join(" and ");
   const profile = profiles.get(authors[0] ?? "");
-  const context =
+  const dmName =
     channel?.channelType === "dm"
-      ? `DM with ${dmLabel(channel.participants, profiles, name, channel.name ?? "Direct message")}`
+      ? dmLabel(
+          channel.participants,
+          profiles,
+          name,
+          channel.name ?? t`Direct message`,
+        )
+      : undefined;
+  const context =
+    dmName !== undefined
+      ? t`DM with ${dmName}`
       : channel
         ? channelText(channel)
-        : "Conversation";
+        : t`Conversation`;
   const reactions = groupReactions(item.events);
   const preview = messagePreview(item.message.content);
   const emojiNames = reactions
@@ -193,7 +222,9 @@ export function ReactionRowButton({
   return (
     <NavigationItem
       {...props}
-      aria-label={`${sender} reacted with ${emojiNames} to your message: ${preview}`}
+      aria-label={
+        t`${sender} reacted with ${emojiNames} to your message: ${preview}`
+      }
       icon={
         <Avatar
           size="default"
@@ -217,7 +248,7 @@ export function ReactionRowButton({
                 <span
                   className={`text-body-sm text-standard ${styles.reactionTail}`}
                 >
-                  {"\u00a0reacted "}
+                  {t`\u00a0reacted `}
                   {reactions.map((reaction) => (
                     <ActivityReactionGlyph
                       key={JSON.stringify([
@@ -243,7 +274,7 @@ export function ReactionRowButton({
             {preview}
           </span>
           <span className={`text-caption ${rowStyles.source}`}>
-            in {context}
+            {t`in ${context}`}
           </span>
         </span>
       }

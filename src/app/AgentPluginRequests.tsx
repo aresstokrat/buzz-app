@@ -1,3 +1,6 @@
+import { msg } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
+import { useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AlertDialog } from "../shared/design-system/ui/AlertDialog";
 import { Button } from "../shared/design-system/ui/Button";
@@ -23,6 +26,15 @@ export const REQUEST_VERB: Record<PluginRequest["action"], string> = {
   remove: "Delete",
 };
 
+// Localized verbs for this file's own row titles. REQUEST_VERB stays a plain
+// string record for the other consumers of this module.
+const VERB: Record<PluginRequest["action"], MessageDescriptor> = {
+  install: msg`Install`,
+  update: msg`Update`,
+  enable: msg`Enable`,
+  remove: msg`Delete`,
+};
+
 /** Plugin changes agents asked for. Each applies only through the same
  * review a person's own install uses. */
 export function AgentPluginRequests({
@@ -42,6 +54,7 @@ export function AgentPluginRequests({
   /** Where focus goes once no request remains. */
   fallbackFocus?: (() => HTMLElement | null) | undefined;
 }) {
+  const { t } = useLingui();
   const { requests } = plugins;
   const pending = useSyncExternalStore(requests.subscribe, requests.pending);
   // Held, not looked up, so settling the request never remounts the review.
@@ -84,43 +97,47 @@ export function AgentPluginRequests({
         >
           <InlineHeader
             id="agent-plugin-requests-title"
-            title="Requested by agents"
+            title={t`Requested by agents`}
           />
           <SettingsGroup>
-            {pending.map((request) => (
-              <PreferenceRow
-                key={request.id}
-                title={`${REQUEST_VERB[request.action]} ${request.pluginName}`}
-                subtitle={`${request.requester.name}: ${request.reason}`}
-                trailing={
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="subtle"
-                      aria-label={`Decline ${request.pluginName}`}
-                      onClick={() => {
-                        requests.settle(request.id, "declined");
-                        survivor()?.focus();
-                      }}
-                    >
-                      Decline
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="prominent"
-                      disabled={busy}
-                      aria-label={`Review ${request.pluginName}`}
-                      onClick={(event) => {
-                        trigger.current = event.currentTarget;
-                        setReviewing(request);
-                      }}
-                    >
-                      Review
-                    </Button>
-                  </div>
-                }
-              />
-            ))}
+            {pending.map((request) => {
+              const verb = t(VERB[request.action]);
+              const pluginName = request.pluginName;
+              return (
+                <PreferenceRow
+                  key={request.id}
+                  title={`${verb} ${pluginName}`}
+                  subtitle={`${request.requester.name}: ${request.reason}`}
+                  trailing={
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="subtle"
+                        aria-label={t`Decline ${pluginName}`}
+                        onClick={() => {
+                          requests.settle(request.id, "declined");
+                          survivor()?.focus();
+                        }}
+                      >
+                        {t`Decline`}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="prominent"
+                        disabled={busy}
+                        aria-label={t`Review ${pluginName}`}
+                        onClick={(event) => {
+                          trigger.current = event.currentTarget;
+                          setReviewing(request);
+                        }}
+                      >
+                        {t`Review`}
+                      </Button>
+                    </div>
+                  }
+                />
+              );
+            })}
           </SettingsGroup>
         </section>
       )}
@@ -203,6 +220,7 @@ function ChangeReview({
   returnFocus: () => HTMLElement | null;
   onClose: () => void;
 }) {
+  const { t } = useLingui();
   useEffect(() => holdReview?.(), [holdReview]);
   const [working, setWorking] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -211,6 +229,7 @@ function ChangeReview({
     (item) => item.manifest.id === request.pluginId,
   );
   const name = plugin?.manifest.name ?? request.pluginName;
+  const requesterName = request.requester.name;
   const { action } = request;
   async function confirm() {
     if (working || (action !== "enable" && action !== "remove")) return;
@@ -222,7 +241,8 @@ function ChangeReview({
         onClose();
       } else
         setFailure(
-          plugins.snapshot().error ?? "The change wasn’t confirmed. Try again.",
+          plugins.snapshot().error ??
+            t`The change wasn’t confirmed. Try again.`,
         );
     } finally {
       setWorking(false);
@@ -232,7 +252,9 @@ function ChangeReview({
     <>
       <p className="mb-4 mt-0 break-words text-body-sm">{request.reason}</p>
       {!plugin && (
-        <p className="m-0 text-body-sm">This plugin is no longer installed.</p>
+        <p className="m-0 text-body-sm">
+          {t`This plugin is no longer installed.`}
+        </p>
       )}
       {failure && (
         <p role="alert" className="error text-body-sm">
@@ -244,8 +266,8 @@ function ChangeReview({
   if (action === "remove")
     return (
       <AlertDialog
-        title={`Delete ${name}?`}
-        description={`Requested by ${request.requester.name}. Removes this plugin and its rollback history from Buzz. You can install it again later.`}
+        title={t`Delete ${name}?`}
+        description={t`Requested by ${requesterName}. Removes this plugin and its rollback history from Buzz. You can install it again later.`}
         pending={working}
         initialFocus={cancel}
         finalFocus={returnFocus}
@@ -253,14 +275,14 @@ function ChangeReview({
         actions={
           <>
             <Button ref={cancel} disabled={working} onClick={onClose}>
-              Cancel
+              {t`Cancel`}
             </Button>
             <Button
               variant="destructive"
               disabled={working || !plugin}
               onClick={() => void confirm()}
             >
-              Delete plugin
+              {t`Delete plugin`}
             </Button>
           </>
         }
@@ -274,8 +296,8 @@ function ChangeReview({
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title={`Enable ${name}?`}
-      description={`Requested by ${request.requester.name}. Only enable code you trust.`}
+      title={t`Enable ${name}?`}
+      description={t`Requested by ${requesterName}. Only enable code you trust.`}
       preventClose={working}
       dismissOnOutsideClick
       initialFocus={cancel}
@@ -283,7 +305,7 @@ function ChangeReview({
       actions={
         <>
           <Button ref={cancel} disabled={working} onClick={onClose}>
-            Cancel
+            {t`Cancel`}
           </Button>
           <Button
             variant="prominent"
@@ -291,7 +313,7 @@ function ChangeReview({
             loading={working}
             onClick={() => void confirm()}
           >
-            Enable plugin
+            {t`Enable plugin`}
           </Button>
         </>
       }

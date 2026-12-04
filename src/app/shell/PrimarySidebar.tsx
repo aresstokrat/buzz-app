@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import { soloNavigationFor } from "../../features/channel-navigation/solo-navigation";
 import {
   useEffect,
@@ -54,9 +56,9 @@ const noSubscription = () => () => {};
 
 type Filter = "all" | "solo" | "team";
 const filters = [
-  { value: "all", label: "All", panelId: "sidebar-all" },
-  { value: "solo", label: "Solo", panelId: "sidebar-solo" },
-  { value: "team", label: "Team", panelId: "sidebar-team" },
+  { value: "all", label: msg`All`, panelId: "sidebar-all" },
+  { value: "solo", label: msg`Solo`, panelId: "sidebar-solo" },
+  { value: "team", label: msg`Team`, panelId: "sidebar-team" },
 ] as const;
 
 type Props = {
@@ -99,6 +101,7 @@ function ScopedSidebar({
   scope: string;
   connection: ReturnType<typeof useRelayConnection>;
 }) {
+  const { t } = useLingui();
   const attempt = useSyncExternalStore(
     props.navigator.subscribe,
     () => props.navigator.snapshot().attempt.id,
@@ -222,16 +225,19 @@ function ScopedSidebar({
             />
           ) : (
             <Tabs
-              label="Navigation scope"
+              label={t`Navigation scope`}
               variant="segmented"
               size="sm"
               value={filter}
               items={
                 soloTitle === "Solo"
-                  ? filters
+                  ? filters.map((item) => ({
+                      ...item,
+                      label: t(item.label),
+                    }))
                   : [
-                      filters[0],
-                      filters[2],
+                      { ...filters[0], label: t(filters[0].label) },
+                      { ...filters[2], label: t(filters[2].label) },
                       { ...filters[1], label: soloTitle },
                     ]
               }
@@ -278,7 +284,7 @@ function ScopedSidebar({
           }) => (
             <ResizableSidebar scope={scope} className="shell-sidebar">
               <SidebarFrame
-                label="Sidebar"
+                label={t`Sidebar`}
                 header={header}
                 panelId={panelId}
                 {...frame}
@@ -353,7 +359,7 @@ function ScopedSidebar({
                       <InventoryGroup
                         sidebar={sidebar}
                         sectionKey="scope:team"
-                        title="Team"
+                        title={t`Team`}
                         ownsCurrent={destination === "team"}
                         location={sidebarLocation}
                       >
@@ -373,7 +379,7 @@ function ScopedSidebar({
       ) : (
         <div className="shell-sidebar-default">
           <SidebarFrame
-            label="Sidebar"
+            label={t`Sidebar`}
             header={header}
             panelId={panelId}
             launchPending={
@@ -399,10 +405,10 @@ function ScopedSidebar({
                 <div className={styles.connectionStatus}>
                   <p>
                     {connection.status === "connecting" || connection.retrying
-                      ? "Connecting…"
+                      ? t`Connecting…`
                       : connection.status === "error"
-                        ? "Couldn’t load channels."
-                        : "Choose a community to see channels."}
+                        ? t`Couldn’t load channels.`
+                        : t`Choose a community to see channels.`}
                   </p>
                   {connection.status === "error" && !connection.retrying && (
                     <>
@@ -416,7 +422,7 @@ function ScopedSidebar({
                         relay={connection.origin}
                         memberships={props.memberships}
                       />
-                      <Button onClick={props.relay.retry}>Try again</Button>
+                      <Button onClick={props.relay.retry}>{t`Try again`}</Button>
                     </>
                   )}
                 </div>

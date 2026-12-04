@@ -56,17 +56,15 @@ import type {
 } from "../../features/account-actions/service";
 import type { Communities } from "../../features/communities/service";
 import styles from "./ProfileButton.module.css";
+import { useLingui } from "@lingui/react/macro";
 
 const noSubscription = () => () => {};
 // The parent row retains the icon for the saved appearance preference.
-const colorModes = {
-  light: { label: "Light", Icon: SunIcon },
-  dark: { label: "Dark", Icon: MoonIcon },
-  system: { label: "System", Icon: MonitorIcon },
-} as const satisfies Record<
-  ColorModePreference,
-  { label: string; Icon: typeof SunIcon }
->;
+const colorModeIcons = {
+  light: SunIcon,
+  dark: MoonIcon,
+  system: MonitorIcon,
+} as const satisfies Record<ColorModePreference, typeof SunIcon>;
 
 export function ProfileButton({
   communities,
@@ -97,20 +95,22 @@ export function ProfileButton({
     appearance.subscribe,
     appearance.snapshot,
   );
-  const colorMode = colorModes[preference];
-  const ColorModeIcon = colorMode.Icon;
+  const ColorModeIcon = colorModeIcons[preference];
   const connection = useRelayConnection(communities.relay);
   const session = connection.session;
   const observed = usePresenceStatus(
     selected && connection.viewer === viewer ? session?.presence : undefined,
     viewer ?? undefined,
   );
-  const label = {
-    online: "Online",
-    away: "Away",
-    offline: "Offline",
-    unknown: "Status unavailable",
-  }[observed];
+  const { t, i18n } = useLingui();
+  const lang = i18n.locale;
+  const labels = {
+    online: t`Online`,
+    away: t`Away`,
+    offline: t`Offline`,
+    unknown: t`Status unavailable`,
+  };
+  const label = labels[observed];
   const [statusChange, setStatusChange] = useState<{
     target: "online" | "away" | "offline";
     session: typeof session;
@@ -126,6 +126,23 @@ export function ProfileButton({
       : undefined;
   const pending =
     currentChange && !currentChange.failed && observed !== currentChange.target;
+  // Whole sentences per target let each language inflect the status.
+  const updating =
+    currentChange &&
+    {
+      online: {
+        status: t`Updating to online…`,
+        label: t`Availability: ${label}, updating to online`,
+      },
+      away: {
+        status: t`Updating to away…`,
+        label: t`Availability: ${label}, updating to away`,
+      },
+      offline: {
+        status: t`Updating to offline…`,
+        label: t`Availability: ${label}, updating to offline`,
+      },
+    }[currentChange.target];
   useEffect(() => {
     if (!statusChange) return;
     if (!currentChange || observed === currentChange.target)
@@ -193,7 +210,7 @@ export function ProfileButton({
   const name =
     displayName ||
     (viewer ? formatPublicKey(viewer) : undefined) ||
-    "Your profile";
+    t`Your profile`;
   const source = avatarSource(profile?.picture);
   const picture = selected ? avatarMedia(source, session?.media) : source;
   const status = useUserStatus(session?.statuses, viewer ?? "");
@@ -270,7 +287,8 @@ export function ProfileButton({
           render={
             <IconButton
               type="button"
-              aria-label="Your profile"
+              lang={lang}
+              aria-label={t`Your profile`}
               ref={profileTrigger}
               title={name}
               variant="avatar"
@@ -282,9 +300,9 @@ export function ProfileButton({
                   aria-label={
                     viewer
                       ? observed === "unknown"
-                        ? "Your status is unavailable"
-                        : `Your status: ${label}`
-                      : "Your avatar"
+                        ? t`Your status is unavailable`
+                        : t`Your status: ${label}`
+                      : t`Your avatar`
                   }
                 >
                   {avatar}
@@ -316,7 +334,7 @@ export function ProfileButton({
                 render={
                   <IconButton
                     type="button"
-                    aria-label={`${name}, edit profile`}
+                    aria-label={t`${name}, edit profile`}
                     variant="avatar"
                     shape="round"
                     icon={avatar}
@@ -330,9 +348,13 @@ export function ProfileButton({
                 <MenuRoot modal={false}>
                   <span className={styles.availability} data-status={observed}>
                     <MenuTrigger
-                      aria-label={`Availability: ${label}${pending ? `, updating to ${currentChange.target}` : ""}`}
+                      aria-label={
+                        pending && updating
+                          ? updating.label
+                          : t`Availability: ${label}`
+                      }
                       render={
-                        <Button variant="subtle" size="xs">
+                        <Button variant="subtle" size="xs" lang={lang}>
                           {pending && (
                             <CircleNotchIcon
                               size={12}
@@ -343,7 +365,7 @@ export function ProfileButton({
                           {label}
                           {pending && (
                             <span role="status" className="sr-only">
-                              Updating to {currentChange?.target}…
+                              {updating?.status}
                             </span>
                           )}
                         </Button>
@@ -368,21 +390,16 @@ export function ProfileButton({
                         });
                         communities.presence.setPreference(value);
                       }}
-                      aria-label="Availability"
+                      lang={lang}
+                      aria-label={t`Availability`}
                     >
-                      {(
-                        [
-                          ["online", "Online"],
-                          ["away", "Away"],
-                          ["offline", "Offline"],
-                        ] as const
-                      ).map(([value, name]) => (
+                      {(["online", "away", "offline"] as const).map((value) => (
                         <MenuRadioItem
                           key={value}
                           value={value}
                           closeOnClick={false}
                         >
-                          {name}
+                          {labels[value]}
                         </MenuRadioItem>
                       ))}
                     </MenuRadioGroup>
@@ -394,9 +411,10 @@ export function ProfileButton({
           {currentChange?.failed && (
             <p
               role="alert"
+              lang={lang}
               className="mx-3 my-2 max-w-56 text-body-sm text-danger"
             >
-              Could not confirm your status. Try again.
+              {t`Could not confirm your status. Try again.`}
             </p>
           )}
           {presence.error && (
@@ -410,10 +428,12 @@ export function ProfileButton({
           {viewer && session?.statuses && (
             <div className={styles.statusAction}>
               <MenuItem
+                // A set status shows user text, so its label stays in the source language.
+                lang={status ? undefined : lang}
                 aria-label={
                   status
                     ? `Set a status: ${[status.emoji, status.text].filter(Boolean).join(" ")}`
-                    : "Set a status"
+                    : t`Set a status`
                 }
                 aria-describedby={
                   !session.statuses.writable ? statusUnavailable : undefined
@@ -444,7 +464,7 @@ export function ProfileButton({
                     <MenuIcon>
                       <SmileyIcon size={16} aria-hidden="true" />
                     </MenuIcon>
-                    Set a status
+                    {t`Set a status`}
                   </>
                 )}
               </MenuItem>
@@ -453,9 +473,10 @@ export function ProfileButton({
           {session?.statuses && !session.statuses.writable && (
             <p
               id={statusUnavailable}
+              lang={lang}
               className="mx-3 my-2 max-w-56 text-body-sm text-muted"
             >
-              Status updates are unavailable in this community.
+              {t`Status updates are unavailable in this community.`}
             </p>
           )}
           <MenuSeparator />
@@ -464,10 +485,11 @@ export function ProfileButton({
               <MenuIcon>
                 <ColorModeIcon size={16} aria-hidden="true" />
               </MenuIcon>
-              Appearance
+              {t`Appearance`}
             </MenuSubmenuTrigger>
             <MenuSubmenuPopup
-              aria-label="Appearance"
+              lang={lang}
+              aria-label={t`Appearance`}
               finalFocus={appearanceTrigger}
             >
               <MenuRadioGroup
@@ -482,7 +504,13 @@ export function ProfileButton({
                 }}
               >
                 {(["light", "dark", "system"] as const).map((value) => {
-                  const { label, Icon } = colorModes[value];
+                  const Icon = colorModeIcons[value];
+                  const label =
+                    value === "light"
+                      ? t`Light`
+                      : value === "dark"
+                        ? t`Dark`
+                        : t`System`;
                   return (
                     <MenuRadioItem
                       key={value}
@@ -510,6 +538,7 @@ export function ProfileButton({
             }}
           />
           <MenuItem
+            lang={lang}
             aria-current={settingsSelected ? "page" : undefined}
             onClick={() => {
               handoff.current = true;
@@ -519,7 +548,7 @@ export function ProfileButton({
             <MenuIcon>
               <GearIcon aria-hidden="true" size={16} />
             </MenuIcon>
-            Settings
+            {t`Settings`}
             {settingsSelected && (
               <MenuTrailing>
                 <CheckIcon aria-hidden="true" size={14} />
@@ -530,10 +559,13 @@ export function ProfileButton({
           {actions.map((action) => (
             <MenuItem
               key={action.key}
+              lang={action.key === "buzz.feedback/send" ? lang : undefined}
               onClick={() => setSelectedAction(action)}
             >
               <MenuIcon>{action.icon ?? <PlugIcon size={17} />}</MenuIcon>
-              {action.title}
+              {action.key === "buzz.feedback/send"
+                ? t`Send feedback`
+                : action.title}
             </MenuItem>
           ))}
         </MenuPopup>

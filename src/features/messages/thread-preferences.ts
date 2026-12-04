@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import { useSyncExternalStore } from "react";
+import { i18n } from "../localization/service";
 import type { DeviceSetting } from "../../shared/device-settings";
 
 export type ThreadPlacement = "main" | "side";
@@ -51,16 +53,21 @@ export function setThreadPlacementPreference(value: ThreadPlacement): void {
 /** Thread placement as a device setting. */
 export const threadPlacementSetting: DeviceSetting = {
   key: "conversations.thread_placement",
-  description: "Where new thread tabs open: the side pane or the main pane.",
+  description: i18n._(
+    msg`Where new thread tabs open: the side pane or the main pane.`,
+  ),
   schema: { type: "string", enum: ["side", "main"] },
-  applies:
-    "New thread tabs only; open threads stay where they are, and Solo threads always open in the side pane.",
+  applies: i18n._(
+    msg`New thread tabs only; open threads stay where they are, and Solo threads always open in the side pane.`,
+  ),
   read: () => ({
     value: threadPlacementPreference(),
     unsaved:
       unsavedPreference === undefined
         ? null
-        : "This placement is active, but could not be saved on this device.",
+        : i18n._(
+            msg`This placement is active, but could not be saved on this device.`,
+          ),
   }),
   write: (value) => setThreadPlacementPreference(value as ThreadPlacement),
 };

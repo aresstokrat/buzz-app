@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { UserStatusDisplay } from "../../features/user-status/StatusDisplay";
 import { useIsPresent } from "motion/react";
 import {
@@ -170,7 +171,10 @@ function ChannelSidebarItemCore({
   ordinary: boolean;
   muted: boolean;
 }) {
+  const { t } = useLingui();
   const present = useIsPresent();
+  const channelName = channel.name;
+  const participantCount = channel.participants?.length;
   const peer =
     channel.channelType === "dm" && channel.participants?.length === 1
       ? channel.participants[0]
@@ -212,7 +216,7 @@ function ChannelSidebarItemCore({
                 className={styles.dmCount}
                 data-dm-identity=""
                 data-dm-participant-count=""
-                title={`${channel.participants?.length} other participants`}
+                title={t`${participantCount} other participants`}
                 aria-hidden="true"
               >
                 {channel.participants?.length}
@@ -306,7 +310,7 @@ function ChannelSidebarItemCore({
       }}
       selected={selected}
       presenceDescription={
-        presence === "unknown" ? undefined : `Presence: ${presence}`
+        presence === "unknown" ? undefined : t`Presence: ${presence}`
       }
       onPrepare={(id) => session.channels.prepare?.(id)}
       onSelect={onSelect}
@@ -347,7 +351,7 @@ function ChannelSidebarItemCore({
     >
       {rendered}
       <MenuPopup
-        aria-label={`Actions for ${channel.name}`}
+        aria-label={t`Actions for ${channelName}`}
         anchor={menuOpen ? menuAnchor : undefined}
         finalFocus={() => menuFinalFocus?.(channel.id) ?? false}
       >
@@ -402,7 +406,9 @@ function ContributedChannelRow({
 
 /** Quiet lifetime metadata; the working badge takes the trailing slot while agents work. */
 function TemporaryMarker({ ttlSeconds }: { ttlSeconds: number }) {
-  const label = `Temporary channel. Cleans up after ${channelDurationLabel(ttlSeconds)} without activity.`;
+  const { t } = useLingui();
+  const duration = channelDurationLabel(ttlSeconds);
+  const label = t`Temporary channel. Cleans up after ${duration} without activity.`;
   return (
     <span
       className={styles.temporaryMarker}

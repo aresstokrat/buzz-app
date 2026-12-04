@@ -1,3 +1,5 @@
+import { useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
 import { useActivityFocusHandoff } from "./use-activity-focus-handoff";
 import messageStyles from "./Messages.module.css";
 import {
@@ -248,6 +250,7 @@ export function TypingIndicator({
     | ((target: string, origin?: MessageLinkOrigin) => boolean)
     | undefined;
 }) {
+  const { t } = useLingui();
   const {
     activity,
     details,
@@ -335,18 +338,20 @@ export function TypingIndicator({
     if (threadRootId) return undefined;
     const roots = workRoot ? [workRoot] : (details.get(pubkey)?.roots ?? []);
     const labels = roots.slice(0, 2).map((root) => {
-      if (root === null) return "Channel conversation";
-      if (!root) return "Work with unconfirmed thread";
+      if (root === null) return t`Channel conversation`;
+      if (!root) return t`Work with unconfirmed thread`;
       const text = rows
         .find((row) => row.id === root)
         ?.content.replace(/\s+/g, " ")
         .trim()
         .slice(0, 60);
-      return `Thread · ${text || root.slice(0, 8)}`;
+      const scopeText = text || root.slice(0, 8);
+      return t`Thread · ${scopeText}`;
     });
+    const extraCount = roots.length - 2;
     return [
       ...labels,
-      ...(roots.length > 2 ? [`+${roots.length - 2} more`] : []),
+      ...(roots.length > 2 ? [t`+${extraCount} more`] : []),
     ].join(" / ");
   };
   // Unknown or multiple scopes open channel activity, never an inferred transcript.
@@ -400,13 +405,15 @@ export function TypingIndicator({
     const remoteDetail = session.viewer
       ? remoteWorkDetail(agent?.execution, agent?.runtime)
       : undefined;
+    const openName = name(pubkey);
+    const scopeKind = conversationRoot ? t`thread` : t`conversation`;
     const status = work
       ? localWorkLabel(work)
       : detail.detailAvailability === "available"
         ? detail.label
         : detail.detailAvailability === "no-current-step"
-          ? (remoteDetail ?? "No current step details received.")
-          : "Only typing updates are reaching this app.";
+          ? (remoteDetail ?? t`No current step details received.`)
+          : t`Only typing updates are reaching this app.`;
     const scope =
       detail.roots.length === 1 && detail.roots[0] === null
         ? undefined
@@ -415,11 +422,11 @@ export function TypingIndicator({
     if (canOpen && target)
       return (
         <AgentActivityRow
-          name={name(pubkey)}
+          name={openName}
           picture={avatarMedia(picture, session.media)}
           status={status}
           scope={scope}
-          openLabel={`View ${name(pubkey)} activity`}
+          openLabel={t`View ${openName} activity`}
           onOpen={() =>
             navigate(
               target,
@@ -430,26 +437,32 @@ export function TypingIndicator({
       );
     return (
       <AgentActivityRow
-        name={name(pubkey)}
+        name={openName}
         picture={avatarMedia(picture, session.media)}
         status={status}
         scope={scope}
-        openLabel={`Open ${conversationRoot ? "thread" : "conversation"} for ${name(pubkey)}`}
+        openLabel={t`Open ${scopeKind} for ${openName}`}
         onOpen={openActivity ? () => navigate(conversation) : undefined}
       />
     );
   };
-  const workingText = activeAgents.length
-    ? `${activeAgents.map(name).join(", ")}${activeAgents.length === 1 ? " is working" : " are working"}`
+  const workingCount = activeAgents.length;
+  const workingNames = activeAgents.map(name).join(", ");
+  const workingText = workingCount
+    ? t`${workingNames} ${plural(workingCount, { one: "is working", other: "are working" })}`
     : "";
-  const typingText = humans.length
-    ? `${humans
-        .slice(0, 2)
-        .map(({ pubkey }) => name(pubkey))
-        .join(
-          ", ",
-        )}${humans.length > 2 ? ` and ${humans.length - 2} others` : ""}${humans.length === 1 ? " is typing" : " are typing"}`
+  const typingCount = humans.length;
+  const typingNames = humans
+    .slice(0, 2)
+    .map(({ pubkey }) => name(pubkey))
+    .join(", ");
+  const othersCount = typingCount - 2;
+  const others = typingCount > 2 ? t` and ${othersCount} others` : "";
+  const typingText = typingCount
+    ? `${typingNames}${others}${plural(typingCount, { one: " is typing", other: " are typing" })}`
     : "";
+  const firstAgentName = firstAgent ? name(firstAgent) : "";
+  const agentCount = agents.length;
   const firstStep = firstAgent ? details.get(firstAgent)?.label : undefined;
   const previewText =
     (firstAgent && replaced.has(firstAgent)) ||
@@ -466,7 +479,7 @@ export function TypingIndicator({
         <span
           className="sr-only"
           role="status"
-          aria-label="Conversation activity"
+          aria-label={t`Conversation activity`}
           data-agent-working-status=""
         >
           {[workingText, typingText].filter(Boolean).join(". ")}
@@ -507,8 +520,8 @@ export function TypingIndicator({
                 label={
                   visibleStep ||
                   (agents.length === 1 && firstAgent
-                    ? `Activity: ${name(firstAgent)} working`
-                    : `Activity: ${agents.length} agents working`)
+                    ? t`Activity: ${firstAgentName} working`
+                    : t`Activity: ${agentCount} agents working`)
                 }
                 content={
                   <ActivityStepPreview
@@ -556,26 +569,39 @@ export function TypingIndicator({
                         <div key={pubkey}>{agentStatus(pubkey, navigate)}</div>
                       );
                     return requests.map(
-                      ({ control, work, threadRootId: root }) => (
-                        <NavigationCard key={control.key}>
-                          {agentStatus(pubkey, navigate, work, root)}
-                          <span className={styles.stopAction}>
-                            <Button
-                              size="sm"
-                              variant="plain"
-                              aria-label={`Stop ${name(pubkey)}${root && !threadRootId ? ` in ${scopeLabel(pubkey, root)}` : ""}`}
-                              loading={pending.has(control.key)}
-                              onClick={() => void stop(control, name(pubkey))}
-                            >
-                              <OctagonIcon
-                                className={styles.stopIcon}
-                                aria-hidden="true"
-                              />
-                              {pending.has(control.key) ? "Stopping…" : "Stop"}
-                            </Button>
-                          </span>
-                        </NavigationCard>
-                      ),
+                      ({ control, work, threadRootId: root }) => {
+                        const stopName = name(pubkey);
+                        const stopScope =
+                          root && !threadRootId
+                            ? scopeLabel(pubkey, root)
+                            : undefined;
+                        return (
+                          <NavigationCard key={control.key}>
+                            {agentStatus(pubkey, navigate, work, root)}
+                            <span className={styles.stopAction}>
+                              <Button
+                                size="sm"
+                                variant="plain"
+                                aria-label={
+                                  stopScope
+                                    ? t`Stop ${stopName} in ${stopScope}`
+                                    : t`Stop ${stopName}`
+                                }
+                                loading={pending.has(control.key)}
+                                onClick={() => void stop(control, stopName)}
+                              >
+                                <OctagonIcon
+                                  className={styles.stopIcon}
+                                  aria-hidden="true"
+                                />
+                                {pending.has(control.key)
+                                  ? t`Stopping…`
+                                  : t`Stop`}
+                              </Button>
+                            </span>
+                          </NavigationCard>
+                        );
+                      },
                     );
                   })
                 }
@@ -615,6 +641,7 @@ function AgentChooser({
     navigate: (target: string, origin?: MessageLinkOrigin) => void,
   ): ReactNode;
 }) {
+  const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   useActivityFocusHandoff(trigger);
@@ -686,7 +713,7 @@ function AgentChooser({
             aria-keyshortcuts={directTarget ? "ArrowDown" : undefined}
             aria-description={
               directTarget
-                ? "Press Down Arrow for working agents and conversation actions."
+                ? t`Press Down Arrow for working agents and conversation actions.`
                 : undefined
             }
             onKeyDown={(event) => {
@@ -719,11 +746,11 @@ function AgentChooser({
         padding="list"
         side="top"
         align="start"
-        aria-label="Working now"
+        aria-label={t`Working now`}
       >
         <section
           className={activityStyles.activityList}
-          aria-label="Agents working now"
+          aria-label={t`Agents working now`}
         >
           <ChooserItems items={() => children(navigate)} />
         </section>

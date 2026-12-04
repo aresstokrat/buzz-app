@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useMediaReadRecovery } from "./use-media-read-recovery";
 import { useVideoGestures } from "./use-video-gestures";
 import { useMediaControls } from "./use-media-controls";
@@ -73,6 +74,7 @@ export function VideoControls({
   markers?: readonly VideoMarker[];
   onMarker?(id: string, seconds: number): void;
 }) {
+  const { t } = useLingui();
   const corners = useMediaCorners();
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -159,7 +161,7 @@ export function VideoControls({
     else
       void video
         .play()
-        .catch(() => setNotice("Playback paused. Press play to try again."));
+        .catch(() => setNotice(t`Playback paused. Press play to try again.`));
   };
   const seek = (seconds: number) => {
     if (!videoRef.current || !duration) return;
@@ -174,12 +176,14 @@ export function VideoControls({
       <IconButton
         size={inline ? "md" : "sm"}
         variant={inline ? "media" : "ghost"}
-        aria-label={playing ? "Pause video" : "Play video"}
+        aria-label={playing ? t`Pause video` : t`Play video`}
         onClick={toggle}
         icon={playing ? <PauseFilledIcon /> : <PlayFilledIcon />}
       />
     </span>
   );
+  const currentText = videoTime(time);
+  const totalText = videoTime(duration);
   return (
     <>
       {inline && playButton}
@@ -203,7 +207,7 @@ export function VideoControls({
             render={
               <IconButton
                 size="sm"
-                aria-label="Video volume"
+                aria-label={t`Video volume`}
                 icon={
                   muted || volume === 0 ? (
                     <SpeakerSlashIcon />
@@ -215,7 +219,7 @@ export function VideoControls({
             }
           />
           <PopoverPopup
-            aria-label="Video volume controls"
+            aria-label={t`Video volume controls`}
             collisionAvoidance={{ side: "none", align: "shift" }}
             side="top"
             align="center"
@@ -243,7 +247,7 @@ export function VideoControls({
               <input
                 type="range"
                 tabIndex={0}
-                aria-label="Video volume"
+                aria-label={t`Video volume`}
                 aria-orientation="vertical"
                 min={0}
                 max={1}
@@ -262,7 +266,9 @@ export function VideoControls({
             </div>
             <IconButton
               size="sm"
-              aria-label={muted || volume === 0 ? "Unmute video" : "Mute video"}
+              aria-label={
+                muted || volume === 0 ? t`Unmute video` : t`Mute video`
+              }
               onClick={(event) => {
                 const video = videoRef.current;
                 if (!video) return;
@@ -302,8 +308,8 @@ export function VideoControls({
           <input
             type="range"
             tabIndex={0}
-            aria-label={inline ? "Video progress" : "Video timeline"}
-            aria-valuetext={`${videoTime(time)} / ${videoTime(duration)}`}
+            aria-label={inline ? t`Video progress` : t`Video timeline`}
+            aria-valuetext={t`${currentText} / ${totalText}`}
             min={0}
             max={duration || 1}
             step={0.1}
@@ -331,32 +337,39 @@ export function VideoControls({
           {duration > 0 &&
             markers
               .filter((marker) => marker.seconds <= duration)
-              .map((marker) => (
-                <span
-                  key={marker.id}
-                  className={styles.marker}
-                  style={{ left: `${(marker.seconds / duration) * 100}%` }}
-                >
-                  <IconButton
-                    size="sm"
-                    variant="avatar"
-                    aria-label={`Seek to ${marker.label}, ${marker.author}`}
-                    title={`${marker.label} · ${marker.author}: ${marker.text}`}
-                    onClick={() => {
-                      seek(marker.seconds);
-                      onMarker?.(marker.id, marker.seconds);
-                    }}
-                    icon={
-                      <Avatar
-                        size="fill"
-                        src={marker.picture}
-                        alt=""
-                        fallback={marker.author}
-                      />
-                    }
-                  />
-                </span>
-              ))}
+              .map((marker) => {
+                const markerLabelText = marker.label;
+                const markerAuthor = marker.author;
+                const markerText = marker.text;
+                return (
+                  <span
+                    key={marker.id}
+                    className={styles.marker}
+                    style={{ left: `${(marker.seconds / duration) * 100}%` }}
+                  >
+                    <IconButton
+                      size="sm"
+                      variant="avatar"
+                      aria-label={t`Seek to ${markerLabelText}, ${markerAuthor}`}
+                      title={
+                        t`${markerLabelText} · ${markerAuthor}: ${markerText}`
+                      }
+                      onClick={() => {
+                        seek(marker.seconds);
+                        onMarker?.(marker.id, marker.seconds);
+                      }}
+                      icon={
+                        <Avatar
+                          size="fill"
+                          src={marker.picture}
+                          alt=""
+                          fallback={marker.author}
+                        />
+                      }
+                    />
+                  </span>
+                );
+              })}
         </div>
         <span className={`${styles.time} ${styles.duration}`}>
           {videoTime(duration)}
@@ -370,7 +383,7 @@ export function VideoControls({
                   {rate}x
                 </Button>
               }
-              aria-label={`Playback speed: ${rate}x`}
+              aria-label={t`Playback speed: ${rate}x`}
             >
               {rate}x
             </MenuTrigger>

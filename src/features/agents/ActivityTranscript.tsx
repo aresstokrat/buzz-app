@@ -1,3 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
+import { msg, plural } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
 import {
   Fragment,
   createContext,
@@ -76,12 +79,12 @@ const ICONS: Record<string, typeof WrenchIcon> = {
   fetch: GlobeIcon,
   think: BulbIcon,
 };
-const STATUS: Record<string, string> = {
-  pending: "Pending",
-  in_progress: "Running",
-  failed: "Failed",
-  terminated: "Terminated",
-  yielded: "Yielded",
+const STATUS: Record<string, MessageDescriptor> = {
+  pending: msg`Pending`,
+  in_progress: msg`Running`,
+  failed: msg`Failed`,
+  terminated: msg`Terminated`,
+  yielded: msg`Yielded`,
 };
 const line = (text: string) => text.split("\n").find(Boolean)?.trim() ?? "";
 const time = (at: number) => formatTime(at / 1000);
@@ -124,8 +127,9 @@ export function duration(ms: number) {
   const minutes = Math.floor(ms / 60_000);
   return `${minutes}m ${Math.floor((ms % 60_000) / 1000)}s`;
 }
-const toolName = (item: ToolItem) => line(item.title) || "tool";
-const ACTIONS: Record<string, string> = {
+const toolName = (item: ToolItem) => line(item.title) || "";
+// Adapter titles keep their English action prefix; display words localize.
+const ACTION_PREFIX = {
   execute: "Run",
   read: "Read",
   edit: "Edit",
@@ -135,13 +139,51 @@ const ACTIONS: Record<string, string> = {
   fetch: "Fetch",
   think: "Think",
 };
-function toolLabel(item: ToolItem) {
+const ACTION_WORDS = {
+  execute: msg`Run`,
+  read: msg`Read`,
+  edit: msg`Edit`,
+  delete: msg`Delete`,
+  move: msg`Move`,
+  search: msg`Search`,
+  fetch: msg`Fetch`,
+  think: msg`Think`,
+};
+type ToolKind = keyof typeof ACTION_WORDS;
+const isToolKind = (kind: string): kind is ToolKind =>
+  Object.hasOwn(ACTION_WORDS, kind);
+type ToolLabel =
+  | { action: string; detail: string; known: false }
+  | { action: string; detail: string; known: true; kind: ToolKind };
+function toolLabel(item: ToolItem): ToolLabel {
   const title = toolName(item);
-  const action = ACTIONS[item.kind];
-  if (!action) return { action: title, detail: "" };
-  const prefix = new RegExp(`^${action}(?:\\s+|$)`, "i");
-  return { action, detail: title.replace(prefix, "") };
+  const kind = isToolKind(item.kind) ? item.kind : undefined;
+  if (!kind) return { action: title, detail: "", known: false };
+  const prefix = new RegExp(`^${ACTION_PREFIX[kind]}(?:\\s+|$)`, "i");
+  return { action: "", detail: title.replace(prefix, ""), known: true, kind };
 }
+/** Known section tags render localized headings; unknown tags pass through. */
+const SECTION_WORDS = {
+  identity: msg`Agent identity`,
+  base: msg`Base`,
+  workspace: msg`Workspace`,
+  "community-repositories": msg`Repositories folder`,
+  "agent-instructions": msg`Agent instructions`,
+  team: msg`Team`,
+  "core-memory": msg`Core memory`,
+  "recent-notes": msg`Recent notes`,
+  context: msg`Context`,
+  mention: msg`Mention rules`,
+  "buzz-event": msg`Buzz event`,
+  "buzz-events": msg`Buzz events`,
+  "thread-context": msg`Thread context`,
+  "conversation-context": msg`Conversation context`,
+  "turn-context": msg`Turn context`,
+  interest: msg`Interest`,
+  text: msg`Text`,
+};
+const isSectionTag = (tag: string): tag is keyof typeof SECTION_WORDS =>
+  Object.hasOwn(SECTION_WORDS, tag);
 
 /** The first location, unless the adapter's title already names it. */
 const toolPath = (item: ToolItem) =>
@@ -205,6 +247,7 @@ export function ActivityTranscript({
   agentKey?: string;
   community?: string | undefined;
 }) {
+  const { t } = useLingui();
   const timeline = useFollowLatest(transcript, follow);
   const agents = useContext(AgentsContext);
   const relay = useSyncExternalStore(
@@ -232,7 +275,7 @@ export function ActivityTranscript({
           {before}
           {!transcript.turns.length && (
             <p className="text-body text-secondary">
-              No turns captured for this scope yet.
+              {t`No turns captured for this scope yet.`}
             </p>
           )}
           {transcript.turns.map((turn) => (
@@ -240,8 +283,8 @@ export function ActivityTranscript({
               {(turn.newSession || turn.continued) && (
                 <p className={`text-body ${styles.session}`}>
                   {turn.newSession
-                    ? "New session"
-                    : "Session continued; earlier turns not shown"}
+                    ? t`New session`
+                    : t`Session continued; earlier turns not shown`}
                 </p>
               )}
               <Turn
@@ -271,30 +314,33 @@ function Turn({
   agentName: string;
   openConversation?: AgentViewProps["openConversation"];
 }) {
+  const { t } = useLingui();
   useClockFormat();
   const { channelId, threadRootId } = turn;
   const openPlace =
     openConversation && channelId && threadRootId !== undefined
       ? () => openConversation(channelId, threadRootId ?? undefined)
       : undefined;
+  const startedLabel = known(turn.startedAt) ? time(turn.startedAt) : "";
+  const threadId = turn.threadRootId ? turn.threadRootId.slice(0, 8) : "";
   const status =
     turn.error || turn.outcome === "error"
-      ? "Failed"
+      ? t`Failed`
       : turn.outcome === "stopped"
-        ? "Stopped"
+        ? t`Stopped`
         : turn.outcome === "unknown"
-          ? "Status unknown"
+          ? t`Status unknown`
           : turn.outcome === "ended"
-            ? "Completed"
+            ? t`Completed`
             : state === "working"
-              ? "Working"
+              ? t`Working`
               : turn.endedAt
-                ? "Completed"
-                : "Status unknown";
+                ? t`Completed`
+                : t`Status unknown`;
   const tone =
-    status === "Failed"
+    status === t`Failed`
       ? "failed"
-      : status === "Completed"
+      : status === t`Completed`
         ? "completed"
         : "unknown";
   const StatusIcon =
@@ -306,9 +352,7 @@ function Turn({
   return (
     <article
       className={styles.turn}
-      aria-label={
-        known(turn.startedAt) ? `Turn ${time(turn.startedAt)}` : "Turn"
-      }
+      aria-label={startedLabel ? t`Turn ${startedLabel}` : t`Turn`}
     >
       {state !== "working" && (
         <header
@@ -335,18 +379,16 @@ function Turn({
               className={referenceStyles.link}
               onClick={openPlace}
             >
-              {turn.threadRootId
-                ? `Thread ${turn.threadRootId.slice(0, 8)}`
-                : "Channel"}
+              {turn.threadRootId ? t`Thread ${threadId}` : t`Channel`}
             </button>
           ) : (
-            "Conversation unknown"
+            t`Conversation unknown`
           )}
         </div>
       )}
       {turn.partial && (
         <p className="text-body text-secondary">
-          The start of this turn isn't loaded.
+          {t`The start of this turn isn't loaded.`}
         </p>
       )}
       {turn.items.map((item) => (
@@ -372,12 +414,13 @@ function Turn({
 
 /** The same live-work treatment at the start and end of the turn. */
 function WorkingLabel() {
+  const { t } = useLingui();
   return (
     <>
       <span className={`${styles.workingIcon} text-accent`}>
         <TypingDots size="small" />
       </span>
-      <ShimmerText>Working</ShimmerText>
+      <ShimmerText>{t`Working`}</ShimmerText>
     </>
   );
 }
@@ -407,13 +450,13 @@ function Sections({
   title: string;
   sections: readonly PromptSection[];
 }) {
+  const { t } = useLingui();
+  const count = sections.length;
   return (
     <details className={styles.context}>
       <summary className="text-body text-subtle">
         <FileTextIcon size="1rem" aria-hidden="true" />
-        <span>
-          {title} · {sections.length} sections
-        </span>
+        <span>{t`${title} · ${count} sections`}</span>
         <CaretRightIcon
           className={styles.chevron}
           size={14}
@@ -424,7 +467,9 @@ function Sections({
         // biome-ignore lint/suspicious/noArrayIndexKey: sections are a positional, immutable parse of one prompt.
         <section key={index} className={styles.codePanel}>
           <h3 className={`text-body text-secondary ${styles.codePanelHeading}`}>
-            {sectionTitle(section.tag)}
+            {isSectionTag(section.tag)
+              ? t(SECTION_WORDS[section.tag])
+              : sectionTitle(section.tag)}
           </h3>
           <pre className={styles.pre}>{section.body}</pre>
         </section>
@@ -510,12 +555,13 @@ function Item({
   item: TranscriptItem;
   agentName: string;
 }) {
+  const { t } = useLingui();
   const avatarSource = useContext(AgentAvatarSource);
   switch (item.type) {
     case "system":
-      return <Sections title="System prompt" sections={item.sections} />;
+      return <Sections title={t`System prompt`} sections={item.sections} />;
     case "prompt": {
-      const name = item.author || "Request";
+      const name = item.author || t`Request`;
       return (
         <Disclosure
           item={item}
@@ -524,18 +570,18 @@ function Item({
           preview={line(item.text)}
         >
           <p className={styles.text}>
-            {item.steer && <em>(steer) </em>}
+            {item.steer && <em>{t`(steer) `}</em>}
             {item.text}
           </p>
           {item.sections.length > 1 && (
-            <Sections title="Prompt context" sections={item.sections} />
+            <Sections title={t`Prompt context`} sections={item.sections} />
           )}
         </Disclosure>
       );
     }
     case "thought": {
       const heading =
-        line(item.text).replace(/^#{1,6}\s+|^\*\*|\*\*$/g, "") || "Thinking";
+        line(item.text).replace(/^#{1,6}\s+|^\*\*|\*\*$/g, "") || t`Thinking`;
       const body = item.text
         .trimStart()
         .split("\n")
@@ -545,7 +591,7 @@ function Item({
       return (
         <Disclosure
           item={item}
-          icon={<BulbIcon size={16} aria-label="Thought" />}
+          icon={<BulbIcon size={16} aria-label={t`Thought`} />}
           label={<span className={styles.subject}>{heading}</span>}
         >
           {body && <Reply text={body} />}
@@ -571,7 +617,7 @@ function Item({
             <span className={styles.subject}>
               {agentName}
               {item.posted && (
-                <span className="text-body text-secondary"> · Posted</span>
+                <span className="text-body text-secondary">{t` · Posted`}</span>
               )}
             </span>
           }
@@ -586,15 +632,16 @@ function Item({
       );
     case "tool":
       return <Tool item={item} agentName={agentName} />;
-    case "plan":
+    case "plan": {
+      const steps = item.entries.length;
       return (
         <Disclosure
           item={item}
           icon={<ListChecksIcon size={16} aria-hidden="true" />}
-          label={<span className={styles.subject}>Plan</span>}
-          preview={`${item.entries.length} steps`}
+          label={<span className={styles.subject}>{t`Plan`}</span>}
+          preview={t`${steps} steps`}
         >
-          <ul className={styles.plan} aria-label="Plan">
+          <ul className={styles.plan} aria-label={t`Plan`}>
             {item.entries.map((entry, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: plan entries are positional and carry no row state.
               <li key={index} data-status={entry.status}>
@@ -604,6 +651,7 @@ function Item({
           </ul>
         </Disclosure>
       );
+    }
     case "status":
       return (
         <Disclosure
@@ -651,6 +699,7 @@ function Reply({ text }: { text: string }) {
 const lines = (text: string) => text.replace(/\n$/, "").split("\n");
 /** One hunk between the unchanged leading and trailing lines. */
 function Diff({ diff }: { diff: ToolDiff }) {
+  const { t } = useLingui();
   const before = diff.oldText === undefined ? [] : lines(diff.oldText);
   const after = lines(diff.newText);
   let head = 0;
@@ -672,7 +721,7 @@ function Diff({ diff }: { diff: ToolDiff }) {
   return (
     <figure className={styles.diff}>
       <figcaption className="text-body text-secondary">
-        {diff.oldText === undefined ? "New file" : "Changed"} {diff.path}
+        {diff.oldText === undefined ? t`New file` : t`Changed`} {diff.path}
       </figcaption>
       <pre className={styles.pre}>
         {removed.map((text, index) => (
@@ -709,8 +758,12 @@ function ToolInput({ text }: { text: string }) {
 }
 
 function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
+  const { t } = useLingui();
   const Icon = ICONS[item.kind] ?? WrenchIcon;
-  const status = STATUS[item.status];
+  const permissionOptions = item.permission
+    ? item.permission.options.join(", ")
+    : "";
+  const status = Object.hasOwn(STATUS, item.status) ? STATUS[item.status] : undefined;
   const path = toolPath(item);
   const label = toolLabel(item);
   const failedChildren =
@@ -723,14 +776,18 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
       icon={<Icon size="1rem" aria-hidden="true" />}
       label={
         <>
-          {status && <span className={styles.status}>{status} </span>}
-          <span className={`text-body ${styles.subject}`}>{label.action}</span>
+          {status && <span className={styles.status}>{t(status)} </span>}
+          <span className={`text-body ${styles.subject}`}>
+            {label.known ? t(ACTION_WORDS[label.kind]) : label.action || t`Tool`}
+          </span>
           {label.detail && <span className={styles.path}> {label.detail}</span>}
           {failedChildren > 0 && (
             <span className={styles.error}>
-              {" "}
-              · {failedChildren} failed{" "}
-              {failedChildren === 1 ? "call" : "calls"}
+              {" · "}
+              {plural(failedChildren, {
+                one: "# failed call",
+                other: "# failed calls",
+              })}
             </span>
           )}
           {path && <span className={`text-body ${styles.path}`}> {path}</span>}
@@ -740,17 +797,17 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
         item.permission && (
           <span
             className={`text-body text-secondary ${styles.badge}`}
-            title={`Permission options: ${item.permission.options.join(", ")}`}
+            title={t`Permission options: ${permissionOptions}`}
           >
             <ShieldIcon size={14} aria-hidden="true" />
-            {item.permission.outcome ?? "Permission requested"}
+            {item.permission.outcome ?? t`Permission requested`}
           </span>
         )
       }
       footer={
         item.truncated && (
           <p className="text-body text-secondary">
-            Part of this tool call was too large and was elided by the agent.
+            {t`Part of this tool call was too large and was elided by the agent.`}
           </p>
         )
       }
@@ -761,7 +818,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
       {item.input && (
         <section className={styles.codePanel}>
           <h3 className={`text-body text-secondary ${styles.codePanelHeading}`}>
-            Input
+            {t`Input`}
           </h3>
           <ToolInput text={item.input} />
         </section>
@@ -773,7 +830,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
       {item.output && (
         <section className={styles.codePanel}>
           <h3 className={`text-body text-secondary ${styles.codePanelHeading}`}>
-            Output
+            {t`Output`}
           </h3>
           <pre className={styles.pre}>{item.output}</pre>
         </section>
@@ -781,7 +838,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
       {item.children?.length ? (
         <div className={styles.section}>
           <p className="text-body text-secondary">
-            Calls recorded during this script
+            {t`Calls recorded during this script`}
           </p>
           {item.children.map((child) => (
             <Entry key={child.id} item={child} agentName={agentName} />

@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useRef, useState } from "react";
 import type { ChannelMessage } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
@@ -27,20 +28,25 @@ export function RemindDialog({
   session: RelaySession;
   close(): void;
 }) {
+  const { t } = useLingui();
   const fields = useRef<HTMLDivElement>(null);
   const [when, setWhen] = useState(TIME_PRESETS[0]?.label ?? "custom");
   const [note, setNote] = useState("");
   const [date, setDate] = useState(todayDateString);
   const [time, setTime] = useState("09:00");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string>();
+  const [failed, setFailed] = useState(false);
   const custom = parseCustomDateTime(date, time);
+  const shiftedDue =
+    custom !== null && shiftedFrom(time, custom)
+      ? formatDue(custom)
+      : undefined;
   const preset = TIME_PRESETS.find((item) => item.label === when);
   const submit = async (notBefore: number) => {
     const reminders = session.reminders;
     if (!reminders || pending) return;
     setPending(true);
-    setError(undefined);
+    setFailed(false);
     try {
       await reminders.create(
         {
@@ -54,7 +60,7 @@ export function RemindDialog({
       );
       close();
     } catch {
-      setError("The reminder could not be saved. Try again.");
+      setFailed(true);
       setPending(false);
     }
   };
@@ -71,12 +77,12 @@ export function RemindDialog({
           : (fields.current?.querySelector<HTMLElement>('[role="combobox"]') ??
             null)
       }
-      title="Remind me"
-      description="Choose when to be reminded about this message."
+      title={t`Remind me`}
+      description={t`Choose when to be reminded about this message.`}
       actions={
         <>
           <Button disabled={pending} onClick={close}>
-            Cancel
+            {t`Cancel`}
           </Button>
           <Button
             variant="prominent"
@@ -87,14 +93,14 @@ export function RemindDialog({
               if (at !== null) void submit(at);
             }}
           >
-            Set reminder
+            {t`Set reminder`}
           </Button>
         </>
       }
     >
       <div ref={fields} className={styles.form}>
         <Select
-          label="When"
+          label={t`When`}
           variant="field"
           value={when}
           disabled={pending}
@@ -105,9 +111,20 @@ export function RemindDialog({
               options: [
                 ...TIME_PRESETS.map((item) => ({
                   value: item.label,
-                  label: item.label,
+                  label:
+                    item.label === "In 30 minutes"
+                      ? t`In 30 minutes`
+                      : item.label === "In 1 hour"
+                        ? t`In 1 hour`
+                        : item.label === "In 3 hours"
+                          ? t`In 3 hours`
+                          : item.label === "Tomorrow at 9am"
+                            ? t`Tomorrow at 9am`
+                            : item.label === "Next Monday at 9am"
+                              ? t`Next Monday at 9am`
+                              : item.label,
                 })),
-                { value: "custom", label: "Custom date & time" },
+                { value: "custom", label: t`Custom date & time` },
               ],
             },
           ]}
@@ -115,7 +132,7 @@ export function RemindDialog({
         {when === "custom" && (
           <>
             <div className={styles.custom}>
-              <Field label="Reminder date">
+              <Field label={t`Reminder date`}>
                 <Input
                   type="date"
                   min={todayDateString()}
@@ -124,7 +141,7 @@ export function RemindDialog({
                   onChange={(event) => setDate(event.target.value)}
                 />
               </Field>
-              <Field label="Reminder time">
+              <Field label={t`Reminder time`}>
                 <Input
                   type="time"
                   value={time}
@@ -135,20 +152,19 @@ export function RemindDialog({
             </div>
             {custom === null && (
               <p role="status" className="text-body-sm text-subtle">
-                Choose a date and time in the future.
+                {t`Choose a date and time in the future.`}
               </p>
             )}
             {custom !== null && shiftedFrom(time, custom) && (
               <p role="status" className="text-body-sm text-subtle">
-                That time is skipped by daylight saving. The reminder will be
-                set for {formatDue(custom)}.
+                {t`That time is skipped by daylight saving. The reminder will be set for ${shiftedDue}.`}
               </p>
             )}
           </>
         )}
-        <Field label="Note (optional)">
+        <Field label={t`Note (optional)`}>
           <Textarea
-            placeholder="What do you want to follow up on?"
+            placeholder={t`What do you want to follow up on?`}
             rows={2}
             maxLength={4096}
             value={note}
@@ -156,9 +172,9 @@ export function RemindDialog({
             onChange={(event) => setNote(event.target.value)}
           />
         </Field>
-        {error && (
+        {failed && (
           <p role="alert" className="text-body text-subtle">
-            {error}
+            {t`The reminder could not be saved. Try again.`}
           </p>
         )}
       </div>

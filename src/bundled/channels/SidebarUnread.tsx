@@ -1,3 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { SidebarList } from "../../features/channel-navigation/SidebarList";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -86,6 +89,7 @@ export function SidebarUnread({
   listRef?: RefObject<HTMLElement | null>;
   dmPreviews?: ReadonlyMap<string, UnreadDmPreview>;
 }) {
+  const { t } = useLingui();
   const ownList = useRef<HTMLElement>(null);
   const list = listRef ?? ownList;
   const content = useRef<HTMLDivElement>(null);
@@ -196,7 +200,10 @@ export function SidebarUnread({
       >
         <Button
           variant={attention ? "prominent" : "subtle"}
-          aria-label={`${count} unread ${count === 1 ? "conversation" : "conversations"} ${edge}`}
+          aria-label={t`${plural(count, {
+            one: "# unread conversation",
+            other: "# unread conversations",
+          })} ${edge}`}
           data-edge={edge}
           data-attention={attention}
           size="xs"
@@ -228,14 +235,16 @@ export function SidebarUnread({
               <span>·</span>
             </span>
           )}
-          <span className={styles.unreadEdgeLabel}>{count} unread</span>
+          <span className={styles.unreadEdgeLabel}>
+            {plural(count, { one: "# unread", other: "# unread" })}
+          </span>
         </Button>
       </div>
     );
   });
   return (
     <SidebarList
-      navigation={{ label: CONVERSATION_LIST_LABEL, ref: list }}
+      navigation={{ label: i18n._(CONVERSATION_LIST_LABEL), ref: list }}
       contentRef={content}
       overlay={edgeCues}
     >

@@ -1,3 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { useSyncExternalStore } from "react";
 import type { Context } from "@deepseek-ai/cordis";
 import { useListedChannel } from "../../features/relay/listed-channel";
@@ -23,7 +26,8 @@ const tabIcon = <FileTextIcon size="1rem" />;
 
 export function registerCanvas(ctx: Context) {
   function Panel({ channelContext }: PanelProps) {
-    usePanelTabTitle("Canvas", tabIcon);
+    const { t } = useLingui();
+    usePanelTabTitle(t`Canvas`, tabIcon);
     const state = useSyncExternalStore(ctx.relay.subscribe, ctx.relay.snapshot);
     const readOnly = useListedChannel(
       state.status === "ready" ? state.session.channels : undefined,
@@ -37,7 +41,7 @@ export function registerCanvas(ctx: Context) {
     )
       return (
         <p role="status">
-          Canvas is unavailable while the connection recovers.
+          {t`Canvas is unavailable while the connection recovers.`}
         </p>
       );
     const { origin, viewer } = state;
@@ -64,9 +68,9 @@ export function registerCanvas(ctx: Context) {
   }
   ctx.panels.register({
     id: "canvas",
-    title: "Canvas",
+    title: i18n._(msg`Canvas`),
     matches: () => false,
-    channelMenu: { label: "View canvas", eligible },
+    channelMenu: { label: i18n._(msg`View canvas`), eligible },
     component: Panel,
   });
 }

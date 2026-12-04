@@ -1,5 +1,6 @@
 // A Builderlab agent card's share link in a message: the card's picture and
 // name in place of the web link, and a hover card that offers Add to Buzz.
+import { useLingui } from "@lingui/react/macro";
 import {
   useCallback,
   useContext,
@@ -126,6 +127,7 @@ export function AgentCardLink({
   url: string;
   reads: AgentCardReads;
 }) {
+  const { t } = useLingui();
   const id = agentCardLinkId(url) ?? "";
   const live = useContext(LinkInteractiveContext);
   const subscribe = useCallback(
@@ -137,16 +139,19 @@ export function AgentCardLink({
   const card = read?.state === "read" ? read.card : undefined;
   const offer = useContext(LinkPreviewContext);
   const preview = useMemo(
-    () =>
-      card && {
-        label: `${card.name} agent card`,
+    () => {
+      if (!card) return undefined;
+      const name = card.name;
+      return {
+        label: t`${name} agent card`,
         render: (open: (target: string) => boolean) => (
           <AgentCardLinkPreview
             card={card}
             onAdd={() => open(addToBuzzLink(id))}
           />
         ),
-      },
+      };
+    },
     [card, id],
   );
   useEffect(() => {
@@ -178,6 +183,7 @@ export function AgentCardLink({
 }
 
 function AgentCardLinkPreview({ card, onAdd }: { card: Card; onAdd(): void }) {
+  const { t } = useLingui();
   return (
     <div className={styles.preview}>
       <Avatar
@@ -189,10 +195,10 @@ function AgentCardLinkPreview({ card, onAdd }: { card: Card; onAdd(): void }) {
       />
       <span className={styles.identity}>
         <strong className={styles.name}>{card.name}</strong>
-        <span className={styles.kind}>Agent card</span>
+        <span className={styles.kind}>{t`Agent card`}</span>
       </span>
       <Button variant="primary" size="sm" onClick={onAdd}>
-        Add to Buzz
+        {t`Add to Buzz`}
       </Button>
     </div>
   );

@@ -1,3 +1,6 @@
+import { msg } from "@lingui/core/macro";
+import { I18nProvider } from "@lingui/react";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
   useEffect,
   useLayoutEffect,
@@ -14,7 +17,7 @@ import { Radio, RadioGroup } from "../shared/design-system/ui/RadioGroup";
 
 /** What any provider receives. The host says it once, for every provider. */
 const DISCLOSURE =
-  "Your decisions provider receives the message text that plugins send it, including from private channels.";
+  msg`Your decisions provider receives the message text that plugins send it, including from private channels.`;
 
 /** Chooses the provider that answers decisions on this device and shows the
  * selected provider's own settings. Providers are plugins. One picked before
@@ -34,6 +37,7 @@ export function DecisionsSettings({
   active(): boolean;
   onSection?: ((section: string) => void) | undefined;
 }) {
+  const { i18n, t } = useLingui();
   const backend = useSyncExternalStore(
     decisions.subscribe,
     decisions.backend,
@@ -106,17 +110,23 @@ export function DecisionsSettings({
     >
       <Header
         id="decisions-settings-title"
-        title="Decisions API"
-        subtitle={DISCLOSURE}
+        title={t`Decisions API`}
+        subtitle={i18n._(DISCLOSURE)}
       />
       {providers.length === 0 ? (
-        <p role="status" className="mt-4 text-body-sm text-secondary">
-          No decision provider is turned on. Turn one on in{" "}
-          <SettingsSectionLink section="plugins" open={onSection}>
-            Manage plugins
-          </SettingsSectionLink>
-          .
-        </p>
+        // The host uses the reactive i18n without an app-wide provider; only
+        // the Trans subtrees need Lingui's React context, so provide the
+        // existing host instance just here.
+        <I18nProvider i18n={i18n}>
+          <p role="status" className="mt-4 text-body-sm text-secondary">
+            <Trans>
+              No decision provider is turned on. Turn one on in{" "}
+              <SettingsSectionLink section="plugins" open={onSection}>
+                {t`Manage plugins`}
+              </SettingsSectionLink>.
+            </Trans>
+          </p>
+        </I18nProvider>
       ) : (
         <div
           data-buzz-ui=""
@@ -124,14 +134,14 @@ export function DecisionsSettings({
         >
           {choosable && (
             <div className="w-full max-w-md">
-              <InlineHeader title="Decisions API Provider" />
+              <InlineHeader title={t`Decisions API Provider`} />
               <Field
-                label="Decisions API Provider"
+                label={t`Decisions API Provider`}
                 labelVisibility="hidden"
                 nativeLabel={false}
               >
                 <RadioGroup
-                  aria-label="Decisions API Provider"
+                  aria-label={t`Decisions API Provider`}
                   value={shown?.key ?? ""}
                   onValueChange={(value) => {
                     if (!active()) return;
@@ -168,14 +178,20 @@ export function DecisionsSettings({
                   entry={shown}
                   registry={{ snapshot: decisions.providers }}
                   fallback={
-                    <p role="alert" className="text-body-sm text-secondary">
-                      {shown.label} settings are unavailable. You can turn its
-                      plugin off in{" "}
-                      <SettingsSectionLink section="plugins" open={onSection}>
-                        Manage plugins
-                      </SettingsSectionLink>
-                      .
-                    </p>
+                    <I18nProvider i18n={i18n}>
+                      <p role="alert" className="text-body-sm text-secondary">
+                        <Trans>
+                          {/* The label is raw plugin data. A non-string value is
+                              rendered as a literal React node; a raw string would
+                              pass through the rich renderer's tag parse. */}
+                          {<>{shown.label}</>} settings are unavailable. You can turn its
+                          plugin off in{" "}
+                          <SettingsSectionLink section="plugins" open={onSection}>
+                            {t`Manage plugins`}
+                          </SettingsSectionLink>.
+                        </Trans>
+                      </p>
+                    </I18nProvider>
                   }
                 >
                   {(entry, owned) => {

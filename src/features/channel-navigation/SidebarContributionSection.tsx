@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   useCallback,
   useLayoutEffect,
@@ -72,6 +73,7 @@ export function SidebarContributionSection({
   move: { up?: () => void; down?: () => void } | undefined;
   onRowsCommitted?: () => void;
 }) {
+  const { t } = useLingui();
   // A failed section stops observing its rows; Retry renders it again.
   const [attempt, setAttempt] = useState(0);
   const retry = useRef<HTMLButtonElement>(null);
@@ -86,6 +88,7 @@ export function SidebarContributionSection({
       )
     )?.focus({ preventScroll: true });
   }, [attempt, sectionKey]);
+  const title = entry.title;
   return (
     <OwnedContribution
       entry={entry}
@@ -105,15 +108,14 @@ export function SidebarContributionSection({
           hideMoreActions={!reorderable}
         >
           <p role="alert">
-            {entry.title} is unavailable. Other sidebar sections remain
-            available.
+            {t`${title} is unavailable. Other sidebar sections remain available.`}
           </p>
           <Button
             ref={retry}
             size="sm"
             onClick={() => setAttempt((count) => count + 1)}
           >
-            Retry
+            {t`Retry`}
           </Button>
         </DroppableSidebarSection>
       }
@@ -159,6 +161,7 @@ function SectionContents({
   move: { up?: () => void; down?: () => void } | undefined;
   onRowsCommitted: (() => void) | undefined;
 }) {
+  const { t } = useLingui();
   const subscribe = useCallback(
     (listener: () => void) => entry.rows.subscribe(listener),
     [entry.rows],
@@ -230,7 +233,7 @@ function SectionContents({
       headerNotice={
         actionError && (
           <p className={styles.contributionFeedback} role="alert">
-            This sidebar action couldn’t finish.
+            {t`This sidebar action couldn’t finish.`}
           </p>
         )
       }

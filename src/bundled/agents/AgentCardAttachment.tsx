@@ -1,5 +1,6 @@
 // An agent card sent in a conversation, drawn as the agent's card from the
 // Marketplace, with an explicit Add agent action beneath its name.
+import { useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 import { MAX_PNG_BYTES, readSnapshot } from "../../features/agents/agent-share";
 import { useAgents } from "../../features/agents/react";
@@ -62,6 +63,7 @@ export function AgentCardAttachment({
   /** Opens an agent of yours on the Agents page; absent, nothing offers to. */
   navigator?: Navigation | undefined;
 }) {
+  const { t } = useLingui();
   const connection = useRelayConnection(relay);
   const { types } = useAgents(agents);
   // `undefined` while the card is read; `null` when it holds no agent.
@@ -106,11 +108,12 @@ export function AgentCardAttachment({
       );
     return () => controller.abort();
   }, [source, attempt]);
-  const name = (attachment.name ?? "").replace(CARD, "") || "Agent";
+  const name = (attachment.name ?? "").replace(CARD, "") || t`Agent`;
   // Not a card after all: show the picture it is.
   if (shared === null)
     return <img className={styles.picture} src={source} alt={name} />;
   const runnable = types.filter((type) => !type.remote);
+  const agentName = shared?.name ?? name;
   return (
     <div className={styles.frame}>
       <div className={`${cardStyles.card} ${cardStyles.agentCard}`}>
@@ -121,7 +124,9 @@ export function AgentCardAttachment({
               ref={trigger}
               variant="prominent"
               size="sm"
-              aria-label={`${failed ? "Try again" : "Add agent"}: ${shared?.name ?? name}`}
+              aria-label={failed
+                ? t`Try again: ${agentName}`
+                : t`Add agent: ${agentName}`}
               aria-haspopup="dialog"
               disabled={!shared && !failed}
               onClick={() => {
@@ -130,7 +135,7 @@ export function AgentCardAttachment({
                 setAttempt((value) => value + 1);
               }}
             >
-              {failed ? "Couldn’t load. Try again" : "Add agent"}
+              {failed ? t`Couldn’t load. Try again` : t`Add agent`}
             </Button>
           }
           community={
@@ -146,10 +151,11 @@ export function AgentCardAttachment({
           onImported={(agent) => {
             setAdding(false);
             const show = opener(agent);
+            const addedName = agent.name;
             notify(
-              `Added ${agent.name} to your agents.`,
+              t`Added ${addedName} to your agents.`,
               "success",
-              show && { label: "Open", onClick: show },
+              show && { label: t`Open`, onClick: show },
             );
           }}
           {...(navigator && {

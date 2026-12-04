@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { canMessageAgent } from "../agents/choices";
 import type { RelaySession } from "../relay/session";
@@ -20,6 +21,7 @@ export function useProfileMessage({
   enabled: boolean;
   onOpened(channelId: string): void;
 }) {
+  const { t } = useLingui();
   const attempt = useRef<AbortController | null>(null);
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState("");
@@ -70,7 +72,7 @@ export function useProfileMessage({
         setError(
           reason instanceof Error
             ? reason.message
-            : "Could not open the conversation. Try again.",
+            : t`Could not open the conversation. Try again.`,
         );
     } finally {
       if (attempt.current === controller) attempt.current = null;

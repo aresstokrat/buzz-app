@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   soloModelPicksKey,
   parseSoloModelPicks,
@@ -553,6 +554,8 @@ function Composer({
     [replyParentId, mediaTargetUrl],
   );
   const inputId = useId();
+  const { t, i18n } = useLingui();
+  const lang = i18n.locale;
   const draftKey =
     submission?.draftKey ??
     (threadRootId
@@ -1252,10 +1255,14 @@ function Composer({
   const iconPlaceholder =
     channelLabel && placeholder === undefined && ChannelIcon !== ChatCircleIcon;
   const label = channelLabel
-    ? `Message ${ChannelIcon === LockIcon ? "" : "#"}${channelName}`
+    ? ChannelIcon === LockIcon
+      ? t`Message ${channelName}`
+      : t`Message #${channelName}`
     : editing.target
-      ? "Edit message"
-      : (customLabel ?? "Reply to thread");
+      ? t`Edit message`
+      : (customLabel ?? t`Reply to thread`);
+  // Caller-supplied copy is not host-translated, so it keeps inherited metadata.
+  const labelLang = customLabel ? undefined : lang;
   const gifPreview = useGifDraftPreview(extensions?.tools);
   const attachments = useAttachmentDraft(
     session,
@@ -2718,7 +2725,7 @@ function Composer({
         )
       )
         throw new Error(
-          "Only your available agents can be mentioned in Solo chats. Remove the unavailable recipient and retry.",
+          t`Only your available agents can be mentioned in Solo chats. Remove the unavailable recipient and retry.`,
         );
       if (submission) {
         // SoloDraft filters the captured choices against its final recipient set.
@@ -3202,7 +3209,8 @@ function Composer({
             type="file"
             multiple
             hidden
-            aria-label="Choose attachments"
+            lang={lang}
+            aria-label={t`Choose attachments`}
             onChange={(event) => {
               const ids = attachFiles(
                 Array.from(event.currentTarget.files ?? []),
@@ -3216,8 +3224,9 @@ function Composer({
             hint="familiar"
             size="sm"
             type="button"
-            aria-label="Attach files"
-            title="Attach files"
+            lang={lang}
+            aria-label={t`Attach files`}
+            title={t`Attach files`}
             disabled={editingDisabled || !!editing.target}
             onClick={() => picker.current?.click()}
             icon={<PaperclipIcon size={16} />}
@@ -3291,17 +3300,17 @@ function Composer({
         }}
         aria-label={
           editing.target
-            ? "Edit message"
+            ? t`Edit message`
             : threadRootId
-              ? "Reply to thread"
-              : `Send a message to ${channelName}`
+              ? t`Reply to thread`
+              : t`Send a message to ${channelName}`
         }
         onSubmit={(event) => {
           event.preventDefault();
           send();
         }}
       >
-        <label className="sr-only" htmlFor={inputId}>
+        <label className="sr-only" htmlFor={inputId} lang={labelLang}>
           {label}
         </label>
         {active && extensions?.completions && (
@@ -3338,11 +3347,12 @@ function Composer({
           {editing.target ? (
             <div className={styles.replyContext}>
               <PencilSimpleIcon size={18} aria-hidden="true" />
-              <div>Editing message</div>
+              <div lang={lang}>{t`Editing message`}</div>
               <IconButton
                 type="button"
                 size="sm"
-                aria-label={editing.locked ? "Close edit" : "Cancel edit"}
+                lang={lang}
+                aria-label={editing.locked ? t`Close edit` : t`Cancel edit`}
                 disabled={editing.busy}
                 onClick={editing.close}
                 icon={<XIcon size={16} aria-hidden="true" />}
@@ -3482,6 +3492,9 @@ function Composer({
               )}
               aria-label={label}
               placeholder={placeholder ?? label}
+              placeholderLang={
+                placeholder === undefined ? labelLang : undefined
+              }
               onFocus={() => {
                 hasFocused.current = true;
                 completion.observe(true);
@@ -3593,7 +3606,7 @@ function Composer({
               <span
                 className={styles.channelPlaceholder}
                 aria-hidden="true"
-                data-lead="Message"
+                data-lead={t({ message: "Message", context: "channel placeholder lead" })}
                 data-name={channelName}
               >
                 <ChannelIcon className={channelIconClass(ChannelIcon)} />
@@ -3702,15 +3715,16 @@ function Composer({
               size="toolbar"
               type="submit"
               style={editing.target ? undefined : accentButtonStyle}
-              aria-label={editing.target ? "Save changes" : "Send message"}
+              lang={lang}
+              aria-label={editing.target ? t`Save changes` : t`Send message`}
               title={
                 editing.target
-                  ? "Save changes"
+                  ? t`Save changes`
                   : compacting
-                    ? "Wait for compaction to finish, or interrupt it."
+                    ? t`Wait for compaction to finish, or interrupt it.`
                     : untagged
                       ? recipientHint
-                      : "Send message"
+                      : t`Send message`
               }
               focusableWhenDisabled={
                 untagged || (!editing.target && compacting) || undefined

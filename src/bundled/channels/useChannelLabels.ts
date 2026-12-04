@@ -1,5 +1,6 @@
 import { useIdentityNames } from "../../features/identity-names/react";
 import type { IdentityNameView } from "../../features/identity-names/service";
+import { useLingui } from "@lingui/react/macro";
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { ProfileQueries } from "../../features/relay/profile-directory";
@@ -12,6 +13,7 @@ export function useChannelLabels(
   queries: ProfileQueries,
   names?: IdentityNameView,
 ) {
+  const { t } = useLingui();
   const resolveName = useIdentityNames(names);
   const channels = useMemo(
     () =>
@@ -88,7 +90,7 @@ export function useChannelLabels(
                 ),
               ),
             ).join(", ")
-          : "Notes to self";
+          : t`Notes to self`;
         const result =
           previous?.name === name ? previous.channel : { ...channel, name };
         labelled.current.set(channel, {

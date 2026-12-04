@@ -561,6 +561,7 @@ confirmedPresence(
         "Leave or remove",
         "Identity",
         "Appearance",
+        "Language",
       ]) {
         await tab();
         await expect(
@@ -633,6 +634,7 @@ confirmedPresence(
         "Leave or remove",
         "Identity",
         "Appearance",
+        "Language",
         "Notifications",
         "Shortcuts",
         "Agent setup",

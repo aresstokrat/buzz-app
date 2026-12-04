@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { createPortal } from "react-dom";
 import { useRef, useState, useSyncExternalStore } from "react";
 import type { Agents } from "../../features/agents/service";
@@ -57,6 +58,7 @@ function ReadyNewMenu({
   open,
   onOpenChange,
 }: Props & { session: RelaySession; available: boolean }) {
+  const { t } = useLingui();
   useSyncExternalStore(
     session.soloPreferences.subscribe,
     session.soloPreferences.snapshot,
@@ -75,8 +77,8 @@ function ReadyNewMenu({
           hint="familiar"
           ref={trigger}
           disabled={!available}
-          aria-label="New"
-          title="New"
+          aria-label={t`New`}
+          title={t`New`}
           variant="inset"
           shape="round"
           size="sm"
@@ -93,14 +95,14 @@ function ReadyNewMenu({
           : triggerContainer && createPortal(menuTrigger, triggerContainer)}
         <MenuPopup>
           <MenuGroup>
-            <MenuGroupLabel emphasis="quiet">Solo</MenuGroupLabel>
+            <MenuGroupLabel emphasis="quiet">{t`Solo`}</MenuGroupLabel>
             <MenuItem
               onClick={() => {
                 if (current())
                   void navigator.open(soloDraftTarget(session.scope));
               }}
             >
-              New chat
+              {t`New chat`}
             </MenuItem>
             <MenuItem
               disabled={!session.soloPreferences.sectionCreationWritable}
@@ -108,12 +110,12 @@ function ReadyNewMenu({
                 if (current()) setCreatingProject(true);
               }}
             >
-              New workspace
+              {t`New workspace`}
             </MenuItem>
           </MenuGroup>
           <MenuSeparator />
           <MenuGroup>
-            <MenuGroupLabel emphasis="quiet">Team</MenuGroupLabel>
+            <MenuGroupLabel emphasis="quiet">{t`Team`}</MenuGroupLabel>
             <MenuItem
               disabled={!scope}
               onClick={() => {
@@ -128,7 +130,7 @@ function ReadyNewMenu({
                   });
               }}
             >
-              New DM
+              {t`New DM`}
             </MenuItem>
             <MenuItem
               disabled={!session.channelCreation.available}
@@ -136,7 +138,7 @@ function ReadyNewMenu({
                 if (current()) setCreatingChannel(true);
               }}
             >
-              New channel
+              {t`New channel`}
             </MenuItem>
             <MenuItem
               disabled={!preferences.sectionCreationWritable}
@@ -144,7 +146,7 @@ function ReadyNewMenu({
                 if (current()) setCreatingSection(true);
               }}
             >
-              New section
+              {t`New section`}
             </MenuItem>
           </MenuGroup>
         </MenuPopup>

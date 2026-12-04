@@ -81,6 +81,7 @@ test("settings share a centered, bounded column and keep controls contained acro
         "Local settings",
         "Identity",
         "Appearance",
+        "Language",
         "Notifications",
         "Shortcuts",
         "Agent setup",

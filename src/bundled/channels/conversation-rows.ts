@@ -1,5 +1,12 @@
-/** The sidebar's navigation landmark, which scopes every scan below. */
-export const CONVERSATION_LIST_LABEL = "Subscribed channels";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
+
+/**
+ * The sidebar's navigation landmark, which scopes every scan below. A message
+ * descriptor: the rendered nav and this selector resolve the same compiled
+ * label, so keyboard stepping keeps working in every locale.
+ */
+export const CONVERSATION_LIST_LABEL = msg`Subscribed channels`;
 /** What a row shows when it has unread messages or thread activity. */
 export const UNREAD_MARKERS = "[data-channel-unread], [data-channel-activity]";
 
@@ -17,7 +24,7 @@ const rowId = (row: HTMLElement) =>
  */
 export function conversationRows(root: ParentNode = document) {
   const list = root.querySelector<HTMLElement>(
-    `nav[aria-label="${CONVERSATION_LIST_LABEL}"]`,
+    `nav[aria-label="${i18n._(CONVERSATION_LIST_LABEL)}"]`,
   );
   if (!list) return [];
   return [...list.querySelectorAll<HTMLButtonElement>(ROWS)].filter((row) => {

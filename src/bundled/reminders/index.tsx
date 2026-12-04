@@ -1,3 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { useSyncExternalStore } from "react";
 import type { PluginModule } from "../../plugins/api";
 import type { RelaySession } from "../../features/relay/session";
@@ -76,7 +79,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   };
   const notify = ctx.notifications.register({
     id: "reminders",
-    label: "Reminders",
+    label: i18n._(msg`Reminders`),
   });
   const page = { pluginId: "buzz.reminders", pageId: "reminders" };
 
@@ -141,21 +144,24 @@ export const apply: PluginModule["apply"] = (ctx) => {
                 messageId: message.eventId,
               }
             : home;
+          const channelName =
+            channel && channel.channelType !== "dm"
+              ? channel.name
+              : undefined;
           const alert = (to: OpenTarget) =>
             notify.submit({
               sourceKey,
               target: to,
-              title:
-                channel && channel.channelType !== "dm" && channel.name
-                  ? `Reminder due · #${channel.name}`
-                  : "Reminder due",
+              title: channelName
+                ? i18n._(msg`Reminder due · #${channelName}`)
+                : i18n._(msg`Reminder due`),
               body:
                 [
                   plainText(reminder.target?.preview ?? "", {
                     storedPreview: true,
                   }),
                   plainText(reminder.note ?? ""),
-                ].find(Boolean) || "A reminder is waiting",
+                ].find(Boolean) || i18n._(msg`A reminder is waiting`),
             });
           // Access refuses the message when the viewer isn't in its channel, so
           // that reminder opens Reminders instead of never alerting. The retry
@@ -230,11 +236,12 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
 
   function Badge() {
+    const { t } = useLingui();
     const { state } = useReminders(relay);
     const at = useSyncExternalStore(subscribeClock, readClock, readClock);
     const due = countDue(state.reminders, at);
     return due ? (
-      <span className={styles.badge} role="img" aria-label={`${due} due`}>
+      <span className={styles.badge} role="img" aria-label={t`${due} due`}>
         {due}
       </span>
     ) : null;
@@ -242,7 +249,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
 
   ctx.pages.register({
     id: "reminders",
-    title: "Reminders",
+    title: i18n._(msg`Reminders`),
     layout: "workspace",
     primary: true,
     badge: Badge,
@@ -262,6 +269,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     message: { id: string };
     session: RelaySession;
   }) {
+    const { t } = useLingui();
     const reminders = session.reminders;
     const state = useSyncExternalStore(
       reminders?.subscribe ?? noSubscribe,
@@ -272,8 +280,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
       <span
         className={styles.marker}
         role="img"
-        title="Reminder set"
-        aria-label="Reminder set"
+        title={t`Reminder set`}
+        aria-label={t`Reminder set`}
       >
         <AlarmIcon size={14} aria-hidden="true" />
       </span>
@@ -282,7 +290,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
 
   ctx.conversation.registerMessageAction({
     id: "remind-me",
-    title: "Remind me",
+    title: i18n._(msg`Remind me`),
     icon: () => <AlarmIcon size={16} aria-hidden="true" />,
     matches: (_message, session) => !!session.reminders,
     component: RemindDialog,

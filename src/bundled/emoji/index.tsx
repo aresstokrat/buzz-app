@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { createGifShortcut } from "./gif-shortcut";
 import { EmojiCompletion } from "./EmojiCompletion";
 import { emojiQuery } from "./emoji-query";
@@ -26,7 +28,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   ctx.inject(["shortcuts"], (scope) => {
     scope.shortcuts.register({
       id: "gif-picker",
-      title: "Open GIF picker",
+      title: i18n._(msg`Open GIF picker`),
       binding: { key: "g", mod: true },
       allowInEditable: true,
       when: gifShortcut.available,
@@ -38,7 +40,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     const relay = scope.relay;
     scope.settingsCards.register({
       id: "custom-emoji",
-      title: "Custom emoji",
+      title: i18n._(msg`Custom emoji`),
       icon: SmileyIcon,
       component: ({ active }) => (
         <CustomEmojiSettings relay={relay} active={active} />
@@ -52,14 +54,14 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerCompletion({
     id: "typeahead",
-    title: "Emoji",
+    title: i18n._(msg`Emoji`),
     order: 0,
     match: (observation) => emojiQuery(observation.text, observation.start),
     component: EmojiCompletion,
   });
   ctx.conversation.registerTool({
     id: "picker",
-    title: "Emoji",
+    title: i18n._(msg`Emoji`),
     reactionComponent: createReactionPicker(),
     component: ({
       session,

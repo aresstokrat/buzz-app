@@ -1,6 +1,8 @@
 import type { VisibleEvent } from "../../features/relay/projection";
 import { threadReference } from "../../features/relay/thread-reference";
 import { plainText } from "../../features/notifications/content";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../localization/service";
 
 export type ReadEvent = VisibleEvent;
 export type Entry = {
@@ -126,14 +128,14 @@ const day = (date: Date) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
 export function clockTime(seconds: number) {
-  return new Date(seconds * 1000).toLocaleTimeString([], {
+  return new Date(seconds * 1000).toLocaleTimeString(i18n.locale, {
     hour: "numeric",
     minute: "2-digit",
   });
 }
 
 export function fullTime(seconds: number) {
-  return new Date(seconds * 1000).toLocaleString([], {
+  return new Date(seconds * 1000).toLocaleString(i18n.locale, {
     dateStyle: "full",
     timeStyle: "short",
   });
@@ -143,9 +145,9 @@ export function fullTime(seconds: number) {
 export function dayLabel(seconds: number, now = Date.now()) {
   const then = new Date(seconds * 1000);
   const days = Math.round((day(new Date(now)) - day(then)) / 86400000);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  return then.toLocaleDateString([], {
+  if (days === 0) return i18n._(msg`Today`);
+  if (days === 1) return i18n._(msg`Yesterday`);
+  return then.toLocaleDateString(i18n.locale, {
     weekday: "long",
     month: "long",
     day: "numeric",

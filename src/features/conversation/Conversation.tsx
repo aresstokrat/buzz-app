@@ -33,6 +33,7 @@ import {
   type ConversationHostServices,
   type ConversationInteractions,
 } from "./ConversationHost";
+import { useLingui } from "@lingui/react/macro";
 
 /** Everything a reader or composer needs from its channel, supplied once,
  * including the Solo policy, so no view can open a chat under other rules. */
@@ -302,6 +303,7 @@ export function ConversationTimeline(
 
 export function ConversationComposer(props: Own<MessageComposerProps>) {
   const { onOpenMediaReview: _, ...shared } = useConversation();
+  const { t } = useLingui();
   // Alone, a Solo chat addresses agents; shared, it is a conversation.
   const withPeople = useSoloHasPeople(
     shared.session,
@@ -314,8 +316,8 @@ export function ConversationComposer(props: Own<MessageComposerProps>) {
       {...(shared.soloConversation
         ? {
             label: withPeople
-              ? "Message this conversation"
-              : "Message your agents",
+              ? t`Message this conversation`
+              : t`Message your agents`,
           }
         : {})}
       chatPresentation={shared.ownSoloConversation}

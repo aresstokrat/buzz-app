@@ -1,3 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
 import { linkedDraftKey, readLinkedChat, type LinkedChat } from "./linked-chat";
 import {
   canonicalDetailsName,
@@ -60,6 +63,9 @@ import type { ConversationExtensions } from "../conversation/contracts";
 import { usePassThroughUntilDrafted } from "../messages/draft-visit";
 import type { PageNavigation } from "../navigation/service";
 import styles from "./Solo.module.css";
+
+const chatNameUnverified = msg`The chat name could not be verified.`;
+const soloAgentUnavailable = msg`Solo chats can only use your available agents. Check mentions and workspace defaults.`;
 
 /** Starting a new chat from a project starts it in that project, even when an
  * earlier draft there was switched to another one. */
@@ -195,6 +201,7 @@ export function SoloDraft({
     | undefined;
   projectId?: string | undefined;
 }) {
+  const { t, i18n } = useLingui();
   const draftKey = linkedId
     ? linkedDraftKey(linkedId)
     : projectId
@@ -291,7 +298,7 @@ export function SoloDraft({
   const available = session.channelWrites.available;
   const [channelId] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState<string | MessageDescriptor>();
   const submitting = useRef(false);
   // A workspace's defaults load as soon as it is picked, so starting a chat
   // in it does not wait for them. A start uses them up, or loads them again
@@ -347,8 +354,11 @@ export function SoloDraft({
     const chatModelPicksKey = soloModelPicksKey(channelId);
     const startingDraftPicks = draftPicks ?? {};
     try {
-      if (typeof name !== "string")
-        throw new Error("The chat name could not be verified.");
+      if (typeof name !== "string") {
+        if (mounted.current)
+          setError(chatNameUnverified);
+        return;
+      }
       const errors = detailsDraftErrors({
         name,
         description: "",
@@ -392,10 +402,10 @@ export function SoloDraft({
       if (!selectable()) {
         await session.agentChoices.refresh();
         if (!mounted.current) return;
-        if (!selectable())
-          throw new Error(
-            "Solo chats can only use your available agents. Check mentions and workspace defaults.",
-          );
+        if (!selectable()) {
+          setError(soloAgentUnavailable);
+          return;
+        }
       }
       // Finish uploads before anything is created, so a failed file blocks
       // the start instead of leaving an empty chat behind.
@@ -516,12 +526,12 @@ export function SoloDraft({
       if (mounted.current) onStarted(channelId);
       if (clearedPicks === "failed")
         notify(
-          "Could not clear model and effort from New chat. Reset them before starting another chat.",
+          t`Could not clear model and effort from New chat. Reset them before starting another chat.`,
           "error",
         );
       if (!savedChatPicks)
         notify(
-          "Could not save model and effort for this chat. Choose them again before your next message.",
+          t`Could not save model and effort for this chat. Choose them again before your next message.`,
           "error",
         );
       // Only a start that made no chat ends here; the chat and its messages
@@ -607,7 +617,7 @@ export function SoloDraft({
               if (blank && !returned) {
                 await undoPrepared();
                 failedPromptWrite = true;
-                throw new Error("The recovered prompt could not be saved.");
+                throw new Error(t`The recovered prompt could not be saved.`);
               }
               writeView(scope, `draft:${channelId}`, null);
               clearAttachmentDraft(session, `${scope}:draft:${channelId}`);
@@ -618,11 +628,11 @@ export function SoloDraft({
               if (returned) {
                 restoredPrompts.set(returnedTo, JSON.stringify(draft));
                 if (source && !writeView(scope, draftKey, source))
-                  missing.push("link");
+                  missing.push(t`link`);
                 if (!writeView(scope, `${draftKey}:settings`, draftSettings))
-                  missing.push("settings");
+                  missing.push(t`settings`);
                 if (!writeView(scope, `${draftKey}:new-project`, project))
-                  missing.push("workspace");
+                  missing.push(t`workspace`);
                 // The pill's agents, when it routed the send; the composer reads
                 // them as it mounts. Tags in the text carry their own.
                 if (
@@ -630,7 +640,7 @@ export function SoloDraft({
                   !draft.recipients.length &&
                   !writeView(scope, `${draftKey}:new-draft:agents`, addressed)
                 )
-                  missing.push("agents");
+                  missing.push(t`agents`);
                 attachmentDraft(
                   session,
                   `${scope}:${draftKey}:new-draft`,
@@ -643,30 +653,31 @@ export function SoloDraft({
                 ? reason.message
                 : `${reason.message}.`;
               const earlier = restoredPrompts.get(returnedTo);
+              const missingItems = new Intl.ListFormat(i18n.locale, {
+                type: "conjunction",
+              }).format(missing);
               const outcome = returned
                 ? missing.length
-                  ? `Your message is back in New chat, but its ${new Intl.ListFormat(
-                      undefined,
-                      { type: "conjunction" },
-                    ).format(missing)} could not be saved on this device.`
-                  : "Your message is back in New chat."
+                  ? t`Your message is back in New chat, but its ${missingItems} could not be saved on this device.`
+                  : t`Your message is back in New chat.`
                 : earlier !== undefined &&
                     viewRevision(scope, `${draftKey}:new-draft`) === earlier
-                  ? "New chat holds an earlier message that couldn't be sent, so this one was not restored."
-                  : "New chat has a newer draft, so your message was not restored.";
+                  ? t`New chat holds an earlier message that couldn't be sent, so this one was not restored.`
+                  : t`New chat has a newer draft, so your message was not restored.`;
               restored = true;
               onFailed?.(
                 channelId,
-                `Couldn't start "${name}": ${why} ${outcome}`,
+                t`Couldn't start "${name}": ${why} ${outcome}`,
               );
             });
           } catch {
+            const failureMessage = reason.message;
             const unavailable = failedPromptWrite
-              ? "Your message could not be saved on this device."
-              : "Window ownership or saved choices are unavailable.";
+              ? t`Your message could not be saved on this device.`
+              : t`Window ownership or saved choices are unavailable.`;
             onFailed?.(
               channelId,
-              `Couldn't start "${name}": ${reason.message}. ${unavailable} Retry to restore your message.`,
+              t`Couldn't start "${name}": ${failureMessage}. ${unavailable} Retry to restore your message.`,
               restore,
             );
           } finally {
@@ -694,8 +705,8 @@ export function SoloDraft({
         extensions={extensions}
         scope={scope}
         channelId={channelId}
-        channelName="this chat"
-        label="Message your agents"
+        channelName={t`this chat`}
+        label={t`Message your agents`}
         inviteAgents
         defaultMention={defaultAgent}
         requireMention
@@ -742,11 +753,10 @@ export function SoloDraft({
       />
       {!available && (
         <p className={styles.availability} role="status">
-          Solo preferences or channel creation are unavailable. Your draft is
-          saved.
+          {t`Solo preferences or channel creation are unavailable. Your draft is saved.`}
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{typeof error === "string" ? error : t(error)}</p>}
     </div>
   );
   return (
@@ -755,8 +765,8 @@ export function SoloDraft({
         <IconButton
           ref={settingsTrigger}
           size="toolbar"
-          aria-label="Chat settings"
-          title="Chat settings"
+          aria-label={t`Chat settings`}
+          title={t`Chat settings`}
           icon={<GearIcon size="1rem" aria-hidden="true" />}
           disabled={busy}
           onClick={() => {
@@ -789,10 +799,7 @@ export function SoloDraft({
               ...(chosen ? { lifetimeChosen: true as const } : {}),
               name: name ?? "",
             };
-            if (!writeView(scope, `${draftKey}:settings`, next))
-              throw new Error(
-                "Settings couldn’t be saved on this device. Try again.",
-              );
+            if (!writeView(scope, `${draftKey}:settings`, next)) return false;
             setDraftSettings(next);
           }}
         />

@@ -380,6 +380,8 @@ export type EditableInputProps = Omit<
   value: string;
   disabled: boolean;
   placeholder: string;
+  /** Language of the placeholder when it differs from the surrounding UI. */
+  placeholderLang?: string | undefined;
   maxLength: number;
   onDraftChange(draft: MentionDraft): void;
   onFormatsChange(active: readonly ComposerFormat[]): void;
@@ -400,6 +402,7 @@ export function EditableInput({
   value: _value,
   disabled,
   placeholder,
+  placeholderLang,
   maxLength,
   onDraftChange,
   onFormatsChange,
@@ -425,6 +428,7 @@ export function EditableInput({
     acceptRecipient,
     disabled,
     placeholder,
+    placeholderLang,
     autocorrect,
   });
   current.current = {
@@ -438,6 +442,7 @@ export function EditableInput({
     acceptRecipient,
     disabled,
     placeholder,
+    placeholderLang,
     autocorrect,
   };
   const tokenClassName = styles.token ?? "";
@@ -675,6 +680,10 @@ export function EditableInput({
             ranges.push(
               Decoration.node(0, first.nodeSize, {
                 "data-placeholder": current.current.placeholder,
+                // The empty paragraph holds no user text, only the placeholder.
+                ...(current.current.placeholderLang && {
+                  lang: current.current.placeholderLang,
+                }),
               }),
             );
           }
@@ -2459,9 +2468,10 @@ export function EditableInput({
     // setProps recomputes the decorations and root attributes that read these
     // committed props.
     current.current.placeholder = placeholder;
+    current.current.placeholderLang = placeholderLang;
     current.current.autocorrect = autocorrect;
     editor.setProps({ editable: () => !disabled && !locked.current });
-  }, [draft, disabled, placeholder, autocorrect]);
+  }, [draft, disabled, placeholder, placeholderLang, autocorrect]);
 
   const projection =
     view.current && projectComposerDocument(view.current.state.doc);

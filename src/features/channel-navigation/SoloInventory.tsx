@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useSoloRowActivation } from "./useSoloRowActivation";
 import { useSoloNavigation } from "./solo-navigation-react";
 import {
@@ -85,6 +86,7 @@ export function SoloInventory({
     pendingClick: RefObject<ReturnType<typeof setTimeout> | undefined>,
   ) => ReactNode;
 }) {
+  const { t } = useLingui();
   const list = useChannelList(session.channels);
   const regions = useSoloNavigation(session);
   const pendingClick = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -245,14 +247,14 @@ export function SoloInventory({
   };
   const creationItems = (
     <>
-      <MenuItem onClick={() => newChat()}>New chat</MenuItem>
+      <MenuItem onClick={() => newChat()}>{t`New chat`}</MenuItem>
       <MenuItem
         disabled={!session.soloPreferences.sectionCreationWritable}
         onClick={() => {
           if (current()) setCreatingProject(true);
         }}
       >
-        New workspace
+        {t`New workspace`}
       </MenuItem>
     </>
   );
@@ -264,8 +266,8 @@ export function SoloInventory({
             <IconButton
               ref={trigger}
               size="compact"
-              aria-label="New chat or workspace"
-              title="New chat or workspace"
+              aria-label={t`New chat or workspace`}
+              title={t`New chat or workspace`}
               icon={<PlusIcon size={15} strokeWidth={2.5} />}
             />
           }
@@ -282,7 +284,7 @@ export function SoloInventory({
       <InlineHeader
         title={
           <span className="text-standard" data-solo-heading="" tabIndex={-1}>
-            Solo
+            {t`Solo`}
           </span>
         }
         actions={actions}
@@ -294,7 +296,7 @@ export function SoloInventory({
       {empty && (
         <NavigationItem
           variant="row"
-          label="New chat"
+          label={t`New chat`}
           icon={<PlusIcon size={16} />}
           onClick={() => newChat()}
         />
@@ -319,7 +321,7 @@ export function SoloInventory({
                 projectId: draft.project,
                 content: (
                   <NavigationItem
-                    label="New chat"
+                    label={t`New chat`}
                     selected
                     icon={
                       <span
@@ -360,16 +362,20 @@ export function SoloInventory({
         onNew={newChat}
         renderChat={renderChat}
       />
-      {list.status === "loading" && <p role="status">Loading conversations…</p>}
+      {list.status === "loading" && (
+        <p role="status">{t`Loading conversations…`}</p>
+      )}
       {list.status === "error" && !rosterRecovers && (
         <p role="alert">{list.error}</p>
       )}
     </>
   );
+  const soloRegionTitle =
+    regions.regions.find((region) => region.source)?.title ?? t`Solo`;
   return (
     <nav
       className={styles.sidebarContents}
-      aria-label={`${regions.regions.find((region) => region.source)?.title ?? "Solo"} conversations`}
+      aria-label={t`${soloRegionTitle} conversations`}
     >
       {renderContents ? (
         renderContents(content, header, pendingClick)

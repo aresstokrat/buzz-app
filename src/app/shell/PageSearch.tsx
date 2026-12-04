@@ -1,3 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
+import { i18n } from "../../features/localization/service";
+import { msg } from "@lingui/core/macro";
 import { useSearchSettings } from "./SearchSettings";
 import { usePagePresentation } from "./BestieNavigation";
 import { isBestiePage, useBestieConversation } from "./bestie-context";
@@ -68,8 +71,8 @@ type SearchView = "all" | "channels";
 /** How long a closed search keeps its place for the next opening. */
 const SEARCH_MEMORY = 5 * 60_000;
 const SEARCH_VIEWS = [
-  { value: "all", label: "All", panelId: "search-view-all" },
-  { value: "channels", label: "Channels", panelId: "search-view-channels" },
+  { value: "all", label: msg`All`, panelId: "search-view-all" },
+  { value: "channels", label: msg`Channels`, panelId: "search-view-channels" },
 ] as const;
 
 export function PageSearch({
@@ -81,6 +84,7 @@ export function PageSearch({
   onSelect: (key: string, options?: { section?: string }) => void;
   services?: SearchServices | undefined;
 }) {
+  const { t } = useLingui();
   const pagePresentation = usePagePresentation();
   const [open, setOpen] = useState(false);
   const [contentPresent, setContentPresent] = useState(false);
@@ -192,7 +196,7 @@ export function PageSearch({
     () =>
       services?.shortcuts.registerHost({
         id: SEARCH_ID,
-        title: "Search Buzz",
+        title: t`Search Buzz`,
         binding: SEARCH_BINDINGS,
         order: HOST_SHORTCUT_ORDER.search,
         allowInEditable: true,
@@ -204,7 +208,7 @@ export function PageSearch({
     () =>
       services?.shortcuts.registerHost({
         id: CONVERSATION_SEARCH_ID,
-        title: "Search this conversation",
+        title: t`Search this conversation`,
         binding: CONVERSATION_SEARCH_BINDING,
         order: HOST_SHORTCUT_ORDER.search + 1,
         allowInEditable: true,
@@ -220,6 +224,7 @@ export function PageSearch({
   );
   const binding = overrides[SEARCH_ID] ?? SEARCH_BINDING;
   const apple = isApplePlatform(navigator.platform);
+  const bindingText = formatBinding(binding, apple).text;
   // Every search surface reads pages from here, so rank and underline them
   // here too: the disconnected and personal-space views show this list as is.
   const needle = query.trim().toLowerCase();
@@ -233,6 +238,7 @@ export function PageSearch({
       {
         key: "settings",
         ...shellPresentation.settings,
+        label: i18n._(shellPresentation.settings.label),
         open: () => onSelect("settings"),
       },
     ];
@@ -275,8 +281,8 @@ export function PageSearch({
         variant="inverted"
         size="sm"
         shape="capsule"
-        aria-label="Search Buzz"
-        title={`Search Buzz (${formatBinding(binding, apple).text})`}
+        aria-label={t`Search Buzz`}
+        title={t`Search Buzz (${bindingText})`}
         onClick={() => {
           trigger.current?.focus();
           begin();
@@ -284,7 +290,7 @@ export function PageSearch({
       >
         <span className="shell-search-content">
           <MagnifyingGlassIcon size={16} aria-hidden="true" />
-          <span className="shell-search-label">Search</span>
+          <span className="shell-search-label">{t`Search`}</span>
           <span className="shell-search-shortcut">
             <KeyCombo binding={binding} apple={apple} />
           </span>
@@ -297,7 +303,7 @@ export function PageSearch({
           escaped.current = true;
           return false;
         }}
-        title={scopedChannelId ? "Search this conversation" : "Search Buzz"}
+        title={scopedChannelId ? t`Search this conversation` : t`Search Buzz`}
         footerGap="none"
         motion="default"
         dismissOnOutsideClick
@@ -370,7 +376,7 @@ export function PageSearch({
               query={query}
               onQueryChange={setQuery}
               input={input}
-              groups={[{ label: "Pages", destinations }]}
+              groups={[{ label: t`Pages`, destinations }]}
             />
           ))}
       </Dialog>
@@ -412,6 +418,7 @@ function CommunitySearch({
   close: (channelId?: string) => void;
   openSection: (section: string) => void;
 } & SearchInputProps) {
+  const { t } = useLingui();
   const inlineSettings = useSearchSettings({
     query: scopedChannelId ? "" : query,
     appearance: services.appearance,
@@ -446,9 +453,12 @@ function CommunitySearch({
       >
         <Tabs
           variant="panel"
-          label="Search in"
+          label={t`Search in`}
           value={view}
-          items={SEARCH_VIEWS}
+          items={SEARCH_VIEWS.map((item) => ({
+            ...item,
+            label: t(item.label),
+          }))}
           onValueChange={(next) => {
             focusTab.current =
               !pointer.current &&
@@ -491,11 +501,13 @@ function CommunitySearch({
     !enabled || !client.selected || connection.status === "ready"
       ? undefined
       : saved
-        ? `Only saved conversations are searched ${connecting ? "until this community connects" : "while this community is disconnected"}.`
+        ? connecting
+          ? t`Only saved conversations are searched until this community connects.`
+          : t`Only saved conversations are searched while this community is disconnected.`
         : !connecting
-          ? "Message search is unavailable while this community is disconnected."
+          ? t`Message search is unavailable while this community is disconnected.`
           : query.trim() && !scopedChannelId
-            ? "Connecting to this community…"
+            ? t`Connecting to this community…`
             : undefined;
   const offline = notice && (
     <div className="px-3 text-body-sm text-subtle" aria-live="polite">
@@ -511,7 +523,7 @@ function CommunitySearch({
             services.communities.relay.retry();
           }}
         >
-          Retry connection
+          {t`Retry connection`}
         </Button>
       )}
     </div>
@@ -528,38 +540,38 @@ function CommunitySearch({
         query={query}
         onQueryChange={onQueryChange}
         input={input}
-        label={scopedChannelId ? "Search this conversation" : "Search Buzz"}
+        label={scopedChannelId ? t`Search this conversation` : t`Search Buzz`}
         scope={
           scopedChannelId
-            ? { label: "This conversation", onRemove: () => onScopeChange() }
+            ? { label: t`This conversation`, onRemove: () => onScopeChange() }
             : undefined
         }
         groups={
           scopedChannelId
             ? [
                 {
-                  label: "Most relevant",
+                  label: t`Most relevant`,
                   destinations: [],
-                  empty: "Connect to this community to search messages.",
+                  empty: t`Connect to this community to search messages.`,
                 },
               ]
             : query.trim()
               ? [
                   {
-                    label: "Pages",
+                    label: t`Pages`,
                     destinations: pages,
-                    empty: "No matching pages.",
+                    empty: t`No matching pages.`,
                   },
                 ]
               : [
                   {
-                    label: "Recent activity",
+                    label: t`Recent activity`,
                     destinations: [],
                     empty: !enabled
-                      ? "Enable Messages to see conversations."
+                      ? t`Enable Messages to see conversations.`
                       : !client.selected
-                        ? "Choose a community to see recent conversations."
-                        : "Connecting to this community…",
+                        ? t`Choose a community to see recent conversations.`
+                        : t`Connecting to this community…`,
                   },
                 ]
         }
@@ -599,7 +611,7 @@ function CommunitySearch({
   const views =
     !scopedChannelId && !saved && connection.session.channels.readDirectory
       ? {
-          resultsLabel: view === "channels" ? "Channels" : "Search results",
+          resultsLabel: view === "channels" ? t`Channels` : t`Search results`,
           panelId: `search-view-${view}`,
           onSwitch: switchView,
           place,

@@ -1,3 +1,6 @@
+import { msg } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
+import { useLingui } from "@lingui/react/macro";
 import { useState } from "react";
 import type { PageNavigation } from "../features/navigation/service";
 import type { Agents } from "../features/agents/service";
@@ -26,14 +29,19 @@ import {
 } from "../features/agents/keep-awake";
 
 const keepAwakeModes = [
-  { value: "off", label: "Off" },
-  { value: "auto", label: "While agents work" },
-  { value: "on", label: "Always" },
+  { value: "off", label: msg`Off` },
+  { value: "auto", label: msg`While agents work` },
+  { value: "on", label: msg`Always` },
 ] as const;
-const delayLabel = (minutes: number) =>
+const delayLabel = (
+  t: (message: MessageDescriptor, values?: Record<string, number>) => string,
+  minutes: number,
+) =>
   minutes < 60
-    ? `${minutes} minutes`
-    : `${minutes / 60} hour${minutes === 60 ? "" : "s"}`;
+    ? t(msg`${minutes} minutes`, { minutes })
+    : t(msg`{hours, plural, one {# hour} other {# hours}}`, {
+        hours: minutes / 60,
+      });
 
 export function AgentSettings({
   agents,
@@ -49,6 +57,7 @@ export function AgentSettings({
   /** Only the macOS app can keep the computer awake. */
   keepAwakeAvailable?: boolean;
 }) {
+  const { t } = useLingui();
   const rememberAgents = useRememberAgentsPreference();
   const keepAwake = useKeepAwakePreference();
   const keepAwakeApplyError = useKeepAwakeApplyError();
@@ -60,7 +69,7 @@ export function AgentSettings({
     setKeepAwakeError(setKeepAwakePreference({ ...keepAwake, ...change }));
   return (
     <section aria-labelledby="agent-settings-title">
-      <Header id="agent-settings-title" title="Agent setup" />
+      <Header id="agent-settings-title" title={t`Agent setup`} />
       {agents && active && (
         <AgentDefaults
           agents={agents}
@@ -69,24 +78,32 @@ export function AgentSettings({
         />
       )}
       <div className="mt-section-gap">
-        <InlineHeader title="Agent behavior" />
+        <InlineHeader title={t`Agent behavior`} />
         <SettingsGroup>
           <SwitchPreferenceRow
-            label="Remember mentioned agents"
-            description="Keep the same agents selected for your next message in this channel or thread."
+            label={t`Remember mentioned agents`}
+            description={t`Keep the same agents selected for your next message in this channel or thread.`}
             checked={rememberAgents}
             onCheckedChange={changeRememberAgents}
           />
           {keepAwakeAvailable && (
             <PreferenceRow
-              title="Keep this Mac awake"
-              subtitle="So agents can keep answering. Closing the lid still puts it to sleep."
+              title={t`Keep this Mac awake`}
+              subtitle={t`So agents can keep answering. Closing the lid still puts it to sleep.`}
               trailing={
                 <Select
-                  label="Keep this Mac awake"
+                  label={t`Keep this Mac awake`}
                   variant="compact"
                   value={keepAwake.mode}
-                  groups={[{ label: "", options: keepAwakeModes }]}
+                  groups={[
+                    {
+                      label: "",
+                      options: keepAwakeModes.map((mode) => ({
+                        value: mode.value,
+                        label: t(mode.label),
+                      })),
+                    },
+                  ]}
                   onValueChange={(mode) =>
                     changeKeepAwake({ mode: mode as KeepAwake["mode"] })
                   }
@@ -96,10 +113,10 @@ export function AgentSettings({
           )}
           {keepAwakeAvailable && keepAwake.mode === "auto" && (
             <PreferenceRow
-              title="Stay awake after agents finish"
+              title={t`Stay awake after agents finish`}
               trailing={
                 <Select
-                  label="Stay awake after agents finish"
+                  label={t`Stay awake after agents finish`}
                   variant="compact"
                   value={String(keepAwake.after)}
                   groups={[
@@ -107,7 +124,7 @@ export function AgentSettings({
                       label: "",
                       options: keepAwakeDelays.map((minutes) => ({
                         value: String(minutes),
-                        label: delayLabel(minutes),
+                        label: delayLabel(t, minutes),
                       })),
                     },
                   ]}
@@ -122,7 +139,7 @@ export function AgentSettings({
       </div>
       {active && mentionError && (
         <ToastNotice
-          title="Agent preference wasn’t saved"
+          title={t`Agent preference wasn’t saved`}
           description={mentionError}
         >
           <Button
@@ -130,7 +147,7 @@ export function AgentSettings({
             size="sm"
             onClick={() => changeRememberAgents(rememberAgents)}
           >
-            Retry saving mentioned agents
+            {t`Retry saving mentioned agents`}
           </Button>
         </ToastNotice>
       )}
@@ -140,13 +157,13 @@ export function AgentSettings({
         (keepAwakeAvailable && keepAwakeApplyError ? (
           <ToastNotice title={keepAwakeApplyError}>
             <Button type="button" size="sm" onClick={retryKeepAwake}>
-              Try again
+              {t`Try again`}
             </Button>
           </ToastNotice>
         ) : (
           keepAwakeError && (
             <ToastNotice
-              title="Keep-awake setting wasn’t saved"
+              title={t`Keep-awake setting wasn’t saved`}
               description={keepAwakeError}
             >
               <Button
@@ -154,7 +171,7 @@ export function AgentSettings({
                 size="sm"
                 onClick={() => changeKeepAwake(keepAwake)}
               >
-                Try again
+                {t`Try again`}
               </Button>
             </ToastNotice>
           )

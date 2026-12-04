@@ -8,6 +8,7 @@ import type {
   Agents,
   RegisteredAgentType,
 } from "../../features/agents/service";
+import { i18n } from "../../features/localization/service";
 import { MeshHelpers } from "./MeshHelpers";
 import { DEFAULT_MESH_AGENT_CONFIG } from "./meshAgent";
 import { MESH_AGENT_PRESETS } from "./meshAgentPresets";
@@ -53,7 +54,7 @@ it("offers the retained prefabs and custom, disclosing tool access before creati
   const { create } = setup();
   for (const preset of MESH_AGENT_PRESETS)
     expect(
-      screen.getByRole("button", { name: `Create ${preset.name}` }),
+      screen.getByRole("button", { name: `Create ${i18n._(preset.name)}` }),
     ).toBeEnabled();
   expect(
     screen.getByRole("button", { name: "Create Custom agent" }),
@@ -76,11 +77,11 @@ it.each(MESH_AGENT_PRESETS)(
   async (preset) => {
     const { create, user } = setup();
     await user.click(
-      screen.getByRole("button", { name: `Create ${preset.name}` }),
+      screen.getByRole("button", { name: `Create ${i18n._(preset.name)}` }),
     );
     expect(create).toHaveBeenCalledExactlyOnceWith({
       type: type.key,
-      name: preset.name,
+      name: i18n._(preset.name),
       picture: expect.stringMatching(/^https:/),
       config: {
         ...DEFAULT_MESH_AGENT_CONFIG,

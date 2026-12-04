@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { SoloDisclosure } from "./SoloDisclosure";
 import {
   RegionDestinationContext,
@@ -229,6 +230,7 @@ function RegionFrame({
   groupSectionKey?: string | undefined;
   hideHeading?: boolean;
 }) {
+  const { t } = useLingui();
   const binding = service.snapshot().binding;
   const source = region.source;
   const [actionError, setActionError] = useState(false);
@@ -345,16 +347,17 @@ function RegionFrame({
       if (active()) setActionError(true);
     }
   };
+  const title = region.title;
   const recovery = (
     <>
       <p role={region.reason === "failed" ? "alert" : "status"}>
         {region.reason === "not-installed"
-          ? "The plugin for these chats is not installed."
+          ? t`The plugin for these chats is not installed.`
           : region.reason === "off"
-            ? "The plugin for these chats is off."
+            ? t`The plugin for these chats is off.`
             : region.reason === "loading"
-              ? `Loading ${region.title}…`
-              : `${region.title} could not load`}
+              ? t`Loading ${title}…`
+              : t`${title} could not load`}
       </p>
       {source ? (
         <Button
@@ -363,7 +366,7 @@ function RegionFrame({
             service.retry(region.key);
           }}
         >
-          Retry
+          {t`Retry`}
         </Button>
       ) : (
         <Button
@@ -376,7 +379,7 @@ function RegionFrame({
             })
           }
         >
-          Open plugin settings
+          {t`Open plugin settings`}
         </Button>
       )}
       {region.channels.map((channel) => (
@@ -398,7 +401,7 @@ function RegionFrame({
   );
   const headerNotice = actionError && (
     <p className={styles.contributionFeedback} role="alert">
-      The action could not run.
+      {t`The action could not run.`}
     </p>
   );
   const body = (

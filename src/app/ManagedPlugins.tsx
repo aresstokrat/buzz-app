@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "../shared/design-system/ui/Button";
 import { Dialog } from "../shared/design-system/ui/Dialog";
@@ -47,9 +48,12 @@ export function ManagedPlugins({
   authorizeGit?: Authorize | undefined;
   holdReview?: (() => () => void) | undefined;
 }) {
+  const { t } = useLingui();
   const [reviewingId, setReviewingId] = useState<string>();
   const trigger = useRef<HTMLElement | null>(null);
   if (!plugins.imports || !managed) return null;
+  const path = managed.path;
+  const source = managed.status === "ready" ? managed.source : "";
   // Rendered outside the group: installing the last pending row empties the group.
   const review = reviewingId ? (
     <ManagedPluginReview
@@ -80,10 +84,10 @@ export function ManagedPlugins({
       >
         <InlineHeader
           id="managed-plugins-title"
-          title="Recommended plugins unavailable"
+          title={t`Recommended plugins unavailable`}
         />
         <p role="status" className="m-0 text-body-sm text-muted break-words">
-          Buzz couldn’t use the managed plugin file {managed.path}.{" "}
+          {t`Buzz couldn’t use the managed plugin file ${path}. `}
           {managed.reason}
         </p>
       </section>
@@ -96,49 +100,59 @@ export function ManagedPlugins({
           id="managed-plugins-title"
           title={
             rows.length
-              ? `Recommended by ${managed.source}`
-              : "Recommended plugins"
+              ? t`Recommended by ${source}`
+              : t`Recommended plugins`
           }
         />
         {rows.length > 0 && (
           <SettingsGroup>
-            {rows.map((entry) => (
-              <PreferenceRow
-                key={entry.id}
-                title={entry.id}
-                subtitle={
-                  entry.state === "other"
-                    ? `Installed from a different source. Remove it to review the recommended version. ${location(entry)}`
-                    : `${entry.state === "outdated" ? "Update recommended. " : ""}${location(entry)}`
-                }
-                trailing={
-                  entry.state === "other" ? undefined : (
-                    <Button
-                      size="sm"
-                      variant={
-                        entry.state === "missing" ? "prominent" : "subtle"
-                      }
-                      disabled={busy}
-                      aria-label={`${entry.state === "missing" ? "Review and install" : "Review update"} ${entry.id}`}
-                      onClick={(event) => {
-                        trigger.current = event.currentTarget;
-                        setReviewingId(entry.id);
-                      }}
-                    >
-                      {entry.state === "missing"
-                        ? "Review and install"
-                        : "Review update"}
-                    </Button>
-                  )
-                }
-              />
-            ))}
+            {rows.map((entry) => {
+              const id = entry.id;
+              const loc = location(entry);
+              return (
+                <PreferenceRow
+                  key={entry.id}
+                  title={entry.id}
+                  subtitle={
+                    entry.state === "other"
+                      ? t`Installed from a different source. Remove it to review the recommended version. ${loc}`
+                      : entry.state === "outdated"
+                        ? t`Update recommended. ${loc}`
+                        : loc
+                  }
+                  trailing={
+                    entry.state === "other" ? undefined : (
+                      <Button
+                        size="sm"
+                        variant={
+                          entry.state === "missing" ? "prominent" : "subtle"
+                        }
+                        disabled={busy}
+                        aria-label={
+                          entry.state === "missing"
+                            ? t`Review and install ${id}`
+                            : t`Review update ${id}`
+                        }
+                        onClick={(event) => {
+                          trigger.current = event.currentTarget;
+                          setReviewingId(entry.id);
+                        }}
+                      >
+                        {entry.state === "missing"
+                          ? t`Review and install`
+                          : t`Review update`}
+                      </Button>
+                    )
+                  }
+                />
+              );
+            })}
           </SettingsGroup>
         )}
         {managed.problems.length > 0 && (
           <div role="status" className="mt-3 text-body-sm text-muted">
             <p className="m-0">
-              Some entries in the managed plugin file were ignored:
+              {t`Some entries in the managed plugin file were ignored:`}
             </p>
             <ul className="mb-0 mt-1 list-disc space-y-1 break-words pl-4">
               {managed.problems.map((problem) => (
@@ -178,14 +192,15 @@ export function ManagedPluginUpdate({
   holdReview?: (() => () => void) | undefined;
   returnFocus?: () => HTMLElement | null;
 }) {
+  const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
-    <section aria-label="Managed updates" className="flex flex-col gap-2">
+    <section aria-label={t`Managed updates`} className="flex flex-col gap-2">
       <p className="m-0 text-body-sm text-muted">
         {entry.state === "outdated"
-          ? `${source} recommends a different version of this plugin.`
-          : `Updates follow the recommendation from ${source}.`}
+          ? t`${source} recommends a different version of this plugin.`
+          : t`Updates follow the recommendation from ${source}.`}
       </p>
       {entry.state === "outdated" && (
         <div>
@@ -196,7 +211,7 @@ export function ManagedPluginUpdate({
             disabled={busy}
             onClick={() => setOpen(true)}
           >
-            Review update
+            {t`Review update`}
           </Button>
         </div>
       )}
@@ -261,6 +276,7 @@ export function ManagedPluginReview({
   onInstalled?: () => void;
   onClose: () => void;
 }) {
+  const { t } = useLingui();
   const cancel = useRef<HTMLButtonElement>(null);
   const imports = plugins.imports;
   const key = entry && entryKey(entry);
@@ -284,10 +300,11 @@ export function ManagedPluginReview({
   const acquire = useEffectEvent(
     async (current: { active: boolean }, wanted: ManagedEntry) => {
       if (!imports) return;
+      const wantedId = wanted.id;
       try {
         if ("url" in wanted) {
           const preview = await imports.url(wanted.url, wanted.sha256);
-          if (!preview) throw new Error("No plugin found at this URL.");
+          if (!preview) throw new Error(t`No plugin found at this URL.`);
           if (!current.active) {
             discard(preview.token);
             return;
@@ -304,10 +321,11 @@ export function ManagedPluginReview({
             return;
           }
           discard(preview.token);
+          const foundId = found?.manifest.id;
           throw new Error(
             found
-              ? `The plugin at this URL is ${found.manifest.id}, not ${wanted.id}.`
-              : (preview.warnings[0] ?? "No plugin found at this URL."),
+              ? t`The plugin at this URL is ${foundId}, not ${wantedId}.`
+              : (preview.warnings[0] ?? t`No plugin found at this URL.`),
           );
         }
         const signed = await authorizeGit?.(wanted.repository);
@@ -317,15 +335,17 @@ export function ManagedPluginReview({
           signed?.token,
           wanted.commit,
         );
-        if (!preview) throw new Error("No plugin source found.");
+        if (!preview) throw new Error(t`No plugin source found.`);
         if (!current.active) {
           discard(preview.token);
           return;
         }
         if (preview.commit?.toLowerCase() !== wanted.commit) {
           discard(preview.token);
+          const commit = preview.commit ?? "unknown";
+          const wantedCommit = wanted.commit;
           throw new Error(
-            `The repository returned commit ${preview.commit ?? "unknown"}, not the recommended commit ${wanted.commit}.`,
+            t`The repository returned commit ${commit}, not the recommended commit ${wantedCommit}.`,
           );
         }
         const candidate = preview.candidates.find(
@@ -344,11 +364,13 @@ export function ManagedPluginReview({
         discard(preview.token);
         const prefix =
           wanted.path === "." ? "Selected folder:" : `${wanted.path}:`;
+        const wantedPath = wanted.path;
+        const candidateId = candidate?.manifest.id;
         throw new Error(
           candidate
-            ? `The plugin at ${wanted.path} is ${candidate.manifest.id}, not ${wanted.id}.`
+            ? t`The plugin at ${wantedPath} is ${candidateId}, not ${wantedId}.`
             : (preview.warnings.find((warning) => warning.startsWith(prefix)) ??
-                `This commit has no plugin at ${wanted.path}.`),
+                t`This commit has no plugin at ${wantedPath}.`),
         );
       } catch (reason) {
         if (current.active)
@@ -427,7 +449,7 @@ export function ManagedPluginReview({
           status: "error",
           reason:
             plugins.snapshot().error ??
-            "Plugin installation wasn’t confirmed. Check the preview and try again.",
+            t`Plugin installation wasn’t confirmed. Check the preview and try again.`,
         });
         return;
       }
@@ -445,6 +467,7 @@ export function ManagedPluginReview({
   }
 
   const busy = installing || managing || !ready;
+  const requestedByName = requestedBy?.name;
   const name = candidate?.manifest.name ?? entry?.id ?? "plugin";
   return (
     <Dialog
@@ -456,19 +479,25 @@ export function ManagedPluginReview({
       title={
         ready ? (
           updating ? (
-            `Update ${name}`
+            t`Update ${name}`
           ) : (
             <>
-              Review <strong>{name} Plugin</strong> access
+              {t`Review `}
+              <strong>
+                {name} {t`Plugin`}
+              </strong>
+              {t` access`}
             </>
           )
         ) : (
-          `Review ${entry?.id ?? "plugin"}`
+          t`Review ${name}`
         )
       }
       description={
         ready && !updating
-          ? `${requestedBy ? `Requested by ${requestedBy.name}` : `Recommended by ${source}`}. Only install code you trust.`
+          ? requestedBy
+            ? t`Requested by ${requestedByName}. Only install code you trust.`
+            : t`Recommended by ${source}. Only install code you trust.`
           : undefined
       }
       size={ready && updating ? "compact" : "wide"}
@@ -478,14 +507,14 @@ export function ManagedPluginReview({
       leadingActions={
         ready && !updating ? (
           <Switch
-            label="Enable plugin"
+            label={t`Enable plugin`}
             checked={enable}
             disabled={busy}
             onCheckedChange={setEnable}
           />
         ) : ready && existing?.enabled === false ? (
           <p className="m-0 text-body-sm text-muted">
-            This plugin will stay disabled.
+            {t`This plugin will stay disabled.`}
           </p>
         ) : undefined
       }
@@ -493,11 +522,11 @@ export function ManagedPluginReview({
         <>
           {review.status === "error" && (
             <Button onClick={() => setAttempt((count) => count + 1)}>
-              Try again
+              {t`Try again`}
             </Button>
           )}
           <Button ref={cancel} disabled={installing} onClick={onClose}>
-            {ready ? "Cancel" : "Close"}
+            {ready ? t`Cancel` : t`Close`}
           </Button>
           {ready && (
             <Button
@@ -506,7 +535,7 @@ export function ManagedPluginReview({
               loading={installing}
               onClick={() => void install()}
             >
-              {updating ? "Update" : "Install plugin"}
+              {updating ? t`Update` : t`Install plugin`}
             </Button>
           )}
         </>
@@ -515,8 +544,8 @@ export function ManagedPluginReview({
       {!ready && review.status !== "error" && (
         <p role="status">
           {entry && "url" in entry
-            ? "Downloading the plugin…"
-            : "Reading the plugin at the pinned commit… Git imports may take up to a minute."}
+            ? t`Downloading the plugin…`
+            : t`Reading the plugin at the pinned commit… Git imports may take up to a minute.`}
         </p>
       )}
       {review.status === "error" && (
@@ -525,7 +554,7 @@ export function ManagedPluginReview({
         </p>
       )}
       {ready && candidate && entry && (
-        <section aria-label="Managed plugin source" className="text-body-sm">
+        <section aria-label={t`Managed plugin source`} className="text-body-sm">
           {requestedBy?.reason && (
             <p className="mb-4 mt-0 break-words">
               {updating && `${requestedBy.name}: `}
@@ -542,16 +571,13 @@ export function ManagedPluginReview({
           </p>
           {existing?.source === "bundled" ? (
             <p className="m-0">
-              This plugin is included with Buzz. Update Buzz to get its latest
-              version.
+              {t`This plugin is included with Buzz. Update Buzz to get its latest version.`}
             </p>
           ) : (
             <>
               {sameRevision && (
                 <p className="mb-4 mt-0">
-                  This plugin’s code already matches this revision. Updating
-                  records {source}’s recommended source and keeps the plugin as
-                  it is.
+                  {t`This plugin’s code already matches this revision. Updating records ${source}’s recommended source and keeps the plugin as it is.`}
                 </p>
               )}
               <PluginAccessReview
@@ -603,6 +629,7 @@ export function UrlPluginInstallReview({
   returnFocus: () => HTMLElement | null;
   onClose?: (() => void) | undefined;
 }) {
+  const { t } = useLingui();
   const [claimed, setClaimed] = useState(!request);
   const [closed, setClosed] = useState(false);
   const latest = useRef(catalog);
@@ -642,13 +669,15 @@ export function UrlPluginInstallReview({
         const saved = current?.updateSource;
         if (current?.source !== "external" || (saved && "url" in saved))
           return undefined;
-        return `${current.manifest.name} is already installed from ${
+        const name = current.manifest.name;
+        const from =
           saved && "repository" in saved
             ? saved.repository
             : saved
               ? saved.root
-              : "an unknown source"
-        }; remove it first to install it from ${source.url}.`;
+              : t`an unknown source`;
+        const url = source.url;
+        return t`${name} is already installed from ${from}; remove it first to install it from ${url}.`;
       }}
       confirm={request && (() => request.confirm(request.id))}
       returnFocus={returnFocus}
@@ -670,21 +699,21 @@ export function UrlPluginDetails({
 }: {
   source: Readonly<{ url: string; sha256: string }>;
 }) {
+  const { t } = useLingui();
   return (
-    <section aria-label="Plugin updates" className="text-body-sm">
+    <section aria-label={t`Plugin updates`} className="text-body-sm">
       <h3 className={`${importStyles.sourceHeading} text-caption`}>
-        Source URL
+        {t`Source URL`}
       </h3>
       <code className={`${importStyles.sourcePath} break-all`}>
         {source.url}
       </code>
       <p className="mb-2 mt-1 break-all text-caption text-muted">
-        SHA-256: {source.sha256}
+        {t`SHA-256: `}
+        {source.sha256}
       </p>
       <p className="m-0 text-muted">
-        This plugin was installed from a single pinned file. To update it,
-        install the newer version from the plugin marketplace or a new install
-        link.
+        {t`This plugin was installed from a single pinned file. To update it, install the newer version from the plugin marketplace or a new install link.`}
       </p>
     </section>
   );

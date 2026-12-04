@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useChannelIdentityNames } from "../identity-names/react";
 import {
   createContext,
@@ -578,7 +579,8 @@ export function MessageMarkdown({
 
 /** Metadata, not prose: selection copy omits it like the byline's clock. */
 export function EditedMarker() {
-  return <span className={`${styles.edited} select-none`}> (edited)</span>;
+  const { t } = useLingui();
+  return <span className={`${styles.edited} select-none`}>{t` (edited)`}</span>;
 }
 
 function PreparedMessageMarkdown({
@@ -600,6 +602,7 @@ function PreparedMessageMarkdown({
   prepared: Extract<ReturnType<typeof prepareMarkdown>, { kind: "markdown" }>;
   resolveName: (pubkey: string, fallback: string) => string;
 }) {
+  const { t } = useLingui();
   const row =
     prepared.content === sourceRow.content
       ? sourceRow
@@ -720,7 +723,7 @@ function PreparedMessageMarkdown({
           data-mention-self={key && key === session?.viewer ? "" : undefined}
           data-profile-target={target}
           data-mention-name={label}
-          aria-label={clickable ? `View ${label} profile` : undefined}
+          aria-label={clickable ? t`View ${label} profile` : undefined}
           onClick={
             clickable
               ? (event) => {
@@ -926,6 +929,7 @@ function MessageSpoiler({
   children: ReactNode;
   interactive: boolean;
 }) {
+  const { t } = useLingui();
   const [revealed, setRevealed] = useState(false);
   return (
     // `data-spoiler` is the mark the composer parses; selection copy reads it.
@@ -934,7 +938,7 @@ function MessageSpoiler({
         <button
           type="button"
           className={styles.spoilerMask}
-          aria-label={revealed ? "Hide spoiler" : "Reveal spoiler"}
+          aria-label={revealed ? t`Hide spoiler` : t`Reveal spoiler`}
           aria-expanded={revealed}
           onClick={(event) => {
             event.stopPropagation();
@@ -1017,6 +1021,7 @@ function CodeActions({
   code: string;
   children?: ReactNode;
 }) {
+  const { t } = useLingui();
   const notify = useToastNotification();
   const [copying, setCopying] = useState(false);
   return (
@@ -1024,8 +1029,8 @@ function CodeActions({
       {children}
       <IconButton
         hint="familiar"
-        aria-label="Copy code block"
-        title="Copy code block"
+        aria-label={t`Copy code block`}
+        title={t`Copy code block`}
         disabled={copying}
         focusableWhenDisabled
         icon={<CopyIcon />}
@@ -1034,8 +1039,8 @@ function CodeActions({
           void Promise.resolve()
             .then(() => writeClipboardText(code))
             .then(
-              () => notify("Copied code to clipboard", "success"),
-              () => notify("Failed to copy code", "error"),
+              () => notify(t`Copied code to clipboard`, "success"),
+              () => notify(t`Failed to copy code`, "error"),
             )
             .finally(() => setCopying(false));
         }}

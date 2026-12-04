@@ -1,3 +1,5 @@
+import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { nip19 } from "nostr-tools";
 import { formatPublicKey } from "../../shared/identity/public-key";
@@ -11,7 +13,7 @@ import {
 import { describe, type Tracked } from "./session";
 
 export const UNSUPPORTED_BROWSING =
-  "This relay doesn't support community browsing yet.";
+  msg`This relay doesn't support community browsing yet.`;
 
 /** A community as a row knows it. `id` is null when its source was removed. */
 export type CommunityRef = { id: string; host: string };
@@ -68,9 +70,10 @@ export function Row({
 }
 
 export function Loading() {
+  const { t } = useLingui();
   return (
     <p className="flex items-center gap-2 text-body-sm text-secondary">
-      <CircleNotchIcon className="animate-spin" /> Loading…
+      <CircleNotchIcon className="animate-spin" /> {t`Loading…`}
     </p>
   );
 }
@@ -88,6 +91,7 @@ export function Failure({
   onRetry?: (() => void) | undefined;
   retrying?: boolean;
 }) {
+  const { t } = useLingui();
   return (
     <div className="flex flex-wrap items-center gap-2">
       <p className="text-body-sm text-danger" role="alert">
@@ -97,7 +101,7 @@ export function Failure({
       </p>
       {onRetry && (
         <Button size="sm" loading={retrying} onClick={onRetry}>
-          Retry
+          {t`Retry`}
         </Button>
       )}
     </div>
@@ -170,16 +174,19 @@ export function CommunityBadge({
   id: string | null;
   host: string | null;
 }) {
+  const { t } = useLingui();
   const { open } = useContext(NavContext);
   const base =
     "inline-flex max-w-full items-center rounded-full border px-2 py-0.5 text-caption";
   if (!id || !host)
-    return <span className={`${base} text-secondary`}>community removed</span>;
+    return (
+      <span className={`${base} text-secondary`}>{t`community removed`}</span>
+    );
   return (
     <button
       type="button"
       className={base}
-      title={`Open ${host}`}
+      title={t`Open ${host}`}
       onClick={() => open({ id, host })}
     >
       <span className="truncate">{host}</span>
@@ -188,11 +195,12 @@ export function CommunityBadge({
 }
 
 export function NotConnected({ host }: { host: string }) {
+  const { t } = useLingui();
   const { connectedHost } = useContext(NavContext);
   if (!connectedHost || connectedHost === host) return null;
   return (
     <span className="text-caption text-warning">
-      Not the community you're connected to.
+      {t`Not the community you're connected to.`}
     </span>
   );
 }
@@ -237,6 +245,7 @@ export function GroupedList<T extends Grouped>({
   limit: number;
   headings?: boolean;
 }) {
+  const { t } = useLingui();
   const capped = items.length >= limit;
   return (
     <div className="flex flex-col gap-4">
@@ -248,7 +257,7 @@ export function GroupedList<T extends Grouped>({
               className="rounded-full bg-secondary px-2 py-0.5 text-caption font-medium"
               title={
                 capped
-                  ? "The relay returned its maximum; there may be more"
+                  ? t`The relay returned its maximum; there may be more`
                   : undefined
               }
             >
@@ -272,7 +281,7 @@ export const containsSecretKey = (text: string) =>
 
 /** Shown wherever `containsSecretKey` refuses an input. */
 export const SECRET_KEY_WARNING =
-  "That looks like a private key. Never paste it here.";
+  msg`That looks like a private key. Never paste it here.`;
 
 /** Hex, `note1…` or `nevent1…` (optionally `nostr:`-prefixed) as a hex event ID. */
 export function eventIdInput(text: string): string | null {

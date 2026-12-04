@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   useCallback,
   useEffect,
@@ -70,6 +71,8 @@ export function ConversationTab({
   onDifferentThread,
   parent,
 }: ConversationTabProps) {
+  const { t } = useLingui();
+  const channelName = channel.name;
   // A saved reply intent belongs to the previous visit, not this restoration;
   // a renamed or merged copy of the tab carries the same request.
   const initial = restored ?? (focusOnMount ? undefined : tab);
@@ -150,7 +153,7 @@ export function ConversationTab({
       <section
         data-attachment-drop-zone=""
         className={styles.conversation}
-        aria-label={`Conversation in ${channel.name}`}
+        aria-label={t`Conversation in ${channelName}`}
       >
         <MessageManagementStatus />
         {tab.kind === "thread" ? (

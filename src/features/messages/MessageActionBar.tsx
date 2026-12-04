@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useConversationPresentation } from "../conversation/ConversationPresentation";
 import {
   createContext,
@@ -73,6 +74,7 @@ export function MessageActionBar(props: Props) {
 }
 
 function ActiveMessageActionBar(props: Props) {
+  const { t } = useLingui();
   const ready = useMessageActionBarReady(props.rowRef);
   return ready ? (
     <MessageActionBarControls {...props} />
@@ -82,7 +84,7 @@ function ActiveMessageActionBar(props: Props) {
       <div
         className={styles.messageActions}
         role="group"
-        aria-label="Message actions"
+        aria-label={t`Message actions`}
       />
     </div>
   );
@@ -104,6 +106,7 @@ function MessageActionBarControls({
   menuTriggerRef,
   rowRef,
 }: Props) {
+  const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
@@ -138,10 +141,10 @@ function MessageActionBarControls({
     setNotice(undefined);
     try {
       await writeClipboardText(text());
-      setNotice({ text: `${label} copied`, error: false });
+      setNotice({ text: t`${label} copied`, error: false });
     } catch {
       setNotice({
-        text: "Couldn’t copy. Try again from the message menu.",
+        text: t`Couldn’t copy. Try again from the message menu.`,
         error: true,
       });
     } finally {
@@ -180,20 +183,20 @@ function MessageActionBarControls({
           <MenuIcon>
             <CopyIcon />
           </MenuIcon>
-          Copy message
+          {t`Copy message`}
         </MenuItem>
         {onSendToChannel && (
           <MenuItem
             onClick={() => {
               try {
                 onSendToChannel();
-                setNotice({ text: "Sending to channel", error: false });
+                setNotice({ text: t`Sending to channel`, error: false });
               } catch (error) {
                 setNotice({
                   text:
                     error instanceof Error
                       ? error.message
-                      : "Couldn’t send to channel",
+                      : t`Couldn’t send to channel`,
                   error: true,
                 });
               }
@@ -202,7 +205,7 @@ function MessageActionBarControls({
             <MenuIcon>
               <HashArrowInIcon />
             </MenuIcon>
-            Send to channel
+            {t`Send to channel`}
           </MenuItem>
         )}
         {children && onReply && (
@@ -216,7 +219,7 @@ function MessageActionBarControls({
             <MenuIcon>
               <MessageReplyIcon />
             </MenuIcon>
-            Reply
+            {t`Reply`}
           </MenuItem>
         )}
         <MenuItem
@@ -228,12 +231,12 @@ function MessageActionBarControls({
           <MenuIcon>
             <LinkIcon />
           </MenuIcon>
-          Copy link
+          {t`Copy link`}
         </MenuItem>
         {onForward && (
           <MenuItem
             disabled={!link}
-            title={!link ? "Message link unavailable" : undefined}
+            title={!link ? t`Message link unavailable` : undefined}
             onClick={() => {
               setHandingOffFocus(true);
               // Forward returns focus to what is focused when it opens. So
@@ -252,7 +255,7 @@ function MessageActionBarControls({
             <MenuIcon>
               <ForwardIcon />
             </MenuIcon>
-            Forward message
+            {t`Forward message`}
           </MenuItem>
         )}
         {overflowItems}
@@ -326,16 +329,18 @@ function MessageActionBarControls({
             ref={barRef}
             popover={floating ? "manual" : undefined}
             role="group"
-            aria-label="Message actions"
+            aria-label={t`Message actions`}
           >
             {quickControls}
             {toolbarItems}
             {onReply && (
               <IconButton
                 hint={replyDisabled ? "helpful" : "familiar"}
-                aria-label="Reply"
+                aria-label={t`Reply`}
                 title={
-                  replyDisabled ? "Reply unavailable for this message" : "Reply"
+                  replyDisabled
+                    ? t`Reply unavailable for this message`
+                    : t`Reply`
                 }
                 size="sm"
                 disabled={replyDisabled}
@@ -348,8 +353,8 @@ function MessageActionBarControls({
             )}
             <IconButton
               hint="familiar"
-              aria-label="Copy link"
-              title="Copy link"
+              aria-label={t`Copy link`}
+              title={t`Copy link`}
               size="sm"
               disabled={!link || copying}
               icon={<LinkIcon />}
@@ -360,8 +365,8 @@ function MessageActionBarControls({
             {onForward && (
               <IconButton
                 hint={link ? "familiar" : "helpful"}
-                aria-label="Forward message"
-                title={link ? "Forward message" : "Message link unavailable"}
+                aria-label={t`Forward message`}
+                title={link ? t`Forward message` : t`Message link unavailable`}
                 size="sm"
                 disabled={!link}
                 icon={<ForwardIcon />}
@@ -400,8 +405,8 @@ function MessageActionBarControls({
                   <IconButton
                     hint="familiar"
                     ref={trigger}
-                    aria-label="More message actions"
-                    title="More message actions"
+                    aria-label={t`More message actions`}
+                    title={t`More message actions`}
                     size="sm"
                     icon={<DotsThreeIcon />}
                   />

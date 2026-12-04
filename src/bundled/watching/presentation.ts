@@ -1,4 +1,6 @@
 import { relativeTimestamp } from "../../shared/relative-timestamp";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import {
   ChatCircleIcon,
   LockIcon,
@@ -40,10 +42,12 @@ export function describe(
       Math.max(0, Math.floor((now - watch.armed_at) / watch.interval_secs));
     const nextAt = watch.armed_at + watch.interval_secs;
     const next = new Date(nextAt * 1000);
-    const date = next.toLocaleDateString();
+    const date = next.toLocaleDateString(i18n.locale);
     const day =
-      date === new Date(now * 1000).toLocaleDateString() ? "today" : date;
-    const time = next.toLocaleTimeString([], {
+      date === new Date(now * 1000).toLocaleDateString(i18n.locale)
+        ? i18n._(msg`Today`)
+        : date;
+    const time = next.toLocaleTimeString(i18n.locale, {
       hour: "numeric",
       minute: "2-digit",
     });

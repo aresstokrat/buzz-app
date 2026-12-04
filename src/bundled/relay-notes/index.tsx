@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import type { PluginModule } from "../../plugins/api";
 import { NotesPage } from "./NotesPage";
 import { notesRoute } from "./routes";
@@ -7,7 +9,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const relay = ctx.relay;
   ctx.pages.register({
     id: "notes",
-    title: "Shared notes",
+    title: i18n._(msg`Shared notes`),
     layout: "workspace",
     primary: true,
     placement: "dock",

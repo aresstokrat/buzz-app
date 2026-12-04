@@ -1,3 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { useChannelHistoryFocus } from "./useChannelHistoryFocus";
 import type { Conversation } from "../../features/conversation/service";
 import { StartLinkedChat, canStartLinkedChat } from "./StartLinkedChat";
@@ -169,6 +172,7 @@ export function ChannelsPage({
   read?: ReadShortcut | undefined;
   companion?: ReactNode;
 }) {
+  const { t } = useLingui();
   const session = useRelayConnection(relay);
   const openSwitcher = useContext(OpenCommunitySwitcher);
   const sessionNavigation = navigation?.forSession(relay, session);
@@ -233,7 +237,7 @@ export function ChannelsPage({
     session.denied,
   ]);
   return (
-    <section className={styles.root} aria-label="Channels">
+    <section className={styles.root} aria-label={t`Channels`}>
       {session.status !== "ready" && !session.cached ? (
         <PanelFrame scope={session.scope} companion={companion}>
           {session.status === "disconnected" ? (
@@ -241,14 +245,13 @@ export function ChannelsPage({
               <div className={styles.connectIcon}>
                 <PlugIcon size={30} />
               </div>
-              <h1>Your channels, one conversation.</h1>
+              <h1>{t`Your channels, one conversation.`}</h1>
               <p>
-                Choose a community to see its channels, or join one. Your
-                profile and settings work without a community.
+                {t`Choose a community to see its channels, or join one. Your profile and settings work without a community.`}
               </p>
               {openSwitcher && (
                 <Button type="button" variant="primary" onClick={openSwitcher}>
-                  Choose a community
+                  {t`Choose a community`}
                 </Button>
               )}
             </div>
@@ -268,11 +271,11 @@ export function ChannelsPage({
             <div role="alert" className={styles.failed}>
               <EmptyState
                 icon={<CloudOffIcon />}
-                title="Can’t connect"
+                title={t`Can’t connect`}
                 description={
                   session.retrying
-                    ? "Check your connection. We’ll keep trying."
-                    : "Check your connection, then try again."
+                    ? t`Check your connection. We’ll keep trying.`
+                    : t`Check your connection, then try again.`
                 }
                 action={
                   <Button
@@ -280,7 +283,7 @@ export function ChannelsPage({
                     variant="primary"
                     onClick={() => relay.retry()}
                   >
-                    Try again
+                    {t`Try again`}
                   </Button>
                 }
               />
@@ -293,7 +296,7 @@ export function ChannelsPage({
                 label={
                   <span className={styles.connecting}>
                     <TypingDots />
-                    Connecting…
+                    {t`Connecting…`}
                   </span>
                 }
               >
@@ -370,6 +373,7 @@ function ChannelWorkspace({
   archive?: ArchiveShortcut | undefined;
   read?: ReadShortcut | undefined;
 }) {
+  const { t } = useLingui();
   const composingMessage =
     navigation?.target.kind === "page" &&
     navigation.target.route?.params === "new-message";
@@ -1971,8 +1975,11 @@ function ChannelWorkspace({
         diagnostics
       />
       <p>
-        {list.coverage === "partial" ? "Partial roster" : "Roster"} ·{" "}
-        {channels.length} channels
+        {list.coverage === "partial" ? t`Partial roster` : t`Roster`} ·{" "}
+        {i18n._({
+          ...msg`{count, plural, one {# channel} few {# channels} other {# channels}}`,
+          values: { count: channels.length },
+        })}
       </p>
       <Button type="button" onClick={() => queries.channels.refreshList?.()}>
         Refresh channels
@@ -2040,7 +2047,7 @@ function ChannelWorkspace({
       <section
         data-channel-history
         aria-label={
-          solo && current ? `Chat ${current.name}` : "Channel history"
+          solo && current ? t`Chat ${current.name}` : t`Channel history`
         }
         tabIndex={-1}
         ref={historyContainer}
@@ -2071,8 +2078,8 @@ function ChannelWorkspace({
             }
           >
             {resolving
-              ? "Checking conversation access…"
-              : "Select a channel to read it."}
+              ? t`Checking conversation access…`
+              : t`Select a channel to read it.`}
           </div>
         )}
         {current && channelNotice && (
@@ -2196,7 +2203,7 @@ function ChannelWorkspace({
       <Panel
         as="article"
         ref={conversation}
-        aria-label="Conversation"
+        aria-label={t`Conversation`}
         data-overlay-boundary=""
         data-solo-focus-pane={solo ? "" : undefined}
         inert={covered}
@@ -2232,8 +2239,8 @@ function ChannelWorkspace({
           ) : draft?.linked && !linkedSource ? (
             <EmptyState
               icon={<ChatCircleIcon />}
-              title="Draft unavailable"
-              description="This linked chat draft is unavailable. Start again from its source."
+              title={t`Draft unavailable`}
+              description={t`This linked chat draft is unavailable. Start again from its source.`}
             />
           ) : draft ? (
             <SoloDraft
@@ -2272,7 +2279,7 @@ function ChannelWorkspace({
                   "error",
                   retry
                     ? {
-                        label: "Retry restoring message",
+                        label: t`Retry restoring message`,
                         onClick: () => void retry(),
                         timeout: Infinity,
                       }
@@ -2321,8 +2328,8 @@ function ChannelWorkspace({
                           ref={splitTrigger}
                           data-tab-pane-toggle=""
                           size="toolbar"
-                          aria-label="Toggle tab pane"
-                          title="Open tab pane"
+                          aria-label={t`Toggle tab pane`}
+                          title={t`Open tab pane`}
                           aria-expanded={false}
                           icon={<SidebarRightIcon size="1rem" />}
                           onClick={() => tabState.setPaneOpen(true)}
@@ -2342,7 +2349,7 @@ function ChannelWorkspace({
                     main
                     tabMenu={tabMenu}
                     drag={secondary.drag.main}
-                    label="Channel tabs"
+                    label={t`Channel tabs`}
                     identity={
                       current && (
                         <ChannelHeaderIdentity
@@ -2448,11 +2455,11 @@ function ChannelWorkspace({
                               ref={splitTrigger}
                               data-tab-pane-toggle=""
                               size="toolbar"
-                              aria-label="Toggle tab pane"
+                              aria-label={t`Toggle tab pane`}
                               title={
                                 showingChannelPanel
-                                  ? "Close tab pane"
-                                  : "Open tab pane"
+                                  ? t`Close tab pane`
+                                  : t`Open tab pane`
                               }
                               aria-expanded={!!showingChannelPanel}
                               onClick={() =>
@@ -2472,7 +2479,7 @@ function ChannelWorkspace({
                     items={[
                       {
                         id: "conversation",
-                        label: current?.name ?? "Channels",
+                        label: current?.name ?? t`Channels`,
                         icon: <CurrentChannelIcon size="1rem" />,
                         content: (
                           <div
@@ -2544,8 +2551,8 @@ function ChannelWorkspace({
                       data-highlight-expanded="false"
                       variant="subtle"
                       size="toolbar"
-                      aria-label="Toggle tab pane"
-                      title="Close tab pane"
+                      aria-label={t`Toggle tab pane`}
+                      title={t`Close tab pane`}
                       aria-expanded={true}
                       onClick={secondary.closePane}
                       icon={<SidebarRightIcon size="1rem" aria-hidden="true" />}

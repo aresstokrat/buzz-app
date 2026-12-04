@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import { useEffect, useEffectEvent, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -12,8 +14,15 @@ import { useNativeDownload } from "./use-native-download";
 import { isNativeMediaSource } from "./attachment-source";
 
 const FAILURE_DURATION = 6000;
-const SAVED = "Saved to Downloads";
-const FAILED = "Couldn’t download. Try again.";
+const SAVED = msg`Saved to Downloads`;
+const FAILED = msg`Couldn’t download. Try again.`;
+// Caller-supplied kind words are display data, localized separately.
+const KIND_WORDS = {
+  image: msg`image`,
+  audio: msg`audio`,
+  video: msg`video`,
+  "voice note": msg`voice note`,
+} as const;
 
 export function MediaDownloadAction({
   source,
@@ -59,6 +68,9 @@ function NativeMediaDownload({
   savedDuration: number;
   onFeedbackVisible?: ((visible: boolean) => void) | undefined;
 }) {
+  const { t } = useLingui();
+  const kindDescriptor = KIND_WORDS[kind as keyof typeof KIND_WORDS];
+  const kindWord = kindDescriptor ? t(kindDescriptor) : kind;
   const { state, download } = useNativeDownload(source, name, savedDuration);
   // The failure notice expires like the copy error; the retry icon remains.
   const [failureExpired, setFailureExpired] = useState(false);
@@ -81,10 +93,14 @@ function NativeMediaDownload({
         size="sm"
         type="button"
         aria-label={
-          state === "failed" ? `Retry download ${kind}` : `Download ${kind}`
+          state === "failed"
+            ? t`Retry download ${kindWord}`
+            : t`Download ${kindWord}`
         }
         title={
-          state === "failed" ? `Retry download ${kind}` : `Download ${kind}`
+          state === "failed"
+            ? t`Retry download ${kindWord}`
+            : t`Download ${kindWord}`
         }
         loading={state === "pending"}
         onClick={() => {
@@ -108,15 +124,15 @@ function NativeMediaDownload({
         className={feedbackVisible ? undefined : "sr-only"}
       >
         {state === "pending"
-          ? "Downloading…"
+          ? t`Downloading…`
           : state === "saved"
             ? compact
-              ? "Downloaded"
-              : SAVED
+              ? t`Downloaded`
+              : t(SAVED)
             : failureShown
               ? compact
-                ? "Download failed"
-                : FAILED
+                ? t`Download failed`
+                : t(FAILED)
               : ""}
       </span>
     </>
@@ -125,11 +141,12 @@ function NativeMediaDownload({
 
 /** Results of the native media menu's Download, which has no control to show them. */
 export function MediaMenuDownloadNotice() {
+  const { t } = useLingui();
   const notify = useToastNotification();
   // The host sends the saved file's name, or null if the download failed.
   const show = useEffectEvent((name: string | null) => {
-    if (name === null) notify(FAILED, "error");
-    else notify(SAVED, "success");
+    if (name === null) notify(t(FAILED), "error");
+    else notify(t(SAVED), "success");
   });
   useEffect(() => {
     if (!isTauri()) return;

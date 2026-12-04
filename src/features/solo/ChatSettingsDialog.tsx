@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
@@ -10,11 +11,11 @@ import styles from "./WorkspaceSettings.module.css";
 
 /** One settings surface for drafts, chats and projects; callers own loading and saving. */
 export function ChatSettingsDialog({
-  title = "Edit chat",
+  title,
   finalFocus,
   close,
   busy = false,
-  saveLabel = "Save changes",
+  saveLabel,
   saveDisabled = false,
   saveLoading = false,
   dismissOnOutsideClick = true,
@@ -36,7 +37,10 @@ export function ChatSettingsDialog({
   onSave(): void;
   children: ReactNode;
 }) {
+  const { t } = useLingui();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const dialogTitle = title ?? t`Edit chat`;
+  const saveButtonLabel = saveLabel ?? t`Save changes`;
   return (
     <Dialog
       open
@@ -49,11 +53,11 @@ export function ChatSettingsDialog({
       preventClose={busy}
       dismissOnOutsideClick={dismissOnOutsideClick}
       size="wide"
-      title={title}
+      title={dialogTitle}
       actions={
         <>
           <Button disabled={busy} onClick={close}>
-            Cancel
+            {t`Cancel`}
           </Button>
           <Button
             variant="prominent"
@@ -61,7 +65,7 @@ export function ChatSettingsDialog({
             disabled={saveDisabled}
             onClick={onSave}
           >
-            {saveLabel}
+            {saveButtonLabel}
           </Button>
         </>
       }
@@ -71,7 +75,7 @@ export function ChatSettingsDialog({
       </div>
       {confirmDiscard && (
         <DiscardChanges
-          description="Your settings have unsaved changes."
+          description={t`Your settings have unsaved changes.`}
           onKeep={() => setConfirmDiscard(false)}
           onDiscard={close}
         />
@@ -104,6 +108,7 @@ export function ChatInstructions({
   raw: string | undefined;
   onRawChange(value: string): void;
 }) {
+  const { t } = useLingui();
   return raw === undefined ? (
     <WorkspaceFields
       value={workspace}
@@ -112,8 +117,8 @@ export function ChatInstructions({
     />
   ) : (
     <Field
-      label="Instructions"
-      description="These instructions have custom workspace setup. Edit them directly to keep it."
+      label={t`Instructions`}
+      description={t`These instructions have custom workspace setup. Edit them directly to keep it.`}
     >
       <Textarea
         rows={12}

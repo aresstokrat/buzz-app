@@ -1,4 +1,5 @@
 import { fixtureAliases } from "../relay-config.ts";
+import { linguiPlugin } from "../lingui-plugin.mjs";
 import { build } from "./vite-server.mjs";
 import react from "@vitejs/plugin-react";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -38,6 +39,7 @@ export async function buildApp(
       logLevel: "error",
       plugins: [
         react(),
+        linguiPlugin(),
         ...(pairingFixture
           ? [
               {

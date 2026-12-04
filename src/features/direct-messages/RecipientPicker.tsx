@@ -1,3 +1,5 @@
+import { useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
 import { Virtualizer } from "virtua";
 import { Popover } from "@base-ui/react/popover";
 import { memo, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -82,6 +84,7 @@ export function RecipientPicker({
   /** Whether the To field holds text that is not a recipient yet. */
   onTyped(typed: boolean): void;
 }) {
+  const { t } = useLingui();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(initiallyOpen);
   const input = useRef<HTMLInputElement>(null);
@@ -106,6 +109,7 @@ export function RecipientPicker({
   const needle = query.trim().toLowerCase();
   const typed = pickerText("dm", needle);
   const invalid = !open && !!needle && selected.length > 0;
+  const leftover = shortened(query.trim());
   // biome-ignore lint/correctness/useExhaustiveDependencies: a choice or removal makes the stored usage newer.
   const usage = useMemo(() => readSearchUsage(scope), [scope, selected.length]);
   const known = useRef(new Map<string, Recipient>());
@@ -460,7 +464,7 @@ export function RecipientPicker({
       }}
     >
       <fieldset
-        aria-label="Recipients"
+        aria-label={t`Recipients`}
         className={styles.recipientHeader}
         data-appearance={appearance}
         ref={field}
@@ -486,48 +490,53 @@ export function RecipientPicker({
             }
           }}
         >
-          <label htmlFor={id}>To:</label>
-          {labels.map((person) => (
-            <span className={styles.chip} key={person.pubkey}>
-              <button
-                type="button"
-                className={styles.remove}
-                aria-label={`Remove ${label(person)}`}
-                disabled={disabled}
-                ref={(element) => {
-                  if (element) controls.current.set(person.pubkey, element);
-                  else controls.current.delete(person.pubkey);
-                }}
-                onPointerDown={(event) => {
-                  if (event.button === 0) event.preventDefault();
-                }}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  remove(
-                    person.pubkey,
-                    event.detail > 0
-                      ? { x: event.clientX, y: event.clientY }
-                      : undefined,
-                  );
-                }}
-              >
-                {avatar(person, true)}
-                <span className={styles.removeIcon}>
-                  <XIcon size={12} aria-hidden="true" />
-                </span>
-              </button>
-              <span className={styles.chipName}>{person.name}</span>
-              {discriminator(person) && (
-                <span className={styles.agent}>{discriminator(person)}</span>
-              )}
-              {person.isAgent && <span className={styles.agent}>Agent</span>}
-            </span>
-          ))}
+          <label htmlFor={id}>{t`To:`}</label>
+          {labels.map((person) => {
+            const name = label(person);
+            return (
+              <span className={styles.chip} key={person.pubkey}>
+                <button
+                  type="button"
+                  className={styles.remove}
+                  aria-label={t`Remove ${name}`}
+                  disabled={disabled}
+                  ref={(element) => {
+                    if (element) controls.current.set(person.pubkey, element);
+                    else controls.current.delete(person.pubkey);
+                  }}
+                  onPointerDown={(event) => {
+                    if (event.button === 0) event.preventDefault();
+                  }}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    remove(
+                      person.pubkey,
+                      event.detail > 0
+                        ? { x: event.clientX, y: event.clientY }
+                        : undefined,
+                    );
+                  }}
+                >
+                  {avatar(person, true)}
+                  <span className={styles.removeIcon}>
+                    <XIcon size={12} aria-hidden="true" />
+                  </span>
+                </button>
+                <span className={styles.chipName}>{person.name}</span>
+                {discriminator(person) && (
+                  <span className={styles.agent}>{discriminator(person)}</span>
+                )}
+                {person.isAgent && (
+                  <span className={styles.agent}>{t`Agent`}</span>
+                )}
+              </span>
+            );
+          })}
           <input
             id={id}
             ref={input}
             className={styles.toInput}
-            aria-label="Message recipients"
+            aria-label={t`Message recipients`}
             role="combobox"
             aria-expanded={open && !disabled}
             aria-controls={listed ? highlight.listId : undefined}
@@ -537,9 +546,12 @@ export function RecipientPicker({
             placeholder={
               selected.length
                 ? atLimit
-                  ? `${maxRecipients} ${maxRecipients === 1 ? "person" : "people"} selected`
-                  : "Add another person…"
-                : "Find a person…"
+                  ? plural(maxRecipients, {
+                      one: "# person selected",
+                      other: "# people selected",
+                    })
+                  : t`Add another person…`
+                : t`Find a person…`
             }
             value={query}
             disabled={disabled}
@@ -624,7 +636,7 @@ export function RecipientPicker({
             role="status"
             className="mt-1 text-body-sm text-danger"
           >
-            “{shortened(query.trim())}” is not a valid recipient
+            {t`“${leftover}” is not a valid recipient`}
           </p>
         )}
         <Popover.Portal>
@@ -650,15 +662,18 @@ export function RecipientPicker({
               {atLimit ? (
                 <p role="status">
                   {maxRecipients === 1
-                    ? "One person at a time. Remove them to choose someone else."
-                    : `You can message up to ${maxRecipients} people at once.`}
+                    ? t`One person at a time. Remove them to choose someone else.`
+                    : t`You can message up to ${plural(maxRecipients, {
+                        one: "# person",
+                        other: "# people",
+                      })} at once.`}
                 </p>
               ) : (
                 <div
                   className={styles.people}
                   id={highlight.listId}
                   role="listbox"
-                  aria-label="People"
+                  aria-label={t`People`}
                   onPointerMove={(event) => {
                     const key = optionKey(event.target);
                     if (key) highlight.rowProps(key).onPointerMove(event);
@@ -701,13 +716,13 @@ export function RecipientPicker({
                     !candidates.length && (
                       <p>
                         {directory.tooShort
-                          ? `Type at least ${SEARCH_MIN_CHARS} characters to search people.`
-                          : "No matching people."}
+                          ? t`Type at least ${SEARCH_MIN_CHARS} characters to search people.`
+                          : t`No matching people.`}
                       </p>
                     )}
                   {directory.loading &&
                     (!query.trim() || !candidates.length) && (
-                      <div role="status" aria-label="Loading people">
+                      <div role="status" aria-label={t`Loading people`}>
                         <div aria-hidden="true">
                           {Array.from(
                             {
@@ -726,7 +741,7 @@ export function RecipientPicker({
                       </div>
                     )}
                   {directory.error && (
-                    <p role="alert">Could not load people.</p>
+                    <p role="alert">{t`Could not load people.`}</p>
                   )}
                   {!directory.loading && directory.hasMore && (
                     <Button
@@ -735,8 +750,8 @@ export function RecipientPicker({
                       onClick={directory.loadMore}
                     >
                       {directory.error
-                        ? "Retry loading people"
-                        : "Load more people"}
+                        ? t`Retry loading people`
+                        : t`Load more people`}
                     </Button>
                   )}
                 </div>
@@ -779,6 +794,9 @@ const RecipientOption = memo(function RecipientOption({
   position: number;
   count: number;
 }) {
+  const { t } = useLingui();
+  const name = [person.name, discriminator].filter(Boolean).join(" ");
+  const agent = t`Agent`;
   return (
     <NavigationItem
       id={id}
@@ -787,7 +805,7 @@ const RecipientOption = memo(function RecipientOption({
       role="option"
       aria-posinset={position}
       aria-setsize={count}
-      aria-label={`${[person.name, discriminator].filter(Boolean).join(" ")}${verified ? `, ${verified}` : ""}${person.isAgent ? ", Agent" : ""}`}
+      aria-label={`${name}${verified ? `, ${verified}` : ""}${person.isAgent ? `, ${agent}` : ""}`}
       tabIndex={-1}
       selected={active}
       aria-selected={active}
@@ -819,7 +837,7 @@ const RecipientOption = memo(function RecipientOption({
       trailing={
         discriminator || person.isAgent ? (
           <span className={styles.agent}>
-            {[discriminator, person.isAgent ? "Agent" : ""]
+            {[discriminator, person.isAgent ? agent : ""]
               .filter(Boolean)
               .join(" · ")}
           </span>

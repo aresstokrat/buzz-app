@@ -127,7 +127,7 @@ it("lists finished reminders newest first in a collapsed Done group", () => {
   ).toBeVisible();
   expect(
     within(overdue).getByText(
-      `Due at ${new Date((now - 60) * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`,
+      `Due Today at ${new Date((now - 60) * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`,
       { selector: "time" },
     ),
   ).toBeVisible();

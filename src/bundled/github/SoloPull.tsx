@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { MenuItem, MenuIcon } from "../../shared/design-system/ui/Menu";
 import { LinkBreakIcon } from "../../shared/design-system/icons";
@@ -22,13 +23,15 @@ export function SoloPullIcon({
   channelId,
   fallback,
 }: Pick<ChatIconProps, "channelId" | "fallback"> & { pulls: SoloPulls }) {
+  const { t } = useLingui();
   const pull = useSoloPull(pulls, channelId);
   if (!pull) return fallback;
   const Icon = stateIcons[pull.state?.state ?? "open"];
+  const description = describePull(pull);
   return (
     <span className={styles.soloPull} data-tone={pullTone(pull)}>
       <Icon size={16} aria-hidden="true" />
-      <span className="sr-only">{describePull(pull)}: </span>
+      <span className="sr-only">{t`${description}: `}</span>
     </span>
   );
 }
@@ -74,10 +77,12 @@ export function SessionPullLauncher({
   open(target: string): boolean;
   canOpen(target: string): boolean;
 }) {
+  const { t } = useLingui();
   const inBuzz = useOpenGitHubLinksInBuzz();
   const pull = useSoloPull(pulls, channelId);
   if (!pull) return null;
-  const label = `Open linked ${describePull(pull).toLowerCase()}`;
+  const description = describePull(pull).toLowerCase();
+  const label = t`Open linked ${description}`;
   const Icon = stateIcons[pull.state?.state ?? "open"];
   return (
     <IconButton
@@ -149,6 +154,7 @@ function SessionPullLink({
   channelId: string;
   url: string;
 }) {
+  const { t } = useLingui();
   const list = useChannelList(session.channels);
   const linked = useSoloPull(pulls, channelId)?.url === url;
   const [busy, setBusy] = useState(false);
@@ -171,15 +177,15 @@ function SessionPullLink({
     <div className={styles.soloLink}>
       <span className={styles.pullActionNote}>
         {linked
-          ? "Shown in the sidebar for this chat."
-          : "Show this pull request’s state in the sidebar for this chat."}
+          ? t`Shown in the sidebar for this chat.`
+          : t`Show this pull request’s state in the sidebar for this chat.`}
       </span>
       <Button
         size="sm"
         loading={busy}
         onClick={() => void change(linked ? null : url)}
       >
-        {linked ? "Unlink" : "Link to this chat"}
+        {linked ? t`Unlink` : t`Link to this chat`}
       </Button>
       {error && (
         <p role="alert" className={styles.pullActionError}>
@@ -199,6 +205,7 @@ export function SoloPullMenu({
   pulls: SoloPulls;
   channelId: string;
 }) {
+  const { t } = useLingui();
   const pull = useSoloPull(pulls, channelId);
   const list = useChannelList(session.channels);
   const [busy, setBusy] = useState(false);
@@ -216,7 +223,7 @@ export function SoloPullMenu({
       disabled={busy || !session.configArtifactWriter || !session.snapshotRead}
       title={
         !session.configArtifactWriter || !session.snapshotRead
-          ? "Unlinking needs a native desktop relay connection."
+          ? t`Unlinking needs a native desktop relay connection.`
           : undefined
       }
       closeOnClick={false}
@@ -226,12 +233,12 @@ export function SoloPullMenu({
         try {
           await writeLink(session, channelId, null);
           pulls.linked(channelId, null);
-          notify("Pull request unlinked", "success");
+          notify(t`Pull request unlinked`, "success");
         } catch (error) {
           notify(
             error instanceof Error
               ? error.message
-              : "Couldn’t unlink pull request. Try again.",
+              : t`Couldn’t unlink pull request. Try again.`,
             "error",
           );
         } finally {
@@ -242,7 +249,7 @@ export function SoloPullMenu({
       <MenuIcon>
         <LinkBreakIcon size={16} />
       </MenuIcon>
-      {busy ? "Unlinking pull request…" : "Unlink pull request"}
+      {busy ? t`Unlinking pull request…` : t`Unlink pull request`}
     </MenuItem>
   );
 }

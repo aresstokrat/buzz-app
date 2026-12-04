@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   BellIcon,
   BellSlashIcon,
@@ -148,6 +149,7 @@ export function useMessageDeletion() {
  * owners, which needs ownership evidence a key cannot wait for.
  */
 export function useMessageKeyActions(session: RelaySession) {
+  const { t } = useLingui();
   const management = useContext(Management);
   const editor = useMessageEditScope();
   return useMemo(() => {
@@ -194,7 +196,7 @@ export function useMessageKeyActions(session: RelaySession) {
             management.report(
               cause instanceof Error
                 ? cause.message
-                : "Could not update unread state. Try again.",
+                : t`Could not update unread state. Try again.`,
             ),
           );
       },
@@ -214,6 +216,7 @@ export function MessageManagement({
   active?: boolean | undefined;
   children: ReactNode;
 }) {
+  const { t } = useLingui();
   const presented = useConversationPresentation();
   const [selection, setSelection] = useState<Deletion>();
   const completions = useRef(new Map<string, () => void>());
@@ -395,7 +398,7 @@ export function MessageManagement({
                     error:
                       cause instanceof Error
                         ? cause.message
-                        : "Could not restore unread state.",
+                        : t`Could not restore unread state.`,
                   }
                 : current,
             );
@@ -469,6 +472,7 @@ export function MessageReadStateItem({
   row: ChannelMessage;
   session: RelaySession;
 }) {
+  const { t } = useLingui();
   const management = useManagedMessage(row, session);
   const target = {
     kind: "message" as const,
@@ -495,13 +499,13 @@ export function MessageReadStateItem({
           management.report(
             cause instanceof Error
               ? cause.message
-              : "Could not update unread state. Try again.",
+              : t`Could not update unread state. Try again.`,
           ),
         );
       }}
     >
       <MenuIcon>{unread ? <EnvelopeOpenIcon /> : <EnvelopeIcon />}</MenuIcon>
-      {unread ? "Mark read" : "Mark unread"}
+      {unread ? t`Mark read` : t`Mark unread`}
     </MenuItem>
   );
 }
@@ -529,6 +533,7 @@ function UnsentMessageItems({
   row: ChannelMessage;
   session: RelaySession;
 }) {
+  const { t } = useLingui();
   const management = useContext(Management);
   const editor = useMessageEditScope();
   const afterClose = useAfterMessageMenuClose();
@@ -546,7 +551,7 @@ function UnsentMessageItems({
       <MenuIcon>
         <TrashIcon size={14} />
       </MenuIcon>
-      Delete message
+      {t`Delete message`}
     </MenuItem>
   );
 }
@@ -558,6 +563,7 @@ function ManagedMessageItems({
   row: ChannelMessage;
   session: RelaySession;
 }) {
+  const { t } = useLingui();
   const management = useManagedMessage(row, session);
   const editor = useMessageEditScope();
   const afterClose = useAfterMessageMenuClose();
@@ -626,7 +632,7 @@ function ManagedMessageItems({
           <MenuIcon>
             <PencilSimpleIcon size={14} />
           </MenuIcon>
-          Edit message
+          {t`Edit message`}
         </MenuItem>
       )}
       {canDelete && (
@@ -655,7 +661,7 @@ function ManagedMessageItems({
           <MenuIcon>
             <TrashIcon size={14} />
           </MenuIcon>
-          Delete message
+          {t`Delete message`}
         </MenuItem>
       )}
       {!dm && (
@@ -668,13 +674,13 @@ function ManagedMessageItems({
               management.report(
                 cause instanceof Error
                   ? cause.message
-                  : "Could not save thread follow. Try again.",
+                  : t`Could not save thread follow. Try again.`,
               );
             }
           }}
         >
           <MenuIcon>{following ? <BellSlashIcon /> : <BellIcon />}</MenuIcon>
-          {following ? "Unfollow thread" : "Follow thread"}
+          {following ? t`Unfollow thread` : t`Follow thread`}
         </MenuItem>
       )}
     </>
@@ -694,6 +700,7 @@ function DeleteMessageDialog({
   dispatched(id: string, dialog: Element | null): void;
   close(): void;
 }) {
+  const { t } = useLingui();
   const { row, authorization } = selection;
   const [operationId, setOperationId] = useState(
     () =>
@@ -740,7 +747,7 @@ function DeleteMessageDialog({
           )
       )
         throw new Error(
-          "This conversation is no longer available for changes.",
+          t`This conversation is no longer available for changes.`,
         );
       if (unsent) {
         // dismiss() leaves a send that is retrying alone, without an error.
@@ -752,7 +759,7 @@ function DeleteMessageDialog({
             )
         )
           throw new Error(
-            "This message’s delivery changed. Cancel to see its current status.",
+            t`This message’s delivery changed. Cancel to see its current status.`,
           );
         setDiscarding(true);
         await session.outbox.dismiss(row.id);
@@ -770,18 +777,18 @@ function DeleteMessageDialog({
       setError(
         cause instanceof Error
           ? cause.message
-          : "Could not delete this message. Try again.",
+          : t`Could not delete this message. Try again.`,
       );
     }
   };
   return (
     <AlertDialog
-      title="Delete message?"
+      title={t`Delete message?`}
       initialFocus={cancelAction}
       description={
         unsent
-          ? "This message wasn’t sent. Deleting it removes it from this device. This cannot be undone."
-          : "This requests removal of this message from Buzz’s relay. People may still have copies. This cannot be undone."
+          ? t`This message wasn’t sent. Deleting it removes it from this device. This cannot be undone.`
+          : t`This requests removal of this message from Buzz’s relay. People may still have copies. This cannot be undone.`
       }
       pending={pending}
       finalFocus={() =>
@@ -791,10 +798,10 @@ function DeleteMessageDialog({
       actions={
         <>
           <Button ref={cancelAction} disabled={pending} onClick={close}>
-            {operationId ? "Close" : "Cancel"}
+            {operationId ? t`Close` : t`Cancel`}
           </Button>
           <Button variant="destructive" disabled={pending} onClick={run}>
-            {pending ? "Deleting…" : retryable ? "Retry" : "Delete"}
+            {pending ? t`Deleting…` : retryable ? t`Retry` : t`Delete`}
           </Button>
         </>
       }
@@ -803,7 +810,7 @@ function DeleteMessageDialog({
         <p role="alert">
           {error ??
             operation?.error ??
-            "Delivery could not be confirmed. Retry sends the same operation."}
+            t`Delivery could not be confirmed. Retry sends the same operation.`}
         </p>
       )}
     </AlertDialog>
@@ -812,6 +819,7 @@ function DeleteMessageDialog({
 
 /** Recovery survives a removed row, closed dialog, navigation and restored outbox. */
 export function MessageManagementStatus() {
+  const { t } = useLingui();
   const management = useContext(Management);
   const [error, setError] = useState<string>();
   if (!management) return null;
@@ -836,14 +844,16 @@ export function MessageManagementStatus() {
           role="status"
         >
           <p>
-            {item.event.kind === 40003 ? "Message edit" : "Message deletion"}:{" "}
-            {item.error ?? "Delivery could not be confirmed."}
+            {item.event.kind === 40003
+              ? t`Message edit`
+              : t`Message deletion`}
+            :{" "}
+            {item.error ?? t`Delivery could not be confirmed.`}
           </p>
           {item.event.kind === 40003 && <p>{item.event.content}</p>}
           {item.delivery === "unknown" && (
             <p>
-              This may already have reached the conversation. Retry sends the
-              same operation; dismissing does not undo it.
+              {t`This may already have reached the conversation. Retry sends the same operation; dismissing does not undo it.`}
             </p>
           )}
           <RetryMessageUpdate session={session} event={item.event} />
@@ -856,14 +866,14 @@ export function MessageManagementStatus() {
                 setError(
                   cause instanceof Error
                     ? cause.message
-                    : "Could not dismiss the operation.",
+                    : t`Could not dismiss the operation.`,
                 );
               }
             }}
           >
             {item.delivery === "failed"
-              ? "Discard failed update"
-              : "Dismiss unconfirmed update"}
+              ? t`Discard failed update`
+              : t`Dismiss unconfirmed update`}
           </Button>
         </div>
       ))}
@@ -879,6 +889,7 @@ function RetryMessageUpdate({
   session: RelaySession;
   event: OutgoingEvent["event"];
 }) {
+  const { t } = useLingui();
   const eligible = useSyncExternalStore(
     (listener) => {
       const offChannels = session.channels.subscribeList(listener);
@@ -895,7 +906,7 @@ function RetryMessageUpdate({
       disabled={!eligible}
       onClick={() => session.outbox?.retry(event.id)}
     >
-      Retry message update
+      {t`Retry message update`}
     </Button>
   );
 }

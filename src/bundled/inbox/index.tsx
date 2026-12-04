@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import type { PluginModule } from "../../plugins/api";
 import { InboxPage } from "./InboxPage";
 import { InboxPreview } from "./InboxPreview";
@@ -31,20 +33,22 @@ export const apply: PluginModule["apply"] = (ctx) => {
         void navigator.open(inboxRouteTarget(params));
       },
     });
-  open("open-unread", "Open unread in Activity", "a", 20, {
+  open("open-unread", i18n._(msg`Open unread in Activity`), "a", 20, {
     activity: "all",
     attention: "unread",
   });
-  open("open-threads", "Open threads in Activity", "t", 30, {
+  open("open-threads", i18n._(msg`Open threads in Activity`), "t", 30, {
     activity: "threads",
   });
-  open("open-mentions", "Open mentions in Activity", "m", 40, {
+  open("open-mentions", i18n._(msg`Open mentions in Activity`), "m", 40, {
     activity: "mentions",
   });
-  open("open-dms", "Open DMs in Activity", "k", 50, { activity: "dms" });
+  open("open-dms", i18n._(msg`Open DMs in Activity`), "k", 50, {
+    activity: "dms",
+  });
   ctx.pages.register({
     id: "inbox",
-    title: "Activity",
+    title: i18n._(msg`Activity`),
     layout: "workspace",
     primary: true,
     route: { version: 1, validate: isInboxRoute },

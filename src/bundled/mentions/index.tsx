@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { MentionCompletion } from "./MentionCompletion";
 import { mentionQuery } from "./mention-query";
 import type { PluginModule } from "../../plugins/api";
@@ -7,14 +9,14 @@ export const inject = ["conversation"];
 export const apply: PluginModule["apply"] = (ctx) => {
   ctx.conversation.registerCompletion({
     id: "typeahead",
-    title: "Mention",
+    title: i18n._(msg`Mention`),
     order: -10,
     match: ({ text, start }) => mentionQuery(text, start),
     component: MentionCompletion,
   });
   ctx.conversation.registerTool({
     id: "picker",
-    title: "Mentions",
+    title: i18n._(msg`Mentions`),
     order: -10,
     component: ({
       session,

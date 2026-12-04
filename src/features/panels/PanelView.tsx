@@ -1,5 +1,7 @@
 import { Component, type ReactNode } from "react";
 import type { PanelProps, RegisteredPanel } from "./service";
+import { i18n } from "../../features/localization/service";
+import { msg } from "@lingui/core/macro";
 
 // Pages own placement and closing; this boundary contains a plugin's render errors.
 export function PanelView({
@@ -32,7 +34,7 @@ class PanelBoundary extends Component<
   render() {
     return this.state.error ? (
       <div role="alert" className="notice">
-        <h3>This panel couldn’t open</h3>
+        <h3>{i18n._(msg`This panel couldn’t open`)}</h3>
         <p>{this.state.error}</p>
       </div>
     ) : (

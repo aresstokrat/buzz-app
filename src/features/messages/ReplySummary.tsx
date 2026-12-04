@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { plural } from "@lingui/core/macro";
 import { AvatarStack } from "../../shared/design-system/ui/AvatarStack";
 import { PencilSimpleIcon } from "../../shared/design-system/icons/index";
 import type { Profile } from "../relay/contracts";
@@ -58,7 +59,7 @@ export function ReplySummary({
       {(count > 0 || !(hideEmptyLabel || draft)) && (
         <span>
           {count > 0
-            ? `${count} ${count === 1 ? "reply" : "replies"}`
+            ? plural(count, { one: "# reply", other: "# replies" })
             : "View thread"}
         </span>
       )}

@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../localization/service";
 import type { RelaySession } from "../relay/session";
 import type { OutboxRecovery } from "../relay/outbox";
 import { followUpMessage } from "./follow-up-message";
@@ -445,7 +447,7 @@ function createQueue(session: RelaySession) {
           return;
         }
         if (!session.outbox)
-          throw new Error("Message delivery is unavailable.");
+          throw new Error(i18n._(msg`Message delivery is unavailable.`));
         await session.outbox.ready();
         const previous = await session.outbox.recovery(
           followUpRecovery(entry.id).key,
@@ -462,7 +464,9 @@ function createQueue(session: RelaySession) {
               .some((item) => item.event.id === previous.event.id)
           )
             throw new Error(
-              "This message is owned by another window. Reload to recover its delivery.",
+              i18n._(
+                msg`This message is owned by another window. Reload to recover its delivery.`,
+              ),
             );
           if (storage.handoff(entry.channelId)?.id === entry.id) {
             const handoff = {
@@ -487,7 +491,9 @@ function createQueue(session: RelaySession) {
         }
         if (storage.isSending(entry.id))
           throw new Error(
-            "This message may already be sending in another window. Reload to recover its delivery. If it was interrupted before sending, check the conversation before removing this row and sending again.",
+            i18n._(
+              msg`This message may already be sending in another window. Reload to recover its delivery. If it was interrupted before sending, check the conversation before removing this row and sending again.`,
+            ),
           );
       }
       // This window owns the lock, but has not started an Outbox handoff.
@@ -534,8 +540,9 @@ function createQueue(session: RelaySession) {
                   ...item,
                   restored: true,
                   resumeCancelled: true,
-                  error:
-                    "Another window may be handling an earlier queued message. Check the conversation, then Send when ready.",
+                  error: i18n._(
+                    msg`Another window may be handling an earlier queued message. Check the conversation, then Send when ready.`,
+                  ),
                 }
               : item,
           );
@@ -580,7 +587,7 @@ function createQueue(session: RelaySession) {
       }
       if (storage && entry.message) {
         if (!session.outbox)
-          throw new Error("Message delivery is unavailable.");
+          throw new Error(i18n._(msg`Message delivery is unavailable.`));
         await session.outbox.recover(id, followUpRecovery(entry.id), () =>
           storage.remove(entry.id),
         );
@@ -845,11 +852,11 @@ function createQueue(session: RelaySession) {
               row.id === entry.channelId && (!row.readOnly || row.cached),
           )
       )
-        throw new Error("This chat is no longer available for sending.");
+        throw new Error(i18n._(msg`This chat is no longer available for sending.`));
       if (entry.message) restore();
       if (entry.message && (!storage || storageError))
         throw new Error(
-          storageError ?? "Queued message storage is unavailable.",
+          storageError ?? i18n._(msg`Queued message storage is unavailable.`),
         );
       watch();
       if (
@@ -860,12 +867,15 @@ function createQueue(session: RelaySession) {
         return sent(entry);
       if (entries.length >= 50)
         throw new Error(
-          "The follow-up queue is full. Send or remove a queued message first.",
+          i18n._(
+            msg`The follow-up queue is full. Send or remove a queued message first.`,
+          ),
         );
       const id = crypto.randomUUID();
       const createdAt = ++sequence;
       if (entry.message) {
-        if (!storage) throw new Error("Queued message storage is unavailable.");
+        if (!storage)
+          throw new Error(i18n._(msg`Queued message storage is unavailable.`));
         storage.save({ ...entry.message, id, createdAt });
       }
       entries = [...entries, { ...entry, id, createdAt, admitted: true }];
@@ -1022,7 +1032,9 @@ function createQueue(session: RelaySession) {
         publishing.has(id) ||
         edits.has(id)
       )
-        throw new Error("This queued message is no longer available to edit.");
+        throw new Error(
+          i18n._(msg`This queued message is no longer available to edit.`),
+        );
       const originalText = entry.text;
       edits.add(id);
       let closed = false;
@@ -1035,19 +1047,25 @@ function createQueue(session: RelaySession) {
       return {
         cancel,
         async save(text: string) {
-          if (closed) throw new Error("This edit is no longer available.");
+          if (closed)
+            throw new Error(i18n._(msg`This edit is no longer available.`));
           if (!text.trim() && !entry.message?.attachments.length)
-            throw new Error("Enter a message or keep an attachment.");
+            throw new Error(i18n._(msg`Enter a message or keep an attachment.`));
           await storage.lock(id, async () => {
-            if (closed) throw new Error("This edit is no longer available.");
+            if (closed)
+              throw new Error(i18n._(msg`This edit is no longer available.`));
             const saved = storage.load().find((row) => row.id === id);
             if (!saved || saved.sending || entry.deliveryId)
               throw new Error(
-                "This message has already been sent or removed. Your edit has been kept.",
+                i18n._(
+                  msg`This message has already been sent or removed. Your edit has been kept.`,
+                ),
               );
             if (saved.text !== originalText)
               throw new Error(
-                "This message changed in another window. Your edit has been kept.",
+                i18n._(
+                  msg`This message changed in another window. Your edit has been kept.`,
+                ),
               );
             storage.save({ ...saved, text });
             entry.text = text;

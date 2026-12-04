@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { forwardTerminalKey as forwardHostKey } from "../../features/shortcuts/terminal-key-event";
 import scrollbarStyles from "../../shared/design-system/styles/scrollbars.css?raw";
 import searchFieldStyles from "../../shared/design-system/styles/search-field.css?raw";
@@ -9,6 +11,10 @@ import type { CustomEmoji } from "../../features/relay/emoji";
 import { rankShortcodes } from "./emoji-search";
 
 const martSearch = SearchIndex.search;
+// Host-owned picker copy, resolved in the active locale when the picker mounts.
+const searchEmoji = msg`Search emoji`;
+const chooseSkinTone = msg`Choose skin tone`;
+const customCategory = msg`Custom`;
 const resolvedTheme = (value: unknown): "light" | "dark" =>
   value === "dark" ? "dark" : "light";
 
@@ -105,7 +111,7 @@ export function mountEmojiMart({
   const picker = new Picker({
     data,
     custom: emojis.length
-      ? [{ id: "buzz-custom", name: "Custom", emojis }]
+      ? [{ id: "buzz-custom", name: i18n._(customCategory), emojis }]
       : [],
     autoFocus: false,
     categoryIcons,
@@ -363,7 +369,7 @@ export function mountEmojiMart({
     button.className = "buzz-skin-tone-nav-button flex flex-center flex-middle";
     button.setAttribute(
       "aria-label",
-      source.getAttribute("aria-label") ?? "Choose skin tone",
+      source.getAttribute("aria-label") ?? i18n._(chooseSkinTone),
     );
     button.title = source.title;
     const tone = host.ownerDocument.createElement("span");
@@ -495,8 +501,8 @@ export function mountEmojiMart({
       true,
     );
     input.spellcheck = false;
-    input.placeholder = "Search emoji";
-    input.setAttribute("aria-label", "Search emoji");
+    input.placeholder = i18n._(searchEmoji);
+    input.setAttribute("aria-label", i18n._(searchEmoji));
     input.setAttribute("autocorrect", "off");
     input.setAttribute("autocapitalize", "off");
     if (search) {

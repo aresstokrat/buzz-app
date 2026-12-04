@@ -1,6 +1,8 @@
 import type { Navigation } from "../../features/navigation/controller";
+import { i18n } from "../../features/localization/service";
 import { retainTabVisits } from "../../features/messages/tab-visit-lifetime";
 import { threadPlacementPreference } from "../../features/messages/thread-preferences";
+import { msg } from "@lingui/core/macro";
 import {
   useCallback,
   useLayoutEffect,
@@ -379,7 +381,9 @@ export function channelTabs(session: RelaySession, navigation?: Navigation) {
         channel.archived ||
         channel.cached
       )
-        throw new Error("Your owner cannot open threads in this channel.");
+        throw new Error(
+          i18n._(msg`Your owner cannot open threads in this channel.`),
+        );
       if (threads(channelId).some((thread) => thread.root === rootId))
         return false;
       store.update(keyOf("messages", channelId), (state) => {

@@ -5,6 +5,9 @@
 // `offerBuilderlabDecisions`. Settings >
 // Decisions API shows the same sign-in control as this plugin's card while it
 // is selected.
+import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { useSyncExternalStore } from "react";
 import type { Context } from "@deepseek-ai/cordis";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -85,7 +88,7 @@ export function builderlabProvider(
   return {
     id: "builderlab",
     label: "Builderlab",
-    description: "Use your Builderlab account.",
+    description: i18n._(msg`Use your Builderlab account.`),
     // A sign-in in progress cannot answer yet. Permissions being re-read
     // are waited for only when the cached ones refuse: a grant may be new.
     status: (): DecisionProviderStatus => {
@@ -143,6 +146,7 @@ export function builderlabProvider(
       ) as DecisionReply;
     },
     Settings: ({ active }) => {
+      const { t } = useLingui();
       const state = useSyncExternalStore(session.subscribe, session.snapshot);
       return (
         <>
@@ -157,7 +161,7 @@ export function builderlabProvider(
             !state.checkingPermissions &&
             !state.account?.canUseBuilderlabDecisions && (
               <p role="status" className="text-body-sm text-secondary">
-                Builderlab decisions are unavailable for this account.
+                {t`Builderlab decisions are unavailable for this account.`}
               </p>
             )}
         </>

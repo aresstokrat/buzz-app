@@ -1,4 +1,6 @@
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: The thread region supports keyboard scrolling and Escape.
+import { msg, plural } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import { AgentConnectionSetup } from "../agents/AgentConnectionSetup";
 import { TypingIndicator, useLiveConversationAgents } from "./TypingIndicator";
 import { ActivityExpansion } from "./ActivityExpansion";
@@ -122,10 +124,11 @@ export type ThreadPanelProps = {
 };
 
 // Read errors are diagnostics, not copy; the notice says what happened.
-const THREAD_FAILED = "This thread didn’t load.";
+const THREAD_FAILED = msg`This thread didn’t load.`;
 
 /** Safe to retarget through ordinary props; callers do not own internal remount keys. */
 export function ThreadPanel(props: ThreadPanelProps) {
+  const { t } = useLingui();
   useMessageSelectionCopy();
   const host = !!usePanelTabHost();
   const tabbed = props.tabbed ?? host;
@@ -143,7 +146,7 @@ export function ThreadPanel(props: ThreadPanelProps) {
       }
       data-attachment-drop-zone=""
       data-reading-surface=""
-      aria-label="Thread"
+      aria-label={t`Thread`}
       onKeyDown={(event) => {
         // Portalled viewers bubble here through React but own their Escape.
         if (
@@ -168,7 +171,7 @@ export function ThreadPanel(props: ThreadPanelProps) {
       )}
       {props.parent && (
         <p className={styles.threadParent}>
-          In{" "}
+          {t`In`}{" "}
           <Button variant="link" size="inline" onClick={props.parent.open}>
             {props.parent.label}
           </Button>
@@ -189,20 +192,21 @@ function ThreadHeader({
   close(): void;
   actions?: ReactNode;
 }) {
+  const { t } = useLingui();
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeButton.current?.focus();
   }, []);
   return (
     <PanelHeader
-      title="Thread"
+      title={t`Thread`}
       actions={
         <>
           {actions}
           <IconButton
             ref={closeButton}
             size="toolbar"
-            aria-label="Close thread"
+            aria-label={t`Close thread`}
             onClick={close}
             icon={<XIcon size={18} aria-hidden="true" />}
           />
@@ -223,6 +227,7 @@ type ThreadPlace = {
 const THREAD_PLACE = "thread";
 /** Reader lifetime follows the open thread; navigation owns only a reveal request. */
 function RetainedThreadPanel(props: ThreadPanelProps) {
+  const { t } = useLingui();
   type Opening = {
     view: ThreadView;
     messageId: string;
@@ -380,9 +385,9 @@ function RetainedThreadPanel(props: ThreadPanelProps) {
     <>
       {error && !opening && (
         <div role="alert" className={styles.empty}>
-          <p>{THREAD_FAILED}</p>
+          <p>{t(THREAD_FAILED)}</p>
           <Button loading={pending} onClick={retryNavigation}>
-            Try again
+            {t`Try again`}
           </Button>
         </div>
       )}
@@ -428,6 +433,7 @@ function OwnedThreadPanel({
   onDraftSaved,
   onSend,
 }: ThreadPanelProps) {
+  const { t } = useLingui();
   const [view, setView] = useState<ThreadView>();
   const [error, setError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
@@ -475,9 +481,9 @@ function OwnedThreadPanel({
   ]);
   return error ? (
     <div className={styles.empty} role="alert">
-      <p>{THREAD_FAILED}</p>
+      <p>{t(THREAD_FAILED)}</p>
       <Button type="button" onClick={() => setAttempt((value) => value + 1)}>
-        Try again
+        {t`Try again`}
       </Button>
     </div>
   ) : view ? (
@@ -570,6 +576,7 @@ function ThreadMessages({
   onOpenMediaReview?: ThreadPanelProps["onOpenMediaReview"];
   canOpenLink?: ((target: string) => boolean) | undefined;
 }) {
+  const { t } = useLingui();
   const channelAccess = useListedChannel(
     session.channels,
     channelId,
@@ -680,15 +687,17 @@ function ThreadMessages({
     const id = row.workflowOwnerId ?? row.authorId;
     const name = resolveName(
       id,
-      profiles.get(id)?.name ?? formatPublicKey(id) ?? "Unknown author",
+      profiles.get(id)?.name ?? formatPublicKey(id) ?? t`Unknown author`,
     );
     return row.workflowOwnerId ? workflowLabel(name) : name;
   };
   // Never address the viewer: threads they started (every agent exchange) stay neutral.
-  const replyPlaceholder = (root: ChannelMessage) =>
-    (root.workflowOwnerId ?? root.authorId) === session.viewer
-      ? "Reply in thread"
-      : `Reply in thread to ${senderName(root)}`;
+  const replyPlaceholder = (root: ChannelMessage) => {
+    const sender = senderName(root);
+    return (root.workflowOwnerId ?? root.authorId) === session.viewer
+      ? t`Reply in thread`
+      : t`Reply in thread to ${sender}`;
+  };
   const rows = useMemo(
     () =>
       snapshot.root ? [snapshot.root, ...snapshot.replies] : snapshot.replies,
@@ -1525,8 +1534,13 @@ function ThreadMessages({
         (reply) => session.unread.attention(channelId, reply.id).unread,
       ).length;
       const unreadLabel = unreadCount
-        ? `${unreadCount} new in available replies`
+        ? t`${unreadCount} new in available replies`
         : undefined;
+      const branchCount = descendants.length;
+      const branchCountLabel = plural(branchCount, {
+        one: "reply",
+        other: "replies",
+      });
       const renderMessage = (row: ChannelMessage, inside = false) => {
         const recordedActivity = presentation.byRow.get(row.id);
         const requestId = presentation.replyRequests.get(row.id);
@@ -1605,7 +1619,7 @@ function ThreadMessages({
             row.replyParentId !== rootId &&
             !requestRows.has(row.replyParentId) && (
               <p className={styles.threadNote}>
-                Earlier reply unavailable in loaded history.
+                {t`Earlier reply unavailable in loaded history.`}
               </p>
             )}
 
@@ -1670,7 +1684,7 @@ function ThreadMessages({
               targetAnchor.current = undefined;
               setExpanded((current) => new Set([...current, row.id]));
             }}
-            collapseLabel={`Collapse ${descendants.length} ${descendants.length === 1 ? "reply" : "replies"}`}
+            collapseLabel={t`Collapse ${branchCount} ${branchCountLabel}`}
             onCollapse={() => {
               follow.current = false;
               targetAnchor.current = undefined;
@@ -1689,6 +1703,9 @@ function ThreadMessages({
     });
   }
   const selectedParent = snapshot.replies.find((row) => row.id === replyParent);
+  const selectedParentName = selectedParent
+    ? senderName(selectedParent)
+    : undefined;
   const captureOlderAnchor = (element: HTMLElement) => {
     follow.current = false;
     const row = [
@@ -1788,7 +1805,7 @@ function ThreadMessages({
               : "0px",
           } as CSSProperties
         }
-        aria-label="Thread messages"
+        aria-label={t`Thread messages`}
         aria-busy={positioning}
         data-positioning={positioning || undefined}
         data-jump-visible={showJumpToLatest || undefined}
@@ -1911,15 +1928,15 @@ function ThreadMessages({
             targetUnavailable ? (
               // One notice, with its recovery beside it, when nothing loaded.
               <div className={styles.threadNotice}>
-                <p role="status">This message isn’t available.</p>
+                <p role="status">{t`This message isn’t available.`}</p>
                 {!historyError && (
                   <Button type="button" onClick={() => void view.refresh()}>
-                    Try again
+                    {t`Try again`}
                   </Button>
                 )}
               </div>
             ) : (
-              <p className={styles.empty}>Original message unavailable.</p>
+              <p className={styles.empty}>{t`Original message unavailable.`}</p>
             )
           ) : null}
           <ol>
@@ -1927,7 +1944,7 @@ function ThreadMessages({
               <li className={styles.threadHistoryPageStatus}>
                 <p role="alert">{snapshot.error}</p>
                 <Button type="button" onClick={retryThread}>
-                  Try again
+                  {t`Try again`}
                 </Button>
               </li>
             )}
@@ -1958,8 +1975,7 @@ function ThreadMessages({
           snapshot.root &&
           snapshot.root.id !== messageId && (
             <p role="status">
-              This saved draft does not identify a thread root. Open its origin
-              to check the destination.
+              {t`This saved draft does not identify a thread root. Open its origin to check the destination.`}
             </p>
           )}
         {positioning || (snapshot.status === "loading" && !rows.length) ? (
@@ -1968,21 +1984,21 @@ function ThreadMessages({
         {selectionNotice && (
           <p role="alert">
             {selectionNotice.unavailable
-              ? "That message is no longer available."
-              : "Couldn’t open that message."}
+              ? t`That message is no longer available.`
+              : t`Couldn’t open that message.`}
           </p>
         )}
         {snapshot.limited && !snapshot.error && (
-          <p className={styles.threadNote}>Thread history limit reached.</p>
+          <p className={styles.threadNote}>{t`Thread history limit reached.`}</p>
         )}
         {(historyError || (targetUnavailable && snapshot.root)) && (
           <div className={styles.threadNotice}>
             {targetUnavailable && snapshot.root && (
-              <p role="status">Selected message unavailable.</p>
+              <p role="status">{t`Selected message unavailable.`}</p>
             )}
-            {historyError && <p role="alert">{THREAD_FAILED}</p>}
+            {historyError && <p role="alert">{t(THREAD_FAILED)}</p>}
             <Button type="button" onClick={() => void view.refresh()}>
-              Try again
+              {t`Try again`}
             </Button>
           </div>
         )}
@@ -1993,7 +2009,7 @@ function ThreadMessages({
               loading={selectionNotice.pending}
               onClick={selectionNotice.retry}
             >
-              Try again
+              {t`Try again`}
             </Button>
           </div>
         )}
@@ -2046,9 +2062,9 @@ function ThreadMessages({
           replyContext={
             replyParent && !selectedParent ? (
               <div className={styles.replyContext}>
-                <span>Reply target is no longer available.</span>
+                <span>{t`Reply target is no longer available.`}</span>
                 <Button size="sm" onClick={focusReply}>
-                  Cancel reply target
+                  {t`Cancel reply target`}
                 </Button>
               </div>
             ) : (
@@ -2064,12 +2080,12 @@ function ThreadMessages({
                     size="default"
                   />
                   <div>
-                    <span>Replying to {senderName(selectedParent)}</span>
+                    <span>{t`Replying to ${selectedParentName}`}</span>
                     <p>{selectedParent.content}</p>
                   </div>
                   <IconButton
                     size="sm"
-                    aria-label="Cancel reply target"
+                    aria-label={t`Cancel reply target`}
                     onClick={focusReply}
                     icon={<XIcon size={16} aria-hidden="true" />}
                   />
@@ -2124,6 +2140,7 @@ function readingDrift(
 }
 
 function ThreadLoading() {
+  const { t } = useLingui();
   return (
     <div className={styles.threadLoading} role="status">
       <picture>
@@ -2133,7 +2150,7 @@ function ThreadLoading() {
         />
         <img src="/buzz-loading-mark.svg" alt="" width="498" height="341" />
       </picture>
-      <span className="sr-only">Loading thread…</span>
+      <span className="sr-only">{t`Loading thread…`}</span>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   createContext,
   useContext,
@@ -64,6 +65,7 @@ export function PluginUpdates({
   navigation: Pick<AppServices["navigation"], "open">;
   children: ReactNode;
 }) {
+  const { t } = useLingui();
   const [store, setStore] = useState<Updates>();
   const [action, setAction] = useState<PluginUpdate>();
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -199,7 +201,7 @@ export function PluginUpdates({
           );
           const name = plugin?.manifest.name ?? update.id;
           const manage = {
-            label: `Manage ${name} update checks`,
+            label: t`Manage ${name} update checks`,
             open: () =>
               void navigation.open({
                 version: 1,
@@ -212,11 +214,11 @@ export function PluginUpdates({
           return (
             <ToastNotice
               key={update.id}
-              title={`Update ${name}`}
-              description="Save unfinished forms and stop active plugin workers first. Updating an enabled plugin reloads it immediately."
+              title={t`Update ${name}`}
+              description={t`Save unfinished forms and stop active plugin workers first. Updating an enabled plugin reloads it immediately.`}
               tone="info"
               onDismiss={() => store?.later(update)}
-              closeLabel="Dismiss plugin update notice"
+              closeLabel={t`Dismiss plugin update notice`}
               navigation={manage}
             >
               <Button
@@ -224,10 +226,10 @@ export function PluginUpdates({
                 disabled={state.busy || !!action}
                 onClick={() => open(update)}
               >
-                {review ? "Review permissions" : "Update and reload"}
+                {review ? t`Review permissions` : t`Update and reload`}
               </Button>
               <Button size="sm" onClick={() => store?.later(update)}>
-                Later
+                {t`Later`}
               </Button>
             </ToastNotice>
           );
@@ -256,10 +258,11 @@ export function PluginUpdates({
         .filter((plugin) => recovering.includes(plugin.manifest.id))
         .map((recovery) => {
           const activation = state.activation[recovery.manifest.id];
+          const name = recovery.manifest.name;
           return activation?.status === "failed" ? (
             <ToastNotice
               key={recovery.manifest.id}
-              title={`${recovery.manifest.name} cannot start`}
+              title={t`${name} cannot start`}
               description={`${activation.error}${recovery.rollbackBlockedReason ? ` ${recovery.rollbackBlockedReason}` : ""}`}
               tone="error"
             >
@@ -276,13 +279,13 @@ export function PluginUpdates({
                 }
                 onClick={() => plugins.retryPlugin(recovery.manifest.id)}
               >
-                Retry activation
+                {t`Retry activation`}
               </Button>
               <PluginMenu
                 plugin={recovery}
                 plugins={plugins}
                 busy={state.busy}
-                label="Plugin recovery actions"
+                label={t`Plugin recovery actions`}
               />
             </ToastNotice>
           ) : null;
@@ -298,6 +301,7 @@ export function PluginUpdatesMenu({
   onManage(): void;
   recommendations: number;
 }) {
+  const { t } = useLingui();
   const context = useContext(Context);
   // A failed check is reported on its plugin's row in Manage plugins.
   const updates = (context?.updates ?? empty).filter(
@@ -312,7 +316,7 @@ export function PluginUpdatesMenu({
       <MenuIcon>
         <SquaresFourIcon aria-hidden="true" size={16} />
       </MenuIcon>
-      Plugins
+      {t`Plugins`}
       {count > 0 && (
         <MenuTrailing>
           <RecommendationCount count={count} />
@@ -325,17 +329,20 @@ export function PluginUpdatesMenu({
     <MenuSubmenu>
       <MenuSubmenuTrigger>{label}</MenuSubmenuTrigger>
       <MenuSubmenuPopup>
-        {updates.map((update) => (
-          <MenuItem
-            key={update.id}
-            disabled={context?.busy}
-            onClick={() => context?.open(update)}
-          >
-            Update {update.candidate?.manifest.name ?? update.id}
-          </MenuItem>
-        ))}
+        {updates.map((update) => {
+          const name = update.candidate?.manifest.name ?? update.id;
+          return (
+            <MenuItem
+              key={update.id}
+              disabled={context?.busy}
+              onClick={() => context?.open(update)}
+            >
+              {t`Update ${name}`}
+            </MenuItem>
+          );
+        })}
         <MenuSeparator />
-        <MenuItem onClick={onManage}>Manage plugins</MenuItem>
+        <MenuItem onClick={onManage}>{t`Manage plugins`}</MenuItem>
       </MenuSubmenuPopup>
     </MenuSubmenu>
   );
@@ -354,6 +361,7 @@ export function PluginUpdateFailure({
   /** Where focus goes when Check again clears the status. */
   returnFocus?: () => HTMLElement | null | undefined;
 }) {
+  const { t } = useLingui();
   const context = useContext(Context);
   // Nothing else reports a failed Check again, so its failure is announced.
   // Once the row clears, a later background failure returns unannounced.
@@ -367,7 +375,7 @@ export function PluginUpdateFailure({
     return (
       <LoadingRegion
         pending
-        label="Checking for updates…"
+        label={t`Checking for updates…`}
         statusVisibility="screen-reader"
       >
         {null}
@@ -382,7 +390,8 @@ export function PluginUpdateFailure({
           className="m-0 text-body-sm error"
           role={asked ? "alert" : undefined}
         >
-          Couldn’t check for updates.{cause ? ` ${cause}` : ""}
+          {t`Couldn’t check for updates.`}
+          {cause ? ` ${cause}` : ""}
         </p>
         <Button
           size="sm"
@@ -393,12 +402,12 @@ export function PluginUpdateFailure({
             void context.checkAgain(pluginId);
           }}
         >
-          Check again
+          {t`Check again`}
         </Button>
       </div>
       {update.error !== cause && (
         <details>
-          <summary className="text-body-sm">Details</summary>
+          <summary className="text-body-sm">{t`Details`}</summary>
           <p className="m-0 text-body-sm text-subtle">{update.error}</p>
         </details>
       )}

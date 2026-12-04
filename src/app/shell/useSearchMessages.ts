@@ -30,17 +30,24 @@ export type SearchMessage = Readonly<{
   authorId: string;
   workflowOwnerId?: string | undefined;
   createdAt: number;
+  /** Original relay text, never localized: presentation translates at render. */
   preview: string;
+  /**
+   * Set when the original text is absent, so the reactive presentation can
+   * translate the fallback in the current locale without storing it here.
+   */
+  previewFallback?: "agent" | "attachment" | undefined;
 }>;
 type Result = {
   owner: object;
   messages: readonly SearchMessage[];
-  error?: string;
+  /** Semantic failure state; the view translates in the current locale. */
+  error?: { reason: string; scoped: boolean };
   ambiguousAuthor?: boolean;
   /** The resolved filter and the page that follows, while one may exist. */
   next?: { filter: ReadFilter; page: number };
   loadingMore?: boolean;
-  moreError?: string;
+  moreError?: { reason: string };
 };
 
 /** One relay page of hits, mapped to messages, and whether another may follow. */
@@ -80,13 +87,20 @@ async function readPage(
       return [];
     // Search returns original indexed events, not an auxiliary edit fold.
     // Exact navigation owns current content/deletion checks when opened.
+    // Keep the original text here; a missing text is carried as a fallback
+    // kind so the reactive presentation can translate it in the current
+    // locale (storing translated text would go stale on a locale change).
     const body = event.kind === 40002 ? objectBody(event.content) : undefined;
-    const text =
+    const rawContent =
       event.kind === 40002
         ? typeof body?.content === "string"
           ? body.content
-          : "Agent message"
+          : null
         : event.content;
+    const preview = (rawContent ?? "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 240);
     return [
       {
         id: event.id,
@@ -94,7 +108,9 @@ async function readPage(
         authorId: event.pubkey,
         workflowOwnerId: workflowOwner(event, session.workflowAuthority),
         createdAt: event.created_at,
-        preview: text.replace(/\s+/g, " ").trim().slice(0, 240) || "Attachment",
+        preview,
+        previewFallback:
+          rawContent === null ? "agent" : preview ? undefined : "attachment",
       },
     ];
   });
@@ -332,7 +348,13 @@ export function useSearchMessages(
             replace({
               owner,
               messages: [],
-              error: `Message search couldn’t finish${error instanceof Error && error.message ? `: ${error.message.slice(0, 240)}` : "."}${scopedChannelId ? " Try again." : " Pages and conversations are still available."}`,
+              error: {
+                reason:
+                  error instanceof Error && error.message
+                    ? error.message.slice(0, 240)
+                    : "",
+                scoped: !!scopedChannelId,
+              },
             });
         });
     });
@@ -379,7 +401,12 @@ export function useSearchMessages(
         const { loadingMore: _, ...rest } = previous;
         replace({
           ...rest,
-          moreError: `More messages couldn’t load${error instanceof Error && error.message ? `: ${error.message.slice(0, 240)}` : "."}`,
+          moreError: {
+            reason:
+              error instanceof Error && error.message
+                ? error.message.slice(0, 240)
+                : "",
+          },
         });
       });
   }, [owner, replace, session, channelId, newestFirst]);

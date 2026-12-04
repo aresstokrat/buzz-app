@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { matchRank } from "../../features/search/match";
 import {
   useLayoutEffect,
@@ -130,7 +131,7 @@ export function SearchChoices({
   displayQuery,
   onDisplayQueryChange,
   input,
-  label = "Search Buzz",
+  label,
   scope,
   scopeAction,
   children,
@@ -142,7 +143,8 @@ export function SearchChoices({
   views,
   highlightEmpty = false,
   onRowsShown,
-}: SearchInputProps & {
+}: Omit<SearchInputProps, "label"> & {
+  label?: string;
   groups: readonly SearchGroup[];
   children?: ReactNode;
   /** Kept below the results, outside their scrollport, so it stays in view
@@ -162,6 +164,7 @@ export function SearchChoices({
    * reading only for the rows someone can see. */
   onRowsShown?: ((keys: readonly string[]) => void) | undefined;
 }) {
+  const { t } = useLingui();
   const palette = useRef<HTMLDivElement>(null);
   const resultsViewport = useRef<HTMLDivElement>(null);
   const resultsContent = useRef<HTMLDivElement>(null);
@@ -296,7 +299,8 @@ export function SearchChoices({
       root.removeEventListener("buzz:previous-tab", previous);
     };
   }, [switchView]);
-  const resultsLabel = views?.resultsLabel ?? "Search results";
+  const resultsLabel = views?.resultsLabel ?? t`Search results`;
+  const scopeLabel = scope?.label ?? "";
   // A group drawn in part says where each row sits in the whole of it.
   const positions = new Map<
     string,
@@ -415,7 +419,7 @@ export function SearchChoices({
             <button
               type="button"
               className="search-palette-scope"
-              aria-label={`Remove ${scope.label} search scope`}
+              aria-label={t`Remove ${scopeLabel} search scope`}
               onClick={scope.onRemove}
             >
               {scope.label} <span aria-hidden="true">×</span>
@@ -451,8 +455,8 @@ export function SearchChoices({
         aria-autocomplete="list"
         aria-haspopup={hasControls ? "grid" : "listbox"}
         {...highlight.fieldProps}
-        label={label}
-        placeholder="Search..."
+        label={label ?? t`Search Buzz`}
+        placeholder={t`Search...`}
         value={displayQuery ?? query}
         onValueChange={onDisplayQueryChange ?? onQueryChange}
         spellCheck={false}
@@ -798,7 +802,7 @@ export function SearchChoices({
                               {notice}
                               {!destinations.length && (
                                 <p className="search-palette-group-empty">
-                                  {empty ?? "No matching results."}
+                                  {empty ?? t`No matching results.`}
                                 </p>
                               )}
                             </div>

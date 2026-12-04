@@ -1,3 +1,5 @@
+import { useLingui } from "@lingui/react/macro";
+import { i18n } from "../localization/service";
 import { Popover } from "@base-ui/react/popover";
 import { useState } from "react";
 import { Calendar } from "../../shared/design-system/ui/Calendar";
@@ -24,7 +26,7 @@ export function StatusExpiration({
   value,
   onChange,
   disabled,
-  label = "Status expiration",
+  label,
 }: {
   value: Date;
   onChange(value: Date): void;
@@ -32,20 +34,22 @@ export function StatusExpiration({
   /** Names the date and time controls, e.g. "Focus end". */
   label?: string;
 }) {
+  const { t } = useLingui();
+  const nameLabel = label ?? t`Status expiration`;
   const [calendarOpen, setCalendarOpen] = useState(false);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const time = `${value.getHours().toString().padStart(2, "0")}:${value.getMinutes().toString().padStart(2, "0")}`;
   return (
     <div className={styles.expiration}>
-      <span className="text-label-sm text-subtle">Until</span>
+      <span className="text-label-sm text-subtle">{t`Until`}</span>
       <div className={styles.expirationFields}>
         <Popover.Root open={calendarOpen} onOpenChange={setCalendarOpen}>
           <Popover.Trigger
             disabled={disabled}
-            render={<FieldButton aria-label={`${label} date`} />}
+            render={<FieldButton aria-label={t`${nameLabel} date`} />}
           >
-            {value.toLocaleDateString([], {
+            {value.toLocaleDateString(i18n.locale, {
               month: "short",
               day: "numeric",
               year: "numeric",
@@ -60,7 +64,7 @@ export function StatusExpiration({
             >
               <Popover.Popup
                 className={styles.calendarPopup}
-                aria-label="Choose expiration date"
+                aria-label={t`Choose expiration date`}
               >
                 <Calendar
                   mode="single"
@@ -88,10 +92,10 @@ export function StatusExpiration({
         <MenuRoot>
           <MenuTrigger
             disabled={disabled}
-            render={<FieldButton aria-label={`${label} time`} />}
+            render={<FieldButton aria-label={t`${nameLabel} time`} />}
           >
             {times.find((option) => option.value === time)?.label ??
-              value.toLocaleTimeString([], {
+              value.toLocaleTimeString(i18n.locale, {
                 hour: "numeric",
                 minute: "2-digit",
               })}
@@ -100,7 +104,7 @@ export function StatusExpiration({
             <div className={styles.timeOptions}>
               <MenuRadioGroup
                 value={time}
-                aria-label="Expiration time"
+                aria-label={t`Expiration time`}
                 onValueChange={(timeValue) => {
                   const hour = Number(timeValue.slice(0, 2));
                   const minute = Number(timeValue.slice(3));

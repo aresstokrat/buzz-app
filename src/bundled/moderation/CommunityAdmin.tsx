@@ -1,3 +1,7 @@
+import { msg } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
+import { useLingui } from "@lingui/react/macro";
+import { i18n } from "../../features/localization/service";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { communityFromScope } from "../../features/relay/gifs";
 import {
@@ -61,18 +65,18 @@ import {
 const DAY = 24 * 60 * 60;
 const EXPIRY = [1, 3, 7, 30].map((days) => ({
   value: String(days * DAY),
-  label: days === 1 ? "1 day" : `${days} days`,
+  label: days === 1 ? msg`1 day` : msg`${days} days`,
 }));
-const USES = [
-  { value: "", label: "No limit" },
+const USES: { value: string; label: MessageDescriptor }[] = [
+  { value: "", label: msg`No limit` },
   ...[1, 5, 10, 25].map((uses) => ({
     value: String(uses),
-    label: uses === 1 ? "1 use" : `${uses} uses`,
+    label: uses === 1 ? msg`1 use` : msg`${uses} uses`,
   })),
 ];
 const message = (reason: unknown) =>
   reason instanceof Error ? reason.message : String(reason);
-const STALE = "The member list is out of date. Retry before making changes.";
+const STALE = msg`The member list is out of date. Retry before making changes.`;
 
 export function CommunityAdmin({
   relay,
@@ -85,6 +89,7 @@ export function CommunityAdmin({
   communityName?: string;
   active(): boolean;
 }) {
+  const { t } = useLingui();
   const [fallbackMembership] = useState(() =>
     suppliedMembership ? null : createCommunityMembership(relay),
   );
@@ -100,12 +105,12 @@ export function CommunityAdmin({
   return (
     <section aria-labelledby="community-admin-title">
       <h2 id="community-admin-title" className="mt-0 mb-2 text-label">
-        Membership
+        {t`Membership`}
       </h2>
       <p className="text-body-sm text-muted">
         {communityName
-          ? `Manage members and access to ${communityName}.`
-          : "Manage members and community access."}
+          ? t`Manage members and access to ${communityName}.`
+          : t`Manage members and community access.`}
       </p>
       {community && connection.viewer ? (
         <Members
@@ -117,7 +122,7 @@ export function CommunityAdmin({
           active={active}
         />
       ) : (
-        <p role="status">Choose a connected community to manage members.</p>
+        <p role="status">{t`Choose a connected community to manage members.`}</p>
       )}
     </section>
   );
@@ -138,6 +143,7 @@ function Members({
   membership: CommunityMembership;
   active(): boolean;
 }) {
+  const { t } = useLingui();
   const membershipState = useSyncExternalStore(
     membership.subscribe,
     membership.snapshot,
@@ -184,8 +190,9 @@ function Members({
   async function apply(change: MemberChange) {
     if (!active()) return;
     if (locked) {
-      setError(STALE);
-      throw new Error(STALE);
+      const stale = t(STALE);
+      setError(stale);
+      throw new Error(stale);
     }
     setBusy(true);
     setError("");
@@ -197,7 +204,7 @@ function Members({
         setError(message(reason));
         throw reason;
       }
-      setNotice("Change accepted by the relay.");
+      setNotice(t`Change accepted by the relay.`);
       // Stay busy until the shared roster reflects the write, so no stale row acts.
       await refresh();
     } finally {
@@ -210,7 +217,7 @@ function Members({
       disabled={refreshing || busy}
       onClick={() => void refresh()}
     >
-      {readError ? "Retry" : "Refresh"}
+      {readError ? t`Retry` : t`Refresh`}
     </Button>
   );
   const status = (
@@ -223,13 +230,13 @@ function Members({
       {readError && (
         <p role="alert" className="m-0 text-body-sm">
           {readError}
-          {members ? " The list below may be out of date." : ""}
+          {members ? " " + t`The list below may be out of date.` : ""}
         </p>
       )}
     </>
   );
   if (membershipState.status === "idle" || membershipState.status === "loading")
-    return <p role="status">Loading members…</p>;
+    return <p role="status">{t`Loading members…`}</p>;
   if (members === null || (role !== "owner" && role !== "admin"))
     return (
       <div className="mt-4 flex flex-col items-start gap-3">
@@ -237,8 +244,8 @@ function Members({
         {!readError && (
           <p role="status" className="m-0">
             {members === null
-              ? "This community does not publish a member list, so it has no member administration."
-              : "Only community owners and admins can invite people or manage members."}
+              ? t`This community does not publish a member list, so it has no member administration.`
+              : t`Only community owners and admins can invite people or manage members.`}
           </p>
         )}
         {refreshButton}
@@ -270,10 +277,12 @@ function Members({
       pending.action,
     );
   const verb = {
-    promote: "Make admin",
-    demote: "Make member",
-    remove: "Remove",
+    promote: msg`Make admin`,
+    demote: msg`Make member`,
+    remove: msg`Remove`,
   } as const;
+  const pendingName = pending ? name(pending.member.pubkey) : "";
+  const pendingVerb = pending ? t(verb[pending.action]) : "";
   return (
     <>
       <div className="mt-4 flex justify-end gap-2">
@@ -281,7 +290,7 @@ function Members({
         {/* A stale roster cannot prove the viewer still manages this community. */}
         {!stale && (
           <Button variant="primary" onClick={() => setInviting(true)}>
-            Invite members
+            {t`Invite members`}
           </Button>
         )}
       </div>
@@ -292,16 +301,17 @@ function Members({
         </p>
       )}
       <h3 className="mt-6 text-label">
-        Members <span className="text-muted">{members.length}</span>
+        {t`Members`}{" "}
+        <span className="text-muted">{members.length}</span>
       </h3>
       <div className="rounded-xl border border-default p-4">
         <SearchField
-          label="Search members"
-          placeholder="Search members"
+          label={t`Search members`}
+          placeholder={t`Search members`}
           value={query}
           onValueChange={setQuery}
         />
-        <ul className="m-0 mt-3 list-none p-0" aria-label="Members">
+        <ul className="m-0 mt-3 list-none p-0" aria-label={t`Members`}>
           {shown.map((member) => {
             // A stale list must not offer another destructive command.
             const actions = stale
@@ -328,7 +338,7 @@ function Members({
                   </p>
                   <p className="m-0 text-body-sm text-muted">
                     {member.role[0]?.toUpperCase() + member.role.slice(1)}
-                    {member.pubkey === viewer ? " · You" : ""}
+                    {member.pubkey === viewer ? " " + t`· You` : ""}
                   </p>
                 </div>
                 {actions.length > 0 && (
@@ -336,7 +346,7 @@ function Members({
                     <MenuTrigger
                       render={
                         <IconButton
-                          aria-label={`Actions for ${label}`}
+                          aria-label={t`Actions for ${label}`}
                           icon={<DotsThreeIcon />}
                           disabled={busy || refreshing}
                         />
@@ -357,7 +367,7 @@ function Members({
                               <MinusIcon size={14} />
                             )}
                           </MenuIcon>
-                          {verb[action]}
+                          {t(verb[action])}
                         </MenuItem>
                       ))}
                     </MenuPopup>
@@ -369,21 +379,21 @@ function Members({
         </ul>
         {!shown.length && (
           <p role="status" className="text-body-sm text-muted">
-            No members match.
+            {t`No members match.`}
           </p>
         )}
       </div>
       {pending && (
         <AlertDialog
-          title={`${verb[pending.action]}: ${name(pending.member.pubkey)}?`}
+          title={t`${pendingVerb}: ${pendingName}?`}
           description={
             stale
-              ? STALE
+              ? t(STALE)
               : pending.action === "remove"
-                ? "They lose access to this community until they are invited again."
+                ? t`They lose access to this community until they are invited again.`
                 : pending.action === "promote"
-                  ? "Admins can invite people and remove members."
-                  : "They will no longer be able to invite people or manage members."
+                  ? t`Admins can invite people and remove members.`
+                  : t`They will no longer be able to invite people or manage members.`
           }
           pending={busy}
           initialFocus={pending.action === "remove" ? undefined : proceed}
@@ -391,7 +401,7 @@ function Members({
           actions={
             <>
               <Button disabled={busy} onClick={() => setPending(null)}>
-                Cancel
+                {t`Cancel`}
               </Button>
               <Button
                 ref={proceed}
@@ -415,7 +425,7 @@ function Members({
                     .catch(() => setPending(null))
                 }
               >
-                {verb[pending.action]}
+                {pendingVerb}
               </Button>
             </>
           }
@@ -440,7 +450,7 @@ function Members({
 function publicKey(input: string) {
   const key = typedPublicKey(input);
   if (key) return key;
-  throw new Error("Enter an npub or 64-character hex public key.");
+  throw new Error(i18n._(msg`Enter an npub or 64-character hex public key.`));
 }
 
 /** Label-left, value-right choice row control, as in the Buzz desktop dialog. */
@@ -453,17 +463,19 @@ function Choice({
 }: {
   label: string;
   value: string;
-  options: readonly { value: string; label: string }[];
+  options: readonly { value: string; label: MessageDescriptor }[];
   onChange(value: string): void;
   disabled?: boolean;
 }) {
+  const { t } = useLingui();
+  const selected = options.find((option) => option.value === value);
   return (
     <MenuRoot>
       <MenuTrigger
         disabled={disabled}
         render={
           <Button variant="ghost" size="sm" aria-label={label}>
-            {options.find((option) => option.value === value)?.label}
+            {selected ? t(selected.label) : undefined}
             <CaretDownIcon
               size={14}
               className="buzz-dropdown-chevron"
@@ -479,7 +491,7 @@ function Choice({
         >
           {options.map((option) => (
             <MenuRadioItem key={option.value} value={option.value} closeOnClick>
-              {option.label}
+              {t(option.label)}
             </MenuRadioItem>
           ))}
         </MenuRadioGroup>
@@ -488,9 +500,9 @@ function Choice({
   );
 }
 
-const ROLES_OFFERED = [
-  { value: "member", label: "Member" },
-  { value: "admin", label: "Admin" },
+const ROLES_OFFERED: { value: string; label: MessageDescriptor }[] = [
+  { value: "member", label: msg`Member` },
+  { value: "admin", label: msg`Admin` },
 ];
 
 function InviteDialog({
@@ -516,6 +528,7 @@ function InviteDialog({
   retry(): void;
   add(pubkey: string, role: "admin" | "member"): Promise<void>;
 }) {
+  const { t } = useLingui();
   const [ttl, setTtl] = useState(String(3 * DAY));
   const [uses, setUses] = useState("");
   const [identity, setIdentity] = useState("");
@@ -598,7 +611,7 @@ function InviteDialog({
     try {
       directKey = publicKey(identity);
       if (members.some((member) => member.pubkey === directKey))
-        identityError = "This person is already a community member.";
+        identityError = t`This person is already a community member.`;
     } catch (reason) {
       identityError = message(reason);
     }
@@ -612,7 +625,7 @@ function InviteDialog({
       await add(directKey, owner ? role : "member");
       setIdentity("");
       setRole("member");
-      setNotice("Member added directly.");
+      setNotice(t`Member added directly.`);
     } catch (reason) {
       setError(message(reason));
     } finally {
@@ -637,8 +650,8 @@ function InviteDialog({
         close();
       }}
       preventClose={adding}
-      title="Add or invite people"
-      description="Share a link someone can use to join, or add them by their exact identity."
+      title={t`Add or invite people`}
+      description={t`Share a link someone can use to join, or add them by their exact identity.`}
     >
       <div className="flex flex-col gap-6">
         <section aria-labelledby="invite-with-link">
@@ -650,15 +663,15 @@ function InviteDialog({
           </p>
           <InputGroup>
             <Input
-              aria-label="Community invite link"
+              aria-label={t`Community invite link`}
               readOnly
               value={url ?? ""}
               placeholder={
                 current?.failed
-                  ? "Couldn’t create invite link"
+                  ? t`Couldn’t create invite link`
                   : locked && !current
-                    ? "Retry the member list to create a link"
-                    : "Creating invite link…"
+                    ? t`Retry the member list to create a link`
+                    : t`Creating invite link…`
               }
             />
             <Button
@@ -674,19 +687,23 @@ function InviteDialog({
                 writeClipboardText(url)
                   .then(() => {
                     setCopied(true);
-                    setNotice("Invite link copied.");
+                    setNotice(t`Invite link copied.`);
                   })
-                  .catch(() => setError("Could not copy the invite link."));
+                  .catch(() => setError(t`Could not copy the invite link.`));
               }}
             >
-              {current?.failed ? "Retry" : copied ? "Copied" : "Copy link"}
+              {current?.failed
+                ? t`Retry`
+                : copied
+                  ? t`Copied`
+                  : t`Copy link`}
             </Button>
           </InputGroup>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
             <div className="flex items-center gap-1">
-              <span className="text-label-sm">Expires after</span>
+              <span className="text-label-sm">{t`Expires after`}</span>
               <Choice
-                label="Choose invite expiry"
+                label={t`Choose invite expiry`}
                 value={ttl}
                 options={EXPIRY}
                 onChange={setTtl}
@@ -696,9 +713,9 @@ function InviteDialog({
               />
             </div>
             <div className="flex items-center gap-1">
-              <span className="text-label-sm">Max uses</span>
+              <span className="text-label-sm">{t`Max uses`}</span>
               <Choice
-                label="Choose maximum invite uses"
+                label={t`Choose maximum invite uses`}
                 value={uses}
                 options={USES}
                 onChange={setUses}
@@ -711,7 +728,7 @@ function InviteDialog({
               {drawn?.svg ? (
                 <QrCode
                   svg={drawn.svg}
-                  alt="Scan this QR code to open the invite link"
+                  alt={t`Scan this QR code to open the invite link`}
                 />
               ) : (
                 // Holds the code's place while the link or its code is made.
@@ -725,10 +742,10 @@ function InviteDialog({
         </section>
         <section aria-labelledby="add-member-directly">
           <h3 id="add-member-directly" className="m-0 text-label">
-            Add directly
+            {t`Add directly`}
           </h3>
           <p className="mt-1 mb-3 text-body-sm text-muted">
-            Paste the person’s npub or 64-character public key.
+            {t`Paste the person’s npub or 64-character public key.`}
           </p>
           <form
             className="flex gap-2"
@@ -740,8 +757,8 @@ function InviteDialog({
             <div className="min-w-0 flex-1">
               <InputGroup>
                 <Input
-                  aria-label="Public identity"
-                  placeholder="npub1… or public key"
+                  aria-label={t`Public identity`}
+                  placeholder={t`npub1… or public key`}
                   value={identity}
                   onChange={(event) => setIdentity(event.currentTarget.value)}
                   autoComplete="off"
@@ -750,7 +767,7 @@ function InviteDialog({
                 />
                 {owner && (
                   <Choice
-                    label="Choose member role"
+                    label={t`Choose member role`}
                     value={role}
                     options={ROLES_OFFERED}
                     onChange={(value) => setRole(value as "admin" | "member")}
@@ -770,7 +787,7 @@ function InviteDialog({
               loading={adding}
               disabled={adding || locked || !directKey || !!identityError}
             >
-              Add member
+              {t`Add member`}
             </Button>
           </form>
         </section>
@@ -783,7 +800,7 @@ function InviteDialog({
           {stale && !adding && (
             <div className="flex items-center justify-between gap-3">
               <p role="alert" className="m-0 text-body-sm">
-                {STALE}
+                {t(STALE)}
               </p>
               <Button
                 size="sm"
@@ -791,7 +808,7 @@ function InviteDialog({
                 disabled={refreshing}
                 onClick={retry}
               >
-                Retry
+                {t`Retry`}
               </Button>
             </div>
           )}

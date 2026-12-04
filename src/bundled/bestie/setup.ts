@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import type { Agent, Agents } from "../../features/agents/service";
 import { randomAgentAvatar } from "../../features/agents/avatar-packs";
 import type { RelayData, RelaySnapshot } from "../../features/relay/service";
@@ -258,7 +260,10 @@ export function createRemoteBestie(
       const rows = await builderlab.list(signal);
       check();
       if (builderlab.account() !== account)
-        throw new DOMException("Builderlab session changed.", "AbortError");
+        throw new DOMException(
+          i18n._(msg`Builderlab session changed.`),
+          "AbortError",
+        );
       return rows;
     };
     // Builderlab says which agents exist; Agents says which are listed in

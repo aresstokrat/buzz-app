@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { ComposerSession } from "../../features/messages/composer-session";
 import type { MentionRecipient } from "../../features/messages/mention-draft";
@@ -35,10 +37,10 @@ export function outsideMentionDetail(
   channel: Pick<ChannelSummary, "channelType"> | undefined,
   elsewhere?: string,
 ) {
-  if (elsewhere) return `In ${elsewhere}`;
+  if (elsewhere) return i18n._(msg`In ${elsewhere}`.id, { elsewhere });
   return channel?.channelType === "dm"
-    ? "Not in DM · Will not be notified"
-    : "Not in channel";
+    ? i18n._(msg`Not in DM · Will not be notified`)
+    : i18n._(msg`Not in channel`);
 }
 
 /**
@@ -55,7 +57,7 @@ export function managedByDetail(
 ) {
   const profile = owner && owner !== viewer ? profiles.get(owner) : undefined;
   const name = profile && !profile.nameIsFallback && profile.name?.trim();
-  return name ? `Managed by ${name}` : undefined;
+  return name ? i18n._(msg`Managed by ${name}`.id, { name }) : undefined;
 }
 
 type DirectoryPerson = MentionRecipient & {
@@ -92,7 +94,7 @@ export type MentionCandidate = ReturnType<typeof buildCandidates>[number];
 
 /** A compact location caption for confirmed remote agents in both @ menus. */
 export function remoteMentionDetail(execution: MentionCandidate["execution"]) {
-  return execution === "remote" ? "Remote" : undefined;
+  return execution === "remote" ? i18n._(msg`Remote`) : undefined;
 }
 
 /** What the chooser offers. The host admits recipients itself (mention-admission). No reads or writes. */

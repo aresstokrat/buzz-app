@@ -1,6 +1,8 @@
 // The saved TypeSafe key and what is known about it. Native code reads and
 // sends the key; the app only learns whether one is saved.
+import { msg } from "@lingui/core/macro";
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { i18n } from "../../features/localization/service";
 import type {
   DecisionProvider,
   DecisionProviderStatus,
@@ -78,13 +80,15 @@ export class TypeSafeKey {
   };
   async save(key: string) {
     const native = this.native;
-    if (!native) throw new Error("TypeSafe runs only in the desktop app");
+    if (!native)
+      throw new Error(i18n._(msg`TypeSafe runs only in the desktop app`));
     await this.change(() => native.setKey(key));
     this.set("saved");
   }
   async clear() {
     const native = this.native;
-    if (!native) throw new Error("TypeSafe runs only in the desktop app");
+    if (!native)
+      throw new Error(i18n._(msg`TypeSafe runs only in the desktop app`));
     await this.change(() => native.clearKey());
     this.set("missing");
   }

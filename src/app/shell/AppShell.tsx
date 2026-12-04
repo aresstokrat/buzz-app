@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { ActivityNavigationProvider } from "./ActivityNavigation";
 import { PageNavigation } from "./PageNavigation";
 import { navigationOwner, orderPages, pagePlacement } from "./presentation";
@@ -126,6 +127,7 @@ function AppShellContent({
   creationInSidebar?: boolean;
   children: ReactNode;
 }) {
+  const { t } = useLingui();
   const header = useRef<HTMLElement>(null);
   const historyRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -213,7 +215,7 @@ function AppShellContent({
     () =>
       searchServices?.shortcuts.registerHost({
         id: "new",
-        title: "Open New menu",
+        title: t`Open New menu`,
         binding: { key: "n", mod: true },
         order: 75,
         allowInEditable: true,
@@ -229,13 +231,15 @@ function AppShellContent({
           setCreationOpen(true);
         },
       }),
-    [searchServices, creationAction, creationContainer, hasNavigation],
+    [searchServices, creationAction, creationContainer, hasNavigation, t],
   );
   const toggleLabel = narrow
     ? navigationOpen
-      ? "Hide navigation"
-      : "Show navigation"
-    : `${sidebarOpen ? "Hide" : "Show"} sidebar`;
+      ? t`Hide navigation`
+      : t`Show navigation`
+    : sidebarOpen
+      ? t`Hide sidebar`
+      : t`Show sidebar`;
   // biome-ignore lint/correctness/useExhaustiveDependencies: Only a navigation attempt closes the drawer.
   useEffect(() => {
     if (navigationOpen && navigationToggle.current?.getClientRects().length) {
@@ -253,7 +257,7 @@ function AppShellContent({
     // Sidebars retain their documented app-link and creation slots.
     const content = sidebar
       ? sidebar(
-          <nav aria-label="Pages" className="shell-pages">
+          <nav aria-label={t`Pages`} className="shell-pages">
             <PageNavigation
               pages={orderPages(
                 pages.filter((page) => pagePlacement(page) === "sidebar"),
@@ -295,7 +299,7 @@ function AppShellContent({
         }}
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-lg focus:bg-surface focus:p-3"
       >
-        Skip to content
+        {t`Skip to content`}
       </a>
       <header
         ref={header}
@@ -357,7 +361,7 @@ function AppShellContent({
       </header>
 
       <div className="shell-workspace">
-        <nav className="shell-side-dock" aria-label="Apps dock">
+        <nav className="shell-side-dock" aria-label={t`Apps dock`}>
           <div className="shell-dock-pages">
             <PageNavigation
               pages={dockPages}

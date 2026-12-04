@@ -11,6 +11,7 @@ import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { linguiPlugin } from "../lingui-plugin.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const seedVariable = "BUZZ_FIXTURE_VITE_DEPS";
@@ -48,6 +49,8 @@ function fixtureConfig({ plugins = [], optimizeDeps: custom, css, ...config }) {
     root,
     plugins: [
       ...(framework.length ? framework : react()),
+      // Host source uses Lingui macros and imports .po catalogs.
+      linguiPlugin(),
       fixturePlugin(flat.filter((plugin) => !isReact(plugin))),
     ],
     optimizeDeps: fixtureOptimizeDeps,
@@ -160,7 +163,7 @@ export async function previewFixtures(pages) {
       configFile: false,
       envDir: false,
       logLevel: "error",
-      plugins: [react()],
+      plugins: [react(), linguiPlugin()],
       define: {
         "import.meta.env.DEV": "true",
         "process.env.NODE_ENV": '"development"',

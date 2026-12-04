@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useSyncExternalStore } from "react";
 import {
   type ExternalApps,
@@ -13,35 +14,33 @@ export function ExternalConnectionSettings({
 }: {
   connection: ExternalApps;
 }) {
+  const { t } = useLingui();
   const state = useSyncExternalStore(connection.subscribe, connection.snapshot);
   return (
     <section>
       <Header
-        title="External apps"
-        subtitle="Apps you authorize can use Buzz through this copy of the app."
+        title={t`External apps`}
+        subtitle={t`Apps you authorize can use Buzz through this copy of the app.`}
       />
       <SettingsGroup layout="form">
         <p className="m-0 text-body-sm text-secondary">
-          Start setup in the external app. Buzz asks you to select an agent and
-          authorize access. Apps can renew valid approval for another 30 days.
-          Approval expires after 30 days without renewal. Apps can restore valid
-          access after a restart. Keys stay in Buzz. Keep Buzz open.
+          {t`Start setup in the external app. Buzz asks you to select an agent and authorize access. Apps can renew valid approval for another 30 days. Approval expires after 30 days without renewal. Apps can restore valid access after a restart. Keys stay in Buzz. Keep Buzz open.`}
         </p>
         {state.grant ? (
           <PreferenceRow
             title={state.grant.client}
             subtitle={
               state.pairing && !fullAgentAccess(state.pairing.approval.scopes)
-                ? "This older approval gives limited access, which no longer works. Update the app and start setup again to approve full agent access."
+                ? t`This older approval gives limited access, which no longer works. Update the app and start setup again to approve full agent access.`
                 : state.grant.phase === "connected"
-                  ? "Connected"
+                  ? t`Connected`
                   : state.grant.phase === "waiting"
-                    ? "Authorized. Waiting for the app to connect."
+                    ? t`Authorized. Waiting for the app to connect.`
                     : state.grant.phase === "starting"
-                      ? "Authorizing…"
+                      ? t`Authorizing…`
                       : state.pairing
-                        ? "Approved. The app can restore this connection."
-                        : "Connection ended. Start setup again in the external app."
+                        ? t`Approved. The app can restore this connection.`
+                        : t`Connection ended. Start setup again in the external app.`
             }
             trailing={
               state.pairing || state.grant.phase !== "ended" ? (
@@ -49,14 +48,14 @@ export function ExternalConnectionSettings({
                   variant="outline"
                   onClick={() => void connection.revoke()}
                 >
-                  Revoke access
+                  {t`Revoke access`}
                 </Button>
               ) : undefined
             }
           />
         ) : (
           <p role="status" className="m-0 text-body-sm text-secondary">
-            No external app has access.
+            {t`No external app has access.`}
           </p>
         )}
         {state.error && (

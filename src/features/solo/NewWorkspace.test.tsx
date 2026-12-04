@@ -2,6 +2,7 @@
 import "@testing-library/jest-dom/vitest";
 import { webcrypto } from "node:crypto";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -18,6 +19,7 @@ import {
   type Template,
 } from "../channel-templates/model";
 import { NewWorkspace } from "./NewWorkspace";
+import { i18n } from "../localization/service";
 
 beforeEach(() => vi.stubGlobal("crypto", webcrypto));
 afterEach(() => {
@@ -387,3 +389,72 @@ it("closes an untouched dialog at once, and Cancel discards typed fields without
   expect(close).toHaveBeenCalledTimes(3);
   expect(screen.queryByRole("alertdialog")).toBeNull();
 });
+
+it.each([
+  {
+    snapshot: { status: "error" as const, entries: [] as KitEntry[] },
+    en: "Workspace defaults are unavailable.",
+    ru: "Настройки рабочей области по умолчанию недоступны.",
+  },
+  {
+    snapshot: {
+      status: "error" as const,
+      error: "External raw failure",
+      entries: [] as KitEntry[],
+    },
+    en: "External raw failure",
+    ru: "External raw failure",
+  },
+])(
+  "shows the failed defaults diagnostic in the active locale",
+  async ({ snapshot, en, ru }) => {
+    const originalLocale = i18n.locale;
+    try {
+      act(() => {
+        i18n.activate("en-US");
+      });
+      const create = vi.fn(async () => {});
+      const save = vi.fn(async () => {});
+      const refresh = vi.fn(async () => {});
+      const close = vi.fn();
+      render(
+        <NewWorkspace
+          create={create}
+          close={close}
+          onCreated={vi.fn()}
+          session={
+            {
+              scope: "https://relay.example.test:viewer",
+              channelKit: {
+                refresh,
+                snapshot: () => snapshot,
+                save,
+              },
+            } as unknown as RelaySession
+          }
+        />,
+      );
+      fireEvent.change(screen.getByRole("textbox", { name: "Name" }), {
+        target: { value: "Work" },
+      });
+      fireEvent.change(screen.getByRole("textbox", { name: /^Instructions/ }), {
+        target: { value: "Keep changes small" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Create" }));
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(en);
+      act(() => {
+        i18n.activate("ru-RU");
+      });
+      expect(alert).toHaveTextContent(ru);
+      expect(create).toHaveBeenCalledOnce();
+      expect(refresh).toHaveBeenCalledOnce();
+      expect(save).not.toHaveBeenCalled();
+      expect(close).not.toHaveBeenCalled();
+    } finally {
+      act(() => {
+        i18n.activate(originalLocale);
+      });
+    }
+  },
+);

@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import type {
   AttachmentRenderer,
   ContributionReader,
@@ -25,6 +27,16 @@ import {
 import { XIcon } from "../../shared/design-system/icons";
 import type { DraftAttachment } from "./attachment-draft";
 import styles from "./ComposerAttachments.module.css";
+
+// Upload status words are display-only; the status keys stay data.
+const STATUS_LABELS: Record<DraftAttachment["status"], ReturnType<typeof msg>> =
+  {
+    queued: msg`Queued`,
+    preparing: msg`Preparing…`,
+    uploading: msg`Uploading…`,
+    ready: msg`Ready`,
+    error: msg`Upload failed`,
+  };
 import { useMediaElementSource } from "./use-media-element-source";
 
 /** A GIF staged with the draft. It sends as its Markdown, not as an upload. */
@@ -56,6 +68,7 @@ export function ComposerAttachments({
   /** The section finished animating out after the last item was removed. */
   onExitComplete?: (() => void) | undefined;
 }) {
+  const { t } = useLingui();
   const active = useConversationPresentation();
   const mixed = items.some((item) => {
     const { image, video } = draftAttachmentMedia(item);
@@ -82,7 +95,7 @@ export function ComposerAttachments({
         {shown && (
           <motion.section
             key="attachments"
-            aria-label="Attachments"
+            aria-label={t`Attachments`}
             className={styles.attachments}
             initial={instant ? false : { height: 0, overflow: "hidden" }}
             animate={{
@@ -188,6 +201,7 @@ function GifItem({
   disabled: boolean;
   remove(): void;
 }) {
+  const { t } = useLingui();
   const { instant, appearance } = useItemAppearance();
   const [failed, setFailed] = useState<string>();
   const source = gif.source && failed !== gif.source ? gif.source : undefined;
@@ -219,7 +233,7 @@ function GifItem({
           type="button"
           disabled={disabled}
           data-remove-action=""
-          aria-label={`Remove ${gif.title}`}
+          aria-label={t`Remove ${gif.title}`}
           onClick={remove}
           icon={<XIcon size={16} />}
         />
@@ -245,6 +259,7 @@ function AttachmentItem({
   remove(id: string): void;
   retry(id: string): void;
 }) {
+  const { t } = useLingui();
   const { instant, appearance } = useItemAppearance();
   const { source, image, video } = useDraftAttachmentSource(item, media);
   const previewButton = useRef<HTMLButtonElement>(null);
@@ -252,6 +267,8 @@ function AttachmentItem({
   const element = useMediaElementSource(video ? source : undefined);
   const videoSource = element.src;
   const failed = !!source && (failedSource === source || element.unavailable);
+  const fileName = item.file.name;
+  const statusWord = item.status === "queued" ? t`Queued` : t`Uploading`;
   // A finished upload swaps in the sent copy. Keep the current thumbnail until
   // that copy has loaded so the swap never shows a blank frame.
   const [shown, setShown] = useState(source);
@@ -262,13 +279,7 @@ function AttachmentItem({
       ? `${Math.max(1, Math.round(bytes / 1024))} KB`
       : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   const uploadFailed = item.status === "error";
-  const status = {
-    queued: "Queued",
-    preparing: "Preparing…",
-    uploading: "Uploading…",
-    ready: "Ready",
-    error: "Upload failed",
-  }[item.status];
+  const status = t(STATUS_LABELS[item.status]);
   // Preparation has no byte total; transfer progress comes from the host.
   const busy =
     item.status === "queued" ||
@@ -298,7 +309,7 @@ function AttachmentItem({
                   disabled={disabled}
                   onClick={() => remove(item.id)}
                 >
-                  Remove voice note
+                  {t`Remove voice note`}
                 </button>
               </div>
             }
@@ -312,7 +323,7 @@ function AttachmentItem({
               disabled={disabled}
               onClick={() => retry(item.id)}
             >
-              Retry voice note upload
+              {t`Retry voice note upload`}
             </button>
           </>
         )}
@@ -333,7 +344,7 @@ function AttachmentItem({
           data-draft-preview={item.id}
           className={styles.preview}
           type="button"
-          aria-label={`Preview ${item.file.name}`}
+          aria-label={t`Preview ${fileName}`}
           onClick={(event) => {
             prepareReviewEntrance(event);
             preview(event.currentTarget);
@@ -392,7 +403,7 @@ function AttachmentItem({
             style={{ width: "100%", height: "100%", borderRadius: "inherit" }}
             ref={previewButton}
             data-draft-preview={item.id}
-            aria-label={`Preview ${item.file.name}`}
+            aria-label={t`Preview ${fileName}`}
             onClick={(event) => preview(event.currentTarget)}
             icon={<FileTypeIcon name={item.file.name} mime={item.file.type} />}
           />
@@ -411,12 +422,12 @@ function AttachmentItem({
           <span className="sr-only">{item.file.name}: </span>
           {uploadFailed ? size : `${size} · ${status}`}
         </span>
-        {failed && <span className="sr-only">Preview unavailable</span>}
+        {failed && <span className="sr-only">{t`Preview unavailable`}</span>}
       </div>
       {uploadFailed && (
         <p className={styles.error} role="alert">
           <span className="sr-only">{item.file.name}: </span>
-          {item.error || "Upload failed. Retry or remove it to send."}
+          {item.error || t`Upload failed. Retry or remove it to send.`}
         </p>
       )}
       <div
@@ -428,7 +439,7 @@ function AttachmentItem({
             <Button
               size="sm"
               disabled={disabled}
-              aria-label={`Retry ${item.file.name}`}
+              aria-label={t`Retry ${fileName}`}
               onClick={(event) => {
                 // Retry replaces this control. Hand off only focus that it owns.
                 if (document.activeElement === event.currentTarget)
@@ -436,16 +447,16 @@ function AttachmentItem({
                 retry(item.id);
               }}
             >
-              Retry
+              {t`Retry`}
             </Button>
             <Button
               size="sm"
               variant="ghost"
               disabled={disabled}
-              aria-label={`Remove ${item.file.name}`}
+              aria-label={t`Remove ${fileName}`}
               onClick={() => remove(item.id)}
             >
-              Remove
+              {t`Remove`}
             </Button>
           </>
         ) : (
@@ -456,8 +467,8 @@ function AttachmentItem({
             type="button"
             disabled={disabled}
             data-remove-action={!busy ? "" : undefined}
-            aria-label={`Remove ${item.file.name}`}
-            title={busy ? "Cancel upload and remove attachment" : undefined}
+            aria-label={t`Remove ${fileName}`}
+            title={busy ? t`Cancel upload and remove attachment` : undefined}
             onClick={() => remove(item.id)}
             icon={
               busy ? (
@@ -465,7 +476,7 @@ function AttachmentItem({
                   <span
                     className={styles.progress}
                     role="progressbar"
-                    aria-label={`${item.status === "queued" ? "Queued" : "Uploading"} ${item.file.name}`}
+                    aria-label={t`${statusWord} ${fileName}`}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={
@@ -478,11 +489,11 @@ function AttachmentItem({
                     aria-valuetext={
                       item.transfer
                         ? item.transfer.sent === item.transfer.total
-                          ? "Transfer complete; waiting for server confirmation"
+                          ? t`Transfer complete; waiting for server confirmation`
                           : undefined
                         : item.status === "queued"
-                          ? "Queued"
-                          : "Preparing upload"
+                          ? t`Queued`
+                          : t`Preparing upload`
                     }
                   >
                     <svg

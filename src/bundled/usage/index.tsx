@@ -1,8 +1,10 @@
+import { msg } from "@lingui/core/macro";
 import { useSyncExternalStore } from "react";
 import type { PluginModule } from "../../plugins/api";
 import type { Agents } from "../../features/agents/service";
 import type { Navigation } from "../../features/navigation/controller";
 import type { RelayData } from "../../features/relay/service";
+import { i18n } from "../../features/localization/service";
 import { ChartBarIcon } from "../../shared/design-system/icons";
 import { UsagePage } from "./UsagePage";
 
@@ -11,7 +13,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const { agents, navigation, relay } = ctx;
   ctx.settingsCards.register({
     id: "usage",
-    title: "Usage",
+    title: i18n._(msg`Usage`),
     icon: ChartBarIcon,
     group: "Plugins",
     component: () => (

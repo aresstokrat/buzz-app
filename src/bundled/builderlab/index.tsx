@@ -1,3 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { BuilderlabIdentityRow } from "./login/IdentityRow";
 import {
   useLayoutEffect,
@@ -60,7 +63,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     unavailable =
       error instanceof Error
         ? error.message
-        : "Builderlab sign-in is unavailable.";
+        : i18n._(msg`Builderlab sign-in is unavailable.`);
   }
   const session = dev?.session ?? createNativeSession(ctx.federatedIdentity);
   ctx.effect(() => () => session.dispose());
@@ -131,10 +134,11 @@ export const apply: PluginModule["apply"] = (ctx) => {
     };
     const stopProvider = session.subscribe(updateProvider);
     const ProviderDialogBody = () => {
+      const { t } = useLingui();
       const state = useSyncExternalStore(session.subscribe, session.snapshot);
       return (
         <div className="grid gap-3">
-          <InlineHeader level={3} title="Connection" />
+          <InlineHeader level={3} title={t`Connection`} />
           <Login
             session={session}
             available={loginAvailable}
@@ -145,7 +149,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
           {state.status === "signed-in" &&
             !state.account?.canUseRemoteAgents && (
               <p role="status" className="text-body-sm text-secondary">
-                Builderlab remote agents are unavailable for this account.
+                {t`Builderlab remote agents are unavailable for this account.`}
               </p>
             )}
         </div>
@@ -209,6 +213,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     initialCreate: boolean;
     onCreateClose(): void;
   }) => {
+    const { t } = useLingui();
     const state = useSyncExternalStore(session.subscribe, session.snapshot);
     useLayoutEffect(() => {
       if (
@@ -219,7 +224,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         onOverview({ kind: "empty" });
     }, [active, onOverview, state.status]);
     const heading = (
-      <ManagementHeader navigation={navigation} title="Communities" />
+      <ManagementHeader navigation={navigation} title={t`Communities`} />
     );
     if (!communities) return heading;
     if (communities === brokerApi)
@@ -263,6 +268,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     active(): boolean;
     navigation?: PageNavigation | undefined;
   }) => {
+    const { t } = useLingui();
     const state = useSyncExternalStore(session.subscribe, session.snapshot);
     const route =
       navigation?.target.kind === "settings"
@@ -291,8 +297,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
             available={loginAvailable}
             unavailableReason={
               dev || browserLoginAvailable()
-                ? unavailable
-                : "Open the Buzz desktop app to sign in with Builderlab."
+                ? typeof unavailable === "string"
+                  ? unavailable
+                  : t(unavailable)
+                : t`Open the Buzz desktop app to sign in with Builderlab.`
             }
             active={active}
             openIdentity={openIdentity}

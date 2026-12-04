@@ -29,6 +29,7 @@ import {
   PopoverRoot,
   PopoverTrigger,
 } from "../../shared/design-system/ui/Popover";
+import { useLingui } from "@lingui/react/macro";
 
 export function PageNavigation({
   pages,
@@ -49,13 +50,14 @@ export function PageNavigation({
   previews?: boolean;
 }) {
   const presentation = usePagePresentation();
+  const { t } = useLingui();
   const hover = useHoverPointer();
   const previewed = (page: RegisteredPage) =>
     previews && hover && page.key !== selected;
   if (placement === "dock") {
     return (
       <Tabs
-        label="Apps"
+        label={t`Apps`}
         variant="dock"
         orientation="vertical"
         value={pages.some((page) => page.key === selected) ? selected : null}

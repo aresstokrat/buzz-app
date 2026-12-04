@@ -22,6 +22,12 @@ const nonIconDependencies = new Set([
   "@fontsource/jetbrains-mono",
   "@hypothesi/tauri-mcp-server", // Native MCP client (docs/native-mcp.md).
   "@jsquash/webp", // Lossless media encoder, not an icon catalog.
+  // UI string localization and its catalog tooling, not icon catalogs.
+  "@lingui/cli",
+  "@lingui/core",
+  "@lingui/format-po",
+  "@lingui/react",
+  "@lingui/vite-plugin",
   "@modelcontextprotocol/server", // The standalone Buzz MCP server.
   "@noble/curves",
   "@playwright/test",

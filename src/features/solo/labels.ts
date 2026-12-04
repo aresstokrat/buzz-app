@@ -1,19 +1,22 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../localization/service";
 import type { ChannelSummary } from "../relay/contracts.ts";
+
+export { SOLO_LABEL, soloLabels } from "./solo-label-protocol.ts";
 
 /** Presentation provenance in the relay's existing NIP-CL labels, never access. */
 export const SOLO_NAMED_LABEL = "buzz.session.named";
-/** NIP-CL label marking a Solo chat: a channel whose owner talks with
- * their agents at top level. Every member and agent reads it from channel
- * metadata. Presentation and composition only; ordinary channel permissions
- * remain the access authority. Conversion to a channel clears it. */
-export const SOLO_LABEL = "buzz.solo";
+export const SOLO_ACCESS_DISCLOSURE = msg`Everyone in this community will be able to read this chat’s full history and Canvas, including its workspace folders and agent instructions.`;
 
-export const SOLO_ACCESS_DISCLOSURE =
-  "Everyone in this community will be able to read this chat’s full history and Canvas, including its workspace folders and agent instructions.";
+const SOLO_SHARE_SINGLE = msg`Everyone in this community can read its full history, Canvas, workspace folders, and agent instructions.`;
+const SOLO_SHARE_MULTI = msg`Everyone in this community can read each chat’s full history, Canvas, workspace folders, and agent instructions.`;
 
 export function soloShareDisclosure(multiple = false): string {
-  return `Everyone in this community can read ${multiple ? "each chat’s" : "its"} full history, Canvas, workspace folders, and agent instructions.`;
+  return i18n._(multiple ? SOLO_SHARE_MULTI : SOLO_SHARE_SINGLE);
 }
+
+const SOLO_RETAINED_MEMBERS = msg`People who already joined remain members and keep their access until you remove them in People.`;
+const SOLO_RETAINED_GUESTS = msg`People who joined while it was View only are members and keep reading until you remove them in People.`;
 
 /** Switching an open Solo chat to Private never removes its members. */
 export function soloRetainedAccessWarning(
@@ -21,15 +24,8 @@ export function soloRetainedAccessWarning(
   mayHaveGuestMembers = true,
 ): string {
   if (base.visibility !== "public") return "";
-  if (base.joinRole !== "guest")
-    return "People who already joined remain members and keep their access until you remove them in People.";
-  return mayHaveGuestMembers
-    ? "People who joined while it was View only are members and keep reading until you remove them in People."
-    : "";
-}
-
-export function soloLabels(labels: readonly string[] | undefined): boolean {
-  return !!labels?.includes(SOLO_LABEL);
+  if (base.joinRole !== "guest") return i18n._(SOLO_RETAINED_MEMBERS);
+  return mayHaveGuestMembers ? i18n._(SOLO_RETAINED_GUESTS) : "";
 }
 
 /** The viewer's own Solo chat: one they created. Anyone else in a shared

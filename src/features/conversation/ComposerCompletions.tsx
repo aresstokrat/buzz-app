@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   readComposerSnapshot,
   composerMarkdownContext,
@@ -176,6 +177,7 @@ export function ComposerCompletions({
     key?: string,
   ): boolean;
 }) {
+  const { t } = useLingui();
   const providers = useSyncExternalStore(
     registry.subscribe,
     registry.snapshot,
@@ -224,6 +226,7 @@ export function ComposerCompletions({
     if (!open) display.set("", undefined);
   }, [open, display]);
   if (!open || !match || !observation) return null;
+  const providerTitle = match.provider.title;
   return (
     <ContributionBoundary
       key={JSON.stringify([
@@ -235,7 +238,7 @@ export function ComposerCompletions({
       ])}
       fallback={
         <span role="status">
-          {match.provider.title} suggestions unavailable
+          {t`${providerTitle} suggestions unavailable`}
         </span>
       }
     >
@@ -283,7 +286,9 @@ function OwnedCompletion({
     key?: string,
   ): boolean;
 }) {
+  const { t } = useLingui();
   const id = useId();
+  const providerTitle = provider.title;
   const compact = provider.pluginId === "buzz.emoji";
   const mention = provider.pluginId === "buzz.mentions";
   const channel = provider.pluginId === "buzz.channels";
@@ -554,7 +559,7 @@ function OwnedCompletion({
           <section
             ref={popup}
             className={styles.popup}
-            aria-label={`${provider.title} suggestions`}
+            aria-label={t`${providerTitle} suggestions`}
             data-compact={compact || undefined}
             data-mention={named || undefined}
             data-channel={channel || undefined}
@@ -562,7 +567,7 @@ function OwnedCompletion({
             <div
               id={id}
               role="listbox"
-              aria-label={`${provider.title} suggestions`}
+              aria-label={t`${providerTitle} suggestions`}
               ref={list}
               className={styles.list}
             >
@@ -623,7 +628,11 @@ function OwnedCompletion({
                             <RobotIcon />
                           </span>
                         )}
-                        {item.agent && <span className="sr-only"> Agent</span>}
+                        {item.agent && (
+                          <span className="sr-only">
+                            {" "}{t`Agent`}
+                          </span>
+                        )}
                       </span>
                     ) : (
                       item.label
@@ -636,7 +645,7 @@ function OwnedCompletion({
                   </span>
                   {channel && i === selectedIndex && (
                     <span aria-hidden="true" className={styles.acceptKey}>
-                      Enter
+                      {t`Enter`}
                     </span>
                   )}
                 </div>
@@ -663,7 +672,7 @@ function OwnedCompletion({
                   }
                   onClick={() => accept(items.length)}
                 >
-                  Retry suggestions
+                  {t`Retry suggestions`}
                 </div>
               )}
             </div>

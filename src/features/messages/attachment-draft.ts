@@ -1,3 +1,5 @@
+import { msg, plural } from "@lingui/core/macro";
+import { i18n } from "../localization/service";
 import { validateRecording, type VoiceRecording } from "../relay/voice-media";
 import { useState, useSyncExternalStore } from "react";
 import type { ComposerSession } from "./composer-session";
@@ -59,7 +61,7 @@ export function transferAttachmentDraft(
   target: AttachmentDraft,
 ) {
   if (source === target || target.snapshot().length)
-    throw new Error("Attachment upload handoff unavailable");
+    throw new Error(i18n._(msg`Attachment upload handoff unavailable`));
   const files = source.snapshot();
   if (files.every((item) => item.uploaded)) {
     target.adopt(files);
@@ -68,7 +70,7 @@ export function transferAttachmentDraft(
   }
   const from = handoffs.get(source),
     to = handoffs.get(target);
-  if (!from || !to) throw new Error("Attachment upload handoff unavailable");
+  if (!from || !to) throw new Error(i18n._(msg`Attachment upload handoff unavailable`));
   to.receive(from.take());
 }
 
@@ -266,7 +268,7 @@ export function attachmentDraft(
   function start(item: DraftAttachment, signal = new AbortController().signal) {
     if (item.status === "error")
       return Promise.reject(
-        new Error(item.error || "Retry or remove this file."),
+        new Error(item.error || i18n._(msg`Retry or remove this file.`)),
       );
     const existing = pending.get(item.id);
     if (existing && active.has(item.id)) return abortable(existing, signal);
@@ -299,7 +301,7 @@ export function attachmentDraft(
       if (recording) {
         validateRecording(recording);
         if (files.length !== 1 || files[0] !== recording.file)
-          throw new Error("Invalid voice note attachment");
+          throw new Error(i18n._(msg`Invalid voice note attachment`));
       }
       if (!session.attachments) throw new UploadError("unavailable");
       let retained = [...owners.values()]
@@ -309,17 +311,22 @@ export function attachmentDraft(
       // Reason → the files it left out. Empty files share the "" reason.
       const refused = new Map<string, string[]>();
       for (const file of files) {
+        const fileName = file.name;
         const reason = !file.size
-          ? new Error(`${file.name} is empty.`)
+          ? new Error(i18n._(msg`${fileName} is empty.`))
           : items.length + admitted.length >= MAX_ATTACHMENT_FILES
             ? new Error(
-                `Attach at most ${MAX_ATTACHMENT_FILES} files per message.`,
+                i18n._(
+                  msg`Attach at most ${MAX_ATTACHMENT_FILES} files per message.`,
+                ),
               )
             : file.size > UPLOAD_MAX_BYTES
               ? new UploadError("size")
               : retained + file.size > MAX_RETAINED_BYTES
                 ? new Error(
-                    "Attachment drafts are full (1,000 MiB). Send or remove some files first.",
+                    i18n._(
+                      msg`Attachment drafts are full (1,000 MiB). Send or remove some files first.`,
+                    ),
                   )
                 : undefined;
         if (!reason) {
@@ -332,13 +339,21 @@ export function attachmentDraft(
         }
       }
       const left = Array.from(refused, ([reason, names]) => {
+        const namedList = names.slice(0, NAMED_REFUSALS).join(", ");
+        const remainingCount = names.length - NAMED_REFUSALS;
         const listed =
           names.length > NAMED_REFUSALS
-            ? `${names.slice(0, NAMED_REFUSALS).join(", ")} and ${names.length - NAMED_REFUSALS} more`
+            ? i18n._(msg`${namedList} and ${remainingCount} more`)
             : names.join(", ");
+        const emptyCount = names.length;
         return reason
-          ? `${listed}: ${reason}`
-          : `${listed} ${names.length === 1 ? "is" : "are"} empty.`;
+          ? i18n._(msg`${listed}: ${reason}`)
+          : i18n._(
+              msg`${listed} ${plural(emptyCount, {
+                one: "is",
+                other: "are",
+              })} empty.`,
+            );
       });
       if (!admitted.length) return left;
       items = [

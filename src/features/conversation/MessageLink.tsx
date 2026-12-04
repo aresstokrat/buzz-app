@@ -1,4 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { useLingui } from "@lingui/react/macro";
 import { useConversationPresentation } from "./ConversationPresentation";
 import {
   useContext,
@@ -113,6 +114,7 @@ export function MessageLink({
   channelPrivate?: boolean;
 }) {
   const active = useConversationPresentation();
+  const { t } = useLingui();
   const renderers = useSyncExternalStore(
     registry?.subscribe ?? subscribe,
     registry?.snapshot ?? snapshot,
@@ -172,12 +174,12 @@ export function MessageLink({
   );
   const chipName =
     chatName || sentChatName || destination?.channelId.slice(0, 8);
-  const chatLabel = chatChip ? `Chat: ${chipName}` : undefined;
+  const chatLabel = chatChip ? t`Chat: {chipName}` : undefined;
   const named = namedChannel(reference);
   const withheld = reference.state === "withheld";
   // The authored label is message text, so it stays; the lock marks it. A raw
   // destination has no name to show.
-  const shown = withheld && label === undefined ? "Private channel" : children;
+  const shown = withheld && label === undefined ? t`Private channel` : children;
   // A raw message destination names its author once read; a draft never reads.
   const byline = useLinkedMessageByline(
     interactive && label === undefined && children === undefined
@@ -190,7 +192,7 @@ export function MessageLink({
     label ??
     byline ??
     directoryLabel ??
-    (named ? `#${named.name}` : withheld ? "Private channel" : undefined);
+    (named ? `#${named.name}` : withheld ? t`Private channel` : undefined);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<HTMLAnchorElement>();
   const [copying, setCopying] = useState(false);
@@ -216,10 +218,10 @@ export function MessageLink({
     setNotice(undefined);
     try {
       await writeClipboardText(url);
-      setNotice({ text: "Link copied", error: false });
+      setNotice({ text: t`Link copied`, error: false });
     } catch {
       setNotice({
-        text: "Couldn’t copy the link. Try again from the link menu.",
+        text: t`Couldn’t copy the link. Try again from the link menu.`,
         error: true,
       });
     } finally {
@@ -257,7 +259,7 @@ export function MessageLink({
         setNotice(undefined);
         void invoke("plugin:opener|open_url", { url }).catch(() => {
           setNotice({
-            text: "Couldn’t open the link in your browser.",
+            text: t`Couldn’t open the link in your browser.`,
             error: true,
           });
         });
@@ -293,7 +295,7 @@ export function MessageLink({
           <span className={styles.soloIcon}>
             <ChatCircleIcon size={16} aria-hidden="true" />
           </span>
-          <span className={styles.soloPrefix}>Chat:</span>
+          <span className={styles.soloPrefix}>{t`Chat:`}</span>
           <span className={styles.soloName}>{chipName}</span>
           {withheld ? (
             <LockIcon
@@ -318,13 +320,13 @@ export function MessageLink({
         aria-label={
           chatLabel
             ? withheld
-              ? `${chatLabel}, unavailable`
-              : `Open ${chatLabel}`
+              ? t`${chatLabel}, unavailable`
+              : t`Open ${chatLabel}`
             : display
         }
         aria-description={
           chatChip && withheld
-            ? "Chat unavailable. You don’t have access, or it no longer exists."
+            ? t`Chat unavailable. You don’t have access, or it no longer exists.`
             : description
         }
         data-link-label={label ?? ""}
@@ -333,7 +335,7 @@ export function MessageLink({
         title={
           chatLabel
             ? withheld
-              ? `${chatLabel}. Chat unavailable. You don’t have access, or it no longer exists.`
+              ? t`${chatLabel}. Chat unavailable. You don’t have access, or it no longer exists.`
               : chatLabel
             : withheld
               ? previewFailures.withheld
@@ -379,7 +381,7 @@ export function MessageLink({
         ? undefined
         : preview
           ? {
-              label: "Message preview",
+              label: t`Message preview`,
               body: previewOpen && (
                 <BuzzLinkPreview
                   key={messageViewKey(host, scope, url)}
@@ -391,7 +393,7 @@ export function MessageLink({
             }
           : named
             ? {
-                label: "Channel preview",
+                label: t`Channel preview`,
                 body: <ChannelLinkPreview channel={named} />,
               }
             : offered
@@ -418,9 +420,9 @@ export function MessageLink({
     const root =
       card ??
       (active && interactive && session && referenced
-        ? { label: "Channel preview", body: null }
+        ? { label: t`Channel preview`, body: null }
         : active && interactive && host && entry
-          ? { label: "Link preview", body: null }
+          ? { label: t`Link preview`, body: null }
           : undefined);
     // A card with its own controls is not itself the link's destination.
     const controls = !!card && "controls" in card;
@@ -479,7 +481,7 @@ export function MessageLink({
               <MenuIcon>
                 <MessageReplyIcon size={16} />
               </MenuIcon>
-              Open link
+              {t`Open link`}
             </MenuItem>
           ) : (
             <MenuLinkItem
@@ -491,14 +493,14 @@ export function MessageLink({
               <MenuIcon>
                 <BrowserIcon size={16} />
               </MenuIcon>
-              Open in browser
+              {t`Open in browser`}
             </MenuLinkItem>
           )}
           <MenuItem disabled={copying} onClick={() => void copy()}>
             <MenuIcon>
               <CopyIcon size={16} />
             </MenuIcon>
-            Copy link
+            {t`Copy link`}
           </MenuItem>
         </MenuPopup>
       </ContextMenuRoot>

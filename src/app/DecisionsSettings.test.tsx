@@ -12,6 +12,7 @@ import {
   type RegisteredProvider,
 } from "../features/decisions/service";
 import { DecisionsSettings } from "./DecisionsSettings";
+import { i18n } from "../features/localization/service";
 
 afterEach(cleanup);
 
@@ -24,6 +25,8 @@ function fake(
   entries: ({
     key: string;
     status: DecisionProviderStatus;
+    /** Replaces the default "Provider …" label, e.g. with tag-like text. */
+    label?: string;
     /** Replaces the status read, for a provider whose status throws. */
     readStatus?: RegisteredProvider["status"];
   } & Partial<Pick<RegisteredProvider, "Settings">>)[],
@@ -41,7 +44,7 @@ function fake(
       id: key,
       pluginId: key,
       revision: "one",
-      label: `Provider ${name}`,
+      label: entry.label ?? `Provider ${name}`,
       description: `About ${name}.`,
       status: () => statuses.get(key) ?? "needs-setup",
       subscribe: () => () => {},
@@ -351,6 +354,153 @@ it("leaves focus elsewhere alone when a provider is removed, as by a 401", async
   await withdraw();
   expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
   expect(elsewhere).toHaveFocus();
+});
+
+it("localizes the status and alert subtrees in place, without a broad provider", async () => {
+  const user = userEvent.setup();
+  const onSection = vi.fn();
+  const originalLocale = i18n.locale;
+  try {
+    // No I18nProvider wraps this tree: the section provides the host i18n to its
+    // own Trans subtrees. Pin EN first so the branch starts deterministic —
+    // empty branch first — EN, then RU mid-mount.
+    act(() => i18n.activate("en-US"));
+    render(
+      <DecisionsSettings
+        decisions={fake([])}
+        active={() => true}
+        onSection={onSection}
+      />,
+    );
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent(
+      "No decision provider is turned on. Turn one on in Manage plugins.",
+    );
+    act(() => i18n.activate("ru-RU"));
+    expect(status).toHaveTextContent(
+      "Поставщик Decisions API не включён. Включите его в Управление плагинами.",
+    );
+    await user.click(
+      within(status).getByRole("button", { name: "Управление плагинами" }),
+    );
+    expect(onSection).toHaveBeenCalledExactlyOnceWith("plugins");
+
+    // Fallback branch: a failing plugin's settings, again EN then RU.
+    cleanup();
+    // Deterministic reset: cleanup only unmounts, it does not restore locale.
+    act(() => i18n.activate("en-US"));
+    onSection.mockClear();
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    try {
+      render(
+        <DecisionsSettings
+          decisions={fake([
+            {
+              key: TYPESAFE,
+              status: "ready",
+              Settings: () => {
+                throw new Error("broken plugin");
+              },
+            },
+          ])}
+          active={() => true}
+          onSection={onSection}
+        />,
+      );
+      const alert = screen.getByRole("alert");
+      expect(alert).toHaveTextContent(
+        "Provider typesafe settings are unavailable. You can turn its plugin off in Manage plugins.",
+      );
+      act(() => i18n.activate("ru-RU"));
+      expect(alert).toHaveTextContent(
+        "Настройки Provider typesafe недоступны. Вы можете выключить его плагин в Управление плагинами.",
+      );
+      await user.click(
+        within(alert).getByRole("button", { name: "Управление плагинами" }),
+      );
+      expect(onSection).toHaveBeenCalledExactlyOnceWith("plugins");
+    } finally {
+      consoleError.mockRestore();
+    }
+  } finally {
+    act(() => i18n.activate(originalLocale));
+    cleanup();
+  }
+});
+
+it("keeps a tag-like provider label literal, with exactly one link, and plain text without a handler", async () => {
+  const user = userEvent.setup();
+  // Worst-case raw data: contains a component tag and a value reference that a
+  // re-parse of the final string would turn into markup or a second action.
+  const tagLike = "<0>{0}</0> Provider";
+  const broken = () => {
+    throw new Error("broken plugin");
+  };
+  const decisions = () =>
+    fake([
+      {
+        key: TYPESAFE,
+        status: "ready",
+        label: tagLike,
+        Settings: broken,
+      },
+    ]);
+  const originalLocale = i18n.locale;
+  const consoleError = vi
+    .spyOn(console, "error")
+    .mockImplementation(() => {});
+  try {
+    // Every check below is English: pin EN deterministically first.
+    act(() => i18n.activate("en-US"));
+    render(
+      <DecisionsSettings
+        decisions={decisions()}
+        active={() => true}
+        onSection={vi.fn()}
+      />,
+    );
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent(
+      `${tagLike} settings are unavailable. You can turn its plugin off in Manage plugins.`,
+    );
+    // The label's tags are data: no parsed markup, no duplicated action.
+    expect(alert.querySelectorAll("b")).toHaveLength(0);
+    const links = within(alert).getAllByRole("button");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveTextContent("Manage plugins");
+
+    const onSection = vi.fn();
+    cleanup();
+    render(
+      <DecisionsSettings
+        decisions={decisions()}
+        active={() => true}
+        onSection={onSection}
+      />,
+    );
+    await user.click(
+      within(screen.getByRole("alert")).getByRole("button", {
+        name: "Manage plugins",
+      }),
+    );
+    expect(onSection).toHaveBeenCalledExactlyOnceWith("plugins");
+
+    // Without an onSection handler the reference is plain text: no button at all.
+    cleanup();
+    render(<DecisionsSettings decisions={decisions()} active={() => true} />);
+    const plain = screen.getByRole("alert");
+    expect(plain).toHaveTextContent(
+      `${tagLike} settings are unavailable. You can turn its plugin off in Manage plugins.`,
+    );
+    expect(plain.querySelectorAll("b")).toHaveLength(0);
+    expect(within(plain).queryByRole("button")).toBeNull();
+  } finally {
+    consoleError.mockRestore();
+    act(() => i18n.activate(originalLocale));
+    cleanup();
+  }
 });
 
 it("hands focus to the section when the removed provider was the only one", async () => {

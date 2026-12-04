@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   createContext,
   useEffect,
@@ -83,6 +84,7 @@ export function CommunityPicker({
   /** Menu destinations (Invites, hosting) open through the host's navigation. */
   onOpenTarget?: ((target: OpenTarget) => void) | undefined;
 } & SwitcherState) {
+  const { t } = useLingui();
   const [localOpen, setLocalOpen] = useState(false);
   const switcherOpen = open ?? localOpen;
   const setSwitcherOpen = onOpenChange ?? setLocalOpen;
@@ -177,7 +179,7 @@ export function CommunityPicker({
         return;
       }
       notify(
-        departureFailureText(communityActionLabel(membership), intent, error),
+        departureFailureText(t, communityActionLabel(membership), intent, error),
         "error",
       );
       setLeaving(null);
@@ -199,15 +201,24 @@ export function CommunityPicker({
         );
       }
     }
-    notify(...departedText(communityActionLabel(membership), result));
+    notify(...departedText(t, communityActionLabel(membership), result));
     setLeaving(null);
   };
   const active = client.memberships.find(
     (membership) => membership.id === client.selected,
   );
+  const current = active
+    ? communityName(active)
+    : client.memberships.length === 0
+      ? t`Communities`
+      : t`Personal space`;
+  const leavingName = leaving
+    ? communityDefaultName(leaving.membership)
+    : "";
+  const leavingLocalName = leaving?.membership.localName ?? "";
   return (
     <>
-      <nav aria-label="Communities" className={styles.picker}>
+      <nav aria-label={t`Communities`} className={styles.picker}>
         <PopoverRoot open={switcherOpen} onOpenChange={setSwitcherOpen}>
           <PopoverTrigger
             render={
@@ -216,14 +227,8 @@ export function CommunityPicker({
                 size="md"
                 variant="avatar"
                 shape="round"
-                aria-label={`Community switcher: ${active ? communityName(active) : client.memberships.length === 0 ? "Communities" : "Personal space"}`}
-                title={
-                  active
-                    ? communityName(active)
-                    : client.memberships.length === 0
-                      ? "Communities"
-                      : "Personal space"
-                }
+                aria-label={t`Community switcher: ${current}`}
+                title={current}
                 icon={
                   active ? (
                     <Avatar
@@ -241,7 +246,7 @@ export function CommunityPicker({
             }
           />
           <PopoverPopup
-            aria-label="Switch community"
+            aria-label={t`Switch community`}
             onKeyDown={(event) => {
               if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key))
                 return;
@@ -277,7 +282,7 @@ export function CommunityPicker({
             }
           >
             <NavigationItem
-              label="Personal space"
+              label={t`Personal space`}
               selected={client.selected === null}
               aria-current={client.selected === null ? "true" : undefined}
               icon={<GlobeIcon size={20} />}
@@ -322,7 +327,7 @@ export function CommunityPicker({
               );
             })}
             <NavigationItem
-              label="Join a community"
+              label={t`Join a community`}
               icon={<UsersPlusIcon size={20} />}
               onClick={() => {
                 setSwitcherOpen(false);
@@ -331,7 +336,7 @@ export function CommunityPicker({
             />
             {onOpenTarget && hostedAvailable && (
               <NavigationItem
-                label="Create community"
+                label={t`Create community`}
                 icon={<PlusIcon size={20} />}
                 onClick={() => {
                   navigated.current = true;
@@ -367,13 +372,13 @@ export function CommunityPicker({
         <AlertDialog
           title={
             leaving.intent === "leave"
-              ? `Leave ${communityDefaultName(leaving.membership)}?`
-              : `Couldn’t leave ${communityDefaultName(leaving.membership)}`
+              ? t`Leave ${leavingName}?`
+              : t`Couldn’t leave ${leavingName}`
           }
           description={
             leaving.intent === "leave"
-              ? `This sends a leave request to the community’s relay, then removes ${communityDefaultName(leaving.membership)} from this device along with its saved drafts and reading positions. Rejoining may need a new invite.`
-              : `Its relay didn’t confirm the leave, so you may still be a member. You can remove ${communityDefaultName(leaving.membership)} from this device instead, along with its saved drafts and reading positions. This doesn’t change your membership.`
+              ? t`This sends a leave request to the community’s relay, then removes ${leavingName} from this device along with its saved drafts and reading positions. Rejoining may need a new invite.`
+              : t`Its relay didn’t confirm the leave, so you may still be a member. You can remove ${leavingName} from this device instead, along with its saved drafts and reading positions. This doesn’t change your membership.`
           }
           pending={leaving.pending}
           onClose={() => setLeaving(null)}
@@ -386,7 +391,7 @@ export function CommunityPicker({
                 disabled={leaving.pending}
                 onClick={() => setLeaving(null)}
               >
-                Cancel
+                {t`Cancel`}
               </Button>
               <Button
                 variant={
@@ -396,8 +401,8 @@ export function CommunityPicker({
                 onClick={() => void depart()}
               >
                 {leaving.intent === "leave"
-                  ? "Leave community"
-                  : "Remove from this device"}
+                  ? t`Leave community`
+                  : t`Remove from this device`}
               </Button>
             </>
           }
@@ -407,7 +412,7 @@ export function CommunityPicker({
               leaving.membership.localName !==
                 communityDefaultName(leaving.membership) && (
                 <p className="text-muted">
-                  Shown as {leaving.membership.localName} on this device
+                  {t`Shown as ${leavingLocalName} on this device`}
                 </p>
               )}
             <p className="break-all">

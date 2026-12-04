@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { Communities } from "../../features/communities/service";
 import type { SearchServices } from "./PageSearch";
@@ -19,6 +20,7 @@ export function CommunityShortcuts({
   shortcuts: SearchServices["shortcuts"];
   onSelect?: ((id: string | null) => void) | undefined;
 }) {
+  const { t } = useLingui();
   const client = useSyncExternalStore(
     communities.subscribe,
     communities.snapshot,
@@ -42,24 +44,25 @@ export function CommunityShortcuts({
       select(list[(index + by + list.length) % list.length] ?? null);
     };
     const removes = [
-      ...Array.from({ length: 9 }, (_, index) =>
-        shortcuts.registerHost({
-          id: `switch-community-${index + 1}`,
+      ...Array.from({ length: 9 }, (_, index) => {
+        const number = index + 1;
+        return shortcuts.registerHost({
+          id: `switch-community-${number}`,
           title:
             index === 0
-              ? "Switch to Personal space"
-              : `Switch to community ${index + 1} in the switcher`,
-          binding: { key: String(index + 1), mod: true },
-          order: ORDER + index / 100,
+              ? t`Switch to Personal space`
+              : t`Switch to community ${number} in the switcher`,
+          binding: { key: String(number), mod: true },
+          order: ORDER + number / 100,
           allowInEditable: true,
           when: () => index < entries().length,
           run: () => select(entries()[index] ?? null),
-        }),
-      ),
+        });
+      }),
       ...(
         [
-          ["next-community", "Switch to next community", "]", "}", 1],
-          ["previous-community", "Switch to previous community", "[", "{", -1],
+          ["next-community", t`Switch to next community`, "]", "}", 1],
+          ["previous-community", t`Switch to previous community`, "[", "{", -1],
         ] as const
       ).map(([id, title, key, shifted, by], index) =>
         shortcuts.registerHost({

@@ -1,3 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { useSyncExternalStore } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
@@ -67,8 +70,10 @@ export function useSoloOwner(
   };
 }
 
-export const soloOwnerLabel = (owner: { name: string }) =>
-  `${owner.name}’s chat`;
+export const soloOwnerLabel = (owner: { name: string }) => {
+  const name = owner.name;
+  return i18n._(msg`${name}’s chat`.id, { name });
+};
 
 export function SoloOwnerAvatar({
   owner,
@@ -94,10 +99,11 @@ export function ChatSharedMark({
   channel: ChannelSummary | undefined;
   onOpen(trigger: HTMLElement): void;
 }) {
+  const { t } = useLingui();
   const shared = useSharedWithPeople(session, channel);
   const owner = useSoloOwner(session, channel);
   if (!channel || (!shared && !owner)) return null;
-  const label = owner ? soloOwnerLabel(owner) : "Shared";
+  const label = owner ? soloOwnerLabel(owner) : t`Shared`;
   return (
     <>
       <IconButton

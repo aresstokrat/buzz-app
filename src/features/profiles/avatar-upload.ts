@@ -1,3 +1,4 @@
+import { msg } from "@lingui/core/macro";
 import { prepareAttachment } from "../messages/prepare-attachment";
 import { mediaUrl } from "../relay/transport";
 import type { UploadProgress } from "../relay/attachments";
@@ -6,6 +7,7 @@ import { nativeMediaUrl } from "../relay/native";
 import { connectCommunityTransport } from "../communities/connection";
 import { communityDestination } from "../communities/destination";
 import { avatarSource } from "../../shared/avatar-source";
+import { i18n } from "../localization/service";
 
 /** Shared save policy; display-only inherited artwork may still fail validation. */
 export function avatarPictureError(value: string): string | undefined {
@@ -14,7 +16,9 @@ export function avatarPictureError(value: string): string | undefined {
     (value.length <= 2048 && avatarSource(value)?.startsWith("https://"))
   )
     return undefined;
-  return "Use an HTTPS image URL without credentials (up to 2,048 characters), or remove the avatar.";
+  return i18n._(
+    msg`Use an HTTPS image URL without credentials (up to 2,048 characters), or remove the avatar.`,
+  );
 }
 
 export function avatarPreview(
@@ -45,20 +49,22 @@ export async function uploadAvatar(
   progress?: UploadProgress,
 ): Promise<string> {
   if (!/^image\/(png|jpeg|gif|webp|heic|heif)$/.test(file.type))
-    throw new Error("Choose a PNG, JPEG, GIF, WebP or HEIC image.");
+    throw new Error(i18n._(msg`Choose a PNG, JPEG, GIF, WebP or HEIC image.`));
   if (!file.size || file.size > 50 * 1024 * 1024)
-    throw new Error("Choose an image smaller than 50 MiB.");
+    throw new Error(i18n._(msg`Choose an image smaller than 50 MiB.`));
   const transport = await connectCommunityTransport(
     communityDestination(community).id,
     signal,
   );
   if (!transport.uploadAttachment)
-    throw new Error("Image uploads are unavailable on this connection.");
+    throw new Error(
+      i18n._(msg`Image uploads are unavailable on this connection.`),
+    );
   const prepared = await prepareAttachment(file, signal, true);
   const result = await transport.uploadAttachment(prepared, signal, progress);
   signal.throwIfAborted();
   if (!result.type.startsWith("image/") || !avatarSource(result.url))
-    throw new Error("The server did not return an avatar image.");
+    throw new Error(i18n._(msg`The server did not return an avatar image.`));
   return result.url;
 }
 
@@ -80,7 +86,7 @@ export function paintEmojiAvatar(
     willReadFrequently: true,
   });
   if (!context || !probe)
-    throw new Error("Emoji images are unavailable in this browser.");
+    throw new Error(i18n._(msg`Emoji images are unavailable in this browser.`));
   // Measure the artwork once, then paint it at the font size that fits, so
   // even a zoomed emoji is drawn at full resolution.
   const paint = (
@@ -134,7 +140,7 @@ export async function emojiAvatar(
   offset = 0,
 ): Promise<File> {
   if (!emoji || emoji.length > 64 || !/^#[0-9a-f]{6}$/i.test(color))
-    throw new Error("Choose an emoji and a background color.");
+    throw new Error(i18n._(msg`Choose an emoji and a background color.`));
   const canvas = document.createElement("canvas");
   paintEmojiAvatar(canvas, emoji, color, scale, offset);
   const blob = await new Promise<Blob>((resolve, reject) =>
@@ -142,7 +148,7 @@ export async function emojiAvatar(
       (value) =>
         value
           ? resolve(value)
-          : reject(new Error("Could not prepare the emoji image.")),
+          : reject(new Error(i18n._(msg`Could not prepare the emoji image.`))),
       "image/png",
     ),
   );
