@@ -382,6 +382,65 @@ it("lists only back to the period, exports four at a time, and keeps settled ses
   expect(requests(second, "_goose/unstable/session/export")).toHaveLength(0);
 });
 
+it("keeps each community's sessions in its own cache, under a key no child workspace shares", async () => {
+  const cacheOf = () => {
+    const entries = new Map<string, { stamp: string; value: unknown }>();
+    return {
+      entries,
+      load: async <T>(_harness: string, prefix: string) =>
+        new Map(
+          [...entries]
+            .filter(([key]) => key.startsWith(prefix))
+            .map(([key, entry]) => [key, entry as { stamp: string; value: T }]),
+        ),
+      save: (_harness: string, key: string, stamp: string, value: unknown) => {
+        entries.set(key, { stamp, value });
+      },
+    };
+  };
+  const saved = (sessionId: string, pubkey: string): FakeSession => ({
+    sessionId,
+    title: `Grok · #general · ${sessionId}`,
+    cwd: "/home/test/.buzz",
+    updatedAt: "2026-06-15T08:00:00Z",
+    conversation: [user(ask(pubkey)), reply(start + 1, tokens(1, 2, 3, 0.5))],
+  });
+  const goose = fakeSpawn({
+    home: "/home/test",
+    history: [saved("mine", agent), saved("theirs", other)],
+  });
+  const history = new GooseHistory(goose);
+  const since = Date.parse("2026-06-01T00:00:00Z");
+  const ours = cacheOf();
+  const theirs = cacheOf();
+  // A child workspace's session, saved before, is not the parent's.
+  ours.entries.set(`${JSON.stringify("~/.buzz/sub")}/child`, {
+    stamp: String(Date.parse("2026-06-15T08:00:00Z")),
+    value: { owner: agent, session: { id: "child", lastAt: since + 1 } },
+  });
+  const read = (pubkey: string, usage?: ReturnType<typeof cacheOf>) =>
+    readUsage(
+      history,
+      pubkey,
+      "~/.buzz",
+      since,
+      new AbortController().signal,
+      [],
+      usage,
+    );
+  // A read without a cache first does not stop a later one restoring.
+  await read(agent);
+  const load = vi.spyOn(ours, "load");
+  await Promise.all([read(agent, ours), read(other, theirs)]);
+  expect(load).toHaveBeenCalledWith("goose", `${JSON.stringify("~/.buzz")}/`);
+  expect((await read(agent, ours)).map((session) => session.id)).toEqual([
+    "mine",
+  ]);
+  expect([...theirs.entries.keys()]).toEqual([
+    `${JSON.stringify("~/.buzz")}/theirs`,
+  ]);
+});
+
 it("stops goose when a read is cancelled while an export is pending", async () => {
   const export_ = "_goose/unstable/session/export";
   const goose = fakeSpawn({

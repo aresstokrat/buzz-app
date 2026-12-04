@@ -139,6 +139,7 @@
     background: transparent;
     border-radius: var(--radius-container);
   }
+  .buzz-input[data-surface="panel"],
   .buzz-textarea[data-surface="panel"],
   .buzz-input-group[data-surface="panel"] {
     background: var(--surface-panel);

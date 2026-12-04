@@ -137,8 +137,9 @@ type Read = Readonly<{
 /** One workspace's sessions as the app's earlier reads left them. */
 type Workspace = {
   reads: Map<string, Read>;
-  /** What the usage cache held, read once before the first listing. */
-  restored?: Promise<void>;
+  /** The usage caches already read into `reads`, one per community, with
+   * the agents whose earlier-read sessions each has been given. */
+  restored: WeakMap<UsageCache, Set<string>>;
   /** The read under way, from `since`, which every agent's read from then
    * or later shares meanwhile; it stops once all of them are cancelled. */
   reading?:
@@ -147,6 +148,8 @@ type Workspace = {
         since: number;
         readers: number;
         stop: AbortController;
+        /** Per community's cache, the agents whose sessions it keeps. */
+        savers: Map<UsageCache, Set<string>>;
       }
     | undefined;
 };
@@ -193,13 +196,13 @@ async function refresh(
 }
 
 /** The settled sessions the usage cache kept under `key`. */
-async function restore(state: Workspace, key: string, usage?: UsageCache) {
-  if (!usage) return;
+async function restore(state: Workspace, key: string, usage: UsageCache) {
+  const prefix = `${JSON.stringify(key)}/`;
   for (const [id, { stamp, value }] of await usage.load<Saved>(
     HARNESS,
-    `${key}/`,
+    prefix,
   )) {
-    const sessionId = id.slice(key.length + 1);
+    const sessionId = id.slice(prefix.length);
     if (!state.reads.has(sessionId))
       state.reads.set(sessionId, {
         at: Number(stamp),
@@ -225,7 +228,7 @@ export async function readUsage(
 ): Promise<SessionUsage[]> {
   signal.throwIfAborted();
   const read = (key: string, paths: readonly string[]) =>
-    listing(history, key, paths, since, signal, usage);
+    listing(history, key, paths, since, signal, agent, usage);
   // A folder that is the workspace itself is in the shared listing already.
   const own = await abortable(history.elsewhere(workspace, folders), signal);
   const states = await Promise.all([
@@ -249,41 +252,75 @@ async function listing(
   paths: readonly string[],
   since: number,
   signal: AbortSignal,
+  agent: string,
   usage?: UsageCache,
 ): Promise<Workspace> {
   const workspaces = cache.get(history) ?? new Map<string, Workspace>();
   cache.set(history, workspaces);
   let state = workspaces.get(key);
   if (!state) {
-    state = { reads: new Map() };
+    state = { reads: new Map(), restored: new WeakMap() };
     workspaces.set(key, state);
   }
   const current = state;
-  current.restored ??= restore(current, key, usage).catch(() => {});
+  const save = (target: UsageCache, sessionId: string, read: Read) =>
+    target.save(
+      HARNESS,
+      `${JSON.stringify(key)}/${sessionId}`,
+      String(read.at),
+      { owner: read.owner, session: read.session } satisfies Saved,
+    );
+  if (usage) {
+    let given = current.restored.get(usage);
+    if (!given) {
+      given = new Set();
+      current.restored.set(usage, given);
+      await abortable(
+        restore(current, key, usage).catch(() => {}),
+        signal,
+      );
+    }
+    // What an earlier read found for this agent, before its cache joined.
+    if (!given.has(agent)) {
+      given.add(agent);
+      for (const [sessionId, read] of current.reads)
+        if (read.settled && read.owner === agent) save(usage, sessionId, read);
+    }
+  }
   let reading = current.reading;
   // One stopped because every agent waiting on it was cancelled is ending; a
   // read that starts meanwhile, as when the page opens again, starts anew, as
   // does one from earlier than the read under way.
   if (!reading || reading.stop.signal.aborted || reading.since > since) {
     const stop = new AbortController();
-    const save = (sessionId: string, read: Read) =>
-      usage?.save(HARNESS, `${key}/${sessionId}`, String(read.at), {
-        owner: read.owner,
-        session: read.session,
-      } satisfies Saved);
+    const savers = new Map<UsageCache, Set<string>>();
+    const saveSettled = (sessionId: string, read: Read) => {
+      for (const [target, agents] of savers)
+        if (read.owner && agents.has(read.owner)) save(target, sessionId, read);
+    };
     const started: NonNullable<Workspace["reading"]> = {
       readers: 0,
       since,
       stop,
-      done: current.restored
-        .then(() => refresh(history, paths, current, since, stop.signal, save))
-        .finally(() => {
-          if (current.reading === started) current.reading = undefined;
-        }),
+      savers,
+      done: refresh(
+        history,
+        paths,
+        current,
+        since,
+        stop.signal,
+        saveSettled,
+      ).finally(() => {
+        if (current.reading === started) current.reading = undefined;
+      }),
     };
     current.reading = reading = started;
   }
   const shared = reading;
+  if (usage) {
+    const agents = shared.savers.get(usage) ?? new Set<string>();
+    shared.savers.set(usage, agents.add(agent));
+  }
   shared.readers += 1;
   const leave = () => {
     shared.readers -= 1;

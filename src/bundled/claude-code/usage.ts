@@ -393,7 +393,7 @@ export async function readUsage(
       return digestPages(native, `./${project}/${path}`).catch(gone);
     });
     current.digests.set(path, pending);
-    keep(current, project, path, pending);
+    keep(current, project, path, pending, usage);
     // A failed read is tried again next time.
     pending.catch(() => {
       if (current.digests.get(path) === pending) current.digests.delete(path);

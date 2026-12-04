@@ -596,6 +596,67 @@ it("opens after a restart only the files changed since, and skips old ones", asy
   expect(sessions.map((session) => session.id).sort()).toEqual(["one", "two"]);
 });
 
+it("restores each community's cache once, after a read without one, and saves only to the reader's", async () => {
+  const base = mkdtempSync(join(tmpdir(), "claude-usage-"));
+  home = base;
+  const project = join(base, ".claude/projects/-Users-me--buzz");
+  mkdirSync(project, { recursive: true });
+  writeFileSync(
+    join(project, "one.jsonl"),
+    `${threadPrompt()}\n${reply(1000, "m1", usage(1, 2))}`,
+  );
+  writeFileSync(
+    join(project, "gone.jsonl"),
+    `${threadPrompt()}\n${reply(1000, "m2", usage(3, 4))}`,
+  );
+  const cacheOf = () => {
+    const entries = new Map<string, { stamp: string; value: unknown }>();
+    return {
+      entries,
+      load: async <T>(_harness: string, prefix: string) =>
+        new Map(
+          [...entries]
+            .filter(([key]) => key.startsWith(prefix))
+            .map(([key, saved]) => [key, saved as { stamp: string; value: T }]),
+        ),
+      save: (_harness: string, key: string, stamp: string, value: unknown) => {
+        entries.set(key, { stamp, value });
+      },
+    };
+  };
+  const ours = cacheOf();
+  const theirs = cacheOf();
+  let module = await import("./usage");
+  let host = desktop(base);
+  const read = (cache?: ReturnType<typeof cacheOf>) =>
+    module.readUsage(
+      { ...host, ...(cache ? { usage: cache } : {}) },
+      "~/.buzz",
+      agent,
+      [],
+      0,
+      new AbortController().signal,
+    );
+  await read(ours);
+  rmSync(join(project, "gone.jsonl"));
+  // After a restart, a transcript read first, without a cache.
+  vi.resetModules();
+  module = await import("./usage");
+  host = desktop(base);
+  await read();
+  const ids = async (cache?: ReturnType<typeof cacheOf>) =>
+    (await read(cache)).map((session) => session.id).sort();
+  expect(await ids(ours)).toEqual(["gone", "one"]);
+  const saved = new Map(ours.entries);
+  await read(theirs);
+  appendFileSync(
+    join(project, "one.jsonl"),
+    `\n${reply(2000, "m3", usage(5, 6))}`,
+  );
+  await read(theirs);
+  expect(ours.entries).toEqual(saved);
+});
+
 it("files a session under the agent its opening context names", async () => {
   home = mkdtempSync(join(tmpdir(), "claude-usage-"));
   const project = join(home, ".claude/projects/-Users-me--buzz");

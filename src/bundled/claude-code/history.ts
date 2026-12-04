@@ -26,8 +26,9 @@ export type Start = Readonly<{
 
 /** One Claude Code project directory as the app's earlier reads left it. */
 export type Project = {
-  /** The listing under way, which reads made meanwhile share. */
-  listing?: Promise<void> | undefined;
+  /** The listing under way, which reads made meanwhile share, and the usage
+   * caches of those reads, which what it searches is saved to. */
+  listing?: { done: Promise<void>; caches: Set<UsageCache> } | undefined;
   /** The earliest modification time the listings have searched from. */
   searchedSince: number;
   /** Each file's modification time when its start or digest was found. A
@@ -49,8 +50,8 @@ export type Project = {
   /** The digests read, which outlive their files: Claude Code deletes old
    * transcripts, not the usage they record. */
   kept: Map<string, Digest>;
-  /** The usage caches that reads of the project named. */
-  caches: Set<UsageCache>;
+  /** The usage caches already restored from. */
+  restored: WeakSet<UsageCache>;
 };
 /** What the usage cache keeps of a file: where it was started (null when
  * Buzz did not start it, absent before it is searched) and its digest. */
@@ -60,8 +61,13 @@ const cache = new WeakMap<ClaudeNative, Map<string, Project>>();
 
 const projectDir = (project: string) => `~/.claude/projects/${project}`;
 
-/** Saves what is known of the file at `path` to the project's caches. */
-function save(state: Project, project: string, path: string) {
+/** Saves what is known of the file at `path` to `caches`. */
+function save(
+  state: Project,
+  project: string,
+  path: string,
+  caches: Iterable<UsageCache>,
+) {
   const stamp = state.files.get(path);
   if (stamp === undefined) return;
   const start = state.starts.get(path);
@@ -70,7 +76,7 @@ function save(state: Project, project: string, path: string) {
     ...(start ? { start } : state.unstarted.has(path) ? { start: null } : {}),
     ...(digest ? { digest } : {}),
   };
-  for (const usage of state.caches)
+  for (const usage of caches)
     usage.save(HARNESS, `${project}/${path}`, String(stamp), saved);
 }
 
@@ -81,27 +87,33 @@ export function keep(
   project: string,
   path: string,
   pending: Promise<Digest | undefined>,
+  usage?: UsageCache,
 ) {
   void pending.then(
     (digest) => {
       if (!digest || state.digests.get(path) !== pending) return;
       state.kept.set(path, digest);
-      save(state, project, path);
+      if (usage) save(state, project, path, [usage]);
     },
     () => {},
   );
 }
 
-/** Fills `state`, before its first listing, with what `usage` kept. */
+/** Fills in, between listings, what `usage` kept that `state` does not
+ * know; what it knows of a file at another time stays. */
 async function restore(state: Project, project: string, usage: UsageCache) {
   const saved = await usage.load<Saved>(HARNESS, `${project}/`);
+  while (state.listing) await state.listing.done.catch(() => {});
   for (const [key, { stamp, value }] of saved) {
     const path = key.slice(project.length + 1);
-    if (state.files.has(path)) continue;
-    state.files.set(path, Number(stamp));
-    if (value.start) state.starts.set(path, value.start);
-    else if (value.start === null) state.unstarted.add(path);
-    if (value.digest) {
+    const at = Number(stamp);
+    if ((state.files.get(path) ?? at) !== at) continue;
+    state.files.set(path, at);
+    if (!state.starts.has(path) && !state.unstarted.has(path)) {
+      if (value.start) state.starts.set(path, value.start);
+      else if (value.start === null) state.unstarted.add(path);
+    }
+    if (value.digest && !state.digests.has(path)) {
       state.kept.set(path, value.digest);
       state.digests.set(path, Promise.resolve(value.digest));
     }
@@ -188,6 +200,7 @@ async function refresh(
   project: string,
   state: Project,
   since: number,
+  caches: Iterable<UsageCache>,
 ) {
   const listed = await native.list(projectDir(project));
   for (const [path, at] of state.files) {
@@ -206,9 +219,15 @@ async function refresh(
     if (match?.[1])
       subagents.set(match[1], [...(subagents.get(match[1]) ?? []), path]);
   }
+  // A session written to since, or one of its subagents.
+  const recent = (name: string, at: number) =>
+    at >= since ||
+    (subagents.get(name.slice(0, -".jsonl".length)) ?? []).some(
+      (path) => (listed.get(path) ?? -Infinity) >= since,
+    );
   const unsearched = [...listed].flatMap(([name, at]) =>
     /^[^/]+\.jsonl$/.test(name) &&
-    at >= since &&
+    recent(name, at) &&
     !state.starts.has(name) &&
     !state.unstarted.has(name)
       ? [name]
@@ -228,7 +247,7 @@ async function refresh(
       searching(() => search(native, project, state, batch)),
     ),
   );
-  for (const name of unsearched) save(state, project, name);
+  for (const name of unsearched) save(state, project, name, caches);
   state.incomplete = failures.find(Boolean);
   state.subagents = subagents;
   state.searchedSince = Math.min(state.searchedSince, since);
@@ -238,8 +257,8 @@ async function refresh(
  * since `since` searched. Reads made together share one listing; files changed
  * while it ran are listed next time. A session file it could not search leaves
  * `incomplete` set; each reader decides whether what it did find will do. A
- * `usage` cache is restored from before the first listing and kept up to date
- * after. */
+ * `usage` cache is restored from once, and what the listings it shares
+ * search is saved to it. */
 export async function readProject(
   native: ClaudeNative,
   project: string,
@@ -257,23 +276,30 @@ export async function readProject(
       unstarted: new Set(),
       digests: new Map(),
       kept: new Map(),
-      caches: new Set(),
+      restored: new WeakSet(),
     };
     projects.set(project, state);
   }
   const current = state;
-  const first = !current.caches.size && current.searchedSince === Infinity;
-  if (usage) current.caches.add(usage);
+  if (usage && !current.restored.has(usage)) {
+    current.restored.add(usage);
+    await restore(current, project, usage);
+  }
   // A listing under way that searched from later is followed by one from
   // `since`.
   do {
-    current.listing ??= (async () => {
-      if (usage && first) await restore(current, project, usage);
-      await refresh(native, project, current, since);
-    })().finally(() => {
-      current.listing = undefined;
-    });
-    await current.listing;
+    if (!current.listing) {
+      const caches = new Set<UsageCache>();
+      const listing: NonNullable<Project["listing"]> = {
+        caches,
+        done: refresh(native, project, current, since, caches).finally(() => {
+          if (current.listing === listing) current.listing = undefined;
+        }),
+      };
+      current.listing = listing;
+    }
+    if (usage) current.listing.caches.add(usage);
+    await current.listing.done;
   } while (current.searchedSince > since);
   return current;
 }

@@ -789,6 +789,67 @@ it("reads further back only for a longer period, and shows the last result again
   ).toBeTruthy();
 });
 
+it("stops loading on going back to a period already read while a longer one reads", async () => {
+  const reads: { since: number }[] = [];
+  const agents = host([agent("Pixel")], (_, options) => {
+    reads.push(options);
+    return reads.length > 1
+      ? new Promise(() => {})
+      : Promise.resolve([session("a", 250_000)]);
+  });
+  render(<UsagePage agents={agents} open={vi.fn()} />);
+  const refresh = await screen.findByRole("button", { name: "Refresh usage" });
+  await vi.waitFor(() => expect(refresh.getAttribute("aria-busy")).toBeNull());
+  await pick("Period", "Last 3 months");
+  await vi.waitFor(() =>
+    expect(refresh.getAttribute("aria-busy")).toBe("true"),
+  );
+  await pick("Period", "Last 30 days");
+  await vi.waitFor(() => expect(refresh.getAttribute("aria-busy")).toBeNull());
+});
+
+it("reads a longer period again when its earlier read was left before it settled", async () => {
+  const reads: { since: number }[] = [];
+  let finish: (sessions: SessionUsage[]) => void = () => {};
+  const agents = host([agent("Pixel")], (_, options) => {
+    reads.push(options);
+    return reads.length === 2
+      ? new Promise((resolve) => {
+          finish = resolve;
+        })
+      : Promise.resolve([session("a", 250_000)]);
+  });
+  render(<UsagePage agents={agents} open={vi.fn()} />);
+  await screen.findByRole("region", { name: "Estimated cost" });
+  await pick("Period", "Last 3 months");
+  await vi.waitFor(() => expect(reads).toHaveLength(2));
+  await pick("Period", "Last 30 days");
+  finish([session("a", 250_000)]);
+  await act(async () => {});
+  await pick("Period", "Last 3 months");
+  await vi.waitFor(() => expect(reads).toHaveLength(3));
+  expect(reads[2]?.since).toBe(since(lastDays(Date.now(), 90)));
+});
+
+it("shows what it read at once on reopening while an agent is still read", async () => {
+  const agents = host([agent("Pixel"), agent("Relay")], (target) =>
+    target.name === "Pixel"
+      ? Promise.resolve([session("a", 250_000)])
+      : new Promise(() => {}),
+  );
+  const scope = "https://reveal.example:owner";
+  const first = render(
+    <UsagePage agents={agents} open={vi.fn()} viewScope={scope} />,
+  );
+  // Closed before Pixel's result showed, within the second it waits.
+  await act(async () => {});
+  first.unmount();
+  render(<UsagePage agents={agents} open={vi.fn()} viewScope={scope} />);
+  expect(
+    screen.getByRole("region", { name: "Estimated cost" }).textContent,
+  ).toContain("Waiting for every agent");
+});
+
 it("keeps showing what it read before when a refresh fails", async () => {
   let fail = false;
   render(

@@ -1,6 +1,7 @@
 import {
   type ReactNode,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -25,7 +26,6 @@ import {
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { Button } from "../../shared/design-system/ui/Button";
 import { EmptyState } from "../../shared/design-system/ui/EmptyState";
-import { Field } from "../../shared/design-system/ui/Field";
 import { Header, InlineHeader } from "../../shared/design-system/ui/Header";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { Input } from "../../shared/design-system/ui/Input";
@@ -219,7 +219,12 @@ function useUsage(
       (agent) =>
         fresh || (store.covered.get(readKey(agent)) ?? Infinity) > from,
     );
-    if (!fresh && !targets.length) return;
+    if (!fresh && !targets.length) {
+      setLoad((current) =>
+        current?.pending.length ? { ...current, pending: [] } : current,
+      );
+      return;
+    }
     const controller = new AbortController();
     const pending = new Set(targets.map(keyOf));
     const failed = new Map<string, string>();
@@ -252,13 +257,13 @@ function useUsage(
           key,
           error instanceof Error ? error.message : String(error ?? ""),
         );
-      // A failed read too: Try again reads it again, not a change of period.
-      store.covered.set(
-        readKey(agent),
-        Math.min(store.covered.get(readKey(agent)) ?? Infinity, from),
-      );
       return prices.then((unpriced) => {
         if (controller.signal.aborted) return;
+        // A failed read too: Try again reads it again, not a change of period.
+        store.covered.set(
+          readKey(agent),
+          Math.min(store.covered.get(readKey(agent)) ?? Infinity, from),
+        );
         setLoad((current) => ({
           usage: present.flatMap((target) => {
             const kept = current?.usage.find(
@@ -367,8 +372,8 @@ export function UsagePage({
     agents.types,
     agents.types,
   );
-  // Today as the page opened: a period ends with it until the page reopens.
-  const [today] = useState(() => dayStart(Date.now()));
+  // Today as the page opened or was last refreshed: a period ends with it.
+  const [today, setToday] = useState(() => dayStart(Date.now()));
   const [filters, setFilters] = useState(() => readFilters(viewScope, today));
   const { range, agent: chosenAgent, harness: chosenHarness } = filters;
   const period = useMemo(() => periodOf(filters, today), [filters, today]);
@@ -386,6 +391,8 @@ export function UsagePage({
     if (viewScope) writeView(viewScope, filtersKey, next);
   }
   const [reload, setReload] = useState(0);
+  // The custom period's dates, labelled inline like the selects beside them.
+  const dates = useId();
   const harnesses = types.filter((type) => type.usage);
   // Only agents here run sessions on this computer.
   const targets = snapshot.agents.filter(
@@ -486,7 +493,8 @@ export function UsagePage({
   // the totals marked as still coming.
   const partial = missing.length > 0;
   const waited = useLasted(partial);
-  const [revealed, setRevealed] = useState(false);
+  // A result kept from the last visit shows at once.
+  const [revealed, setRevealed] = useState(() => (load?.usage.length ?? 0) > 0);
   const ready = !!result && (!partial || waited || revealed);
   // Once shown, the dashboard stays while later reads run.
   useEffect(() => {
@@ -610,23 +618,35 @@ export function UsagePage({
             />
             {range === "custom" && (
               <>
-                <Field label="From">
+                <div className="buzz-select text-body">
+                  <label className="text-primary" htmlFor={`${dates}-from`}>
+                    From
+                  </label>
                   <Input
+                    id={`${dates}-from`}
                     type="date"
+                    controlSize="sm"
+                    surface="panel"
                     max={filters.to}
                     value={filters.from}
                     onChange={(event) => choose({ from: event.target.value })}
                   />
-                </Field>
-                <Field label="To">
+                </div>
+                <div className="buzz-select text-body">
+                  <label className="text-primary" htmlFor={`${dates}-to`}>
+                    To
+                  </label>
                   <Input
+                    id={`${dates}-to`}
                     type="date"
+                    controlSize="sm"
+                    surface="panel"
                     min={filters.from}
                     max={dateOf(today)}
                     value={filters.to}
                     onChange={(event) => choose({ to: event.target.value })}
                   />
-                </Field>
+                </div>
               </>
             )}
             {targets.length > 1 && (
@@ -693,7 +713,10 @@ export function UsagePage({
               aria-label="Refresh usage"
               title="Refresh usage"
               loading={loading}
-              onClick={() => setReload((value) => value + 1)}
+              onClick={() => {
+                setToday(dayStart(Date.now()));
+                setReload((value) => value + 1);
+              }}
             />
           )
         }

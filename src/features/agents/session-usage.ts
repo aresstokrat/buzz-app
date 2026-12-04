@@ -115,58 +115,115 @@ export function usageCache(agent: Pick<Agent, "relay" | "owner">) {
   return found;
 }
 
+/** Each scope's saves waiting to be written together, and the write under
+ * way, which a purge waits for. */
+type Queue = {
+  entries: Entry[];
+  timer?: ReturnType<typeof setTimeout> | undefined;
+  writing: Promise<void>;
+};
+const queues = new Map<string, Queue>();
+const queueOf = (scope: string) => {
+  const queue = queues.get(scope) ?? {
+    entries: [],
+    writing: Promise.resolve(),
+  };
+  queues.set(scope, queue);
+  return queue;
+};
+const range = (scope: string, harness?: string, prefix = "") =>
+  harness === undefined
+    ? IDBKeyRange.bound([scope], [scope, []])
+    : IDBKeyRange.bound(
+        [scope, harness, prefix],
+        [scope, harness, `${prefix}\uffff`],
+      );
+
 function scopeCache(scope: string): UsageCache {
-  let pending: Entry[] = [];
+  const queue = queueOf(scope);
   const flush = () => {
-    const entries = pending;
-    pending = [];
-    void usageDatabase()
-      .transact<void>("readwrite", ENTRIES, (tx) => {
-        const store = tx.objectStore(ENTRIES);
-        for (const entry of entries) store.put(entry);
-      })
-      .catch(() => {});
+    queue.timer = undefined;
+    const entries = queue.entries;
+    queue.entries = [];
+    queue.writing = queue.writing.then(() =>
+      usageDatabase()
+        .transact<void>("readwrite", ENTRIES, (tx) => {
+          const store = tx.objectStore(ENTRIES);
+          for (const entry of entries) store.put(entry);
+        })
+        .catch(() => {}),
+    );
   };
   return {
     load: <T>(harness: string, prefix: string) =>
       usageDatabase()
-        .transact<Map<string, Saved<T>>>("readwrite", ENTRIES, (tx, done) => {
-          const found = new Map<string, Saved<T>>();
-          done(found);
-          const expired = Date.now() - KEEP_MS;
-          const step = (cursor: IDBCursorWithValue | null) => {
-            if (!cursor) return;
-            const entry = cursor.value as Entry;
-            if (entry.savedAt < expired) cursor.delete();
-            else
-              found.set(entry.key, {
-                stamp: entry.stamp,
-                value: entry.value as T,
-              });
-            cursor.continue();
-          };
-          const request = tx
-            .objectStore(ENTRIES)
-            .openCursor(
-              IDBKeyRange.bound(
-                [scope, harness, prefix],
-                [scope, harness, `${prefix}\uffff`],
-              ),
-            );
-          request.onsuccess = () => step(request.result);
-        })
+        .transact<Map<string, Saved<T>>>(
+          "readwrite",
+          ENTRIES,
+          (tx, done, then) => {
+            const found = new Map<string, Saved<T>>();
+            done(found);
+            const expired = Date.now() - KEEP_MS;
+            const request = tx
+              .objectStore(ENTRIES)
+              .openCursor(range(scope, harness, prefix));
+            then(request, (cursor: IDBCursorWithValue | null) => {
+              if (!cursor) return;
+              const entry = cursor.value as Entry;
+              if (entry.savedAt < expired) cursor.delete();
+              else
+                found.set(entry.key, {
+                  stamp: entry.stamp,
+                  value: entry.value as T,
+                });
+              cursor.continue();
+            });
+          },
+        )
         .catch(() => new Map<string, Saved<T>>()),
     save(harness, key, stamp, value) {
-      if (!pending.length) setTimeout(flush);
-      pending.push({ scope, harness, key, stamp, value, savedAt: Date.now() });
+      queue.timer ??= setTimeout(flush);
+      queue.entries.push({
+        scope,
+        harness,
+        key,
+        stamp,
+        value,
+        savedAt: Date.now(),
+      });
     },
   };
 }
 
-/** Forgets everything usage reads kept for `scope`. */
+/** Forgets everything usage reads kept for `scope`, saves not yet written
+ * included. */
 export async function purgeUsageCache(scope: string) {
+  const queue = queues.get(scope);
+  if (queue) {
+    clearTimeout(queue.timer);
+    queue.timer = undefined;
+    queue.entries = [];
+    await queue.writing;
+  }
   if (typeof indexedDB === "undefined") return;
   await usageDatabase().transact<void>("readwrite", ENTRIES, (tx) => {
-    tx.objectStore(ENTRIES).delete(IDBKeyRange.bound([scope], [scope, []]));
+    tx.objectStore(ENTRIES).delete(range(scope));
   });
+}
+
+/** Roughly the bytes usage reads kept for `scope`. */
+export async function usageCacheSize(scope: string) {
+  if (typeof indexedDB === "undefined") return 0;
+  return usageDatabase()
+    .transact<number>("readonly", ENTRIES, (tx, done, then) =>
+      then(tx.objectStore(ENTRIES).getAll(range(scope)), (entries: Entry[]) =>
+        done(
+          entries.reduce(
+            (total, entry) => total + JSON.stringify(entry).length,
+            0,
+          ),
+        ),
+      ),
+    )
+    .catch(() => 0);
 }
