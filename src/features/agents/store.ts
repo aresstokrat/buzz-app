@@ -322,6 +322,14 @@ function readRecord(
       object?.slug === slug
         ? validateObject(slug, object.value)
         : "Stored under another slug";
+    // As a relay reader rules (Interests sort first): a skipped Interest
+    // could be paused, so its watches do not run either.
+    const parent =
+      !problem && object.value.type !== "interest"
+        ? `interest/${object.value.interest_id}`
+        : undefined;
+    if (parent && skipped[parent])
+      problem = `Its Interest ${parent} is skipped`;
     if (!problem) {
       const kind = group(object.value);
       if (++counts[kind] > OBJECT_LIMIT)
