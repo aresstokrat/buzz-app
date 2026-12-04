@@ -21,7 +21,12 @@ function turns() {
   const begin = (
     messageId: string,
     threadRootId: string,
-    over: Partial<{ agent: string; channelId: string; topLevel: true }> = {},
+    over: Partial<{
+      agent: string;
+      channelId: string;
+      topLevel: true;
+      sourceRootId: null;
+    }> = {},
   ) => {
     const { topLevel, ...rest } = over;
     const work = activity.begin({
@@ -103,6 +108,22 @@ it("stops the agent's turns in the thread, and not top-level work on its root", 
     ["3".repeat(64), "working"],
     ["4".repeat(64), "working"],
   ]);
+});
+
+it("stops a flat conversation's turn for a thread stop in its channel", async () => {
+  const { activity, begin } = turns();
+  // A Solo chat run as one conversation: the sender names the thread it
+  // shows, but the turn runs in no thread here.
+  const solo = begin("1".repeat(64), "1".repeat(64), {
+    topLevel: true,
+    sourceRootId: null,
+  });
+  const native = host(activity);
+  await remoteStop(frame, scope, native);
+  expect(solo).toHaveBeenCalledTimes(1);
+  expect(native.answer).toHaveBeenCalledWith(
+    expect.objectContaining({ type: "cancel_thread_turn", status: "sent" }),
+  );
 });
 
 it("answers no_active_turn when nothing there can be stopped", async () => {

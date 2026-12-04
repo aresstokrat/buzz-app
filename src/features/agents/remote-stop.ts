@@ -20,7 +20,9 @@ const placement = (work: Pick<LocalWork, "thread" | "threadRootId">) =>
   work.thread ? work.threadRootId : "";
 
 /** Acts on one control frame for the agents in `scope`. A thread stop stops
- * the agent's turns placed in that thread. A channel stop stops its turns in
+ * the agent's turns placed in that thread, and its turns in a flat
+ * conversation of that channel, such as a Solo chat run as one conversation,
+ * since the sender names the thread it shows there. A channel stop stops its turns in
  * the channel when they all run in one place, and is `ambiguous_target`, with
  * nothing stopped, when they run in several. Answers `sent` once one turn has
  * stopped, or `no_active_turn` when none could be stopped. A frame native
@@ -46,10 +48,15 @@ export async function remoteStop(
         work.agent === agent &&
         work.channelId === request.channelId &&
         (request.type === "cancel_turn" ||
+          work.sourceRootId === null ||
           placement(work) === request.threadRootId),
     );
   let status: ControlAnswer["status"] = "no_active_turn";
-  if (new Set(targets.map(placement)).size > 1) status = "ambiguous_target";
+  if (
+    request.type === "cancel_turn" &&
+    new Set(targets.map(placement)).size > 1
+  )
+    status = "ambiguous_target";
   else if (targets.length) {
     await Promise.any(targets.map((work) => host.interrupt(work)));
     status = "sent";
