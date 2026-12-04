@@ -79,11 +79,12 @@ Each line is the main call. Read the types for every field.
 | --- | --- | --- |
 | `pages` | A page, optionally in navigation | `ctx.pages.register({ id, title, component, primary? })` |
 | `pages` | A quick view: a body in the host's search-style palette | `ctx.pages.registerQuickView({ id, title, component })`, then `ctx.pages.openQuickView(id)`, for example from a shortcut. The component gets `close()`; call it after opening something. Check that `registerQuickView` exists first; older hosts lack it. |
+| `pages` | A group of your rows in Buzz search | `ctx.pages.registerSearchSupplement?.({ id, title, search(request), subscribe? })`, below. Older hosts lack it. |
 | `panels` | A side panel for a link or target | `ctx.panels.register({ id, title, matches(target), component })` |
 | `settingsCards` | A Settings destination | `ctx.settingsCards.register({ id, title, component })`. The host supplies navigation and the column, not a heading. |
 | `accountActions` | An account menu entry | `ctx.accountActions.register({ id, title, component })` |
 | `sidebarSections` (optional) | A sidebar card, below | `registerCard({ id, title, component, icon?, actions?, header? })`, or `register({ version: 1, id, title, icon, rows, select })` for a card of rows |
-| `conversation` | Composer and message UI | `registerAccessory`, `registerMessage`, `registerMessageAction`, `registerLink` (props `{ url, written, messageId?, interactive, dismiss? }`; `written` is `"bare"`, `"angle"` or `"labeled"`, and `"angle"` means no preview), `registerLinkPreview` (props include `dismiss?`, present only when the viewer may edit the message; it rewrites that link to `<url>`. a link-preview renderer that needs setup first adds `status()`, `subscribe(listener)` and `settings`, its Settings card id; while `status()` is `"needs-setup"` the host draws a card that opens that Settings card), `registerSendGate`, and host components under `ctx.conversation.ui` (Markdown, MessageBody for a message's body without its row, with an optional `lines` clamp, DocumentEditor, ImageViewer, MembersDialog, Workspace) |
+| `conversation` | Composer and message UI | `registerAccessory`, `registerMessage`, `registerMessageAction`, `registerLink` (props `{ url, written, messageId?, interactive, dismiss? }`; `written` is `"bare"`, `"angle"` or `"labeled"`, and `"angle"` means no preview), `registerLinkPreview` (props include `dismiss?`, present only when the viewer may edit the message; it rewrites that link to `<url>`. With `drafts: true` the card also previews a link in the composer before it's sent, where `messageId` is absent and `dismiss` rewrites the draft; without it the card waits for the sent message, and the draft shows no card for that link. A link-preview renderer that needs setup first adds `status()`, `subscribe(listener)` and `settings`, its Settings card id; while `status()` is `"needs-setup"` the host draws a card that opens that Settings card), `registerSendGate`, and host components under `ctx.conversation.ui` (Markdown, MessageBody for a message's body without its row, with an optional `lines` clamp, DocumentEditor, ImageViewer, MembersDialog, Workspace) |
 | `agents` | Agent tools and instructions | `ctx.agents.addTool({ name, description, inputSchema, call })`; `addInstructions({ id, text })`; `wake`; hooks need `host.agentHooks` |
 | `shortcuts` | Key bindings | `ctx.shortcuts.register({ id, title, binding, run })` |
 | `navigation` | Open a destination | `await ctx.navigation.open({ version: 1, kind: "plugin", pluginId, pageId? })` |
@@ -202,6 +203,39 @@ For `ctx.agents.ui.Transcript`, give each turn a unique `turnId` that stays the 
 
 A contributed page can opt into handling **Reload Buzz** (`⌘R` / `Ctrl+R`, or the user's rebound shortcut) while it is the visible, uncovered page by registering a synchronous handler on its `navigation` prop inside an effect (check `navigation?.onReload` for older hosts): `useEffect(() => navigation?.onReload?.(() => { refresh(); return true; }), [navigation])`. Return `true` synchronously to consume the reload and handle async refresh work yourself; return `false` to fall back to Buzz's ordinary community reload. The handler unregisters automatically when the page navigates away, its plugin disables or reloads, or its `navigation.forSession(...)` binding changes; still return the unregister function from `useEffect` cleanup. Pages covered by Settings, another modal, or a focused or covering companion panel stay suspended until uncovered (modeless dialogs leave the page eligible). **Reload Buzz and restart agents** (`⌘⇧R` / `Ctrl+Shift+R`) is unchanged.
 
+### Search supplements
+
+A search supplement adds one group, named by its `title`, to Buzz search.
+Search asks `search({ query, scope, limit, signal })` each time the typed text
+changes, so answer from data the plugin already holds: never make a relay or
+network request per call. Return `{ items, status? }`. Each item has an `id`,
+a one-line `label`, an optional one-line `detail` that tells equal labels
+apart, and a `target`. `status` is one quiet line below the group.
+
+A `target` must be a version 1 `page` target for one of your own registered
+pages, with the request's `scope` and no `join`. The request and its `scope`
+are frozen. Search reads only the first `limit` items and drops invalid ones
+and repeated ids. If reading the answer throws, the group shows that it could
+not load. A row whose page you unregister leaves search. The page's route
+validator still decides whether its route applies when the row opens.
+`subscribe(listener)` tells search to ask again when your data changes; search
+subscribes only while it can ask. From the moment you call the listener until
+your next answer arrives, the rows already shown stay in place. A row chosen
+then opens once that answer arrives, if it still has the row. Your group keeps
+its place even when another group has the same title. Answer within one
+second: a slower answer counts as failed, and search aborts its `signal`.
+Each search gets its own second, but Enter and Ask wait at most one second
+for your answers to the same text: calling the listener does not extend that
+wait. Your next answer starts a fresh one.
+
+Search asks only for plain typed text in a connected community: not in a
+conversation's search, with filters, or with `ask:`. The group ranks with the
+other groups by its best label, and an exact label leads it. Otherwise your
+order stands. An exact label also comes before a chat with the same exact
+name when no other built-in group has an exact match, so Enter opens your row;
+the chat stays in the list. A newer query, a change of community, viewer or connection, or
+your plugin stopping aborts the `signal` and stops older rows from opening.
+
 ### Installed plugin artifact hash
 
 The optional `pluginInstaller` service has an optional `getInstallationArtifactHash(id)` capability on newer hosts. It returns only the native SHA-256 recorded for that plugin's catalogued revision. The lookup and subscription read catalog state; neither rehashes the current package file, so an `available` result is not a fresh integrity check. The `PluginInstallationArtifactHash` result type is exported from `@buzz/author`:
@@ -255,6 +289,25 @@ reason }`. The session must send Realtime transcription events (`…delta`,
 host commits the audio at each pause and at the end. `status()` reports
 `ready`, `checking`, `unconfirmed` or `needs-setup`, and `Settings` is its
 sign-in or setup UI.
+
+## Add custom emoji without replacing an entry
+
+After the user confirms the name and image, check
+`session.emoji.addSupportsNoReplace === true` before calling
+`session.emoji.add(name, uploadedUrl, { replace: false })`. Older hosts omit
+the capability marker. Keep the add action unavailable on those hosts when
+replacement would be unsafe.
+
+The call uses the normal custom emoji upload and write permissions. It returns
+the normalized shortcode after the host receives publication acknowledgment.
+If the viewer's latest known set already contains that name, the call rejects
+with `code: "emoji_name_taken"` before signing. Other write errors can leave the
+outcome unconfirmed. Check the catalog before offering a retry.
+
+This guard applies to the viewer's own set in the current session. Checks for
+built-in and other members' names are advisory. Concurrent writers in other
+sessions or devices can still race. The ordinary two-argument `add` retains
+its existing replacement behavior.
 
 ## Migration writes
 
@@ -351,6 +404,15 @@ It has no menu, so the keyboard can move its neighbours past it but not the
 card itself. An older host ignores `header` and draws the title row.
 
 `register` is a shorthand for a card whose body lists `rows` with `Row`.
+
+When `sidebarSections.soloRegionCards === true`, a plugin that registered a
+non-composing Solo region with `soloNavigation.registerSource` can pass its
+returned handle as `registerCard({ id, title, icon?, soloRegion })`. Buzz
+renders that source's native Solo region body, header actions, workspace and
+conversation controls, reveal, and recovery inside the movable card frame
+instead of a separate Solo region section. The handle must belong to the same
+plugin, its card `title` must match the source's title so reveal and recovery
+name the same section, and `component`, `actions`, and `header` are omitted.
 
 ## Solo draft titles
 
