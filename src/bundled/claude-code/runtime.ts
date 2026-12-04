@@ -1594,8 +1594,6 @@ export class ClaudeRuntime {
           };
         };
         await wait;
-        if (!!entry.contexts.get(key)?.handle.workspaces !== workspaceAccess)
-          await entry.sessions.idle(key);
         if (interrupted) {
           delivered = Promise.resolve({ ok: true });
           return;
@@ -1679,6 +1677,7 @@ export class ClaudeRuntime {
           accepted: () => {
             // A background continuation can use the tools after the prompt
             // settles. Keep its publishing handle with the live conversation.
+            entry.sessions.workspaceTurn(key, workspaceAccess);
             entry.contexts.set(key, { context, handle: agent });
             accepted?.();
           },
@@ -1746,9 +1745,7 @@ export class ClaudeRuntime {
         same ? prior?.settled : undefined,
         done,
       ]).then(() =>
-        workspaceAccess || prior?.workspaceAccess || key === COMMUNITY_SESSION
-          ? entry.sessions.idle(key)
-          : undefined,
+        key === COMMUNITY_SESSION ? entry.sessions.idle(key) : undefined,
       ),
     };
     entry.policies.set(key, policy);
@@ -1926,11 +1923,13 @@ export class ClaudeRuntime {
                   0,
                   {
                     current: () => !signal.aborted && delivery.current(),
-                    accepted: () =>
+                    accepted: () => {
+                      entry.sessions.workspaceTurn(COMMUNITY_SESSION, false);
                       entry.contexts.set(COMMUNITY_SESSION, {
                         context: {},
                         handle: agent,
-                      }),
+                      });
+                    },
                     delivered: () =>
                       entry.project.resolve(undefined, NO_PROJECT),
                     ...this.turnAttribution(
@@ -2347,10 +2346,19 @@ export class ClaudeRuntime {
           ? entry.contexts.get(conversation)
           : undefined;
         const handle = toolContext?.handle ?? entry.handle;
+        const workspaceTurn =
+          conversation && entry.sessions.permitsWorkspaceAccess(conversation)
+            ? toolContext?.handle
+            : undefined;
         const client = () =>
           handle &&
           appClient(handle, {
-            workspaceTurn: toolContext?.handle ?? {},
+            workspaceTurn: workspaceTurn ?? {},
+            ...(toolContext?.handle.workspaces &&
+              !workspaceTurn && {
+                workspaceUnavailableReason:
+                  "Workspace tools are unavailable while Claude background work from another request is still active",
+              }),
             // Each message it posts carries its session's context size.
             contextTokens: () => contextTokens,
             // Its PreToolUse hook reviews every tool, Buzz's included.
