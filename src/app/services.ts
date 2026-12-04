@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { ArtifactStorageService } from "../features/artifact-storage/service";
 import { provideArtifactStoreSync } from "../features/relay/artifact-store-sync";
 import { createAdminAccess } from "../bundled/admin-access";
@@ -157,7 +157,7 @@ export function createServices() {
   const seen = new SeenService(
     ctx,
     communities,
-    identity
+    isTauri()
       ? (viewer, marks) => invoke<string[]>("seen_merge", { viewer, marks })
       : undefined,
   );

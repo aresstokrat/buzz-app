@@ -63,7 +63,9 @@ afterEach(async () => {
 
 it("keeps legacy and new marks when opening a worktree with empty web storage", async () => {
   const storage = new Map<string, Set<string>>();
+  let unavailable = true;
   const shared: SharedSeenStore = async (viewer, keys) => {
+    if (unavailable) throw new Error("Desktop storage is unavailable");
     const marks = storage.get(viewer) ?? new Set<string>();
     for (const key of keys) marks.add(key);
     storage.set(viewer, marks);
@@ -72,6 +74,9 @@ it("keeps legacy and new marks when opening a worktree with empty web storage", 
   const legacy = "example.plugin/sidebar";
   disk.set(`buzz.seen.v1:alice:${legacy}`, "1");
   const first = windowFor("alice", shared);
+  expect(first.seen.has(legacy)).toBe(true);
+  await vi.waitFor(() => expect(first.seen.has(key)).toBe(false));
+  unavailable = false;
   first.seen.mark(key);
   await vi.waitFor(() => expect(storage.get("alice")?.has(key)).toBe(true));
   expect(windowFor("alice").seen.has(key)).toBe(true);

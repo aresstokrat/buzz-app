@@ -1,4 +1,5 @@
 use crate::identity::IdentityHost;
+use nostr::key::PublicKey;
 use rusqlite::{params, Connection, TransactionBehavior};
 use std::{path::Path, time::Duration};
 use tauri::Manager;
@@ -10,7 +11,18 @@ pub(crate) async fn seen_merge<R: tauri::Runtime>(
     viewer: String,
     marks: Vec<String>,
 ) -> Result<Vec<String>, String> {
-    if identity.viewer().await? != viewer {
+    // The launcher forwards the broker's public pin. A development webview
+    // uses that identity even when the native key store has a different key.
+    let pin = tauri::is_dev()
+        .then(|| std::env::var("BUZZ_DEV_VIEWER").ok())
+        .flatten();
+    let active_viewer = match pin.as_deref().map(str::trim).filter(|pin| !pin.is_empty()) {
+        Some(pin) => PublicKey::parse(pin)
+            .map_err(|_| "Invalid development account")?
+            .to_hex(),
+        None => identity.viewer().await?,
+    };
+    if active_viewer != viewer {
         return Err("Seen account changed".into());
     }
     if marks.iter().any(|key| {

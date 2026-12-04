@@ -27,7 +27,8 @@ export type SharedSeenStore = (
 
 type SharedAccount = {
   viewer: string;
-  marks?: Set<string>;
+  /** Undefined until the first read, null when only web storage is available. */
+  marks?: Set<string> | null;
   refreshing: boolean;
   dirty: boolean;
 };
@@ -109,9 +110,9 @@ export class SeenService extends Service implements Seen {
       if (stored === "1") return true;
       if (stored !== null) return undefined;
     } catch {
-      if (!this.account) return undefined;
+      return this.account?.marks ? false : undefined;
     }
-    return this.account && !this.account.marks ? undefined : false;
+    return this.account && this.account.marks === undefined ? undefined : false;
   };
 
   mark = (key: string): void => {
@@ -171,7 +172,12 @@ export class SeenService extends Service implements Seen {
           [...marks].filter((key) => !account.marks?.has(key)),
         );
       } catch {
-        // Keep local marks and retry on the next focus or mark.
+        // Fall back to web storage if the first read fails. A later focus or
+        // mark can retry and bring in the shared history.
+        if (this.account === account && account.marks === undefined) {
+          account.marks = null;
+          this.emit();
+        }
         continue;
       }
       if (this.account !== account) break;
