@@ -20,9 +20,11 @@ const placement = (work: Pick<LocalWork, "thread" | "threadRootId">) =>
   work.thread ? work.threadRootId : "";
 
 /** Acts on one control frame for the agents in `scope`. A thread stop stops
- * the agent's turns placed in that thread, and its turns in a flat
- * conversation of that channel, such as a Solo chat run as one conversation,
- * since the sender names the thread it shows there. A channel stop stops its turns in
+ * the agent's turns placed in that thread. In a relay-verified Solo chat run
+ * as one conversation, it also stops the agent's turns there, since the
+ * sender names the thread it shows. A flat turn anywhere else, such as a
+ * rootless wake in a channel, is not the thread the owner stopped. A channel
+ * stop stops its turns in
  * the channel when they all run in one place, and is `ambiguous_target`, with
  * nothing stopped, when they run in several. Answers `sent` once one turn has
  * stopped, or `no_active_turn` when none could be stopped. A frame native
@@ -48,7 +50,7 @@ export async function remoteStop(
         work.agent === agent &&
         work.channelId === request.channelId &&
         (request.type === "cancel_turn" ||
-          work.sourceRootId === null ||
+          (work.soloChat && work.sourceRootId === null) ||
           placement(work) === request.threadRootId),
     );
   let status: ControlAnswer["status"] = "no_active_turn";

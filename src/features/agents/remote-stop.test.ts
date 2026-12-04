@@ -26,6 +26,8 @@ function turns() {
       channelId: string;
       topLevel: true;
       sourceRootId: null;
+      soloChat: true;
+      syntheticMessage: true;
     }> = {},
   ) => {
     const { topLevel, ...rest } = over;
@@ -110,19 +112,37 @@ it("stops the agent's turns in the thread, and not top-level work on its root", 
   ]);
 });
 
-it("stops a flat conversation's turn for a thread stop in its channel", async () => {
+it("stops a Solo chat's turn for a thread stop in it", async () => {
   const { activity, begin } = turns();
   // A Solo chat run as one conversation: the sender names the thread it
   // shows, but the turn runs in no thread here.
   const solo = begin("1".repeat(64), "1".repeat(64), {
     topLevel: true,
     sourceRootId: null,
+    soloChat: true,
   });
   const native = host(activity);
   await remoteStop(frame, scope, native);
   expect(solo).toHaveBeenCalledTimes(1);
   expect(native.answer).toHaveBeenCalledWith(
     expect.objectContaining({ type: "cancel_thread_turn", status: "sent" }),
+  );
+});
+
+it("leaves a rootless wake in a channel running when a thread there is stopped", async () => {
+  const { activity, begin } = turns();
+  const wake = begin("1".repeat(64), "1".repeat(64), {
+    topLevel: true,
+    sourceRootId: null,
+    syntheticMessage: true,
+  });
+  const threaded = begin("2".repeat(64), root);
+  const native = host(activity);
+  await remoteStop(frame, scope, native);
+  expect(wake).not.toHaveBeenCalled();
+  expect(threaded).toHaveBeenCalledTimes(1);
+  expect(native.answer).toHaveBeenCalledWith(
+    expect.objectContaining({ status: "sent" }),
   );
 });
 
