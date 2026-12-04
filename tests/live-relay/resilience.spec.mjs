@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { finalizeEvent, generateSecretKey } from "nostr-tools";
+import { finalizeEvent } from "nostr-tools";
 import {
   addMember,
   createChannel,
@@ -68,7 +68,8 @@ test("an outsider can't read a private channel's history", async ({ user }) => {
     new URLSearchParams(new URL(a.page.url()).hash.slice(1)).get("buzz"),
   );
 
-  // Any key may connect to this open relay; only membership grants reads.
+  // Any signed-in key may connect to this open relay; only channel
+  // membership grants reads.
   const read = async (key) => {
     const socket = new WebSocket(relayUrl.replace(/^https:/, "wss:"));
     const events = [];
@@ -108,7 +109,9 @@ test("an outsider can't read a private channel's history", async ({ user }) => {
     return { events, closed };
   };
   expect((await read(a.secret)).events).toContain(secret);
-  expect(await read(generateSecretKey())).toEqual({
+  // Casey has signed in to the community but isn't in the channel.
+  const casey = await user(unique("Casey"));
+  expect(await read(casey.secret)).toEqual({
     events: [],
     closed: "restricted: not a channel member",
   });
