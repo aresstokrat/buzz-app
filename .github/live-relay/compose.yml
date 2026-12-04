@@ -44,3 +44,8 @@ services:
       - "127.0.0.1:3443:3443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    # Caddy writes its local root CA after it starts; the workflow copies it.
+    healthcheck:
+      test: test -f /data/caddy/pki/authorities/local/root.crt
+      interval: 1s
+      retries: 30
