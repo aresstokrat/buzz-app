@@ -252,9 +252,9 @@ it("stops a turn confirmed at the channel's top level, and offers nothing for on
   const remote = {
     subscribe: () => () => {},
     snapshot: () => undefined,
-    // Only a stop frame reaches a channel's top level.
-    interruptible: (_: string, __: unknown, channelLevel?: boolean) =>
-      !!channelLevel,
+    // Only a stop frame reaches a top level, as of a DM: here "channel".
+    interruptible: (_: string, __: unknown, channelLevel?: string) =>
+      channelLevel === "channel",
     interrupt,
   } as unknown as Agents;
   const turn = (turnId: string, context?: string) => ({

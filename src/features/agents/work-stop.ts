@@ -14,7 +14,8 @@ export type WorkStop = {
 type Scope = {
   channelId: string;
   messageId: string;
-  /** null: the turn is confirmed to run at the channel's top level. */
+  /** null: the turn is confirmed to run at the channel's top level, which
+   * only a DM's agent elsewhere can be stopped at. */
   threadRootId?: string | null | undefined;
 };
 type Activity = RelaySession["agentActivity"];
@@ -53,7 +54,7 @@ export function workStop(
     !work.working ||
     !agents ||
     !(root === null
-      ? agents.interruptible(work.agent, activity, true)
+      ? agents.interruptible(work.agent, activity, scope.channelId)
       : agents.interruptible(work.agent, activity))
   )
     return;
@@ -105,8 +106,8 @@ export function conversationWorkStops(
     agent,
     channelId,
   }).turns;
-  // A turn confirmed at the channel's top level (null) stops there; one of
-  // unknown scope names nowhere to stop.
+  // A turn confirmed at the channel's top level (null) may stop there, as in
+  // a DM; one of unknown scope names nowhere to stop.
   const roots = new Set(
     turns.flatMap((turn) =>
       !turn.endedAt &&

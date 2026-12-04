@@ -16349,7 +16349,7 @@ it("offers Stop for a finished hosted agent whose provider can stop its turns", 
   await service.create({ type: "example/cloud", name: "Sky" });
   expect(service.interruptible(hostedKey)).toBe(true);
   // Its provider stops a thread, not a channel's top level.
-  expect(service.interruptible(hostedKey, undefined, true)).toBe(false);
+  expect(service.interruptible(hostedKey, undefined, dm)).toBe(false);
   // A local agent has no provider to ask.
   await service.create({ type: "example/echo", name: "Echo" });
   expect(service.interruptible(bot)).toBe(false);
@@ -16521,20 +16521,27 @@ it("stops an agent on another of the owner's devices by asking that device", asy
     { channelId: dm },
     expect.any(AbortSignal),
   );
-  // A turn confirmed at a channel's top level stops there.
-  expect(service.interruptible(sibling, here, true)).toBe(true);
+  // A turn confirmed at a DM's top level stops there.
+  expect(service.interruptible(sibling, here, dm)).toBe(true);
+  await expect(
+    service.interrupt(sibling, { channelId: dm, threadRootId: null }, here),
+  ).resolves.toBe(true);
+  expect(cancelTurn).toHaveBeenLastCalledWith(
+    sibling,
+    { channelId: dm },
+    expect.any(AbortSignal),
+  );
+  // Elsewhere a stop with no thread would reach every thread's turn.
+  const calls = cancelTurn.mock.calls.length;
+  expect(service.interruptible(sibling, here, channel)).toBe(false);
   await expect(
     service.interrupt(
       sibling,
       { channelId: channel, threadRootId: null },
       here,
     ),
-  ).resolves.toBe(true);
-  expect(cancelTurn).toHaveBeenLastCalledWith(
-    sibling,
-    { channelId: channel },
-    expect.any(AbortSignal),
-  );
+  ).rejects.toThrow("This agent can't be stopped here");
+  expect(cancelTurn).toHaveBeenCalledTimes(calls);
   cancelTurn.mockResolvedValueOnce("ambiguous_target");
   await expect(service.interrupt(sibling, thread, here)).rejects.toThrow(
     "too old to stop one thread",

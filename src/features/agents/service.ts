@@ -2208,12 +2208,13 @@ export type Agents = {
    * with a NIP-AO stop frame. That one is asked through `conversation`,
    * the agent activity of the conversation's own session, and must be proven
    * the owner's there: its telemetry reached that session, or the owner's
-   * agent list in that community has it elsewhere. A `channelLevel` turn,
-   * confirmed at a channel's top level, stops only the second way. */
+   * agent list in that community has it elsewhere. A turn confirmed at the
+   * top level of the `channelLevel` channel stops only the second way, and
+   * only in a DM: elsewhere a rootless stop reaches every thread. */
   interruptible(
     agent: AgentKey,
     conversation?: RelaySession["agentActivity"],
-    channelLevel?: boolean,
+    channelLevel?: string,
   ): boolean;
   /** A hosted agent's instructions, through its provider; undefined unless
    * the agent is hosted here and its provider offers them. Each call stops
@@ -2298,7 +2299,7 @@ export type Agents = {
    * provider, or by asking the device running it. True once the turn was
    * told to stop, which may end a little later; false when nothing there was
    * running. Rejects when the agent's device doesn't answer. A null
-   * `threadRootId` is a turn confirmed at the channel's top level. */
+   * `threadRootId` is a turn confirmed at a DM's top level. */
   interrupt(
     agent: AgentKey,
     place: Readonly<{ channelId: string; threadRootId: string | null }>,
@@ -7226,9 +7227,16 @@ export class AgentsService extends Service implements Agents {
   interruptible(
     pubkey: AgentKey,
     conversation?: RelaySession["agentActivity"],
-    channelLevel = false,
+    channelLevel?: string,
   ) {
-    if (channelLevel) return !!this.remoteStop(pubkey, conversation);
+    if (channelLevel !== undefined) {
+      const binding = this.remoteStop(pubkey, conversation);
+      const channels = binding?.session.channels;
+      const summary =
+        channels?.list().channels.find((item) => item.id === channelLevel) ??
+        channels?.get?.(channelLevel);
+      return summary?.channelType === "dm";
+    }
     const agent = this.state.agents.find(
       (entry) =>
         entry.pubkey === pubkey &&
@@ -7317,7 +7325,9 @@ export class AgentsService extends Service implements Agents {
   }
 
   /** Asks the device running the owner's agent to stop its turn in `place`.
-   * A DM is one conversation on every host, so it names no thread. A Solo
+   * A DM is one conversation on every host, so it names no thread. Anywhere
+   * else a stop with no thread would reach the agent's turns in every
+   * thread, so a top-level turn there isn't stopped. A Solo
    * chat keeps its thread: a host may run its threads as separate sessions,
    * and maps the thread to its one conversation when it doesn't. */
   private async interruptElsewhere(
@@ -7330,9 +7340,9 @@ export class AgentsService extends Service implements Agents {
     const { signal } = binding.controller;
     const relay = this.bound.get(binding.origin)?.relay;
     const { channelId, threadRootId: root } = place;
-    const dm =
-      root !== null &&
-      !!(await ownerReads(relay, pubkey)?.channel(channelId))?.dm;
+    const dm = !!(await ownerReads(relay, pubkey)?.channel(channelId))?.dm;
+    if (root === null && !dm)
+      throw new Error("This agent can't be stopped here");
     const name =
       this.state.agents.find((entry) => entry.pubkey === pubkey)?.name ??
       binding.session.profiles.snapshot().get(pubkey)?.name ??
