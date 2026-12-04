@@ -26,6 +26,7 @@
     "perf": "node tests/browser/perf/run.mjs",
     "probe:live": "node --experimental-transform-types --no-warnings scripts/live-setup-probe.mjs",
     "test:browser:ci": "playwright test --config tests/browser/playwright.ci.config.mjs",
+    "test:live-relay": "playwright test --config tests/live-relay/playwright.config.mjs",
     "test:browser:local-only": "pnpm test:browser --project webkit-measurements --grep @local-webkit --no-deps --workers=1",
     "test:browser:install": "playwright install chromium webkit",
     "design:dev": "vite --config vite.design.config.ts",

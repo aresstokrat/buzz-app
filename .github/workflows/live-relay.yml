@@ -1,0 +1,62 @@
+name: Live relay
+
+# The app against a real Buzz relay. On pull requests it runs only when relay
+# client code changes, against the relay digest Renovate pins; the nightly and
+# manual runs test the relay's current :main. It is not a required check.
+on:
+  pull_request:
+    paths:
+      - browser-host/**
+      - src/features/relay/**
+      - src/features/communities/**
+      - tests/live-relay/**
+      - .github/live-relay/**
+      - .github/workflows/live-relay.yml
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-relay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live-relay:
+    name: Live relay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CI: "true"
+      BUZZ_E2E_RELAY_URL: https://localhost:3443
+      NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/live-relay-ca.crt
+      # Scheduled and manual runs follow the relay's main branch; empty keeps the pin.
+      BUZZ_RELAY_IMAGE: ${{ github.event_name != 'pull_request' && 'ghcr.io/block/buzz:main' || '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Start the relay
+        run: |
+          docker compose -f .github/live-relay/compose.yml up -d --wait --quiet-pull
+          docker compose -f .github/live-relay/compose.yml cp \
+            caddy:/data/caddy/pki/authorities/local/root.crt "$NODE_EXTRA_CA_CERTS"
+      - uses: $/.github/actions/setup
+      - name: Install Chromium
+        run: ./bin/pnpm exec playwright install --with-deps chromium
+      - name: Relay client tests
+        run: ./bin/pnpm exec vitest run src/features/relay/container-relay.e2e.test.ts
+      - name: Live journeys
+        run: ./bin/pnpm test:live-relay
+      - name: Relay logs
+        if: failure()
+        run: docker compose -f .github/live-relay/compose.yml logs relay caddy --tail 200
+      - name: Upload traces
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: live-relay-traces
+          path: test-results/live-relay
+          retention-days: 7

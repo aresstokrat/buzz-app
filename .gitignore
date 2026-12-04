@@ -42,3 +42,4 @@ dist-buzz-mcp/
 # stays so Tauri always finds its bundled resources.
 src-tauri/resources/bin/*
 !src-tauri/resources/bin/.gitkeep
+live-relay-ca.crt
