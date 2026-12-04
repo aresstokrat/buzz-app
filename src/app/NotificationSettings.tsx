@@ -9,10 +9,7 @@ import { UnreadIndicatorSettings } from "./UnreadIndicatorSettings";
 import { usePermissionCheck } from "./usePermissionCheck";
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import type { NotificationsService } from "../features/notifications/service";
-import {
-  categoryEnabled,
-  type NotificationCategory,
-} from "../features/notifications/preferences";
+import type { NotificationCategory } from "../features/notifications/preferences";
 import {
   CATEGORY_SOUND_LABELS,
   RECOMMENDED_SOUND_BY_CATEGORY,
@@ -162,7 +159,7 @@ export function NotificationSettings({
               <SwitchPreferenceRow
                 key={key}
                 label={label}
-                checked={categoryEnabled(preferences, key)}
+                checked={preferences.categories[key] !== false}
                 onCheckedChange={(enabled) =>
                   notifications.updatePreferences({
                     categories: { ...preferences.categories, [key]: enabled },
