@@ -14,21 +14,23 @@ import {
   unique,
 } from "./fixture.mjs";
 
-const compose = fileURLToPath(
-  new URL("../../.github/live-relay/compose.yml", import.meta.url),
-);
+// Use the workflow's COMPOSE_FILE so nightly runs keep the :main image.
+const files = process.env.COMPOSE_FILE
+  ? []
+  : [
+      "-f",
+      fileURLToPath(
+        new URL("../../.github/live-relay/compose.yml", import.meta.url),
+      ),
+    ];
 const relay = (...command) =>
-  promisify(execFile)("docker", [
-    "compose",
-    "-f",
-    compose,
-    ...command,
-    "relay",
-  ]);
+  promisify(execFile)("docker", ["compose", ...files, ...command, "relay"]);
 
 test("after a relay restart both users reconnect and exchange messages live again", async ({
   user,
 }) => {
+  // Each reconnect may back off up to 30s, so allow for two slow ones.
+  test.setTimeout(150_000);
   const brook = unique("Brook");
   const a = await user(unique("Avery"));
   const b = await user(brook);
@@ -41,12 +43,15 @@ test("after a relay restart both users reconnect and exchange messages live agai
   await send(a.page, channel, "before the restart");
   await expect(history(b.page).getByText("before the restart")).toBeVisible();
 
-  await relay("stop");
-  // Sent while the relay is down, the message fails and offers a retry.
-  await send(a.page, channel, "during the outage");
   const retry = history(a.page).getByRole("button", { name: "Retry" });
-  await expect(retry).toBeVisible({ timeout: 30_000 });
-  await relay("up", "--wait");
+  await relay("stop");
+  try {
+    // Sent while the relay is down, the message fails and offers a retry.
+    await send(a.page, channel, "during the outage");
+    await expect(retry).toBeVisible({ timeout: 30_000 });
+  } finally {
+    await relay("up", "--wait", "--no-recreate");
+  }
   await retry.click();
   await expect(retry).toBeHidden();
   // Brook's socket reconnects on its own and gets the retried message live.
@@ -54,7 +59,9 @@ test("after a relay restart both users reconnect and exchange messages live agai
     timeout: 60_000,
   });
   await send(b.page, channel, "after the restart");
-  await expect(history(a.page).getByText("after the restart")).toBeVisible();
+  await expect(history(a.page).getByText("after the restart")).toBeVisible({
+    timeout: 60_000,
+  });
 });
 
 test("an outsider can't read a private channel's history", async ({ user }) => {
@@ -76,6 +83,7 @@ test("an outsider can't read a private channel's history", async ({ user }) => {
     let closed;
     await new Promise((resolve, reject) => {
       socket.onerror = reject;
+      socket.onclose = () => reject(new Error("socket closed before EOSE"));
       socket.onmessage = ({ data }) => {
         const [type, ...rest] = JSON.parse(data);
         if (type === "AUTH")
@@ -96,6 +104,7 @@ test("an outsider can't read a private channel's history", async ({ user }) => {
               ),
             ]),
           );
+        if (type === "OK" && !rest[1]) reject(new Error(`AUTH: ${rest[2]}`));
         if (type === "OK")
           socket.send(
             JSON.stringify(["REQ", "h", { "#h": [channelId], kinds: [9] }]),
