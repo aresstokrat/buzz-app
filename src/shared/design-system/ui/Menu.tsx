@@ -314,11 +314,44 @@ export function MenuNote(props: Omit<ComponentProps<"p">, "className">) {
   return <p {...props} className="buzz-menu-note text-body-sm" />;
 }
 
+/**
+ * Keys that stay put when entries are inserted or reordered: a repeated
+ * identity adds its occurrence, so even duplicates never collide.
+ */
+function stableKeys() {
+  const seen = new Map<string, number>();
+  return (...identity: unknown[]) => {
+    const id = JSON.stringify(identity);
+    const count = seen.get(id) ?? 0;
+    seen.set(id, count + 1);
+    return JSON.stringify([...identity, count]);
+  };
+}
+
 /** One level of plugin menu entries; groups and submenus recurse. */
 function pluginEntries(value: unknown): ReactNode[] {
+  // Key by type and label so an insert above keeps an open submenu and the
+  // focus inside it. An unlabelled group or radio group goes by its first
+  // labelled child; only separators and entries with neither use their
+  // position.
+  const keyOf = stableKeys();
   return records(value).map((entry, index) => {
     const label = str(entry.label);
-    const key = `${index}:${label ?? ""}`;
+    const type = typeof entry.type === "string" ? entry.type : "item";
+    const firstChild =
+      type === "group" || type === "radio"
+        ? records(type === "group" ? entry.items : entry.options)
+            .map((child) => str(child.label))
+            .find((text) => text !== undefined)
+        : undefined;
+    const key =
+      type === "separator"
+        ? JSON.stringify([type, index])
+        : label !== undefined
+          ? keyOf(type, label)
+          : firstChild !== undefined
+            ? keyOf(type, null, firstChild)
+            : JSON.stringify([type, index]);
     const disabled = entry.disabled === true;
     switch (entry.type) {
       case "separator":
@@ -339,6 +372,7 @@ function pluginEntries(value: unknown): ReactNode[] {
       }
       case "radio": {
         const onValueChange = fn(entry.onValueChange);
+        const optionKey = stableKeys();
         return (
           <MenuRadioGroup
             key={key}
@@ -354,7 +388,7 @@ function pluginEntries(value: unknown): ReactNode[] {
               if (value === undefined || text === undefined) return null;
               return (
                 <MenuRadioItem
-                  key={value}
+                  key={optionKey(value)}
                   value={value}
                   disabled={option.disabled === true}
                 >
