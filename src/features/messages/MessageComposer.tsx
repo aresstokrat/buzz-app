@@ -1476,7 +1476,7 @@ function Composer({
   const bringing = useBringAgents(session, agents, channelId, () => {
     if (permitted.current) input.current?.focus();
   });
-  const notice = useComposerToast();
+  const notice = useComposerToast({ presented: active && !submission });
   const outside = useOutsideMentions({
     confirm: notice.show,
     session,
@@ -4551,7 +4551,9 @@ function Composer({
         {active && outsidePlace !== "channel" ? (
           <OutsideReferenceNotice people={namedOnly} place={outsidePlace} />
         ) : null}
-        {active && !submission ? (
+        {/* Mounted with the composer, so a retained conversation keeps its
+            toasts while another is shown. */}
+        {!submission ? (
           <div className={toastLine.line} data-composer-toast-line="">
             {notice.element}
           </div>
