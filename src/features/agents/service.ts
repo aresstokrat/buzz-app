@@ -8019,9 +8019,18 @@ export class AgentsService extends Service implements Agents {
       agentSubject(pubkey),
       signal,
     );
-    if (!found?.members?.includes(pubkey)) return;
+    // An archived channel takes no member change, so leaving never waits
+    // on one its owner archived.
+    if (!found?.members?.includes(pubkey) || found.archived) return;
     const left = await channels.removeMember(found.id, pubkey);
-    if (left.status === "failed")
+    if (left.status === "confirmed") return;
+    // A removal whose answer was lost may still have applied: the roster
+    // decides.
+    const after =
+      left.status === "uncertain"
+        ? await channels.find("agent-attention", agentSubject(pubkey), signal)
+        : found;
+    if (after?.members?.includes(pubkey))
       throw new Error(
         `It is still in its attention channel: ${left.error ?? "the change failed"}`,
       );

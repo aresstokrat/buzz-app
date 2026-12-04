@@ -7474,44 +7474,71 @@ describe("an agent in several communities", () => {
   });
 
   it("takes it out of its attention channel there when it leaves", async () => {
-    const { service, second } = await joined();
     const attention = "6a1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a4b";
-    let change: object | undefined;
-    const run = vi.fn(async (_channel: string, next: object) => {
-      change = next;
-    });
-    Object.assign(second.session, {
-      relayAuthor: "c".repeat(64),
-      memberAdministration: {
-        refresh: async () => {},
-        snapshot: () => ({
-          status: "ready",
-          authority: { roles: { [bot]: "member", [viewer]: "owner" } },
-          ...(change && { operation: { change, status: "confirmed" } }),
-        }),
-        run,
-      },
-    });
-    Object.assign(second.session.channels, {
-      findLabeled: vi.fn(async () => [
-        {
-          id: attention,
-          name: "Attention",
-          channelType: "system",
-          visibility: "private",
-          creator: viewer,
-          labels: ["agent-attention", bot],
-          members: [viewer, bot],
+    /** Leaves with the channel as given; a removal whose answer is lost
+     * applies or not, as `applied` says. */
+    const leave = async (
+      options: { archived?: true; lost?: boolean; applied?: boolean } = {},
+    ) => {
+      const { service, second } = await joined();
+      let change: object | undefined;
+      let members = [viewer, bot];
+      const run = vi.fn(async (_channel: string, next: object) => {
+        change = next;
+        if (!options.lost || options.applied)
+          members = members.filter((key) => key !== bot);
+      });
+      Object.assign(second.session, {
+        relayAuthor: "c".repeat(64),
+        memberAdministration: {
+          refresh: async () => {},
+          snapshot: () => ({
+            status: "ready",
+            authority: { roles: { [bot]: "member", [viewer]: "owner" } },
+            ...(change && {
+              operation: {
+                change,
+                status: options.lost ? "uncertain" : "confirmed",
+              },
+            }),
+          }),
+          run,
         },
-      ]),
-    });
-    await service.leave(away);
+      });
+      Object.assign(second.session.channels, {
+        findLabeled: vi.fn(async () => [
+          {
+            id: attention,
+            name: "Attention",
+            channelType: "system",
+            visibility: "private",
+            creator: viewer,
+            labels: ["agent-attention", bot],
+            members,
+            ...(options.archived && { archived: true }),
+          },
+        ]),
+      });
+      const left = service.leave(away);
+      return { left, run };
+    };
+    const { left, run } = await leave();
+    await left;
     // The channel and its records stay its owner's.
     expect(run).toHaveBeenCalledWith(attention, {
       pubkey: bot,
       expectedRole: "member",
       role: "remove",
     });
+    // A removal whose answer was lost is decided by the roster.
+    await (await leave({ lost: true, applied: true })).left;
+    await expect((await leave({ lost: true })).left).rejects.toThrow(
+      "Couldn't finish removing",
+    );
+    // An archived channel takes no member change, so it never blocks leaving.
+    const archived = await leave({ archived: true });
+    await archived.left;
+    expect(archived.run).not.toHaveBeenCalled();
   });
 
   it("leaves one community and stays in its others, never its last, and comes back with its key", async () => {
