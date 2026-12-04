@@ -163,6 +163,8 @@ type Workspace = {
         since: number;
         readers: number;
         stop: AbortController;
+        /** The caches of the communities taking part in it, saved to. */
+        targets: Set<UsageCache>;
       }
     | undefined;
 };
@@ -219,6 +221,11 @@ async function restore(state: Workspace, key: string, usage: UsageCache) {
   )) {
     const sessionId = id.slice(prefix.length);
     if (value.marker) markers.add(sessionId);
+    // A member's session is read, not passed over for a marker.
+    const member = [...state.members.values()].some(
+      (agents) => !!value.owner && agents.has(value.owner),
+    );
+    if (value.marker && member) continue;
     const known = state.reads.get(sessionId);
     if (!known || (known.marker && !value.marker))
       state.reads.set(sessionId, {
@@ -369,14 +376,21 @@ async function listing(
   // does one from earlier than the read under way.
   if (!reading || reading.stop.signal.aborted || reading.since > since) {
     const stop = new AbortController();
+    const targets = new Set<UsageCache>();
     const saveSettled = (sessionId: string, read: Read) => {
-      for (const [target, agents] of current.members)
-        save(target, sessionId, read, !!read.owner && agents.has(read.owner));
+      for (const target of targets)
+        save(
+          target,
+          sessionId,
+          read,
+          !!read.owner && !!current.members.get(target)?.has(read.owner),
+        );
     };
     const started: NonNullable<Workspace["reading"]> = {
       readers: 0,
       since,
       stop,
+      targets,
       done: refresh(
         history,
         paths,
@@ -391,6 +405,7 @@ async function listing(
     current.reading = reading = started;
   }
   const shared = reading;
+  if (usage) shared.targets.add(usage);
   shared.readers += 1;
   const leave = () => {
     shared.readers -= 1;

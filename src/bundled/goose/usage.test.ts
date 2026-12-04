@@ -559,6 +559,7 @@ describe("markers of another community's agents", () => {
   const cacheOf = () => {
     const entries = new Map<string, { stamp: string; value: unknown }>();
     return {
+      entries,
       load: async <T>(_harness: string, prefix: string) =>
         new Map(
           [...entries]
@@ -618,6 +619,21 @@ describe("markers of another community's agents", () => {
     release();
     expect(await theirs).toEqual(["theirs"]);
     expect(await mine).toEqual(["mine"]);
+  });
+
+  it("saves nothing into a community's cache cleared since it read", async () => {
+    const ours = cacheOf();
+    const theirs = cacheOf();
+    const sessions = [...history];
+    const goose = new GooseHistory(
+      fakeSpawn({ home: "/home/test", history: sessions }),
+    );
+    await read(goose, agent, ours);
+    // As Clear cache or leaving the community empties it.
+    ours.entries.clear();
+    sessions.push(saved("new", other));
+    expect(await read(goose, other, theirs)).toEqual(["theirs", "new"]);
+    expect(ours.entries.size).toBe(0);
   });
 
   it("restores a community's full session over another's marker", async () => {
