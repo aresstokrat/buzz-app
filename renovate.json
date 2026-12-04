@@ -140,9 +140,10 @@
       "groupSlug": "biome"
     },
     {
-      "description": "The live-relay pin follows ghcr.io/block/buzz:main, whose digest changes on every relay merge, so it updates weekly.",
+      "description": "The live-relay pin follows ghcr.io/block/buzz:main, whose digest changes on every relay merge, so it updates weekly; the repo-wide release age would hold it forever.",
       "matchManagers": ["docker-compose"],
       "matchPackageNames": ["ghcr.io/block/buzz"],
+      "minimumReleaseAge": "0 days",
       "schedule": ["before 6am on monday"]
     },
     {
