@@ -72,6 +72,32 @@ export function workStop(
   };
 }
 
+/** The root a request's Stop names: null when its agent elsewhere runs the
+ * live turn at the channel's top level, so only a DM offers Stop there. */
+export function requestStopRoot(
+  work: Pick<RequestWork, "agent" | "lifecycle" | "turns">,
+  records: Parameters<typeof activityTranscript>[0],
+  channelId: string,
+  root: string,
+): string | null {
+  if (work.lifecycle) return root;
+  const live = work.turns.filter(
+    (turn) => turn.state === "working" && !turn.threadRootId,
+  );
+  if (!live.length) return root;
+  const { turns } = activityTranscript(records, {
+    agent: work.agent,
+    channelId,
+  });
+  return live.some((turn) =>
+    turns.some(
+      (raw) => raw.turnId === turn.turnId && raw.threadRootId === null,
+    ),
+  )
+    ? null
+    : root;
+}
+
 export function conversationWorkStops(
   snapshot: ReturnType<Activity["snapshot"]> | undefined,
   agent: string,

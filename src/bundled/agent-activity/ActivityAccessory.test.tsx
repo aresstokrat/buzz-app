@@ -1682,6 +1682,42 @@ it("stops a hosted agent in the thread its message replies to", () => {
   }
 });
 
+it("stops a turn confirmed at the channel's top level only where the channel can be stopped", () => {
+  const f = fixture();
+  // As in a DM: only a stop of the whole conversation reaches its agent.
+  const agents = {
+    interruptible: vi.fn(
+      (_: string, __: unknown, channelLevel?: string) => channelLevel === "c",
+    ),
+    interrupt: vi.fn(async () => true),
+  };
+  const view = render(<ActivityAccessory {...f.props} agents={agents} />);
+  try {
+    f.send(A, "t", 1, "turn_started", { triggeringEventIds: [root] });
+    f.send(A, "t", 2, "acp_write", {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "session/prompt",
+      params: {
+        sessionId: "S",
+        prompt: [
+          { type: "text", text: "<context>\nScope: channel\n</context>\n\nGo" },
+        ],
+      },
+    });
+    openBubble();
+    fireEvent.click(screen.getByRole("button", { name: "Stop Blossom" }));
+    expect(agents.interrupt).toHaveBeenCalledExactlyOnceWith(
+      A,
+      { channelId: "c", threadRootId: null },
+      f.props.session.agentActivity,
+    );
+  } finally {
+    view.unmount();
+    f.dispose();
+  }
+});
+
 it("opens a single agent directly and stops it without opening activity", async () => {
   const f = fixture();
   const agents = hosted();
