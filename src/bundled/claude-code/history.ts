@@ -51,7 +51,7 @@ export type Project = {
    * transcripts, not the usage they record. */
   kept: Map<string, Digest>;
   /** The usage caches already restored from. */
-  restored: WeakSet<UsageCache>;
+  restored: WeakMap<UsageCache, Promise<void>>;
 };
 /** What the usage cache keeps of a file: where it was started (null when
  * Buzz did not start it, absent before it is searched) and its digest. */
@@ -276,14 +276,17 @@ export async function readProject(
       unstarted: new Set(),
       digests: new Map(),
       kept: new Map(),
-      restored: new WeakSet(),
+      restored: new WeakMap(),
     };
     projects.set(project, state);
   }
   const current = state;
-  if (usage && !current.restored.has(usage)) {
-    current.restored.add(usage);
-    await restore(current, project, usage);
+  if (usage) {
+    // Every read with this cache waits for its one restore.
+    const restoring =
+      current.restored.get(usage) ?? restore(current, project, usage);
+    current.restored.set(usage, restoring);
+    await restoring;
   }
   // A listing under way that searched from later is followed by one from
   // `since`.

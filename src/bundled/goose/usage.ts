@@ -139,7 +139,10 @@ type Workspace = {
   reads: Map<string, Read>;
   /** The usage caches already read into `reads`, one per community, with
    * the agents whose earlier-read sessions each has been given. */
-  restored: WeakMap<UsageCache, Set<string>>;
+  restored: WeakMap<
+    UsageCache,
+    { done: Promise<void>; earlier: readonly string[]; given: Set<string> }
+  >;
   /** The read under way, from `since`, which every agent's read from then
    * or later shares meanwhile; it stops once all of them are cancelled. */
   reading?:
@@ -271,20 +274,25 @@ async function listing(
       { owner: read.owner, session: read.session } satisfies Saved,
     );
   if (usage) {
-    let given = current.restored.get(usage);
-    if (!given) {
-      given = new Set();
-      current.restored.set(usage, given);
-      await abortable(
-        restore(current, key, usage).catch(() => {}),
-        signal,
-      );
+    let restored = current.restored.get(usage);
+    if (!restored) {
+      // Sessions an earlier read found before this cache joined, which it
+      // lacks; what it restores is in it already.
+      const earlier = [...current.reads.keys()];
+      restored = {
+        earlier,
+        given: new Set(),
+        done: restore(current, key, usage).catch(() => {}),
+      };
+      current.restored.set(usage, restored);
     }
-    // What an earlier read found for this agent, before its cache joined.
-    if (!given.has(agent)) {
-      given.add(agent);
-      for (const [sessionId, read] of current.reads)
-        if (read.settled && read.owner === agent) save(usage, sessionId, read);
+    await abortable(restored.done, signal);
+    if (!restored.given.has(agent)) {
+      restored.given.add(agent);
+      for (const sessionId of restored.earlier) {
+        const read = current.reads.get(sessionId);
+        if (read?.settled && read.owner === agent) save(usage, sessionId, read);
+      }
     }
   }
   let reading = current.reading;

@@ -657,6 +657,62 @@ it("restores each community's cache once, after a read without one, and saves on
   expect(ours.entries).toEqual(saved);
 });
 
+it("restores once for agents read together after a restart, reading and saving nothing again", async () => {
+  const base = mkdtempSync(join(tmpdir(), "claude-usage-"));
+  home = base;
+  const project = join(base, ".claude/projects/-Users-me--buzz");
+  mkdirSync(project, { recursive: true });
+  writeFileSync(
+    join(project, "one.jsonl"),
+    `${threadPrompt()}\n${reply(1000, "m1", usage(1, 2))}`,
+  );
+  writeFileSync(
+    join(project, "gone.jsonl"),
+    `${threadPrompt(other)}\n${reply(1000, "m2", usage(3, 4))}`,
+  );
+  const entries = new Map<string, { stamp: string; value: unknown }>();
+  const cache = {
+    // As IndexedDB answers: later.
+    load: async <T>(_harness: string, prefix: string) => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return new Map(
+        [...entries]
+          .filter(([key]) => key.startsWith(prefix))
+          .map(([key, saved]) => [key, saved as { stamp: string; value: T }]),
+      );
+    },
+    save: vi.fn(
+      (_harness: string, key: string, stamp: string, value: unknown) => {
+        entries.set(key, { stamp, value });
+      },
+    ),
+  };
+  const run = async (reads: string[]) => {
+    vi.resetModules();
+    const fresh = await import("./usage");
+    const host = { ...desktop(base, reads), usage: cache };
+    const read = (who: string) =>
+      fresh.readUsage(
+        host,
+        "~/.buzz",
+        who,
+        [],
+        0,
+        new AbortController().signal,
+      );
+    return Promise.all([read(agent), read(other)]);
+  };
+  await run([]);
+  rmSync(join(project, "gone.jsonl"));
+  cache.save.mockClear();
+  const reads: string[] = [];
+  const [mine, theirs] = await run(reads);
+  expect(reads).toEqual([]);
+  expect(cache.save).not.toHaveBeenCalled();
+  expect(mine.map((session) => session.id)).toEqual(["one"]);
+  expect(theirs.map((session) => session.id)).toEqual(["gone"]);
+});
+
 it("files a session under the agent its opening context names", async () => {
   home = mkdtempSync(join(tmpdir(), "claude-usage-"));
   const project = join(home, ".claude/projects/-Users-me--buzz");

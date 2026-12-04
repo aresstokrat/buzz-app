@@ -441,6 +441,61 @@ it("keeps each community's sessions in its own cache, under a key no child works
   ]);
 });
 
+it("restores once for agents read together after a restart, exporting and saving nothing again", async () => {
+  const saved = (sessionId: string, pubkey: string): FakeSession => ({
+    sessionId,
+    title: `Grok · #general · ${sessionId}`,
+    cwd: "/home/test/.buzz",
+    updatedAt: "2026-06-15T08:00:00Z",
+    conversation: [user(ask(pubkey)), reply(start + 1, tokens(1, 2, 3, 0.5))],
+  });
+  const history = [saved("mine", agent), saved("theirs", other)];
+  const entries = new Map<string, { stamp: string; value: unknown }>();
+  const usage = {
+    // As IndexedDB answers: later.
+    load: async <T>(_harness: string, prefix: string) => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return new Map(
+        [...entries]
+          .filter(([key]) => key.startsWith(prefix))
+          .map(([key, entry]) => [key, entry as { stamp: string; value: T }]),
+      );
+    },
+    save: vi.fn(
+      (_harness: string, key: string, stamp: string, value: unknown) => {
+        entries.set(key, { stamp, value });
+      },
+    ),
+  };
+  const since = Date.parse("2026-06-01T00:00:00Z");
+  const run = (goose: ReturnType<typeof fakeSpawn>) => {
+    const gooseHistory = new GooseHistory(goose);
+    const read = (pubkey: string) =>
+      readUsage(
+        gooseHistory,
+        pubkey,
+        "~/.buzz",
+        since,
+        new AbortController().signal,
+        [],
+        usage,
+      );
+    return Promise.all([read(agent), read(other)]);
+  };
+  await run(fakeSpawn({ home: "/home/test", history }));
+  usage.save.mockClear();
+  const restarted = fakeSpawn({ home: "/home/test", history });
+  const [mine, theirs] = await run(restarted);
+  expect(
+    (restarted.geese[0]?.received ?? []).filter(
+      (message) => message.method === "_goose/unstable/session/export",
+    ),
+  ).toHaveLength(0);
+  expect(usage.save).not.toHaveBeenCalled();
+  expect(mine.map((session) => session.id)).toEqual(["mine"]);
+  expect(theirs.map((session) => session.id)).toEqual(["theirs"]);
+});
+
 it("stops goose when a read is cancelled while an export is pending", async () => {
   const export_ = "_goose/unstable/session/export";
   const goose = fakeSpawn({
