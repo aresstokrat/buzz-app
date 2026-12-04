@@ -160,6 +160,7 @@ import {
 } from "./rpc";
 import {
   findConversation,
+  MissingSavedWakeThread,
   savedWakeAdmission,
   savedWakeCompleted,
 } from "./transcript";
@@ -4679,7 +4680,9 @@ export class CodexRuntime {
       return await read();
     } catch (error) {
       signal.throwIfAborted();
-      request.dropWake?.("pending");
+      request.dropWake?.(
+        error instanceof MissingSavedWakeThread ? "interrupted" : "pending",
+      );
       throw new WakeUndelivered("The saved Codex evidence could not be read", {
         cause: error,
       });
