@@ -25,8 +25,10 @@ import {
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { Button } from "../../shared/design-system/ui/Button";
 import { EmptyState } from "../../shared/design-system/ui/EmptyState";
+import { Field } from "../../shared/design-system/ui/Field";
 import { Header, InlineHeader } from "../../shared/design-system/ui/Header";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
+import { Input } from "../../shared/design-system/ui/Input";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
 import { Select } from "../../shared/design-system/ui/Select";
 import { readView, writeView } from "../../shared/view-state";
@@ -37,16 +39,30 @@ import { amount, cost, count, percent } from "./format";
 import { loadPrices } from "./pricing";
 import {
   type AgentUsage,
+  dayCount,
+  dayStart,
+  DEFAULT_DAYS,
+  lastDays,
   merge,
   modelName,
+  type Period,
   since,
   stats,
   type Total,
 } from "./stats";
 
-const RANGES = [7, 30];
+const RANGES = {
+  "1": "Today",
+  "7": "Last 7 days",
+  "30": "Last 30 days",
+  "90": "Last 3 months",
+  custom: "Custom",
+} as const;
+type Range = keyof typeof RANGES;
 /** The period shown until another is chosen. */
-const DEFAULT_DAYS = 30;
+const DEFAULT_RANGE = String(DEFAULT_DAYS) as Range;
+/** The days a custom period starts with, ending today. */
+const CUSTOM_DAYS = 30;
 /** How long after a failed read it is tried once more, before it is reported:
  * a read can fail while the computer is busy, as when the app starts. */
 const RETRY_MS = 500;
@@ -54,11 +70,60 @@ const RETRY_MS = 500;
 const SERIES = 4;
 const ALL = "all";
 
-type Filters = { days: number; agent: string; harness: string };
+type Filters = {
+  /** The nearest of the periods earlier versions offer, which read it. */
+  days: 7 | 30;
+  range: Range;
+  /** A custom period's first and last days, as `YYYY-MM-DD`. */
+  from: string;
+  to: string;
+  agent: string;
+  harness: string;
+};
 const filtersKey = "usage:filters";
+const isRange = (value: unknown): value is Range =>
+  typeof value === "string" && Object.hasOwn(RANGES, value);
+/** A local day as `YYYY-MM-DD`, as a date input has it. */
+const dateOf = (at: number) => {
+  const date = new Date(at);
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+};
+/** A `YYYY-MM-DD`'s local midnight, or undefined when it is not one. */
+const dayOf = (value: unknown) => {
+  const match =
+    typeof value === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return undefined;
+  const at = new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+  ).getTime();
+  return dateOf(at) === value ? at : undefined;
+};
+/** The custom period's days, kept within `start <= end <= today`. */
+function customDays(from: unknown, to: unknown, today: number) {
+  const end = Math.min(dayOf(to) ?? today, today);
+  const start = Math.min(dayOf(from) ?? dayStart(end, CUSTOM_DAYS - 1), end);
+  return { from: dateOf(start), to: dateOf(end) };
+}
+/** The days the filters show, ending today unless custom. */
+function periodOf({ range, from, to }: Filters, today: number): Period {
+  if (range === "custom") {
+    const days = customDays(from, to, today);
+    return {
+      start: dayOf(days.from) ?? today,
+      end: dayStart(dayOf(days.to) ?? today, -1),
+    };
+  }
+  return lastDays(today, Number(range));
+}
 /** Saved choices are per device/viewer/community; a field that is missing or
  * not one of its kind uses its default. Without a scope, none are kept. */
-function readFilters(scope: string | undefined): Filters {
+function readFilters(scope: string | undefined, today: number): Filters {
   const saved = scope ? readView<unknown>(scope, filtersKey, undefined) : {};
   const field = (key: keyof Filters): unknown =>
     saved && typeof saved === "object"
@@ -66,16 +131,23 @@ function readFilters(scope: string | undefined): Filters {
       : undefined;
   const agent = field("agent");
   const harness = field("harness");
+  const days = field("days");
+  const range = field("range");
+  const chosen = isRange(range)
+    ? range
+    : days === 7 || days === 30
+      ? (String(days) as Range)
+      : DEFAULT_RANGE;
   return {
-    days: RANGES.find((range) => range === field("days")) ?? DEFAULT_DAYS,
+    days: chosen === "1" || chosen === "7" ? 7 : 30,
+    range: chosen,
+    ...customDays(field("from"), field("to"), today),
     agent: typeof agent === "string" ? agent : ALL,
     harness: typeof harness === "string" ? harness : ALL,
   };
 }
 
 type Load = Readonly<{
-  /** When the shown usage was read. */
-  now: number;
   usage: readonly AgentUsage[];
   /** Agents whose sessions could not be read this time. */
   failed: readonly Agent[];
@@ -98,32 +170,68 @@ const scopeOf = (agent: Agent) => ({
   communityOrigin: relayOrigin(agent.relay),
 });
 
-/** Reads each agent's sessions from its type, `READ_DAYS` back for every
- * period, again when the agents or `reload` change; earlier results stay shown
- * meanwhile. Each agent's read is shown as it finishes, merged over what
- * earlier ones found, so a slow harness holds up only its own agents; an agent
- * that cannot be read keeps what was found before. */
-function useUsage(agents: Agents, keys: string, reload: number) {
-  const [load, setLoad] = useState<Load>();
+/** What Usage last showed, by view scope, so reopening it shows that at
+ * once while it reads again; and from when each agent, by `readKey`, has been
+ * read or tried. Both last until the app restarts. */
+const kept = new Map<
+  string,
+  { load?: Load | undefined; covered: Map<string, number> }
+>();
+/** Without a scope, nothing is kept past the page. */
+const keptFor = (scope: string | undefined) => {
+  const entry = (scope && kept.get(scope)) || {
+    covered: new Map<string, number>(),
+  };
+  if (scope) kept.set(scope, entry);
+  return entry;
+};
+
+/** Reads each agent's sessions from its type, from `from`, again when the
+ * agents or `reload` change, and for agents not yet read from that far back
+ * when `from` moves earlier; earlier results stay shown meanwhile. Each
+ * agent's read is shown as it finishes, merged over what earlier ones found,
+ * so a slow harness holds up only its own agents; an agent that cannot be
+ * read keeps what was found before. */
+function useUsage(
+  agents: Agents,
+  keys: string,
+  reload: number,
+  from: number,
+  scope: string | undefined,
+) {
+  const [store] = useState(() => keptFor(scope));
+  const [load, setShown] = useState(store.load);
+  const setLoad = (next: (current: Load | undefined) => Load | undefined) =>
+    setShown((current) => (store.load = next(current)));
+  const asked = useRef<{ keys: string; reload: number }>(undefined);
   // biome-ignore lint/correctness/useExhaustiveDependencies: Refresh reads the same agents again.
   useEffect(() => {
+    const fresh =
+      asked.current?.keys !== keys || asked.current.reload !== reload;
+    asked.current = { keys, reload };
     const wanted = new Set(keys.split("\n"));
     const types = agents.types();
-    const targets = agents
+    const present = agents
       .snapshot()
       .agents.filter((agent) => wanted.has(readKey(agent)));
+    // A longer period reads only the agents not read that far back.
+    const targets = present.filter(
+      (agent) =>
+        fresh || (store.covered.get(readKey(agent)) ?? Infinity) > from,
+    );
+    if (!fresh && !targets.length) return;
     const controller = new AbortController();
-    const now = Date.now();
     const pending = new Set(targets.map(keyOf));
     const failed = new Map<string, string>();
+    const here = new Set(present.map(keyOf));
     const read = new Set(targets.map(keyOf));
     // What agents no longer here found goes, as on a switch of community.
     setLoad(
       (current) =>
         current && {
           ...current,
-          usage: current.usage.filter((entry) => read.has(keyOf(entry.agent))),
-          failed: current.failed.filter((agent) => read.has(keyOf(agent))),
+          usage: current.usage.filter((entry) => here.has(keyOf(entry.agent))),
+          failed: current.failed.filter((agent) => here.has(keyOf(agent))),
           pending: targets,
         },
     );
@@ -144,11 +252,15 @@ function useUsage(agents: Agents, keys: string, reload: number) {
           key,
           error instanceof Error ? error.message : String(error ?? ""),
         );
+      // A failed read too: Try again reads it again, not a change of period.
+      store.covered.set(
+        readKey(agent),
+        Math.min(store.covered.get(readKey(agent)) ?? Infinity, from),
+      );
       return prices.then((unpriced) => {
         if (controller.signal.aborted) return;
         setLoad((current) => ({
-          now,
-          usage: targets.flatMap((target) => {
+          usage: present.flatMap((target) => {
             const kept = current?.usage.find(
               (entry) => keyOf(entry.agent) === keyOf(target),
             );
@@ -163,16 +275,16 @@ function useUsage(agents: Agents, keys: string, reload: number) {
           }),
           // Earlier failures stay named until every read ends, so the Try
           // again that started them stays put.
-          failed: targets.filter(
+          failed: present.filter(
             (target) =>
               failed.has(keyOf(target)) ||
-              (pending.size > 0 &&
+              ((pending.size > 0 || !read.has(keyOf(target))) &&
                 !!current?.failed.some(
                   (agent) => keyOf(agent) === keyOf(target),
                 )),
           ),
           reasons: new Map([...(current?.reasons ?? []), ...failed]),
-          pending: targets.filter((target) => pending.has(keyOf(target))),
+          pending: present.filter((target) => pending.has(keyOf(target))),
           unpriced,
         }));
       });
@@ -182,7 +294,6 @@ function useUsage(agents: Agents, keys: string, reload: number) {
       setLoad(
         (current) =>
           current ?? {
-            now,
             usage: [],
             failed: [],
             reasons: new Map(),
@@ -193,7 +304,7 @@ function useUsage(agents: Agents, keys: string, reload: number) {
     const attempt = (agent: Agent, retry: boolean) => {
       const read = types.find((type) => type.key === agent.type)?.usage;
       (read
-        ? read(agent, { since: since(now), signal: controller.signal })
+        ? read(agent, { since: from, signal: controller.signal })
         : Promise.reject(new Error("No usage"))
       ).then(
         (sessions) =>
@@ -219,7 +330,7 @@ function useUsage(agents: Agents, keys: string, reload: number) {
     };
     for (const agent of targets) attempt(agent, true);
     return () => controller.abort();
-  }, [agents, keys, reload]);
+  }, [agents, keys, reload, from]);
   return load;
 }
 
@@ -256,12 +367,21 @@ export function UsagePage({
     agents.types,
     agents.types,
   );
-  const [filters, setFilters] = useState(() => readFilters(viewScope));
-  const { days, agent: chosenAgent, harness: chosenHarness } = filters;
+  // Today as the page opened: a period ends with it until the page reopens.
+  const [today] = useState(() => dayStart(Date.now()));
+  const [filters, setFilters] = useState(() => readFilters(viewScope, today));
+  const { range, agent: chosenAgent, harness: chosenHarness } = filters;
+  const period = useMemo(() => periodOf(filters, today), [filters, today]);
+  const days = dayCount(period);
   // Only a choice is saved. One that is gone, filtering nothing, stays saved
   // for when it applies again.
   function choose(patch: Partial<Filters>) {
-    const next = { ...filters, ...patch };
+    const merged = { ...filters, ...patch };
+    const next = {
+      ...merged,
+      ...customDays(merged.from, merged.to, today),
+      days: merged.range === "1" || merged.range === "7" ? 7 : 30,
+    } as const;
     setFilters(next);
     if (viewScope) writeView(viewScope, filtersKey, next);
   }
@@ -278,6 +398,8 @@ export function UsagePage({
     agents,
     snapshot.status === "ready" ? keys : "",
     reload,
+    since(period),
+    viewScope,
   );
   const usedHarnesses = harnesses.filter((type) =>
     targets.some((agent) => agent.type === type.key),
@@ -335,13 +457,12 @@ export function UsagePage({
       ),
       result: stats(
         load.usage.filter((entry) => included(entry.agent)),
-        load.now,
-        days,
+        period,
         new Set(failed.map((agent) => agent.type)),
       ),
       unread: failed.length > 0,
     };
-  }, [load, agentFilter, harnessFilter, days]);
+  }, [load, agentFilter, harnessFilter, period]);
   const result = shown?.result;
   const loading = !load || load.pending.length > 0;
   const refresh = useRef<HTMLButtonElement>(null);
@@ -457,6 +578,7 @@ export function UsagePage({
     body = (
       <Dashboard
         days={days}
+        {...describe(range, period)}
         result={result}
         unread={shown?.unread ?? false}
         series={
@@ -472,18 +594,41 @@ export function UsagePage({
             <Select
               label="Period"
               size="sm"
-              value={String(days)}
+              value={range}
               groups={[
                 {
                   label: "Period",
-                  options: RANGES.map((range) => ({
-                    value: String(range),
-                    label: `Last ${range} days`,
+                  options: Object.entries(RANGES).map(([value, label]) => ({
+                    value,
+                    label,
                   })),
                 },
               ]}
-              onValueChange={(value) => choose({ days: Number(value) })}
+              onValueChange={(value) => {
+                if (isRange(value)) choose({ range: value });
+              }}
             />
+            {range === "custom" && (
+              <>
+                <Field label="From">
+                  <Input
+                    type="date"
+                    max={filters.to}
+                    value={filters.from}
+                    onChange={(event) => choose({ from: event.target.value })}
+                  />
+                </Field>
+                <Field label="To">
+                  <Input
+                    type="date"
+                    min={filters.from}
+                    max={dateOf(today)}
+                    value={filters.to}
+                    onChange={(event) => choose({ to: event.target.value })}
+                  />
+                </Field>
+              </>
+            )}
             {targets.length > 1 && (
               <Select
                 label="Agent"
@@ -558,8 +703,36 @@ export function UsagePage({
   );
 }
 
+const shortDate = (at: number) =>
+  new Date(at).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+/** How the copy names the period and the one before it. */
+function describe(range: Range, period: Period) {
+  const days = dayCount(period);
+  const before = days === 1 ? "the previous day" : `the previous ${days} days`;
+  if (range === "custom") {
+    const first = shortDate(period.start);
+    const last = shortDate(dayStart(period.end, 1));
+    return days === 1
+      ? { label: first, during: `on ${first}`, before }
+      : {
+          label: `${first} – ${last}`,
+          during: `from ${first} to ${last}`,
+          before,
+        };
+  }
+  if (days === 1) return { label: "Today", during: "today", before };
+  const label = RANGES[range];
+  return { label, during: `in the ${label.toLowerCase()}`, before };
+}
+
 function Dashboard({
   days,
+  label,
+  during,
+  before: previous,
   result,
   unread,
   series,
@@ -572,6 +745,12 @@ function Dashboard({
   waiting,
 }: {
   days: number;
+  /** The period, as its heading names it. */
+  label: string;
+  /** The period, as a sentence ends with it. */
+  during: string;
+  /** The period before it, of as many days. */
+  before: string;
   result: ReturnType<typeof stats>;
   /** Whether a read of an agent shown failed. */
   unread: boolean;
@@ -587,7 +766,6 @@ function Dashboard({
   /** The agents still read, with nothing to show yet. */
   waiting: readonly Agent[];
 }) {
-  const period = `last ${days} days`;
   const top = result.agents[0];
   const spent = result.cost.value ?? 0;
   const before = result.previousCost?.value ?? 0;
@@ -644,7 +822,7 @@ function Dashboard({
                   across <b>{harnessCount} harnesses</b>
                 </>
               )}{" "}
-              in the {period}.
+              {during}.
               {top && result.agents.length > 1 && spent > 0 && (
                 <>
                   {" "}
@@ -662,7 +840,7 @@ function Dashboard({
             </p>
           )}
           <section className={styles.hero} aria-label="Estimated cost">
-            <p className={styles.label}>Estimated cost · {period}</p>
+            <p className={styles.label}>Estimated cost · {label}</p>
             <p className={styles.heroValue}>
               {progress ? "—" : amount(result.cost, cost)}
             </p>
@@ -670,7 +848,7 @@ function Dashboard({
               {progress ? (
                 <span>Waiting for every agent</span>
               ) : change === undefined ? null : Math.abs(change) < 0.005 ? (
-                <span>No change from the previous {days} days</span>
+                <span>No change from {previous}</span>
               ) : (
                 <span className={styles.delta}>
                   {change > 0 ? (
@@ -679,10 +857,10 @@ function Dashboard({
                     <ArrowDownIcon size="0.875rem" aria-hidden="true" />
                   )}
                   {percent(Math.abs(change))} {change > 0 ? "more" : "less"}{" "}
-                  than the previous {days} days
+                  than {previous}
                 </span>
               )}
-              {!progress && result.cost.value !== undefined && (
+              {!progress && days > 1 && result.cost.value !== undefined && (
                 <span>{cost(spent / days)} a day</span>
               )}
               {!progress && result.cost.partial && <span>Partial</span>}
@@ -733,12 +911,16 @@ function Dashboard({
           </div>
           <section className={styles.section}>
             <InlineHeader
-              title="Daily cost"
+              title={result.weekly ? "Weekly cost" : "Daily cost"}
               {...(progress && {
                 subtitle: `Filling in as agents finish: ${progress.done} of ${progress.total}`,
               })}
             />
-            <DailyCostChart days={result.days} series={series} />
+            <DailyCostChart
+              days={result.days}
+              weekly={result.weekly}
+              series={series}
+            />
           </section>
           <div className={styles.columns}>
             <section className={styles.section}>

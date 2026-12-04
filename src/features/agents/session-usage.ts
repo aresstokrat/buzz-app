@@ -1,4 +1,7 @@
-import type { SessionUsage } from "./service";
+import { relayOrigin } from "../communities/destination";
+import { createCacheDatabase } from "../relay/cache-idb";
+import { relayPartition } from "../relay/partition";
+import type { Agent, SessionUsage } from "./service";
 
 /** `session` with its revision: a digest of all it reports, so two reads that
  * saw the same usage get the same one. */
@@ -69,4 +72,101 @@ export function withLauncherSessionIds(
       return withRevision({ ...usage, launcherSessionId });
     }),
   );
+}
+
+/** What a usage read kept for one key, and the stamp of the source it was
+ * read from: it holds while the source's stamp is the same. */
+export type Saved<T> = Readonly<{ stamp: string; value: T }>;
+/** What usage reads keep across restarts, for one community and viewer. A
+ * cache: reads that cannot reach it read their sources instead. */
+export type UsageCache = Readonly<{
+  /** The kept entries whose keys start with `prefix`. */
+  load<T>(harness: string, prefix: string): Promise<Map<string, Saved<T>>>;
+  save(harness: string, key: string, stamp: string, value: unknown): void;
+}>;
+
+const USAGE_DB = "buzz-usage-v1";
+const ENTRIES = "entries";
+/** How long an entry outlives its last write: a session whose transcript its
+ * harness deleted still counts, for at most this long. */
+const KEEP_MS = 365 * 24 * 60 * 60 * 1000;
+
+type Entry = {
+  scope: string;
+  harness: string;
+  key: string;
+  stamp: string;
+  value: unknown;
+  savedAt: number;
+};
+
+let usageDb: ReturnType<typeof createCacheDatabase> | undefined;
+const usageDatabase = () =>
+  (usageDb ??= createCacheDatabase(USAGE_DB, 1, (db) => {
+    db.createObjectStore(ENTRIES, { keyPath: ["scope", "harness", "key"] });
+  }));
+
+const caches = new Map<string, UsageCache>();
+/** The usage cache of the community and viewer `agent` reads for. */
+export function usageCache(agent: Pick<Agent, "relay" | "owner">) {
+  const scope = relayPartition(relayOrigin(agent.relay), agent.owner);
+  const found = caches.get(scope) ?? scopeCache(scope);
+  caches.set(scope, found);
+  return found;
+}
+
+function scopeCache(scope: string): UsageCache {
+  let pending: Entry[] = [];
+  const flush = () => {
+    const entries = pending;
+    pending = [];
+    void usageDatabase()
+      .transact<void>("readwrite", ENTRIES, (tx) => {
+        const store = tx.objectStore(ENTRIES);
+        for (const entry of entries) store.put(entry);
+      })
+      .catch(() => {});
+  };
+  return {
+    load: <T>(harness: string, prefix: string) =>
+      usageDatabase()
+        .transact<Map<string, Saved<T>>>("readwrite", ENTRIES, (tx, done) => {
+          const found = new Map<string, Saved<T>>();
+          done(found);
+          const expired = Date.now() - KEEP_MS;
+          const step = (cursor: IDBCursorWithValue | null) => {
+            if (!cursor) return;
+            const entry = cursor.value as Entry;
+            if (entry.savedAt < expired) cursor.delete();
+            else
+              found.set(entry.key, {
+                stamp: entry.stamp,
+                value: entry.value as T,
+              });
+            cursor.continue();
+          };
+          const request = tx
+            .objectStore(ENTRIES)
+            .openCursor(
+              IDBKeyRange.bound(
+                [scope, harness, prefix],
+                [scope, harness, `${prefix}\uffff`],
+              ),
+            );
+          request.onsuccess = () => step(request.result);
+        })
+        .catch(() => new Map<string, Saved<T>>()),
+    save(harness, key, stamp, value) {
+      if (!pending.length) setTimeout(flush);
+      pending.push({ scope, harness, key, stamp, value, savedAt: Date.now() });
+    },
+  };
+}
+
+/** Forgets everything usage reads kept for `scope`. */
+export async function purgeUsageCache(scope: string) {
+  if (typeof indexedDB === "undefined") return;
+  await usageDatabase().transact<void>("readwrite", ENTRIES, (tx) => {
+    tx.objectStore(ENTRIES).delete(IDBKeyRange.bound([scope], [scope, []]));
+  });
 }

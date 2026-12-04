@@ -1,3 +1,4 @@
+import { purgeUsageCache } from "../agents/session-usage";
 import { purgeArtifactStorage } from "../artifact-storage/store";
 import { purgeOutboxStorage } from "./outbox-storage";
 import { relayPartition } from "./partition";
@@ -28,6 +29,7 @@ export async function purgeRelayCache(
     }
   });
   await attempt("saved images", () => clearNativeMedia(origin));
+  await attempt("usage", () => purgeUsageCache(relayPartition(origin, viewer)));
 }
 
 /** The bytes `purgeRelayCache` would free on disk. */
