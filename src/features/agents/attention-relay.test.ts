@@ -461,6 +461,41 @@ describe("one writer revision", () => {
     expect(tag(r.sent[2] as RelayEvent, "prev")).toBe(updated?.id);
   });
 
+  it("refuses a calendar timer, which v1 can't store, before publishing any change", async () => {
+    const r = relay();
+    const scheduled = {
+      ...timer,
+      interval_secs: undefined,
+      schedule: { time: "09:00", time_zone: "America/New_York" },
+    } as AttentionValue;
+    const write = publishChanges(r.io, await r.set(), [
+      { slug: "interest/x", value: interest },
+      { slug: "watch/cal", value: scheduled },
+    ]);
+    await expect(write).rejects.toMatchObject({ code: "invalid" });
+    expect(r.sent).toHaveLength(0);
+    // A calendar timer another writer stored as v1 is skipped, not run.
+    const stored = sign({
+      ...revision({
+        channel,
+        d: await attentionD(channel, "watch/cal"),
+        slug: "watch/cal",
+        op: "create",
+        value: timer,
+      }),
+      content: JSON.stringify({
+        schema: "agent-attention/v1",
+        slug: "watch/cal",
+        value: scheduled,
+      }),
+    });
+    const set = await attentionSet(channel, [stored]);
+    expect(set.attention).toEqual({});
+    expect(set.skipped["watch/cal"]?.problem).toBe(
+      "Calendar timers are not part of agent-attention/v1",
+    );
+  });
+
   it("fails a stale write with conflict and does not retry", async () => {
     const r = relay();
     await publishChange(r.io, await r.set(), {

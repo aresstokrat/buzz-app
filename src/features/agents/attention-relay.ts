@@ -115,6 +115,22 @@ const checked = (check: () => string | undefined) => {
   }
 };
 
+/** Why `value` has no `agent-attention/v1` form, or undefined: v1 defines
+ * interval timers only, so a calendar timer needs a later schema. */
+const unstorable = (value: unknown) =>
+  value &&
+  typeof value === "object" &&
+  (value as { type?: unknown }).type === "timer" &&
+  "schedule" in value
+    ? `Calendar timers are not part of ${ATTENTION_SCHEMA}`
+    : undefined;
+
+/** Throws when `value` can't be written as an `agent-attention/v1` record. */
+const assertStorable = (slug: string, value: AttentionValue) => {
+  const problem = unstorable(value);
+  if (problem) throw new AttentionError("invalid", `${slug}: ${problem}`);
+};
+
 const group = (value: AttentionValue) =>
   value.type === "interest" ? "Interests" : "watches";
 
@@ -171,7 +187,8 @@ export async function attentionSet(
                 ? "Record content has other fields than schema, slug and value"
                 : encoder.encode(event.content).length > CONTENT_BYTES
                   ? "Record content is too large"
-                  : validateObject(slug, fields.value),
+                  : (validateObject(slug, fields.value) ??
+                    unstorable(fields.value)),
     );
     const key = slug ?? `invalid/${d}`;
     if (key in heads) continue;
@@ -330,6 +347,8 @@ export async function publishChanges(
     string,
     { prior: string | undefined; head: string | undefined }
   >();
+  // Every change is checked first, so a refused one leaves none published.
+  for (const { slug, value } of changes) if (value) assertStorable(slug, value);
   let current = set;
   for (const change of changes) {
     const prior = current.heads[change.slug];
@@ -388,6 +407,7 @@ export function revision(input: {
   const { channel, d, slug, op, prev, value, tags = [] } = input;
   if ((op === "create") !== (prev === undefined))
     throw new Error("Only a create has no previous revision");
+  if (op !== "delete" && value) assertStorable(slug, value);
   const content =
     op === "delete"
       ? ""
