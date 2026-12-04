@@ -2458,10 +2458,11 @@ export class CodexRuntime {
           if (
             method === "turn/completed" &&
             active?.steeredVoice &&
-            active.turnId === p.turn?.id
+            active.turnId === p.turn?.id &&
+            lane.voice
           )
             active.restoringVoicePolicy ??= lane.voice
-              ?.restore()
+              .restore()
               .catch(() => {});
           if (
             method === "turn/started" &&
