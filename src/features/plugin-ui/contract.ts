@@ -154,8 +154,9 @@ export type PluginMenuEntry =
 /**
  * A menu on its own trigger. The host owns the popup above clipping
  * containers, highlight, arrow keys, typeahead, Escape and focus return.
- * Entries with a `type` other than `item` need a host with `ui.Select`; older
- * hosts skip or flatten them.
+ * Entries with a `type` other than `item` need a host with `ui.Select`. Older
+ * hosts show each labelled entry as a plain item that does nothing and drop its
+ * children, so check `ui.Select` before passing typed entries.
  */
 export type PluginMenuProps = Readonly<
   {
