@@ -1585,6 +1585,7 @@ function ChannelWorkspace({
     >(undefined);
   const secondary = useConversationTabs({
     openInView: (opening, view) => inView.current?.(opening, view) ?? false,
+    closeInlinePanel: () => dismissLayer(),
     inlinePanelKey:
       (addressed?.layer?.channelId ?? addressed?.channelId) === currentId &&
       addressed?.layer?.target?.startsWith("channel-panel:")
