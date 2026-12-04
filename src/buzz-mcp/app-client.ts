@@ -6,7 +6,12 @@ import type { BuzzClient, Memories } from "./client";
 import { nativeToolClient } from "../features/agents/tool-operation";
 import { prepareAttachment } from "../features/messages/prepare-attachment";
 import { imageType } from "../features/relay/attachment-limits";
-import type { AgentHandle, AgentHandoff } from "../features/agents/service";
+import type {
+  AgentHandle,
+  AgentHandoff,
+  WorkspaceAudience,
+  WorkspaceChat,
+} from "../features/agents/service";
 import type {
   HostProcess,
   HostProcessOptions,
@@ -35,7 +40,9 @@ export function appClient(
     relayAuthor?: string | undefined;
     /** As `BuzzClient.signingAuthority`; undefined when unknown. */
     signingAuthority?: string | null | undefined;
-    memories(slug?: string): Promise<Memories>;
+    /** Whether the relay advertises `buzz-search-from`; undefined when unknown. */
+    searchFrom?: boolean | undefined;
+    memories(slug?: string, strong?: boolean): Promise<Memories>;
     /** Forget a read that may have started before a successful memory write. */
     remembered?(): void;
     /** Reject operations after the owning turn or community has ended. */
@@ -56,6 +63,8 @@ export function appClient(
     localAttachments?: boolean;
     /** Set only by the native runtime for an active tool request. */
     nativeCall?: () => void;
+    /** The calling session's context size, as `BuzzClient.contextTokens`. */
+    contextTokens?: () => number | undefined;
   }>,
 ): BuzzClient {
   const check = () => {
@@ -78,10 +87,12 @@ export function appClient(
   const threadsApart = agent.threadsApart;
   const isTaskThread = agent.isTaskThread;
   const plugins = agent.plugins;
-  const { settings, soloWorkspaces } = agent;
+  const { settings, workspaces } = agent;
   const signal = options.callSignal ?? options.signal;
+  const readArtifactSummaries = agent.artifactSummaries;
   const client: BuzzClient = {
     ...(signal ? { signal } : {}),
+    ...(options.contextTokens ? { contextTokens: options.contextTokens } : {}),
     ...(agent.settle
       ? {
           settle: async () => {
@@ -135,23 +146,49 @@ export function appClient(
           ...(options.nativeToolGate ? { nativeToolGate: true as const } : {}),
         }
       : {}),
-    ...(soloWorkspaces && {
-      soloWorkspaces: {
+    ...(workspaces && {
+      workspaces: {
         list: async () => {
           check();
-          const result = await soloWorkspaces.list(options.signal);
+          const result = await workspaces.list(options.signal);
+          check();
+          return result;
+        },
+        conversations: async (workspace: string, includeArchived: boolean) => {
+          check();
+          const result = await workspaces.conversations(
+            workspace,
+            includeArchived,
+            signal,
+          );
+          check();
+          return result;
+        },
+        locate: async (channel: string) => {
+          check();
+          const result = await workspaces.locate(channel, signal);
+          check();
+          return result;
+        },
+        defaults: async (workspace: string, chat: WorkspaceChat) => {
+          check();
+          const result = await workspaces.defaults(
+            workspace,
+            chat,
+            options.signal,
+          );
           check();
           return result;
         },
         prepare: async (
           workspace: string,
-          members: readonly string[],
+          audience: WorkspaceAudience,
           channelId: string,
         ) => {
           check();
-          const file = await soloWorkspaces.prepare(
+          const file = await workspaces.prepare(
             workspace,
-            members,
+            audience,
             channelId,
             options.signal,
           );
@@ -163,6 +200,12 @@ export function appClient(
             return result;
           };
         },
+        move: async (id: string, workspace?: string) => {
+          check();
+          const result = await workspaces.move(id, workspace, options.signal);
+          check();
+          return result;
+        },
       },
     }),
     pubkey: agent.pubkey,
@@ -172,6 +215,9 @@ export function appClient(
     // Absent when the host can't learn the relay's key.
     ...(options.signingAuthority !== undefined
       ? { signingAuthority: options.signingAuthority }
+      : {}),
+    ...(options.searchFrom !== undefined
+      ? { searchFrom: options.searchFrom }
       : {}),
     attention: agent.attention && {
       enabled: () => {
@@ -203,6 +249,20 @@ export function appClient(
         return result;
       },
     },
+    ...(readArtifactSummaries
+      ? {
+          artifactSummaries: async (filter, signal, priority) => {
+            check();
+            const summaries = await readArtifactSummaries(
+              filter,
+              signal,
+              priority,
+            );
+            check();
+            return summaries;
+          },
+        }
+      : {}),
     query: async (filters) => {
       check();
       const events = await agent.query(filters);
@@ -278,9 +338,9 @@ export function appClient(
       agent.protection?.assertAvailable();
       return bytes;
     },
-    memories: async (slug) => {
+    memories: async (slug, strong) => {
       check();
-      const result = await options.memories(slug);
+      const result = await options.memories(slug, strong);
       check();
       return result;
     },

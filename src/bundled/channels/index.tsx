@@ -1,6 +1,7 @@
 import type { SidebarContextProps } from "../../features/sidebar/contracts";
 import { useSyncExternalStore } from "react";
 import { MessagesSidebar } from "./MessagesSidebar";
+import { SeenContext, ToursContext, sidebarTourKey } from "./seen-context";
 import { soloSidebarSource } from "./SoloSidebarSource";
 import { teamSidebarSource } from "./TeamSidebarSource";
 import { StartLinkedChat, canStartLinkedChatFrom } from "./StartLinkedChat";
@@ -11,6 +12,7 @@ import type { PluginModule } from "../../plugins/api";
 import { ChannelsPage } from "./ChannelsPage";
 import { ConversationWorkspace, PageTabs } from "./PageTabs";
 import { registerCanvas } from "./canvas-panel";
+import { registerPins } from "./pins-panel";
 import { ChannelTemplateSettings } from "./ChannelTemplateSettings";
 import { ChatCircleIcon, CopyIcon } from "../../shared/design-system/icons";
 import { isApplePlatform } from "../../features/shortcuts/format";
@@ -34,6 +36,8 @@ export const inject = [
   "adminAccess",
 ];
 export const apply: PluginModule["apply"] = (ctx) => {
+  // News for people who used the earlier sidebar; someone new starts tidy.
+  ctx.reflect.get("tours")?.declare({ key: sidebarTourKey, kind: "whats-new" });
   ctx.reflect.get("sidebarSections")?.registerContext?.({
     id: "messages",
     page: "buzz.channels/channels",
@@ -45,27 +49,32 @@ export const apply: PluginModule["apply"] = (ctx) => {
         ctx.communityReader.snapshot,
       );
       return (
-        <MessagesSidebar
-          {...props}
-          relay={ctx.relay}
-          navigator={ctx.navigation}
-          agents={ctx.agents}
-          federatedIdentity={ctx.reflect.get("federatedIdentity")}
-          memberships={client.memberships}
-          chatIcons={ctx.conversation.chatIcons}
-          chatMenus={ctx.conversation.chatMenus}
-          sidebarSections={ctx.reflect.get("sidebarSections")}
-          sidebarScope={ctx.reflect.get("sidebarScope")}
-          sidebarRows={ctx.reflect.get("sidebarRows")}
-        >
-          {props.children}
-        </MessagesSidebar>
+        <SeenContext.Provider value={ctx.reflect.get("seen")}>
+          <ToursContext.Provider value={ctx.reflect.get("tours")}>
+            <MessagesSidebar
+              {...props}
+              relay={ctx.relay}
+              navigator={ctx.navigation}
+              agents={ctx.agents}
+              federatedIdentity={ctx.reflect.get("federatedIdentity")}
+              memberships={client.memberships}
+              chatIcons={ctx.conversation.chatIcons}
+              chatMenus={ctx.conversation.chatMenus}
+              sidebarSections={ctx.reflect.get("sidebarSections")}
+              sidebarScope={ctx.reflect.get("sidebarScope")}
+              sidebarRows={ctx.reflect.get("sidebarRows")}
+            >
+              {props.children}
+            </MessagesSidebar>
+          </ToursContext.Provider>
+        </SeenContext.Provider>
       );
     },
   });
   ctx.reflect.get("sidebarSections")?.registerSource?.(soloSidebarSource);
   ctx.reflect.get("sidebarSections")?.registerSource?.(teamSidebarSource);
   registerCanvas(ctx);
+  registerPins(ctx);
   ctx.conversation.registerCompletion({
     id: "channel-typeahead",
     title: "Channel",
@@ -76,9 +85,19 @@ export const apply: PluginModule["apply"] = (ctx) => {
   extensions.registerTabs((props) => (
     <PageTabs {...props} host={ctx} extensions={extensions} />
   ));
-  extensions.registerWorkspace((props) => (
-    <ConversationWorkspace {...props} host={ctx} extensions={extensions} />
-  ));
+  extensions.registerWorkspace(
+    (props) => (
+      <ConversationWorkspace {...props} host={ctx} extensions={extensions} />
+    ),
+    {
+      slots: {
+        headerActions: true,
+        trailing: true,
+        aside: true,
+        replyHold: true,
+      },
+    },
+  );
   const relay = ctx.relay;
   const navigator = ctx.navigation;
   ctx.conversation.registerMessageAction({
@@ -190,6 +209,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         agents={agents}
         communities={ctx.communityReader}
         membership={membership}
+        seen={ctx.reflect.get("seen")}
       />
     ),
   });

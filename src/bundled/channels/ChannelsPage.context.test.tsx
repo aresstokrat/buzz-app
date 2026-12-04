@@ -1,3 +1,4 @@
+import { cachedRoster } from "../../features/relay/testing";
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, render } from "@testing-library/react";
@@ -152,7 +153,12 @@ async function channelsPage({ root = true, cached = false } = {}) {
           filters.some((filter) => matchesEvent(event, filter)),
         );
       const channelId = window["#h"]?.[0];
-      if (channelId === "alpha" && window.until !== undefined)
+      // An older page's background aux read is served without waiting.
+      if (
+        channelId === "alpha" &&
+        window.until !== undefined &&
+        !window.include_aux
+      )
         await new Promise<void>((resolve, reject) =>
           held.push((error) => (error ? reject(error) : resolve())),
         );
@@ -166,13 +172,7 @@ async function channelsPage({ root = true, cached = false } = {}) {
       prepared: true,
       cachedOnly: true,
       persistence: {
-        readStartup: async () => ({
-          discovery: {
-            savedAt: Date.now(),
-            relayAuthor: authority.pubkey,
-            events: channels,
-          },
-        }),
+        roster: cachedRoster(authority.pubkey, channels),
         read: async () => [
           {
             channelId: "alpha",

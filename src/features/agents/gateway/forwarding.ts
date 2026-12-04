@@ -33,6 +33,7 @@ import {
 } from "./contract";
 import {
   type EligibleRoute,
+  excludesHarness,
   type GatewayRoute,
   invalidateRoute,
   routeFor,
@@ -59,6 +60,8 @@ export type ForwardRoutes = Readonly<{
   subscribeRoute(key: AgentKey, listener: () => void): () => void;
   /** Drops `revision`'s access, as a gateway 401 or 403 says it ended. */
   invalidateRoute?(key: AgentKey, revision?: number): void;
+  /** Whether this launch's plugin list leaves `harness` out. */
+  excludes?(harness: string): boolean;
 }>;
 /** The waits before each further try at an open that couldn't reach native
  * or its local proxy: bounded, so a turn still fails visibly soon. */
@@ -113,7 +116,12 @@ const NATIVE: ForwardNative = {
   seal: sealForward,
   close: closeForward,
 };
-const ROUTES: ForwardRoutes = { routeFor, subscribeRoute, invalidateRoute };
+const ROUTES: ForwardRoutes = {
+  routeFor,
+  subscribeRoute,
+  invalidateRoute,
+  excludes: excludesHarness,
+};
 const RETRY: ForwardRetry = { delays: [250, 1_000, 2_500] };
 /** Native route keys, short and opaque, for the page's life: a key is never
  * given to another agent, even by a later instance after a re-enable. */
@@ -139,26 +147,6 @@ const hosts = (list: string) => list.split(/[\s,]+/).filter(Boolean);
  * reaches without a proxy, set as both of its names. */
 export const noProxy = (lists: readonly string[]) =>
   [...new Set([...lists.flatMap(hosts), ...LOOPBACK])].join(",");
-/** `Inherited` from a reader's output: NO_PROXY, then no_proxy, base64, one
- * per line, then `proxied` or `direct`. */
-export function parseInherited(stdout: string): Inherited {
-  const [upper, lower, proxy] = stdout.split("\n");
-  if (
-    upper === undefined ||
-    lower === undefined ||
-    (proxy !== "proxied" && proxy !== "direct")
-  )
-    throw new Error("The proxy exceptions are unreadable");
-  return {
-    lists: [decode(upper), decode(lower)],
-    proxied: proxy === "proxied",
-  };
-}
-const decode = (line: string) =>
-  new TextDecoder().decode(
-    Uint8Array.from(atob(line), (char) => char.charCodeAt(0)),
-  );
-
 export const FORWARDING_PROTECTED =
   "Protected agents can't run through the agent gateway yet, so this turn didn't run.";
 
@@ -196,14 +184,19 @@ export class GatewayForwarding {
    * by, read now without waiting: undefined where the runner wouldn't send
    * the agent's turns to the gateway, so it runs on the harness's own
    * configuration; else the eligible route that enables the harness, or the
-   * blocked one its turns would fall back from. */
+   * blocked one its turns would fall back from. A control acts on a saved
+   * session a forwarded turn left, so one this launch's plugin list leaves
+   * out (`excludes`) still goes by the eligible route: the session keeps the
+   * gateway it ran through, whose own check still decides. */
   control(
     agent: AgentKey,
   ): EligibleRoute | Extract<GatewayRoute, { kind: "blocked" }> | undefined {
     const route = this.routes.routeFor(agent);
     if (route.kind === "blocked") return route;
+    const { upstream } = this.harness;
     return route.kind === "eligible" &&
-      route.harnesses.includes(this.harness.upstream)
+      (route.harnesses.includes(upstream) ||
+        this.routes.excludes?.(upstream) === true)
       ? route
       : undefined;
   }

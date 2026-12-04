@@ -99,6 +99,7 @@ function setup(
           }),
         launch: async () => ({ cwd: "/work", systemPrompt: "prompt" }),
         tools,
+        provider: "databricks",
         choice: () => ({ provider: "databricks", model: "" }),
         conversation: "chat",
         prompt: async (fresh) => {
@@ -201,7 +202,10 @@ describe("a forwarded goose turn", () => {
     expect(
       forwardedEnv(
         { url: "http://127.0.0.1:4100/g9", noProxy: "127.0.0.1,localhost" },
-        { choice: () => ({ provider: "databricks", model: "" }) },
+        {
+          provider: "databricks",
+          choice: () => ({ provider: "databricks", model: "" }),
+        },
       ),
     ).toMatchObject({
       DATABRICKS_HOST: "http://127.0.0.1:4100/g9",
@@ -526,5 +530,84 @@ describe("a forwarded goose turn", () => {
     await expect(retirements[0]).rejects.toBe(refused);
     await expect(exits[0]).resolves.toBeUndefined();
     expect(warned).toHaveBeenCalled();
+  });
+
+  it("waits for a final send's turn to become idle before retiring", async () => {
+    const { fake, native, run } = setup({ hold: true });
+    const turn = run();
+    while (!fake.geese[0]?.turns.length) await flush();
+    const [goose] = fake.geese;
+    await goose?.mcp("session-1", "tools/call", {
+      name: "send",
+      arguments: { content: "hi", final: true },
+      _meta: { "agent-tool-call-request-id": "t1" },
+    });
+    await flush();
+    // Must not cancel or tear down before goose reports the tool result.
+    expect(goose?.cancelled).toEqual([]);
+    expect(goose?.closed).toEqual([]);
+    expect(goose?.killed).toBe(false);
+    expect(native.value.close).not.toHaveBeenCalled();
+
+    goose?.update("session-1", {
+      sessionUpdate: "tool_call_update",
+      toolCallId: "t1",
+      status: "completed",
+    });
+    await expect(turn).resolves.toEqual({ ok: true, answered: true });
+    expect(goose?.cancelled).toContain("session-1");
+    expect(goose?.closed).toEqual(["session-1"]);
+    expect(goose?.killed).toBe(true);
+    expect(native.value.close).toHaveBeenCalledOnce();
+  });
+
+  it("bounds waiting for idle after a final send, retiring on timeout without failing the turn", async () => {
+    vi.useFakeTimers();
+    try {
+      const { fake, native, run } = setup({ hold: true });
+      const turn = run();
+      while (!fake.geese[0]?.turns.length) {
+        await vi.advanceTimersByTimeAsync(0);
+      }
+      const [goose] = fake.geese;
+      await goose?.mcp("session-1", "tools/call", {
+        name: "send",
+        arguments: { content: "hi", final: true },
+        _meta: { "agent-tool-call-request-id": "t1" },
+      });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(goose?.cancelled).toEqual([]);
+      expect(goose?.killed).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(10_000);
+      await expect(turn).resolves.toEqual({ ok: true, answered: true });
+      expect(goose?.cancelled).toContain("session-1");
+      expect(goose?.closed).toEqual(["session-1"]);
+      expect(goose?.killed).toBe(true);
+      expect(native.value.close).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops waiting for idle after a final send when interrupted", async () => {
+    const { fake, controller, native, run } = setup({ hold: true });
+    const turn = run();
+    while (!fake.geese[0]?.turns.length) await flush();
+    const [goose] = fake.geese;
+    await goose?.mcp("session-1", "tools/call", {
+      name: "send",
+      arguments: { content: "hi", final: true },
+      _meta: { "agent-tool-call-request-id": "t1" },
+    });
+    await flush();
+    expect(goose?.cancelled).toEqual([]);
+
+    controller.abort();
+    await expect(turn).resolves.toEqual({ ok: true, stopped: true });
+    expect(goose?.cancelled).toContain("session-1");
+    expect(goose?.closed).toEqual(["session-1"]);
+    expect(goose?.killed).toBe(true);
+    expect(native.value.close).toHaveBeenCalledOnce();
   });
 });
