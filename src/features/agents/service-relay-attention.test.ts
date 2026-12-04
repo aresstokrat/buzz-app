@@ -82,6 +82,8 @@ async function relayAttentionSetup(
     /** This device has no record of the agent yet, as for a membership
      * another device made. */
     unsaved?: boolean;
+    /** This copy's custody claim, answered when the test says. */
+    claim?: Promise<boolean>;
   } = {},
 ) {
   const relayKey = generateSecretKey();
@@ -157,6 +159,8 @@ async function relayAttentionSetup(
       },
     ],
     extend: ({ session, native }) => {
+      const { claim } = options;
+      if (claim) native.claim.mockImplementation(() => claim);
       Object.assign(session, {
         relayAuthor: getPublicKey(relayKey),
         snapshotRead: async ([filter]: readonly ReadFilter[]) => {
@@ -1402,6 +1406,21 @@ it("moves a local agent's attention by itself once startup is over, once per ses
   await settle();
   expect(warn.mock.calls).toHaveLength(tries);
   expect(o.service.find(bot)?.attentionStorage).toBeUndefined();
+});
+
+it("moves attention once this copy's claim on the agent lands after startup", async () => {
+  let held = (_: boolean) => {};
+  const claim = new Promise<boolean>((resolve) => {
+    held = resolve;
+  });
+  const f = await relayAttentionSetup({ device: deviceHere(), claim });
+  f.settleStartup();
+  await settle();
+  expect(f.ownerWrites).toHaveLength(0);
+  held(true);
+  await vi.waitFor(() =>
+    expect(f.service.find(bot)?.attentionStorage).toBe("relay"),
+  );
 });
 
 it("leaves attention here, quietly, where the community can't store it", async () => {
