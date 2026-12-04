@@ -316,7 +316,7 @@
 
 @layer components {
   /* A field beside its label, as a select's trigger is, keeps its own width. */
-  .buzz-select > .buzz-input {
+  .buzz-select > input.buzz-input {
     width: auto;
   }
   .buzz-select[data-variant="field"] {
