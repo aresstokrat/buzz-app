@@ -140,6 +140,12 @@
       "groupSlug": "biome"
     },
     {
+      "description": "The live-relay pin follows ghcr.io/block/buzz:main, whose digest changes on every relay merge, so it updates weekly.",
+      "matchManagers": ["docker-compose"],
+      "matchPackageNames": ["ghcr.io/block/buzz"],
+      "schedule": ["before 6am on monday"]
+    },
+    {
       "description": "Update packageManager together with the Hermit pnpm pin in bin/.",
       "matchManagers": ["npm"],
       "matchPackageNames": ["pnpm"],
