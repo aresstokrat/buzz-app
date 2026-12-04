@@ -307,10 +307,11 @@ it("reads a workspace's sessions once for every agent, then only what goose upda
     "2026-06-16T08:00:00Z",
   );
   history.push(saved("new", [user(ask()), work]));
+  // One goose deleted since stays counted, as a deleted transcript does.
   history.splice(1, 1);
   expect(await Promise.all([read(agent), read(other)])).toEqual([
     ["busy", "mine", "new"],
-    [],
+    ["theirs"],
   ]);
   expect(goose.geese).toHaveLength(2);
   expect(exported(goose, 1).sort()).toEqual(["busy", "mine", "new"]);
@@ -324,6 +325,61 @@ it("reads a workspace's sessions once for every agent, then only what goose upda
     )
   ).filter((session) => session.id === "mine");
   expect(mine?.observations).toHaveLength(2);
+});
+
+it("lists only back to the period, exports four at a time, and keeps settled sessions for the next start", async () => {
+  const saved = (sessionId: string, lastMessageAt: string): FakeSession => ({
+    sessionId,
+    title: `Grok · #general · ${sessionId}`,
+    cwd: "/home/test/.buzz",
+    updatedAt: "2026-06-15T08:00:00Z",
+    lastMessageAt,
+    conversation: [user(ask()), reply(start + 1, tokens(1, 2, 3, 0.5))],
+  });
+  const history = [
+    ...Array.from({ length: 8 }, (_, index) =>
+      saved(`s${index}`, `2026-06-1${index}T08:00:00Z`),
+    ),
+    saved("old", "2026-05-01T08:00:00Z"),
+    saved("older", "2026-04-01T08:00:00Z"),
+  ];
+  const entries = new Map<string, { stamp: string; value: unknown }>();
+  const usage = {
+    load: async <T>(_harness: string, prefix: string) =>
+      new Map(
+        [...entries]
+          .filter(([key]) => key.startsWith(prefix))
+          .map(([key, entry]) => [key, entry as { stamp: string; value: T }]),
+      ),
+    save: (_harness: string, key: string, stamp: string, value: unknown) => {
+      entries.set(key, { stamp, value });
+    },
+  };
+  const since = Date.parse("2026-06-01T00:00:00Z");
+  const read = (goose: ReturnType<typeof fakeSpawn>) =>
+    readUsage(
+      new GooseHistory(goose),
+      agent,
+      "~/.buzz",
+      since,
+      new AbortController().signal,
+      [],
+      usage,
+    );
+  const requests = (goose: ReturnType<typeof fakeSpawn>, method: string) =>
+    (goose.geese[0]?.received ?? []).filter(
+      (message) => message.method === method,
+    );
+  const first = fakeSpawn({ home: "/home/test", history, page: 3 });
+  expect(await read(first)).toHaveLength(8);
+  // The third page ends before the period; the fourth is never asked for.
+  expect(requests(first, "session/list")).toHaveLength(3);
+  expect(requests(first, "_goose/unstable/session/export")).toHaveLength(8);
+  expect(entries.size).toBe(8);
+  // A new app start exports nothing goose has not updated.
+  const second = fakeSpawn({ home: "/home/test", history, page: 3 });
+  expect(await read(second)).toHaveLength(8);
+  expect(requests(second, "_goose/unstable/session/export")).toHaveLength(0);
 });
 
 it("stops goose when a read is cancelled while an export is pending", async () => {

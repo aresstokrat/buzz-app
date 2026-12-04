@@ -1,7 +1,8 @@
 // The token use of an agent's goose sessions, as goose records it on each of
 // their replies. goose owns the sessions; nothing here writes them. What each
 // session said is kept while the app runs, so a later read exports only the
-// sessions goose updated since.
+// sessions goose updated since, and what settled is kept in the usage cache
+// for the next time the app starts.
 import {
   promptMessage,
   promptSections,
@@ -10,7 +11,10 @@ import type {
   SessionUsage,
   UsageObservation,
 } from "../../features/agents/service";
-import { withRevision } from "../../features/agents/session-usage";
+import {
+  type UsageCache,
+  withRevision,
+} from "../../features/agents/session-usage";
 import { abortable } from "./sessions";
 import {
   type GooseHistory,
@@ -20,6 +24,7 @@ import {
 } from "./transcript";
 
 type Json = Record<string, unknown>;
+const HARNESS = "goose";
 /** How long after goose last updated a session it is exported again: goose
  * keeps the time to the second, so a message saved in the same second as an
  * export would leave the time unchanged. */
@@ -132,12 +137,20 @@ type Read = Readonly<{
 /** One workspace's sessions as the app's earlier reads left them. */
 type Workspace = {
   reads: Map<string, Read>;
-  /** The read under way, which every agent's read meanwhile shares; it stops
-   * once all of them are cancelled. */
+  /** What the usage cache held, read once before the first listing. */
+  restored?: Promise<void>;
+  /** The read under way, from `since`, which every agent's read from then
+   * or later shares meanwhile; it stops once all of them are cancelled. */
   reading?:
-    | { done: Promise<void>; readers: number; stop: AbortController }
+    | {
+        done: Promise<void>;
+        since: number;
+        readers: number;
+        stop: AbortController;
+      }
     | undefined;
 };
+type Saved = Pick<Read, "owner" | "session">;
 /** Per history, so a plugin that reloads starts over. */
 const cache = new WeakMap<GooseHistory, Map<string, Workspace>>();
 
@@ -149,6 +162,7 @@ async function refresh(
   state: Workspace,
   since: number,
   signal: AbortSignal,
+  save: (sessionId: string, read: Read) => void,
 ) {
   const startedAt = Date.now();
   const kept = (row: GooseSessionRow) => {
@@ -161,23 +175,38 @@ async function refresh(
     (row) => !kept(row),
     signal,
   );
-  const reads = new Map<string, Read>();
+  // Into what earlier reads found: sessions outside this read's range stay
+  // for a wider one.
   for (const row of rows) {
-    const read = messages.get(row.sessionId);
-    const earlier = kept(row);
-    if (!read) {
-      if (earlier) reads.set(row.sessionId, earlier);
-      continue;
-    }
-    const session = sessionUsage(row.sessionId, read);
-    reads.set(row.sessionId, {
+    const messagesRead = messages.get(row.sessionId);
+    if (!messagesRead) continue;
+    const session = sessionUsage(row.sessionId, messagesRead);
+    const read: Read = {
       at: row.at,
       settled: row.at < startedAt - SETTLE_MS,
-      owner: ownerOf(read),
+      owner: ownerOf(messagesRead),
       session: session && (await withRevision(session)),
-    });
+    };
+    state.reads.set(row.sessionId, read);
+    if (read.settled) save(row.sessionId, read);
   }
-  state.reads = reads;
+}
+
+/** The settled sessions the usage cache kept under `key`. */
+async function restore(state: Workspace, key: string, usage?: UsageCache) {
+  if (!usage) return;
+  for (const [id, { stamp, value }] of await usage.load<Saved>(
+    HARNESS,
+    `${key}/`,
+  )) {
+    const sessionId = id.slice(key.length + 1);
+    if (!state.reads.has(sessionId))
+      state.reads.set(sessionId, {
+        at: Number(stamp),
+        settled: true,
+        ...value,
+      });
+  }
 }
 
 /** The agent's goose sessions used since `since`, in `workspace` and in the
@@ -192,10 +221,11 @@ export async function readUsage(
   since: number,
   signal: AbortSignal,
   folders: readonly string[] = [],
+  usage?: UsageCache,
 ): Promise<SessionUsage[]> {
   signal.throwIfAborted();
   const read = (key: string, paths: readonly string[]) =>
-    listing(history, key, paths, since, signal);
+    listing(history, key, paths, since, signal, usage);
   // A folder that is the workspace itself is in the shared listing already.
   const own = await abortable(history.elsewhere(workspace, folders), signal);
   const states = await Promise.all([
@@ -219,6 +249,7 @@ async function listing(
   paths: readonly string[],
   since: number,
   signal: AbortSignal,
+  usage?: UsageCache,
 ): Promise<Workspace> {
   const workspaces = cache.get(history) ?? new Map<string, Workspace>();
   cache.set(history, workspaces);
@@ -228,17 +259,27 @@ async function listing(
     workspaces.set(key, state);
   }
   const current = state;
+  current.restored ??= restore(current, key, usage).catch(() => {});
   let reading = current.reading;
   // One stopped because every agent waiting on it was cancelled is ending; a
-  // read that starts meanwhile, as when the page opens again, starts anew.
-  if (!reading || reading.stop.signal.aborted) {
+  // read that starts meanwhile, as when the page opens again, starts anew, as
+  // does one from earlier than the read under way.
+  if (!reading || reading.stop.signal.aborted || reading.since > since) {
     const stop = new AbortController();
+    const save = (sessionId: string, read: Read) =>
+      usage?.save(HARNESS, `${key}/${sessionId}`, String(read.at), {
+        owner: read.owner,
+        session: read.session,
+      } satisfies Saved);
     const started: NonNullable<Workspace["reading"]> = {
       readers: 0,
+      since,
       stop,
-      done: refresh(history, paths, current, since, stop.signal).finally(() => {
-        if (current.reading === started) current.reading = undefined;
-      }),
+      done: current.restored
+        .then(() => refresh(history, paths, current, since, stop.signal, save))
+        .finally(() => {
+          if (current.reading === started) current.reading = undefined;
+        }),
     };
     current.reading = reading = started;
   }
