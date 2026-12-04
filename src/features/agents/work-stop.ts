@@ -2,7 +2,7 @@ import type { RelaySession } from "../relay/session";
 import type { Agents } from "./service";
 import type { RequestWork } from "./request-work";
 import type { LocalWork } from "./local-activity";
-import { localWorkRoot } from "./local-activity";
+import { localWorkMatchesThread, localWorkRoot } from "./local-activity";
 import { activityTranscript } from "./activity-transcript";
 import type { TypingEntry } from "../relay/typing";
 
@@ -92,7 +92,7 @@ export function conversationWorkStops(
     (work) =>
       work.agent === agent &&
       work.channelId === channelId &&
-      (!threadRootId || work.threadRootId === threadRootId),
+      (!threadRootId || localWorkMatchesThread(work, threadRootId)),
   );
   const result = local.flatMap((work) => {
     const control = workStop(
