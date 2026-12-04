@@ -1478,3 +1478,23 @@ it("reads only the named typers' missing profiles, as a live want", async () => 
     ivy,
   );
 });
+
+it("reads a typer's profile only while shown, and again after a cancelled read", () => {
+  const f = fixture();
+  const fern = "1".repeat(64);
+  f.update([{ pubkey: fern, channelId: "channel" }]);
+  const props = {
+    session: f.session,
+    channelId: "channel",
+    audience: "humans",
+  } as const;
+  const view = render(<TypingIndicator {...props} presented={false} />);
+  expect(f.ensure).not.toHaveBeenCalled();
+  view.rerender(<TypingIndicator {...props} />);
+  expect(f.ensure).toHaveBeenCalledTimes(1);
+  f.evict();
+  expect(f.ensure).toHaveBeenCalledTimes(2);
+  expect(f.ensure).toHaveBeenLastCalledWith([fern], "background", {
+    live: true,
+  });
+});

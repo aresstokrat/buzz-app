@@ -39,11 +39,17 @@ export function fixture() {
     { id: secondRoot, content: "Second task" },
   ];
   const ensure = vi.fn(async (..._args: unknown[]) => {});
+  let evictions = 0;
   const session = {
     viewer: "viewer",
     typing: { snapshot: () => typing, subscribe },
     agentActivity: { snapshot: () => activity, subscribe },
-    profiles: { snapshot: () => profiles, subscribe, ensure },
+    profiles: {
+      snapshot: () => profiles,
+      subscribe,
+      ensure,
+      evictions: () => evictions,
+    },
     agentChoices: { snapshot: () => library, subscribe },
     channels: {
       window: () => ({ rows }),
@@ -54,6 +60,12 @@ export function fixture() {
   return {
     session,
     ensure,
+    evict() {
+      act(() => {
+        evictions += 1;
+        for (const listener of listeners) listener();
+      });
+    },
     publishProfile(pubkey: string, profile: object) {
       act(() => {
         profiles = new Map([...profiles, [pubkey, profile]]);
