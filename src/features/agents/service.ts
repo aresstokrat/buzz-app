@@ -2960,13 +2960,11 @@ export class AgentsService extends Service implements Agents {
   >();
   /** Agents whose relay attention has shown a complete set in this session. */
   private readonly attentionLive = new Set<AgentKey>();
-  /** What this device's last relay write of each agent's attention replaced,
-   * and when, until a set shows it or a minute passes: a removed record's
-   * removal looks the same in a set as a set made before it was created. */
-  private readonly attentionWritten = new Map<
-    AgentKey,
-    { written: Written; at: number }
-  >();
+  /** What this device's relay writes of each agent's attention replaced,
+   * by slug, until a set shows each or a minute after it was written: a
+   * removed record's removal looks the same in a set as a set made before it
+   * was created. */
+  private readonly attentionWritten = new Map<AgentKey, Written>();
   /** Origins whose presence is being sent. */
   private announcing = new Set<string>();
 
@@ -9150,22 +9148,25 @@ export class AgentsService extends Service implements Agents {
           // Kept with earlier writes: the live view can be behind this read.
           if (replaced.size) {
             const at = Date.now();
-            this.attentionWritten.set(key, {
-              written: addWritten(
-                this.attentionWritten.get(key)?.written,
-                replaced,
-              ),
-              at,
-            });
+            this.attentionWritten.set(
+              key,
+              addWritten(this.attentionWritten.get(key), replaced, at),
+            );
             // With the channel idle no new set comes, so the current one is
             // applied again when the minute ends: a write another member
             // undid meanwhile stops showing and running here.
             const entry = relay.attention;
             setTimeout(() => {
-              if (this.attentionWritten.get(key)?.at !== at) return;
               if (this.relayAttention.get(key)?.relay !== entry) return;
-              // Its minute is over, even when the timer fires a little early.
-              this.attentionWritten.delete(key);
+              const written = this.attentionWritten.get(key);
+              // Its minute is over, even when the timer fires a little early;
+              // a later write of a slug keeps its own minute.
+              const left = new Map(written);
+              for (const [slug, { at: when }] of left)
+                if (when === at) left.delete(slug);
+              if (!written || left.size === written.size) return;
+              if (left.size) this.attentionWritten.set(key, left);
+              else this.attentionWritten.delete(key);
               const current = entry.current();
               if (current)
                 void this.applyRelaySet(key, current).catch((error) =>
@@ -9406,25 +9407,26 @@ export class AgentsService extends Service implements Agents {
       if (saved?.attentionStorage !== "relay") return saved as AgentRecord;
       // Nor does a set dropped or replaced while this change waited its turn.
       if (this.relayAttention.get(key)?.relay.current() !== set) return saved;
-      const written = this.attentionWritten.get(key);
-      if (!written || Date.now() - written.at >= WRITTEN_MS) {
-        this.attentionWritten.delete(key);
-        return mirrored(saved, set);
-      }
-      const shown = pendingSet(set, saved, written.written);
-      const left = new Map(written.written);
-      for (const slug of shown.settled) left.delete(slug);
-      if (left.size)
-        this.attentionWritten.set(key, { written: left, at: written.at });
+      const now = Date.now();
+      const written = new Map(
+        [...(this.attentionWritten.get(key) ?? [])].filter(
+          ([, { at }]) => now - at < WRITTEN_MS,
+        ),
+      );
+      const shown = pendingSet(set, saved, written);
+      for (const slug of shown.settled) written.delete(slug);
+      if (written.size) this.attentionWritten.set(key, written);
       else this.attentionWritten.delete(key);
       return mirrored(saved, shown.set);
     });
   }
-  /** The relay head of `slug` in the agent's current attention set, when
-   * its attention is on the relay. */
+  /** The relay head of `slug` in the agent's attention, when it is on the
+   * relay: this device's own write until the live set shows it. */
   private attentionRevision(key: AgentKey, slug: string) {
     if (this.records[key]?.attentionStorage !== "relay") return undefined;
-    return this.relayAttention.get(key)?.relay.current()?.heads[slug]?.id;
+    const head = this.relayAttention.get(key)?.relay.current()?.heads[slug]?.id;
+    const own = this.attentionWritten.get(key)?.get(slug);
+    return own?.heads.includes(head) ? own.head : head;
   }
   /** The relay attention an attention change of `key` saves to, and how
    * `writer` signs it there; throws when it can't be saved now. */

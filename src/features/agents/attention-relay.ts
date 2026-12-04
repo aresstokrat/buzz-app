@@ -285,20 +285,36 @@ export function attentionChanges(
     .sort((a, b) => rank(a) - rank(b));
 }
 
-/** What a write replaced, by slug: the head it revised, or undefined for a
- * create. */
-export type Replaced = ReadonlyMap<string, string | undefined>;
-/** What several writes replaced, by slug. */
-export type Written = ReadonlyMap<string, readonly (string | undefined)[]>;
+/** What a write did, by slug: the head it revised (undefined for a create)
+ * and the head it published (undefined for a delete). */
+export type Replaced = ReadonlyMap<
+  string,
+  Readonly<{ prior: string | undefined; head: string | undefined }>
+>;
+/** What this device's writes replaced, by slug, until a set shows them: the
+ * heads they revised, the head the last one published, and when. */
+export type Written = ReadonlyMap<
+  string,
+  Readonly<{
+    heads: readonly (string | undefined)[];
+    head: string | undefined;
+    at: number;
+  }>
+>;
 
-/** `written` with `replaced` added. */
+/** `written` with `replaced`, written `at`, added. */
 export const addWritten = (
   written: Written | undefined,
   replaced: Replaced,
+  at: number,
 ) => {
   const next = new Map(written);
-  for (const [slug, head] of replaced)
-    next.set(slug, [...(next.get(slug) ?? []), head]);
+  for (const [slug, { prior, head }] of replaced)
+    next.set(slug, {
+      heads: [...(next.get(slug)?.heads ?? []), prior],
+      head,
+      at,
+    });
   return next;
 };
 
@@ -310,12 +326,15 @@ export async function publishChanges(
   set: AttentionSet,
   changes: readonly AttentionEdit[],
 ): Promise<Replaced> {
-  const replaced = new Map<string, string | undefined>();
+  const replaced = new Map<
+    string,
+    { prior: string | undefined; head: string | undefined }
+  >();
   let current = set;
   for (const change of changes) {
     const prior = current.heads[change.slug];
     const head = await publishChange(io, current, change);
-    replaced.set(change.slug, prior?.id);
+    replaced.set(change.slug, { prior: prior?.id, head: head?.id });
     const { [change.slug]: _, ...heads } = current.heads;
     current = {
       ...current,
@@ -339,7 +358,7 @@ export function pendingSet(
   const settled: string[] = [];
   let attention = set.attention;
   let skipped = set.skipped;
-  for (const [slug, heads] of written) {
+  for (const [slug, { heads }] of written) {
     if (!heads.includes(set.heads[slug]?.id)) {
       settled.push(slug);
       continue;

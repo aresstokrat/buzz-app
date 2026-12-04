@@ -415,7 +415,7 @@ describe("the mirror", () => {
       attentionChanges(record, next),
     );
     // A set made before the writes: they stay until a set shows them.
-    const written = addWritten(undefined, replaced);
+    const written = addWritten(undefined, replaced, 0);
     const stale = pendingSet(before, next, written);
     expect(Object.keys(stale.set.attention)).toEqual(["interest/y"]);
     expect(stale.settled).toEqual([]);

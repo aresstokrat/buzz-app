@@ -18870,6 +18870,55 @@ it("removes a relay agent's spent timer as the agent, with prev, after its last 
   );
 });
 
+it("removes a spent timer this device created after its last task, before the live view shows it", async () => {
+  vi.useFakeTimers({ now: 1_000_000_000 });
+  try {
+    const f = await relayAttentionSetup({ enabled: true });
+    await f.seed("interest/default", { type: "interest", instructions: "Hi." });
+    await vi.waitFor(() =>
+      expect(f.service.find(bot)?.attentionEnabled).toBe(true),
+    );
+    // The owner's create lands before the live view shows it.
+    const writer = (
+      f.session as unknown as {
+        configArtifactWriter: { publish(event: RelayEvent): Promise<void> };
+      }
+    ).configArtifactWriter;
+    writer.publish = async (event: RelayEvent) => {
+      f.ownerWrites.push(event);
+      f.heads.set(event.tags.find((t) => t[0] === "d")?.[1] ?? "", event);
+    };
+    await f.service.save(bot, {
+      attention: {
+        "watch/once": {
+          type: "timer",
+          interest_id: "default",
+          prompt: "tick",
+          enabled: true,
+          interval_secs: 30,
+          armed_at: 1_000_000,
+          max_occurrences: 1,
+          expires_at: null,
+        },
+      },
+    });
+    const created = f.heads.get(await attentionD(f.home, "watch/once"));
+    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.waitFor(() => expect(f.run).toHaveBeenCalled());
+    // Its task ran from the head this device wrote, so it removes that one.
+    await vi.waitFor(() =>
+      expect(f.agentWrites().at(-1)?.tags).toEqual(
+        expect.arrayContaining([
+          ["op", "delete"],
+          ["prev", created?.id as string],
+        ]),
+      ),
+    );
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("keeps a relay agent's timer that its owner saved again during its last task", async () => {
   vi.useFakeTimers({ now: 1_000_000_000 });
   const f = await relayAttentionSetup({ enabled: true });
