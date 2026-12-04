@@ -9074,14 +9074,15 @@ export class AgentsService extends Service implements Agents {
     checked?: boolean,
     revision?: Revision,
   ): Promise<AgentRecord | null> {
+    // An unreadable record is removed only at the revision shown when the
+    // change was asked for, never at one that replaced it since, even while
+    // an earlier change holds the queue (Writing attention).
+    const shown = this.relayAttention.get(key)?.relay.current()?.heads;
     this.changing.set(key, (this.changing.get(key) ?? 0) + 1);
     return this.queued(key, async () => {
       try {
         let base = this.records[key];
         const onRelay = !!writer && base?.attentionStorage === "relay";
-        // An unreadable record is removed only at the revision shown,
-        // never at one that replaced it since (Writing attention).
-        const shown = this.relayAttention.get(key)?.relay.current()?.heads;
         const skipped = base?.skipped ?? {};
         /** Reads the set fresh (Writing attention, steps 1 and 2): what it
          * found shows, even when the change then fails. */

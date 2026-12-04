@@ -19031,6 +19031,52 @@ it("refuses Remove unreadable once another writer repaired the record", async ()
   expect(f.heads.get(d)?.id).toBe(repaired?.id);
 });
 
+it("refuses Remove unreadable when the record was repaired while the removal waited", async () => {
+  const f = await relayAttentionSetup();
+  await f.seed("interest/broken", {
+    type: "interest",
+  } as unknown as AttentionValue);
+  await vi.waitFor(() =>
+    expect(f.service.find(bot)?.skipped["interest/broken"]).toBeDefined(),
+  );
+  // An earlier owner write holds this agent's changes while the relay answers.
+  const writer = (
+    f.session as unknown as {
+      configArtifactWriter: { publish(event: RelayEvent): Promise<void> };
+    }
+  ).configArtifactWriter;
+  const publish = writer.publish;
+  let release = () => {};
+  writer.publish = async (event: RelayEvent) => {
+    await new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await publish(event);
+  };
+  const saving = f.service.save(bot, {
+    attention: { "interest/other": { type: "interest", instructions: "Hi." } },
+  });
+  await settle();
+  // The owner confirms removing the unreadable record it was shown; then
+  // another member repairs it, and the live view shows that, while the
+  // removal waits its turn.
+  const removing = f.service.save(bot, {
+    attention: { "interest/broken": null },
+  });
+  removing.catch(() => {});
+  await f.seed("interest/broken", {
+    type: "interest",
+    instructions: "Fixed.",
+  });
+  const d = await attentionD(f.home, "interest/broken");
+  const repaired = f.heads.get(d);
+  writer.publish = publish;
+  release();
+  await saving;
+  await expect(removing).rejects.toThrow("changed in its community");
+  expect(f.heads.get(d)?.id).toBe(repaired?.id);
+});
+
 it("saves an owner write after an unreadable record it did not touch was deleted elsewhere", async () => {
   const f = await relayAttentionSetup();
   await f.seed("interest/broken", {
