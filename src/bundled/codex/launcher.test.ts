@@ -508,6 +508,19 @@ describe("on macOS and Linux", () => {
     expect(fake.locks.at(-1)).toBe("unlock codex-home.lock");
   });
 
+  it("starts no sign-in once it was stopped, and lets the lock go", async () => {
+    const fake = fakeHost({ login: () => 0 });
+    const stop = new AbortController();
+    stop.abort();
+    expect(
+      await new CodexLauncher(fake.host).login(() => {}, stop.signal),
+    ).toBe(null);
+    expect(fake.spawned.some((s) => s.options.args?.includes("login"))).toBe(
+      false,
+    );
+    expect(fake.locks.at(-1)).toBe("unlock codex-home.lock");
+  });
+
   it("signs in under Buzz's home with the keyring", async () => {
     const homes: string[] = [];
     const fake = fakeHost({

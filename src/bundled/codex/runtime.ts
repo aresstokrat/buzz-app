@@ -1276,8 +1276,8 @@ export class CodexRuntime {
   }
   /** Copies `threadId` from the user's Codex home, if it is there. */
   private async adopt(threadId: string) {
-    if (this.target) return;
-    await this.home.adopt(threadId).catch(() => undefined);
+    if (this.target || !this.launcher) return;
+    await this.launcher.adopt(threadId).catch(() => undefined);
   }
   private status(agent: AgentKey, key: string, status: string, detail = "") {
     // A stopped agent's draining turns don't bring its sessions back.

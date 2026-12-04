@@ -77,8 +77,8 @@ import {
 } from "../../features/agents/gateway/vectors";
 
 vi.mock("./launcher", () => ({
-  // Buzz's file commands are the launcher's own tests'; these start steps
-  // by name, as the launcher does.
+  // Buzz's file commands are the launcher's own tests'; these start its
+  // processes by name.
   codexLauncher: (host: { spawn?: (...args: never[]) => unknown }) =>
     host.spawn && {
       spawn: host.spawn.bind(host),
