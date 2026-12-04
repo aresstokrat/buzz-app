@@ -133,6 +133,9 @@ type Read = Readonly<{
   /** The agent its first prompt names. */
   owner?: string | undefined;
   session?: SessionUsage | undefined;
+  /** Kept by a community none of whose agents owns it: when goose last
+   * updated it, without its usage. */
+  marker?: true | undefined;
 }>;
 /** One workspace's sessions as the app's earlier reads left them. */
 type Workspace = {
@@ -211,6 +214,7 @@ async function restore(state: Workspace, key: string, usage: UsageCache) {
         at: Number(stamp),
         settled: true,
         ...value,
+        ...(value.session ? {} : { marker: true }),
       });
   }
 }
@@ -266,12 +270,21 @@ async function listing(
     workspaces.set(key, state);
   }
   const current = state;
-  const save = (target: UsageCache, sessionId: string, read: Read) =>
+  // Another agent's session is kept as a marker, so it isn't exported again
+  // unchanged, with none of its usage.
+  const save = (
+    target: UsageCache,
+    sessionId: string,
+    read: Read,
+    member = true,
+  ) =>
     target.save(
       HARNESS,
       `${JSON.stringify(key)}/${sessionId}`,
       String(read.at),
-      { owner: read.owner, session: read.session } satisfies Saved,
+      (member
+        ? { owner: read.owner, session: read.session }
+        : { owner: read.owner }) satisfies Saved,
     );
   if (usage) {
     let restored = current.restored.get(usage);
@@ -287,6 +300,9 @@ async function listing(
       current.restored.set(usage, restored);
     }
     await abortable(restored.done, signal);
+    // This agent's sessions another community kept only as markers are read.
+    for (const [sessionId, read] of current.reads)
+      if (read.marker && read.owner === agent) current.reads.delete(sessionId);
     if (!restored.given.has(agent)) {
       restored.given.add(agent);
       for (const sessionId of restored.earlier) {
@@ -304,7 +320,7 @@ async function listing(
     const savers = new Map<UsageCache, Set<string>>();
     const saveSettled = (sessionId: string, read: Read) => {
       for (const [target, agents] of savers)
-        if (read.owner && agents.has(read.owner)) save(target, sessionId, read);
+        save(target, sessionId, read, !!read.owner && agents.has(read.owner));
     };
     const started: NonNullable<Workspace["reading"]> = {
       readers: 0,
