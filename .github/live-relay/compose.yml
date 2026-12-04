@@ -1,5 +1,5 @@
 # A real Buzz relay behind TLS for tests/live-relay. Every image is public.
-# Renovate keeps the pinned relay digest on :main; BUZZ_RELAY_IMAGE overrides it.
+# Renovate keeps the pinned relay digest on :main; compose.main.yml swaps in :main.
 name: buzz-live-relay
 services:
   postgres:
@@ -19,7 +19,7 @@ services:
       interval: 1s
       retries: 30
   relay:
-    image: ${BUZZ_RELAY_IMAGE:-ghcr.io/block/buzz:main@sha256:49e9590115a59b3e183ce366115b2faec0abd0362b6874608704ddb641d6f659}
+    image: ghcr.io/block/buzz:main@sha256:49e9590115a59b3e183ce366115b2faec0abd0362b6874608704ddb641d6f659
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }

@@ -32,16 +32,16 @@ jobs:
       CI: "true"
       BUZZ_E2E_RELAY_URL: https://localhost:3443
       NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/live-relay-ca.crt
-      # Scheduled and manual runs follow the relay's main branch; empty keeps the pin.
-      BUZZ_RELAY_IMAGE: ${{ github.event_name != 'pull_request' && 'ghcr.io/block/buzz:main' || '' }}
+      # Scheduled and manual runs follow the relay's main branch.
+      COMPOSE_FILE: .github/live-relay/compose.yml${{ github.event_name != 'pull_request' && ':.github/live-relay/compose.main.yml' || '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: Start the relay
         run: |
-          docker compose -f .github/live-relay/compose.yml up -d --wait --quiet-pull
-          docker compose -f .github/live-relay/compose.yml cp \
+          docker compose up -d --wait --quiet-pull
+          docker compose cp \
             caddy:/data/caddy/pki/authorities/local/root.crt "$NODE_EXTRA_CA_CERTS"
       - uses: $/.github/actions/setup
       - name: Install Chromium
@@ -52,7 +52,7 @@ jobs:
         run: ./bin/pnpm test:live-relay
       - name: Relay logs
         if: failure()
-        run: docker compose -f .github/live-relay/compose.yml logs relay caddy --tail 200
+        run: docker compose logs relay caddy --tail 200
       - name: Upload traces
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
