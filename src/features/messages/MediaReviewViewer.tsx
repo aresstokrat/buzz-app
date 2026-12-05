@@ -553,7 +553,7 @@ function ReviewShell({
                 </div>
               </MessageEditScope>
             ) : !error ? (
-              <MessageLoading label="Loading comments…" />
+              <MessageLoading label={t`Loading comments…`} />
             ) : (
               <p className={styles.empty} role="alert">
                 {error}

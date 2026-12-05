@@ -1,5 +1,4 @@
 import type { EventTemplate } from "nostr-tools";
-import { soloLabels } from "../solo/solo-label-protocol.ts";
 import { soloLabels } from "../solo/labels.ts";
 import { channelVisibility } from "../relay/channel-details-protocol.ts";
 import { channelIdentity } from "../relay/channel-labels.ts";

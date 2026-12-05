@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro";
-import Markdown, { type Components } from "react-markdown";
 import type { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { motion, useReducedMotion } from "motion/react";

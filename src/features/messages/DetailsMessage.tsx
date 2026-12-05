@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { useDetailsDisplayPreference } from "./details-preference";
@@ -53,6 +54,7 @@ export function DetailsMessage({
   /** The conversation's latest message, from one of the viewer's agents. */
   latestOwn?: boolean | undefined;
 }) {
+  const { t } = useLingui();
   const opens = useDetailsDisplayPreference().display === "open";
   const saved = kept?.get(messageId);
   // Once the latest, it stays open: a newer message never folds the one
@@ -125,7 +127,7 @@ export function DetailsMessage({
             aria-expanded={expanded}
             onClick={() => toggle(!expanded)}
           >
-            {expanded ? "Show less" : "Show more"}
+            {expanded ? t`Show less` : "Show more"}
           </Button>
         </span>
       )}

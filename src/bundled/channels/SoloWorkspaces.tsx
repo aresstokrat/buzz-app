@@ -158,7 +158,7 @@ export function SoloWorkspaces({
   ) => ReactNode;
   onNew?: (projectId?: string) => void;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   useChatConversions(session);
   const handoff = useChannelNavigation();
   const pluginHiddenRows = useRef(new Map<string, object>());
@@ -660,7 +660,7 @@ export function SoloWorkspaces({
                     setProjectError(
                       error instanceof Error
                         ? error.message
-                        : "Workspace could not be deleted. Try again.",
+                        : t`Workspace could not be deleted. Try again.`,
                     );
                   })
                   .finally(() => setDeleting(undefined));
@@ -854,7 +854,9 @@ export function SoloWorkspaces({
               onClick={() => onNew(project.id)}
             />
           ) : (
-            <p className={styles.listMessage}>No chats in this workspace.</p>
+            <p className={styles.listMessage} lang={i18n.locale}>
+              {t`No chats in this workspace.`}
+            </p>
           ))}
       </>
     );

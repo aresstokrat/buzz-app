@@ -77,7 +77,9 @@ function matchesConversion(base: ChannelDetails, receipt: ChatConversion) {
   );
 }
 
+const soloWorkspacesUnreadable = msg`Solo workspaces could not be read. Try again.`;
 const staleConversionSettings = msg`Channel settings changed. Reload details before continuing.`;
+const conversionRunning = msg`Conversion is already in progress in another view.`;
 
 /** Clear the Solo label, keeping the chat's workspace, then hand off navigation. */
 export function ConvertToChannel({
@@ -225,10 +227,11 @@ export function ConvertToChannel({
         const next = await details.load(id, active);
         if (!active.aborted) acceptDetails(next);
       } else {
-        if (chatConversion(session, id)?.running)
-          throw new Error(
-            t`Conversion is already in progress in another view.`,
-          );
+        if (chatConversion(session, id)?.running) {
+          // The owned message translates at render; a locale switch re-renders it.
+          setError(conversionRunning);
+          return;
+        }
         if (
           action !== "finish" &&
           (!base ||
@@ -258,8 +261,7 @@ export function ConvertToChannel({
               setBase(fresh);
               if (!details.snapshot(id))
                 updateChatConversion(session, id, undefined);
-              if (!active.aborted)
-                setError(staleConversionSettings);
+              if (!active.aborted) setError(staleConversionSettings);
               return;
             }
           } else if (base)
@@ -274,6 +276,19 @@ export function ConvertToChannel({
           updateChatConversion(session, id, exact);
         }
         active.throwIfAborted();
+        // Conversion refreshes the project filing; a refused read is an owned
+        // diagnostic, with the raw external filing error kept verbatim behind it.
+        const projects = session.sidebarPreferences;
+        if (projects.snapshot().status !== "unsupported") {
+          await projects.refresh();
+          active.throwIfAborted();
+          const filing = projects.snapshot();
+          if (filing.status !== "ready") {
+            if (!active.aborted)
+              setError(filing.error ?? soloWorkspacesUnreadable);
+            return;
+          }
+        }
         updateChatConversion(session, id, undefined);
         if (!active.aborted) {
           notify(t`Converted to channel.`, "success");
@@ -320,7 +335,7 @@ export function ConvertToChannel({
           : (base &&
               selectedAccess === "private" &&
               soloRetainedAccessWarning(base)) ||
-            "Change this chat to a channel. It keeps its workspace, history, Canvas, members and lifetime."
+            t`Change this chat to a channel. It keeps its workspace, history, Canvas, members and lifetime.`
       }
       onOpenChange={(open) => {
         if (!open) setOpen(false);
@@ -413,9 +428,7 @@ export function ConvertToChannel({
           Channel converted. Finish to return to the conversation.
         </p>
       )}
-      {!base && !error && (
-        <p role="status">{t`Loading chat details…`}</p>
-      )}
+      {!base && !error && <p role="status">{t`Loading chat details…`}</p>}
       {base && !base.canEdit && !canFinish && (
         <p role="status">{t`You don’t have permission to convert this chat.`}</p>
       )}
@@ -427,7 +440,9 @@ export function ConvertToChannel({
           {t`Finish the existing channel details change before converting.`}
         </p>
       )}
-      {error && <p role="alert">{typeof error === "string" ? error : t(error)}</p>}
+      {error && (
+        <p role="alert">{typeof error === "string" ? error : t(error)}</p>
+      )}
       {error && !converted && (
         <Button
           disabled={busy || !!signal?.aborted}

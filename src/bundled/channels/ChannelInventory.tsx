@@ -162,6 +162,7 @@ import { splitPartition } from "../../features/relay/partition";
 import styles from "./Channels.module.css";
 import { avatarMedia } from "../../shared/avatar-source";
 import { useBestieConversation } from "../../app/shell/bestie-context";
+import { useLingui } from "@lingui/react/macro";
 
 // Opening a DM quiets its row before read dwell; messages remain unread.
 function conversationUnread(snapshot: UnreadSnapshot) {
@@ -243,6 +244,7 @@ export function ChannelInventory({
   chatMenus?: ContributionReader<ChatMenu> | undefined;
   render(inventory: Inventory): ReactNode;
 }) {
+  const { t, i18n } = useLingui();
   const registeredSections = useSyncExternalStore(
     contributedSections?.subscribe ?? noSubscription,
     contributedSections?.snapshot ?? noSidebarSections,
@@ -1291,7 +1293,7 @@ export function ChannelInventory({
             finalFocus={false}
           >
             <MenuGroup>
-              <MenuGroupLabel>Move to…</MenuGroupLabel>
+              <MenuGroupLabel>{t`Move to…`}</MenuGroupLabel>
             </MenuGroup>
             <MenuRadioGroup
               value={
@@ -2481,7 +2483,9 @@ export function ChannelInventory({
           </p>
         )}
         {startup.ready && list.status === "ready" && !channels.length && (
-          <p className={styles.empty}>No channels yet.</p>
+          <p className={styles.empty} lang={i18n.locale}>
+            {t`No channels yet.`}
+          </p>
         )}
       </>
     ),
@@ -2503,7 +2507,7 @@ export function ChannelInventory({
                   (group.startsWith("section:")
                     ? `group:${group.slice(8)}`
                     : group),
-              )?.title ?? "this section"}
+              )?.title ?? t`this section`}
               . {error}
             </p>
             <button type="button" onClick={() => setSectionSort(group, mode)}>
@@ -2528,7 +2532,7 @@ export function ChannelInventory({
                     (group.startsWith("section:")
                       ? `group:${group.slice(8)}`
                       : group),
-                )?.title ?? "this section"}
+                )?.title ?? t`this section`}
                 . {error}
               </p>
               <button
@@ -2556,7 +2560,7 @@ export function ChannelInventory({
               Couldn’t save the move for{" "}
               {sections.find(
                 ({ key }) => key === preferences.orderError?.sectionId,
-              )?.title ?? "this section"}
+              )?.title ?? t`this section`}
               . {preferences.orderError.error}
             </p>
             <p>
@@ -2601,7 +2605,7 @@ export function ChannelInventory({
               <p>
                 Couldn’t save the move for{" "}
                 {channels.find(({ id }) => id === move.channelId)?.name ??
-                  "this channel"}
+                  t`this channel`}
                 . {move.error}
               </p>
               <p>
@@ -2655,9 +2659,10 @@ export function ChannelInventory({
           preferences.status === "error" &&
           !preferences.transient ? (
           <ToastNotice
-            title="Saved sidebar preferences couldn’t refresh"
-            description="Your conversations are still available."
+            title={t`Saved sidebar preferences couldn’t refresh`}
+            description={t`Your conversations are still available.`}
             tone="warning"
+            lang={i18n.locale}
           >
             <Button type="button" size="sm" onClick={preferences.reload}>
               Retry
@@ -2670,8 +2675,8 @@ export function ChannelInventory({
         ) : null}
         {list.activityStatus === "error" && !activityErrorDismissed && (
           <ToastNotice
-            title="Couldn’t refresh recent activity"
-            description="Activity filters and Recent sorting may be out of date."
+            title={t`Couldn’t refresh recent activity`}
+            description={t`Activity filters and Recent sorting may be out of date.`}
             tone="warning"
             onDismiss={() => setActivityErrorDismissed(true)}
           >

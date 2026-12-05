@@ -585,6 +585,7 @@ it.each([
           onCreated={vi.fn()}
           session={
             {
+              ...templateSession,
               scope: "https://relay.example.test:viewer",
               channelKit: {
                 refresh,

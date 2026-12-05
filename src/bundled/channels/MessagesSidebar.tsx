@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { teamSidebarSlotsReady, teamSidebarSource } from "./TeamSidebarSource";
 import { soloSidebarSource } from "./SoloSidebarSource";
 import { SidebarSectionSlotView } from "../../features/channel-navigation/SidebarSectionSources";
@@ -118,6 +119,7 @@ function ScopedSidebar({
   scope: string;
   connection: ReturnType<typeof useRelayConnection>;
 }) {
+  const { t } = useLingui();
   const attemptView = useMemo(
     () => destinationAttempt(props.navigator),
     [props.navigator],
@@ -355,8 +357,8 @@ function ScopedSidebar({
                   {connection.status === "connecting" || connection.retrying
                     ? "Connecting…"
                     : connection.status === "error"
-                      ? "Couldn’t load channels."
-                      : "Choose a community to see channels."}
+                      ? t`Couldn’t load channels.`
+                      : t`Choose a community to see channels.`}
                 </p>
                 {(connection.status === "connecting" ||
                   connection.retrying) && (

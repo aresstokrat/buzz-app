@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { MessageLoading } from "../messages/MessageLoading";
 import { useSheetReady } from "../messages/sheet-reveal";
@@ -107,6 +108,7 @@ function Unavailable({
   channelId: string;
   channel: ChannelSummary | undefined;
 }) {
+  const { t } = useLingui();
   const list = useSyncExternalStore(
     session.channels.subscribeList,
     session.channels.list,
@@ -126,17 +128,17 @@ function Unavailable({
       if (channel.archived) return "This conversation is archived.";
       if (channel.readOnly)
         return "You have read-only access to this conversation.";
-      return "This conversation is no longer available.";
+      return t`This conversation is no longer available.`;
     }
     if (!channel && session.channels.revoked?.(channelId))
-      return "This conversation is no longer available.";
+      return t`This conversation is no longer available.`;
     if (session.channels.cachedOnly)
       return channel
         ? "This conversation will appear once Buzz reconnects."
         : "This conversation may appear once Buzz reconnects.";
     if (list.status === "unavailable") return DID_NOT_LOAD;
     if (!channel && list.rosterAsOf !== undefined)
-      return "This conversation is no longer available.";
+      return t`This conversation is no longer available.`;
     if (list.status === "error" || roster === "error" || roster === "deferred")
       return retrying ? undefined : DID_NOT_LOAD;
     return roster === "verified" ? DID_NOT_LOAD : undefined;
@@ -151,7 +153,7 @@ function Unavailable({
     </p>
   ) : (
     <MessageLoading
-      label={view === "thread" ? "Loading thread…" : "Loading conversation…"}
+      label={view === "thread" ? t`Loading thread…` : "Loading conversation…"}
       placeholders={view !== "thread"}
     />
   );

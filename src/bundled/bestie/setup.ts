@@ -155,7 +155,7 @@ export function createRemoteBestie(
           message:
             inventory.status === "error"
               ? (inventory.error ?? "Your agents could not be loaded.")
-              : "Loading your agents…",
+              : i18n._(msg`Loading your agents…`),
         });
         return;
       }

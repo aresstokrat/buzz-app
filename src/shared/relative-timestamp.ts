@@ -36,7 +36,7 @@ export function shortRelativeTimestamp(
   nowSeconds = Date.now() / 1000,
 ) {
   const age = Math.max(0, nowSeconds - unixSeconds);
-  if (age < 60) return "now";
+  if (age < 60) return i18n._(msg`now`);
   if (age < 3600) return `${Math.floor(age / 60)}m`;
   if (age < 86400) return `${Math.floor(age / 3600)}h`;
   if (age < 604800) return `${Math.floor(age / 86400)}d`;

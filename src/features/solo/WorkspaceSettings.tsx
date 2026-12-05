@@ -28,7 +28,12 @@ import { msg } from "@lingui/core/macro";
 import type { MessageDescriptor } from "@lingui/core";
 
 const draftClearFailed = msg`Saved settings loaded, but the old draft couldn’t be cleared on this device.`;
+const draftSaveFailed = msg`Your draft couldn’t be saved on this device. No new changes were sent.`;
+const confirmedNameRetainFailed = msg`The confirmed workspace name couldn’t be retained on this device. Keep this dialog open to retry.`;
 const confirmedCanvasWriteFailed = msg`The confirmed Canvas revision couldn’t be saved on this device. Name and lifetime were not sent; keep this dialog open to retry.`;
+const projectDraftClearFailed = msg`Workspace defaults are confirmed, but the saved draft couldn’t be cleared on this device.`;
+const chatDraftClearFailed = msg`Changes are confirmed, but the saved draft couldn’t be cleared on this device. Retry to finish without resending confirmed changes.`;
+const defaultsUnavailable = msg`Workspace defaults are unavailable.`;
 import {
   ChatInstructions,
   ChatSettingsDialog,
@@ -41,6 +46,22 @@ type Target =
   | { kind: "project"; id: string; name: string; icon?: string | undefined }
   | { kind: "chat"; id: string; name: string };
 class CanvasSettingsError extends Error {}
+
+type SettingsError =
+  | string
+  | MessageDescriptor
+  | { confirmedFailure: string | MessageDescriptor }
+  | { savedNameFailure: string | MessageDescriptor };
+
+/** The raw failure a partial-confirmation error carries behind its prefix. */
+function carriedFailureText(error: SettingsError | null): string {
+  if (!error || typeof error === "string") return error ?? "";
+  if ("confirmedFailure" in error && typeof error.confirmedFailure === "string")
+    return error.confirmedFailure;
+  if ("savedNameFailure" in error && typeof error.savedNameFailure === "string")
+    return error.savedNameFailure;
+  return "";
+}
 
 export function WorkspaceSettings({
   session,
@@ -67,18 +88,11 @@ export function WorkspaceSettings({
   const [busy, setBusy] = useState(false);
   const [loadingCanvas, setLoadingCanvas] = useState(false);
   // Partial confirmation carries the captured raw failure behind a translated prefix.
-  const [error, setError] = useState<
-    | string
-    | MessageDescriptor
-    | { confirmedFailure: string | MessageDescriptor }
-    | null
-  >(null);
+  const [error, setError] = useState<SettingsError | null>(null);
   // Semantic feedback, translated at render so a locale change re-renders it.
   const [draftConflict, setDraftConflict] = useState(false);
   const [partialStatus, setPartialStatus] = useState<
-    | "not-loaded"
-    | "unsaved"
-    | null
+    "not-loaded" | "unsaved" | null
   >(null);
   const [canvasError, setCanvasError] = useState(false);
   const [reloadConfirmed, setReloadConfirmed] = useState(false);
@@ -166,8 +180,14 @@ export function WorkspaceSettings({
         await session.channelKit.refresh();
         if (!active()) return;
         const kit = session.channelKit.snapshot();
-        if (kit.status !== "ready")
-          throw new Error(kit.error ?? t`Workspace defaults are unavailable.`);
+        if (kit.status !== "ready") {
+          // The raw external state error stays verbatim; the owned message only fills the nullish gap.
+          if (alive.current) {
+            setError(kit.error ?? defaultsUnavailable);
+            setCanvasError(true);
+          }
+          return;
+        }
         await session.sidebarPreferences.refresh();
         if (!active()) return;
         const groups = session.sidebarPreferences.snapshot().data;
@@ -376,10 +396,14 @@ export function WorkspaceSettings({
                 }
               : {}),
           })
-        )
-          throw new CanvasSettingsError(
-            t`Your draft couldn’t be saved on this device. No new changes were sent.`,
-          );
+        ) {
+          // One owned diagnostic; nothing was published, so no saved prefix.
+          if (active()) {
+            setError(draftSaveFailed);
+            setCanvasError(true);
+          }
+          return;
+        }
         if (canvas !== undefined) kept.current = snapshot(draftCanvas, lineup);
         if (target.kind === "project") {
           keptName.current = projectName;
@@ -410,10 +434,18 @@ export function WorkspaceSettings({
               icon,
               iconBase: icon,
             })
-          )
-            throw new CanvasSettingsError(
-              "The confirmed workspace name couldn’t be retained on this device. Keep this dialog open to retry.",
-            );
+          ) {
+            // The rename is confirmed; only this device's draft write failed.
+            if (active()) {
+              setError(
+                nameConfirmed
+                  ? { savedNameFailure: confirmedNameRetainFailed }
+                  : confirmedNameRetainFailed,
+              );
+              setCanvasError(true);
+            }
+            return;
+          }
         }
         if (!active()) return;
         if (canvas !== undefined) {
@@ -462,19 +494,32 @@ export function WorkspaceSettings({
         if (lifetime.changed) await lifetime.run("save");
       }
       if (!active()) return;
-      if (loaded && !writeView(scope, key, null))
-        throw new CanvasSettingsError(
+      if (loaded && !writeView(scope, key, null)) {
+        // One owned diagnostic; the saved prefix applies only when the Canvas was confirmed.
+        setError(
           target.kind === "project"
-            ? t`Workspace defaults are confirmed, but the saved draft couldn’t be cleared on this device.`
-            : t`Changes are confirmed, but the saved draft couldn’t be cleared on this device. Retry to finish without resending confirmed changes.`,
+            ? projectDraftClearFailed
+            : canvasConfirmed
+              ? { confirmedFailure: chatDraftClearFailed }
+              : chatDraftClearFailed,
         );
+        setCanvasError(true);
+        return;
+      }
       if (target.kind === "project" && selectedTemplate !== undefined)
         appliedTemplate.write(session.scope, target.id, selectedTemplate);
       close();
     } catch (reason) {
       if (active()) {
+        // The raw failure stays verbatim; the saved prefixes translate at render.
+        const failure =
+          reason instanceof Error ? reason.message : String(reason);
         setError(
-          `${nameConfirmed ? "Workspace name saved. " : ""}${canvasConfirmed ? "Workspace and Canvas saved. " : ""}${reason instanceof Error ? reason.message : String(reason)}`,
+          canvasConfirmed
+            ? { confirmedFailure: failure }
+            : nameConfirmed
+              ? { savedNameFailure: failure }
+              : failure,
         );
         const conflictedName = reason instanceof WorkspaceNameConflict;
         if (conflictedName) setNameConflict(true);
@@ -485,6 +530,10 @@ export function WorkspaceSettings({
       if (alive.current) setBusy(false);
     }
   };
+  // The lifetime alert would repeat a raw failure the composed error carries.
+  const carriesLifetimeError = carriedFailureText(error).includes(
+    lifetime.error,
+  );
   // The partial-confirmation arm discriminates on `error` itself; one outer alert.
   const renderError = (value: typeof error) => {
     if (!value || typeof value === "string") return value;
@@ -492,6 +541,11 @@ export function WorkspaceSettings({
       const body = value.confirmedFailure;
       const failure = typeof body === "string" ? body : t(body);
       return t`Workspace and Canvas saved. ${failure}`;
+    }
+    if ("savedNameFailure" in value) {
+      const body = value.savedNameFailure;
+      const failure = typeof body === "string" ? body : t(body);
+      return t`Workspace name saved. ${failure}`;
     }
     return t(value);
   };
@@ -527,7 +581,7 @@ export function WorkspaceSettings({
       onSave={() => void save()}
     >
       {target.kind === "project" && (
-        <Field label="Workspace name" error={nameError}>
+        <Field label={t`Workspace name`} error={nameError}>
           <SidebarSectionEmojiInput
             session={session}
             scope={scope}
@@ -655,15 +709,7 @@ export function WorkspaceSettings({
               {t`Finish the existing channel details change before editing the chat name or lifetime.`}
             </p>
           )}
-          {lifetime.error &&
-            !(
-              (typeof error === "string" && error.includes(lifetime.error)) ||
-              (error !== null &&
-                typeof error === "object" &&
-                "confirmedFailure" in error &&
-                typeof error.confirmedFailure === "string" &&
-                error.confirmedFailure.includes(lifetime.error))
-            ) && (
+          {lifetime.error && !carriesLifetimeError && (
             <p role="alert">{lifetime.error}</p>
           )}
           {lifetime.error && !lifetime.checkOnly && (

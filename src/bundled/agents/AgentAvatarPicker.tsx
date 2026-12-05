@@ -536,7 +536,7 @@ export function AgentAvatarPicker({
                 <div className={styles.avatarUploading}>
                   <Avatar
                     src={uploading.url}
-                    alt="Uploading avatar"
+                    alt={t`Uploading avatar`}
                     fallback={name}
                     size="fill"
                     shape="squircle"
@@ -546,13 +546,13 @@ export function AgentAvatarPicker({
                       variant="glass"
                       shape="round"
                       size="large"
-                      aria-label="Cancel upload"
+                      aria-label={t`Cancel upload`}
                       icon={
                         <span className={styles.uploadControl}>
                           <svg
                             viewBox="0 0 24 24"
                             role="progressbar"
-                            aria-label="Uploading image"
+                            aria-label={t`Uploading image`}
                             aria-valuemin={0}
                             aria-valuemax={100}
                             aria-valuenow={
@@ -607,7 +607,7 @@ export function AgentAvatarPicker({
                     render={
                       <SurfaceButton
                         className={styles.emojiAvatarButton}
-                        aria-label="Choose emoji"
+                        aria-label={t`Choose emoji`}
                         aria-description="Drag or use the arrow keys to move the emoji"
                         disabled={locked}
                         {...emojiPan.handlers}
@@ -627,7 +627,7 @@ export function AgentAvatarPicker({
                     </span>
                   </PopoverTrigger>
                   <PopoverPopup
-                    aria-label="Choose emoji"
+                    aria-label={t`Choose emoji`}
                     onKeyDownCapture={(event) => {
                       // Emoji Mart consumes Escape in its shadow-root search.
                       // Close this popup before the key reaches the widget.

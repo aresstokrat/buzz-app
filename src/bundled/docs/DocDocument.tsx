@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   useCallback,
   useEffect,
@@ -111,6 +112,7 @@ export function DocDocument({
   active?: boolean;
   created?: CreatedDoc | undefined;
 }) {
+  const { t } = useLingui();
   const notify = useToastNotification();
   const panelHeading = usePanelHeading();
   const initialDoc = created?.doc;
@@ -749,7 +751,7 @@ export function DocDocument({
                     : saveError
                       ? "Save paused"
                       : dirty
-                        ? "Unsaved changes"
+                        ? t`Unsaved changes`
                         : "Saved"
                   : undefined
             }

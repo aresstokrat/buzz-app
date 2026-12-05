@@ -41,6 +41,7 @@ export function MermaidExpand({ code }: { code: string }) {
 /** The dialog's Copy code button, which shows its own result. It mounts with
  * the dialog, so a refusal it is still showing does not outlast a close. */
 function CopyCode({ code }: { code: string }) {
+  const { t } = useLingui();
   const [copying, setCopying] = useState(false);
   const { copied, failed, copy, status } = useCopyFeedback({
     reportsRefusal: true,
@@ -48,7 +49,7 @@ function CopyCode({ code }: { code: string }) {
   return (
     <>
       <Button
-        aria-label="Copy code"
+        aria-label={t`Copy code`}
         disabled={copying}
         focusableWhenDisabled
         onClick={() => {
@@ -59,7 +60,7 @@ function CopyCode({ code }: { code: string }) {
         }}
       >
         <CopyLabel
-          label="Copy code"
+          label={t`Copy code`}
           icon={<CopyIcon size={16} aria-hidden="true" />}
           copied={copied}
           failed={failed}

@@ -2,6 +2,9 @@
 // renderer can show them without importing every tool. Each tool definition
 // takes its MCP `title` from here, so a tool cannot be defined without one.
 
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../features/localization/service";
+
 /** Sentence case, verb first. Shown to people, never read as an interface. */
 export const TOOL_TITLES = {
   buzz_help: "Read Buzz help",
@@ -24,7 +27,7 @@ export const TOOL_TITLES = {
   channel_get: "Get channel details",
   workspace_list: "List workspaces",
   channel_create: "Create channel",
-  channel_move: "Move conversation",
+  channel_move: i18n._(msg`Move conversation`),
   channel_update: "Update channel",
   channel_join: "Join channel",
   channel_leave: "Leave channel",

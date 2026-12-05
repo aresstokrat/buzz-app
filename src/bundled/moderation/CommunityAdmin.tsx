@@ -82,7 +82,7 @@ const EXPIRY = [
     value: String(days * DAY),
     label: days === 1 ? msg`1 day` : msg`${days} days`,
   })),
-  { value: NEVER, label: "Never expires" },
+  { value: NEVER, label: msg`Never expires` },
 ];
 const USES: { value: string; label: MessageDescriptor }[] = [
   { value: "", label: msg`No limit` },
@@ -764,7 +764,7 @@ function MembershipContent({
               ? [
                   {
                     value: "direct" as const,
-                    label: "Add directly",
+                    label: t`Add directly`,
                     panelId: "invite-direct-panel",
                     disabled: adding || busy,
                   },

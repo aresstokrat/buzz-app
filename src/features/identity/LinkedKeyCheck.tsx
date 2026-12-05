@@ -192,7 +192,7 @@ export function LinkedKeyCheck({
       title="Your account’s identity is on another device"
       description={`${account} uses a Buzz identity that isn’t on this computer and isn’t backed up, so Buzz keeps using this computer’s identity.`}
       onClose={dismiss}
-      actions={<Button onClick={dismiss}>OK</Button>}
+      actions={<Button onClick={dismiss}>{t`OK`}</Button>}
     >
       <p className="m-0 text-body text-subtle">
         To use it here, open Buzz on the device that has it and back up its key

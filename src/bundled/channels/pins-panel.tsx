@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   type ReactNode,
   useCallback,
@@ -86,6 +87,7 @@ function Launcher({
 
 /** A pin's body at one height, as a forward collapses, until opened. */
 function PinBody({ children }: { children: ReactNode }) {
+  const { t } = useLingui();
   const [expanded, setExpanded] = useState(false);
   const [overflows, setOverflows] = useState(false);
   const contentId = useId();
@@ -125,7 +127,7 @@ function PinBody({ children }: { children: ReactNode }) {
           aria-controls={contentId}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Show less" : "Show full message"}
+          {expanded ? t`Show less` : "Show full message"}
         </Button>
       </span>
     </>

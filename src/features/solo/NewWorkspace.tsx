@@ -181,11 +181,7 @@ export function NewWorkspace({
       setOpen(false);
     } catch (reason) {
       refocusAfterFailure.current = true;
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : creationFailed,
-      );
+      setError(reason instanceof Error ? reason.message : creationFailed);
     } finally {
       pending.current = false;
       setBusy(false);
@@ -202,11 +198,7 @@ export function NewWorkspace({
       workspace.folders.length > 0 ||
       workspace.worktree !== undefined ||
       workspace.canvas.trim() !== "");
-  const shown = error
-    ? typeof error === "string"
-      ? error
-      : t(error)
-    : null;
+  const shown = error ? (typeof error === "string" ? error : t(error)) : null;
   return (
     <Dialog
       open={open}
@@ -246,7 +238,7 @@ export function NewWorkspace({
               {submitted
                 ? t`Retry`
                 : moveConversation
-                  ? "Create and move"
+                  ? t`Create and move`
                   : t`Create`}
             </Button>
           )}

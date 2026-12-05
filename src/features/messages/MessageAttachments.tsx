@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   type Ref,
   type SyntheticEvent,
@@ -134,6 +135,7 @@ export function MessageAttachments({
   /** Media events from the list's players, plugin ones included. */
   onMedia?: ((event: SyntheticEvent<HTMLDivElement>) => void) | undefined;
 }) {
+  const { t, i18n } = useLingui();
   // A details message's reader takes the playback of its videos and audio
   // clips over from its row, and hands it back. A gallery's tiles never play,
   // so they hand nothing.
@@ -164,7 +166,13 @@ export function MessageAttachments({
       {groups.map((group) => {
         const images = group[0]?.kind === "image" || group[0]?.kind === "video";
         const imageOnly = group.every((item) => item.kind === "image");
-        const mediaLabel = imageOnly ? "images" : "photos and videos";
+        const groupSize = group.length;
+        const mediaLabel = imageOnly ? t`images` : t`photos and videos`;
+        const groupKindLabel = imageOnly
+          ? groupSize === 1
+            ? t`image`
+            : t`images`
+          : t`photos and videos`;
         const files = group[0]?.kind === "file";
         // Only collapse when the host can open the complete gallery.
         const collapsed = images && group.length > 4 && !!onOpenMediaReview;
@@ -173,6 +181,7 @@ export function MessageAttachments({
           const url = safeMessageUrl(attachment.url);
           if (!url) return null;
           const source = attachmentMedia(url);
+          const itemLabel = imageOnly ? t`image` : t`item`;
           if (attachment.kind === "file") {
             const fallback = (
               <FileAttachment
@@ -265,10 +274,10 @@ export function MessageAttachments({
                 keepMounted={keepMounted}
                 label={
                   collapsed && index === 3
-                    ? `View all ${group.length} ${mediaLabel}, starting at ${imageOnly ? "image" : "item"} 4`
+                    ? t`View all ${groupSize} ${mediaLabel}, starting at ${itemLabel} 4`
                     : group.length > 1
                       ? `Open image ${index + 1} of ${group.length}`
-                      : "Open image attachment"
+                      : t`Open image attachment`
                 }
                 {...(onOpenMediaReview
                   ? {
@@ -345,7 +354,8 @@ export function MessageAttachments({
               className={`${styles.imageList} ${group.length >= 4 ? styles.imageGrid : ""}`}
               data-image-grid={group.length >= 4 || undefined}
               role="group"
-              aria-label={`${group.length} ${imageOnly ? (group.length === 1 ? "image" : "images") : "photos and videos"}`}
+              aria-label={t`${groupSize} ${groupKindLabel}`}
+              lang={i18n.locale}
             >
               {items}
             </div>

@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { docKey, type Doc } from "./model";
 import { DocCreationUnconfirmed, type DocsWorkspace } from "./workspace";
@@ -39,6 +40,7 @@ export function NewDocDocument({
   onDraftChange(draft: NewDraft): void;
   onCreated(created: CreatedDoc): void;
 }) {
+  const { t } = useLingui();
   const [title, setTitle] = useState(initial.title);
   const [markdown, setMarkdown] = useState(initial.markdown);
   const [source, setSource] = useState(false);
@@ -235,7 +237,7 @@ export function NewDocDocument({
                   ? "Save paused"
                   : saved
                     ? "Saved"
-                    : "Unsaved changes"}
+                    : t`Unsaved changes`}
             </span>
           </p>
         )}

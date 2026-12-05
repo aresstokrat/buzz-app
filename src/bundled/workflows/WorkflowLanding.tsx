@@ -485,6 +485,7 @@ function WorkflowOwnerLabel({
   isAgent?: boolean | undefined;
   fallbackSurface: OwnerFallbackSurface;
 }) {
+  const { t, i18n } = useLingui();
   return (
     <span className="workflow-owner">
       <Avatar
@@ -495,7 +496,9 @@ function WorkflowOwnerLabel({
         shape={isAgent ? "squircle" : "circle"}
         fallbackSurface={fallbackSurface}
       />
-      <span className="sr-only">Owner: </span>
+      <span className="sr-only" lang={i18n.locale}>
+        {t`Owner:`}{" "}
+      </span>
       <span>{name}</span>
     </span>
   );
@@ -661,9 +664,7 @@ function WorkflowCard({
       onRun(capability.trigger(definition));
       onError(null);
     } catch (cause) {
-      onError(
-        cause instanceof Error ? cause.message : RUN_FALLBACK,
-      );
+      onError(cause instanceof Error ? cause.message : RUN_FALLBACK);
     }
   };
   const toggle = (next: boolean) => {
@@ -686,11 +687,7 @@ function WorkflowCard({
       setSubmitted({ operationId, revision: definition.revision });
       onError(null);
     } catch (cause) {
-      onError(
-        cause instanceof Error
-          ? cause.message
-          : STATUS_FALLBACK,
-      );
+      onError(cause instanceof Error ? cause.message : STATUS_FALLBACK);
     }
   };
 
@@ -1188,12 +1185,12 @@ function WorkflowCards({
         {currentPartialChannels.map((partialChannel) => {
           const partialName = partialChannel.name;
           return (
-          <div
-            key={partialChannel.id}
-            className="workflow-state-card text-body-sm text-secondary"
-          >
-            #{partialName} {t`returned a partial workflow list.`}
-          </div>
+            <div
+              key={partialChannel.id}
+              className="workflow-state-card text-body-sm text-secondary"
+            >
+              #{partialName} {t`returned a partial workflow list.`}
+            </div>
           );
         })}
       </SettingsGroup>
@@ -1490,11 +1487,7 @@ export function WorkflowLanding({
       setRunRequests((current) => current.filter((id) => id !== eventId));
       setError(null);
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : DISMISS_FALLBACK,
-      );
+      setError(cause instanceof Error ? cause.message : DISMISS_FALLBACK);
     } finally {
       setDismissingRun(false);
     }
@@ -1797,7 +1790,11 @@ export function WorkflowLanding({
                 </Button>
               }
             />
-            <MenuPopup size="compact" align="end" aria-label={t`Sort workflows`}>
+            <MenuPopup
+              size="compact"
+              align="end"
+              aria-label={t`Sort workflows`}
+            >
               <MenuRadioGroup
                 value={sort}
                 onValueChange={(value) => {
@@ -1943,8 +1940,7 @@ export function WorkflowLanding({
             {...(run.outcome === "rejected"
               ? {
                   description:
-                    run.error ||
-                    t`The relay did not create a workflow run.`,
+                    run.error || t`The relay did not create a workflow run.`,
                 }
               : {})}
             tone={

@@ -378,11 +378,7 @@ export function PluginAccessReview({
     const previous = changed
       ? previousDetails.find((item) => item.key === grant.key)
       : undefined;
-    const changeLabel = changed
-      ? previous
-        ? t` (changed)`
-        : t` (added)`
-      : "";
+    const changeLabel = changed ? (previous ? t` (changed)` : t` (added)`) : "";
     const Icon = grant.icon;
     return {
       value: grant.signature,
@@ -395,7 +391,9 @@ export function PluginAccessReview({
               {typeof grant.label === "string" ? grant.label : t(grant.label)}
               {changeLabel}
             </span>
-            <span className="block text-muted">{t(grant.hint)}</span>
+            <span className="block text-muted">
+              {typeof grant.hint === "string" ? grant.hint : t(grant.hint)}
+            </span>
           </span>
         </span>
       ),
@@ -412,13 +410,9 @@ export function PluginAccessReview({
           </p>
           {previous && (
             <>
-              <p className="mb-2 mt-3 text-label">
-                {t`Previously`}
-              </p>
+              <p className="mb-2 mt-3 text-label">{t`Previously`}</p>
               {previous.details}
-              <p className="mb-2 mt-3 text-label">
-                {t`After this update`}
-              </p>
+              <p className="mb-2 mt-3 text-label">{t`After this update`}</p>
             </>
           )}
           {grant.details}

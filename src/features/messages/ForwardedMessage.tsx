@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import referenceStyles from "../../shared/InlineReference.module.css";
 import { workflowLabel } from "../relay/workflow-attribution";
 import {
@@ -36,6 +37,7 @@ export function ForwardedMessage({
   compact?: boolean;
   fill?: boolean;
 }) {
+  const { t } = useLingui();
   const [expanded, setExpanded] = useState(false);
   const contentId = useId();
   const source = useForwardSource(session, snapshot.channelId, snapshot.id);
@@ -135,7 +137,7 @@ export function ForwardedMessage({
           aria-controls={contentId}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Show less" : "Show full message"}
+          {expanded ? t`Show less` : "Show full message"}
         </Button>
       )}
       {attachments}

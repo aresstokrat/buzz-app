@@ -284,7 +284,7 @@ export function ModelPicker({
   const shown = includeDefault ? [shownDefault, ...shownListed] : shownListed;
   const selected = shown.find((model) => model.id === value) ?? shownDefault;
   const inherited = value === "";
-  const valueSuffix = inherited && defaultModel ? " · Default" : undefined;
+  const valueSuffix = inherited && defaultModel ? t` · Default` : undefined;
   const selectedLabel = `${selected.label}${valueSuffix ?? (inherited && selected.description ? ` · ${selected.description}` : "")}`;
   const discovering = loading && !pending;
   const choices =
@@ -316,7 +316,7 @@ export function ModelPicker({
             onEffortChange={onEffortChange}
             inherited={!discovering && inherited}
             valueSuffix={discovering ? undefined : valueSuffix}
-            label={label}
+            label={fieldLabel}
             compact={compact}
             onConfigure={onConfigure}
             models={shown.filter((model) => model.id !== "")}

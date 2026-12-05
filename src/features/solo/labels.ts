@@ -1,4 +1,5 @@
 import { msg } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
 import { i18n } from "../localization/service";
 import { viewerMember } from "../relay/membership.ts";
 import type { ChannelSummary } from "../relay/contracts.ts";
@@ -16,6 +17,23 @@ export function soloShareDisclosure(multiple = false): string {
   return i18n._(multiple ? SOLO_SHARE_MULTI : SOLO_SHARE_SINGLE);
 }
 
+const SOLO_RETAINED_MEMBERS = msg`People who already joined remain members and keep their access until you remove them in People.`;
+const SOLO_RETAINED_GUESTS = msg`People who joined while it was View only are members and keep reading until you remove them in People.`;
+const SOLO_RETAINED_MEMBERS_UNPLACED = msg`People who already joined remain members and keep their access until you remove them.`;
+const SOLO_RETAINED_GUESTS_UNPLACED = msg`People who joined while it was View only are members and keep reading until you remove them.`;
+
+/** The catalog carries the whole sentences; a custom section name stays raw. */
+function retainedAccessWarning(
+  placed: MessageDescriptor,
+  unplaced: MessageDescriptor,
+  removalLocation: string | null,
+  elsewhere: (place: string) => string,
+): string {
+  if (removalLocation === "People") return i18n._(placed);
+  if (removalLocation === null) return i18n._(unplaced);
+  return elsewhere(removalLocation);
+}
+
 /** Switching an open Solo chat to Private never removes its members. */
 export function soloRetainedAccessWarning(
   base: Pick<ChannelSummary, "visibility" | "joinRole">,
@@ -23,11 +41,22 @@ export function soloRetainedAccessWarning(
   removalLocation: string | null = "People",
 ): string {
   if (base.visibility !== "public") return "";
-  const untilRemoved = `until you remove them${removalLocation ? ` in ${removalLocation}` : ""}.`;
   if (base.joinRole !== "guest")
-    return `People who already joined remain members and keep their access ${untilRemoved}`;
+    return retainedAccessWarning(
+      SOLO_RETAINED_MEMBERS,
+      SOLO_RETAINED_MEMBERS_UNPLACED,
+      removalLocation,
+      (place) =>
+        `People who already joined remain members and keep their access until you remove them in ${place}.`,
+    );
   return mayHaveGuestMembers
-    ? `People who joined while it was View only are members and keep reading ${untilRemoved}`
+    ? retainedAccessWarning(
+        SOLO_RETAINED_GUESTS,
+        SOLO_RETAINED_GUESTS_UNPLACED,
+        removalLocation,
+        (place) =>
+          `People who joined while it was View only are members and keep reading until you remove them in ${place}.`,
+      )
     : "";
 }
 

@@ -196,10 +196,7 @@ function comparePlugins(a: PluginInfo, b: PluginInfo) {
   );
 }
 
-function groupPlugins(
-  i18n: Pick<I18n, "_">,
-  plugins: readonly PluginInfo[],
-) {
+function groupPlugins(i18n: Pick<I18n, "_">, plugins: readonly PluginInfo[]) {
   const known = new Map<string, PluginInfo[]>(
     pluginCategoryDefinitions.map(({ id }) => [id, []]),
   );
@@ -343,7 +340,9 @@ function accessMessage(
     case "denied":
       return plugin.manifest.id === "buzz.moderation"
         ? i18n._(msg`Select a community where you’re an owner or admin.`)
-        : i18n._(msg`Select a community on a relay where you have staff access.`);
+        : i18n._(
+            msg`Select a community on a relay where you have staff access.`,
+          );
   }
 }
 
@@ -352,13 +351,34 @@ function accessMessage(
 // plugin rows, plugin content, plugin state and policy); this only localizes
 // how the host renders these specific bundled ids.
 const BUNDLED_PRESENTATION = {
-  "buzz.channels": { name: msg`Channels`, description: msg`Navigate channels and hold conversations in Buzz.` },
-  "buzz.agents": { name: msg`Agents`, description: msg`Create, configure, and manage agents.` },
-  "buzz.profiles": { name: msg`Profiles`, description: msg`View member and agent profiles and recent activity.` },
-  "buzz.inbox": { name: msg`Activity`, description: msg`Review conversation activity that needs your attention.` },
-  "buzz.drafts-and-sent": { name: msg`Drafts & sent`, description: msg`Pick up messages you started, and see which of your sent messages got replies.` },
-  "buzz.links": { name: msg`Links`, description: msg`Render Buzz entities and web links with resolved labels.` },
-  "buzz.huddles": { name: msg`Huddles`, description: msg`Start audio conversations with people in your channels.` },
+  "buzz.channels": {
+    name: msg`Channels`,
+    description: msg`Navigate channels and hold conversations in Buzz.`,
+  },
+  "buzz.agents": {
+    name: msg`Agents`,
+    description: msg`Create, configure, and manage agents.`,
+  },
+  "buzz.profiles": {
+    name: msg`Profiles`,
+    description: msg`View member and agent profiles and recent activity.`,
+  },
+  "buzz.inbox": {
+    name: msg`Activity`,
+    description: msg`Review conversation activity that needs your attention.`,
+  },
+  "buzz.drafts-and-sent": {
+    name: msg`Drafts & sent`,
+    description: msg`Pick up messages you started, and see which of your sent messages got replies.`,
+  },
+  "buzz.links": {
+    name: msg`Links`,
+    description: msg`Render Buzz entities and web links with resolved labels.`,
+  },
+  "buzz.huddles": {
+    name: msg`Huddles`,
+    description: msg`Start audio conversations with people in your channels.`,
+  },
 } as const;
 
 /** Narrow containers cover the catalog with details (Settings.module.css). */
@@ -1050,7 +1070,8 @@ export function Settings({
   );
   const pluginGroups = useMemo(() => {
     const query = pluginQuery.trim().toLowerCase();
-    return groupPlugins(i18n,
+    return groupPlugins(
+      i18n,
       (catalog?.plugins ?? []).filter(
         (plugin) =>
           !isCorePlugin(plugin) &&
@@ -1310,7 +1331,9 @@ export function Settings({
                 plugin.source === "bundled" ? plugin.manifest.id : undefined;
               const presentation =
                 bundledId !== undefined && bundledId in BUNDLED_PRESENTATION
-                  ? BUNDLED_PRESENTATION[bundledId]
+                  ? BUNDLED_PRESENTATION[
+                      bundledId as keyof typeof BUNDLED_PRESENTATION
+                    ]
                   : undefined;
               const displayName = presentation
                 ? t(presentation.name)
@@ -1432,7 +1455,9 @@ export function Settings({
                     <div className={styles.pluginRowAction}>
                       {plugin.enabled && accessReason && (
                         <span className="text-caption text-muted self-center">
-                          {access === "checking" ? t`Checking…` : t`Unavailable`}
+                          {access === "checking"
+                            ? t`Checking…`
+                            : t`Unavailable`}
                         </span>
                       )}
                       {updateAvailable ? (
@@ -2041,7 +2066,10 @@ export function Settings({
                 {t`Settings`}
               </h1>
             </div>
-            <nav aria-label={t`Settings sections`} className={styles.navigation}>
+            <nav
+              aria-label={t`Settings sections`}
+              className={styles.navigation}
+            >
               <SidebarNavigation wrapSections>
                 {departureCommunity && (
                   <NavigationSection>
@@ -2063,24 +2091,25 @@ export function Settings({
                           label={label}
                           lang={sectionLang}
                           icon={Icon && <Icon aria-hidden="true" size={18} />}
-                        selected={selected === id}
-                        {...(id === "plugins" && pendingCount > 0
-                          ? {
-                              trailing: (
-                                <RecommendationCount count={pendingCount} />
-                              ),
-                            }
-                          : {})}
-                        type="button"
-                        key={id}
-                        aria-current={selected === id ? "page" : undefined}
-                        onClick={(event) => {
-                          event.currentTarget.focus();
-                          if (onSection) onSection(id);
-                          else setSelected(id);
-                        }}
-                      />
-                    ))}
+                          selected={selected === id}
+                          {...(id === "plugins" && pendingCount > 0
+                            ? {
+                                trailing: (
+                                  <RecommendationCount count={pendingCount} />
+                                ),
+                              }
+                            : {})}
+                          type="button"
+                          key={id}
+                          aria-current={selected === id ? "page" : undefined}
+                          onClick={(event) => {
+                            event.currentTarget.focus();
+                            if (onSection) onSection(id);
+                            else setSelected(id);
+                          }}
+                        />
+                      ),
+                    )}
                   </NavigationSection>
                 ))}
               </SidebarNavigation>

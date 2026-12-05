@@ -931,7 +931,7 @@ export function SearchChoices({
           aria-autocomplete="list"
           aria-haspopup={hasControls ? "grid" : "listbox"}
           {...highlight.fieldProps}
-          label={label}
+          {...(label !== undefined ? { label } : {})}
           placeholder="Search"
           value={displayQuery ?? query}
           onValueChange={onDisplayQueryChange ?? onQueryChange}

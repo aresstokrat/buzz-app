@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { type RefObject, useRef, useState } from "react";
 import {
   ChatCircleIcon,
@@ -11,8 +13,8 @@ import { readView, writeView } from "../../shared/view-state";
 
 const labels = {
   chat: "New chat",
-  channel: "New channel",
-  dm: "New DM",
+  channel: i18n._(msg`New channel`),
+  dm: i18n._(msg`New DM`),
 } as const;
 
 export type WorkspaceNewAction = keyof typeof labels;

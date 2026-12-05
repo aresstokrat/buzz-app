@@ -1,7 +1,6 @@
 import type { Navigation } from "../../features/navigation/controller";
 import { i18n } from "../../features/localization/service";
 import { retainTabVisits } from "../../features/messages/tab-visit-lifetime";
-import { threadPlacementPreference } from "../../features/messages/thread-preferences";
 import { msg } from "@lingui/core/macro";
 import { threadTabPane } from "../../features/messages/thread-preferences";
 import {

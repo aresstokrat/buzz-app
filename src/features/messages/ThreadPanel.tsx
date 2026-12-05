@@ -509,7 +509,7 @@ function RetainedThreadPanel(props: ThreadPanelProps) {
         />
       ) : (
         !error && (
-          <MessageLoading label="Loading thread…" placeholders={false} />
+          <MessageLoading label={t`Loading thread…`} placeholders={false} />
         )
       )}
     </>
@@ -649,7 +649,7 @@ function OwnedThreadPanel({
       canOpenLink={canOpenLink}
     />
   ) : (
-    <MessageLoading label="Loading thread…" placeholders={false} />
+    <MessageLoading label={t`Loading thread…`} placeholders={false} />
   );
 }
 function ThreadMessages({
@@ -2894,7 +2894,7 @@ function ThreadMessages({
               </p>
             )}
           {positioning || (snapshot.status === "loading" && !rows.length) ? (
-            <MessageLoading label="Loading thread…" placeholders={false} />
+            <MessageLoading label={t`Loading thread…`} placeholders={false} />
           ) : null}
           {selectionNotice && (
             <p role="alert">

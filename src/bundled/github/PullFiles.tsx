@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro";
-import { useEffect, useMemo, useState } from "react";
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowSquareOutIcon } from "../../shared/design-system/icons/index";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
@@ -106,8 +105,7 @@ export function PullFiles({
               target="_blank"
               rel="noreferrer"
             >
-              {t`Open on GitHub`}{" "}
-              <ArrowSquareOutIcon size={14} />
+              {t`Open on GitHub`} <ArrowSquareOutIcon size={14} />
             </a>
           </div>
         ) : undefined

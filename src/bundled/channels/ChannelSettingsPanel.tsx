@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { i18n } from "../../features/localization/service";
 import { usePanelTabHost } from "../../features/panels/PanelWorkspace";
 import {
   useEffect,
@@ -83,12 +84,14 @@ function channelSubtitle(channel: ChannelSummary) {
     channel.visibility
   )
     parts.push(
-      generalAccessOptions[
-        generalAccessValue({
-          visibility: channel.visibility,
-          joinRole: channel.joinRole,
-        })
-      ].label,
+      i18n._(
+        generalAccessOptions[
+          generalAccessValue({
+            visibility: channel.visibility,
+            joinRole: channel.joinRole,
+          })
+        ].label,
+      ),
     );
   if (channel.archived) parts.push("Archived");
   const created =
@@ -566,11 +569,12 @@ function AccessRow({
   canChange: boolean;
   onOpen(trigger: HTMLButtonElement): void;
 }) {
+  const { t } = useLingui();
   const { label } = generalAccessOptions[access];
   return (
     <SettingsRow
       label="Access"
-      value={label}
+      value={t(label)}
       valueIcon={
         access === "private" ? (
           <LockIcon size={14} aria-hidden="true" />
@@ -634,6 +638,7 @@ function SettingsRow({
 }
 
 function ChannelIdFooter({ id }: { id: string }) {
+  const { t } = useLingui();
   const { copied, pending, copy, status } = useCopyFeedback();
   const [failed, setFailed] = useState(false);
   async function handleCopy() {
@@ -657,7 +662,7 @@ function ChannelIdFooter({ id }: { id: string }) {
       >
         <span className={styles.settingsFooterContent}>
           <span className={styles.settingsFooterCopy}>
-            <span>Channel ID</span>
+            <span>{t`Channel ID`}</span>
             <span className={styles.settingsFooterValue}>{id}</span>
           </span>
           <span className={styles.settingsDetailIcon} aria-hidden="true">

@@ -697,7 +697,9 @@ function CodexSignIn({
       <Dialog
         open={open}
         title={step === "install" ? t`Codex integration` : t`Sign in to Codex`}
-        description={step === "login" ? t`Continue in your browser.` : undefined}
+        description={
+          step === "login" ? t`Continue in your browser.` : undefined
+        }
         onOpenChange={(next) => {
           setOpen(next);
           if (!next) void login.cancel();
@@ -1042,7 +1044,7 @@ export function createTabs(
               ? undefined
               : codexDefaultEffortLabel(effective.effort, selected)
         }
-        valueSuffix={current.effort || routed ? undefined : " · Default"}
+        valueSuffix={current.effort || routed ? undefined : t` · Default`}
         variant="compact"
         value={current.effort}
         groups={[{ label: "", options: efforts }]}
@@ -1176,7 +1178,7 @@ export function createTabs(
             valueLabel={
               draft.effort ? undefined : codexDefaultEffortLabel("", selected)
             }
-            valueSuffix={draft.effort ? undefined : " · Default"}
+            valueSuffix={draft.effort ? undefined : t` · Default`}
             variant="preference"
             value={draft.effort}
             groups={[{ label: "", options: efforts }]}
@@ -1321,7 +1323,7 @@ export function createTabs(
         read={project(async (signal) => {
           if (await binding(agent.key))
             throw new Error(
-              "Transcripts are unavailable for remote Codex agents.",
+              t`Transcripts are unavailable for remote Codex agents.`,
             );
           const transcript = await readTranscript(
             spawn,
@@ -1753,7 +1755,7 @@ export function createTabs(
                 : codexDefaultEffortLabel(effective.effort, selected)
           }
           valueSuffix={
-            draft.effort || routeOf(draft.model) ? undefined : " · Default"
+            draft.effort || routeOf(draft.model) ? undefined : t` · Default`
           }
           variant="preference"
           value={draft.effort}

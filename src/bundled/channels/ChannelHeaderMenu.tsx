@@ -37,7 +37,7 @@ export function ChannelHeaderMenu({
   startChat,
   afterDetails,
   size = "toolbar",
-  label = "Channel actions",
+  label,
 }: {
   channel: ChannelSummary | undefined;
   session: RelaySession;
@@ -54,6 +54,7 @@ export function ChannelHeaderMenu({
   openMenuPanel?: ((panel: RegisteredPanel) => void) | undefined;
 }) {
   const { t } = useLingui();
+  const menuLabel = label ?? t`Channel actions`;
   const [open, setOpen] = useState(false);
   const finalFocus = useRef<(() => HTMLElement | false) | undefined>(undefined);
   const handoff = useChannelNavigation();
@@ -144,8 +145,8 @@ export function ChannelHeaderMenu({
             hint="familiar"
             ref={trigger}
             size={size}
-            aria-label={label}
-            title={label}
+            aria-label={menuLabel}
+            title={menuLabel}
             data-highlight-expanded="false"
             icon={<DotsThreeIcon size="1rem" aria-hidden="true" />}
           />

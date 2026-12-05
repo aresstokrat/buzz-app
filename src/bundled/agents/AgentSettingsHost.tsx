@@ -127,10 +127,10 @@ export function useAgentSettingsHost({
   };
 }
 
-const CARRY_LABELS: Record<keyof Carry, MessageDescriptor | string> = {
+const CARRY_LABELS: Record<keyof Carry, MessageDescriptor> = {
   instructions: msg`Instructions`,
   workspace: msg`Workspace`,
-  sessionScope: "Session scope",
+  sessionScope: msg`Session scope`,
 };
 const CARRY_KEYS = Object.keys(CARRY_LABELS) as (keyof Carry)[];
 

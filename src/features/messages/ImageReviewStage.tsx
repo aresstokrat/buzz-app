@@ -256,7 +256,7 @@ export function ImageReviewStage({
       <div
         ref={stage}
         role="group"
-        aria-label="Image gallery"
+        aria-label={t`Image gallery`}
         tabIndex={-1}
         data-controls-idle={idle || undefined}
         data-controls-revealed={feedbackVisible || undefined}
@@ -365,7 +365,7 @@ export function ImageReviewStage({
                 size="sm"
                 type="button"
                 ref={previousButton}
-                aria-label="Previous image"
+                aria-label={t`Previous image`}
                 disabled={selectedIndex === 0}
                 onClick={() => choose(selectedIndex - 1)}
                 icon={<CaretLeftIcon size={18} aria-hidden="true" />}
@@ -377,7 +377,7 @@ export function ImageReviewStage({
                 size="sm"
                 type="button"
                 ref={nextButton}
-                aria-label="Next image"
+                aria-label={t`Next image`}
                 disabled={selectedIndex === attachments.length - 1}
                 onClick={() => choose(selectedIndex + 1)}
                 icon={<CaretRightIcon size={18} aria-hidden="true" />}

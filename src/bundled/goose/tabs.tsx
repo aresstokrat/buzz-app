@@ -534,7 +534,7 @@ export function createTabs({
             {...(listing.status === "error"
               ? { error: listing.error }
               : listing.status === "loading" && !providers
-                ? { description: t`Loading goose's providers…`}
+                ? { description: t`Loading goose's providers…` }
                 : rows && provider && !provider.configured
                   ? {
                       description: t`Set up ${provider.name} on the Settings tab.`,
@@ -773,7 +773,7 @@ export function createTabs({
           : !value
             ? {
                 valueLabel: fallback ?? "Default",
-                ...(compact && fallback ? { valueSuffix: " · Default" } : {}),
+                ...(compact && fallback ? { valueSuffix: t` · Default` } : {}),
               }
             : {})}
         disabled={routed || disabled}

@@ -214,6 +214,10 @@ const DATE_PRESET_LABELS = {
   "Last week": msg`Last week`,
   "This month": msg`This month`,
   "This year": msg`This year`,
+  "Past 7 days": msg`Past 7 days`,
+  "Past 30 days": msg`Past 30 days`,
+  "Past 3 months": msg`Past 3 months`,
+  "Past 12 months": msg`Past 12 months`,
 } as const;
 /** The most rows the People and Agents groups each show. */
 const PERSON_ROWS = 6;
@@ -2428,8 +2432,8 @@ export function SearchResults({
                 ? // Only the last word is matched as a prefix, so name it
                   // once earlier words make the whole query long enough.
                   /\s/.test(parsed.text.trim())
-                    ? t`Type at least ${MESSAGE_SEARCH_MIN_CHARS} characters in the last word to search messages.`
-                    : t`Type at least ${MESSAGE_SEARCH_MIN_CHARS} characters to search messages.`
+                  ? t`Type at least ${MESSAGE_SEARCH_MIN_CHARS} characters in the last word to search messages.`
+                  : t`Type at least ${MESSAGE_SEARCH_MIN_CHARS} characters to search messages.`
                 : search.onlyExclusions
                   ? t`Add a word or “phrase” to search for alongside -exclusions.`
                   : t`No matching messages in accessible conversations.`
@@ -2726,8 +2730,8 @@ export function SearchResults({
                           ],
                           empty:
                             list.status === "loading"
-                              ? "Loading recent conversations…"
-                              : "No recent activity yet.",
+                              ? t`Loading recent conversations…`
+                              : t`No recent activity yet.`,
                         },
                       ]
                     : []),
@@ -3056,10 +3060,23 @@ export function SearchResults({
               </Button>
             </div>
           )}
-          {search.moreError && <p>{search.moreError}</p>}
+          {search.moreError && (
+            <p>
+              {search.moreError.reason
+                ? t`More messages couldn’t load: ${search.moreError.reason}`
+                : t`More messages couldn’t load.`}
+            </p>
+          )}
           {search.error && (
             <div>
-              <p>{search.error}</p>
+              <p>
+                {search.error.reason
+                  ? t`Message search couldn’t finish: ${search.error.reason}`
+                  : t`Message search couldn’t finish.`}{" "}
+                {search.error.scoped
+                  ? t`Try again.`
+                  : t`Pages and conversations are still available.`}
+              </p>
               <Button
                 size="sm"
                 variant="ghost"

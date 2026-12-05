@@ -86,8 +86,19 @@ function setup(
   });
   const owner = createRelaySession(null);
   dispose.push(details.dispose, owner.dispose);
-  const projects = (assignments: Record<string, string>) => ({
-    status: "ready" as const,
+  const projects = (
+    assignments: Record<string, string>,
+  ): {
+    status: "ready" | "error";
+    data?: {
+      sections: { id: string; name: string; order: number }[];
+      assignments: Record<string, string>;
+      starred: string[];
+      muted: string[];
+    };
+    error?: string;
+  } => ({
+    status: "ready",
     data: {
       sections: [{ id: "g", name: "Project", order: 0 }],
       assignments,

@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   useLayoutEffect,
   useMemo,
@@ -305,6 +306,7 @@ function Choices({
   footer?: ReactNode;
   busy?: boolean;
 }) {
+  const { t } = useLingui();
   const {
     query,
     setQuery,
@@ -390,7 +392,7 @@ function Choices({
         ranked: false,
         hints: (
           <Tabs
-            label="Search in"
+            label={t`Search in`}
             variant="segmented"
             size="sm"
             value={scope}

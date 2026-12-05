@@ -1,4 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { Fragment, useRef, useState, useSyncExternalStore } from "react";
 import { ApiKeyForm } from "../../features/settings/ApiKeyForm";
 import { SavedApiKey } from "../../features/settings/SavedApiKey";
@@ -9,13 +11,15 @@ import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import type { KeyState, TypeSafeKey } from "./key";
 
 const KEY_STATUS: Record<KeyState, string | undefined> = {
-  checking: "Checking for a saved key…",
+  checking: i18n._(msg`Checking for a saved key…`),
   saved: "Saved securely on this computer.",
   missing: undefined,
-  unreadable:
-    "Buzz could not read your saved key. Unlock your keychain, or replace or remove the key.",
-  refused:
-    "TypeSafe did not accept your key. Replace it to keep using TypeSafe.",
+  unreadable: i18n._(
+    msg`Buzz could not read your saved key. Unlock your keychain, or replace or remove the key.`,
+  ),
+  refused: i18n._(
+    msg`TypeSafe did not accept your key. Replace it to keep using TypeSafe.`,
+  ),
 };
 
 /** Sets or removes the TypeSafe key. The key goes straight to native storage

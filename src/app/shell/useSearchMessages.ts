@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import { plainText } from "../../features/notifications/content";
 import { workflowOwner } from "../../features/relay/workflow-attribution";
 import {
@@ -72,7 +74,9 @@ export const SEARCH_KINDS = [9, 40002, 40008];
 export function eventText(event: { kind: number; content: string }) {
   if (event.kind !== 40002) return event.content;
   const body = objectBody(event.content);
-  return typeof body?.content === "string" ? body.content : "Agent message";
+  return typeof body?.content === "string"
+    ? body.content
+    : i18n._(msg`Agent message`);
 }
 
 type IndexedEvent = {

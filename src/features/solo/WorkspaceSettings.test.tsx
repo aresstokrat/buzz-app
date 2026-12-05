@@ -163,12 +163,11 @@ it("retains a conflicted draft and never silently reloads over it", async () => 
 });
 
 it("re-renders the draft-conflict alert on a locale change without refetching or resending", async () => {
-  const read = vi.fn(
-    async () => ({ id: "revision-one", content: "Original" }),
-  );
+  const read = vi.fn(async () => ({ id: "revision-one", content: "Original" }));
   const save = vi.fn();
   const close = vi.fn();
   const session = {
+    ...templateSession,
     canvas: {
       available: true,
       read,
@@ -194,9 +193,9 @@ it("re-renders the draft-conflict alert on a locale change without refetching or
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Saved settings changed while this draft was open. Your draft is kept; copy it before reloading.",
     );
-    expect(
-      screen.getByRole("textbox", { name: /^Instructions/ }),
-    ).toHaveValue("My draft");
+    expect(screen.getByRole("textbox", { name: /^Instructions/ })).toHaveValue(
+      "My draft",
+    );
     // The alert is translated at render: a locale change switches it in place.
     act(() => i18n.activate("ru-RU"));
     expect(screen.getByRole("alert")).toHaveTextContent(
@@ -204,9 +203,9 @@ it("re-renders the draft-conflict alert on a locale change without refetching or
     );
     // Labels follow the locale too: the field's accessible name is RU now.
     // No refetch or resend: the draft is untouched and the read is not replayed.
-    expect(
-      screen.getByRole("textbox", { name: /^Инструкции/ }),
-    ).toHaveValue("My draft");
+    expect(screen.getByRole("textbox", { name: /^Инструкции/ })).toHaveValue(
+      "My draft",
+    );
     expect(read).toHaveBeenCalledOnce();
     expect(save).not.toHaveBeenCalled();
     expect(close).not.toHaveBeenCalled();
@@ -1687,9 +1686,9 @@ it("translates the failed draft clear at render and keeps a concurrent lifetime 
     expect(readView("test", draftKey(h.id), null)).toMatchObject({
       canvas: "Old draft",
     });
-    expect(
-      screen.getByRole("textbox", { name: /^Instructions/ }),
-    ).toHaveValue("Original Canvas");
+    expect(screen.getByRole("textbox", { name: /^Instructions/ })).toHaveValue(
+      "Original Canvas",
+    );
     act(() => {
       i18n.activate("ru-RU");
     });
@@ -1753,7 +1752,12 @@ it("translates the project post-confirmation draft clear refusal at render", asy
   const save = vi.fn(async () => {});
   const close = vi.fn();
   const session = {
+    ...templateSession,
     scope: "https://relay.example.test:viewer",
+    sidebarPreferences: {
+      refresh: async () => {},
+      snapshot: () => ({ status: "ready", data: { sections: [] } }),
+    },
     channelKit: {
       refresh: async () => {},
       snapshot: () => ({ status: "ready", entries: [] }),
@@ -1784,7 +1788,7 @@ it("translates the project post-confirmation draft clear refusal at render", asy
       await screen.findByRole("textbox", { name: /^Instructions/ }),
       { target: { value: "Work carefully" } },
     );
-    fireEvent.click(screen.getByRole("button", { name: "Save defaults" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     const main = await screen.findByText(
       "Workspace defaults are confirmed, but the saved draft couldn’t be cleared on this device.",
     );
@@ -1895,9 +1899,10 @@ it("keeps the confirmed Canvas rebase failure merged and translated on one alert
 
 const lifetimeOnly = async () => {
   await waitFor(() =>
-    expect(
-      screen.getByRole("radio", { name: /^Ongoing/ }),
-    ).not.toHaveAttribute("aria-disabled", "true"),
+    expect(screen.getByRole("radio", { name: /^Ongoing/ })).not.toHaveAttribute(
+      "aria-disabled",
+      "true",
+    ),
   );
   fireEvent.click(screen.getByRole("radio", { name: /^Ongoing/ }));
 };
@@ -1986,6 +1991,7 @@ it.each([
     const refresh = vi.fn(async () => {});
     const close = vi.fn();
     const session = {
+      ...templateSession,
       scope: "https://relay.example.test:viewer",
       channelKit: {
         refresh,
@@ -2009,7 +2015,9 @@ it.each([
       expect(screen.getAllByRole("alert")).toHaveLength(1);
       expect(refresh).toHaveBeenCalledOnce();
       expect(close).not.toHaveBeenCalled();
-      expect(readView("test", "solo:workspace-draft:project:work", null)).toBeNull();
+      expect(
+        readView("test", "solo:workspace-draft:project:work", null),
+      ).toBeNull();
       act(() => {
         i18n.activate("ru-RU");
       });
@@ -2017,7 +2025,9 @@ it.each([
       expect(screen.getAllByRole("alert")).toHaveLength(1);
       expect(refresh).toHaveBeenCalledOnce();
       expect(close).not.toHaveBeenCalled();
-      expect(readView("test", "solo:workspace-draft:project:work", null)).toBeNull();
+      expect(
+        readView("test", "solo:workspace-draft:project:work", null),
+      ).toBeNull();
     } finally {
       act(() => {
         i18n.activate(originalLocale);
