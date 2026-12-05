@@ -608,7 +608,7 @@
     width: auto;
     padding-inline: var(--space-1) var(--space-3);
   }
-  /* Low specificity so a pressed or open half stays a step stronger. */
+  /* Low specificity so a pressed half stays a step stronger. */
   @media (hover: hover) and (pointer: fine) {
     :where(
         .buzz-split-button[data-joined][data-variant="prominent"]:hover:not(
@@ -618,6 +618,12 @@
       > .buzz-button[data-variant="prominent"] {
       background: var(--affordance-prominent-hover);
     }
+  }
+  /* While a half's menu is open, the whole capsule takes the pressed fill. */
+  .buzz-split-button[data-joined][data-variant="prominent"]:has(
+    [aria-expanded="true"]
+  ) > .buzz-button[data-variant="prominent"]:not([data-disabled]) {
+    background: var(--affordance-prominent-pressed);
   }
   /* The focused half's ring stays above its neighbour. */
   .buzz-split-button > .buzz-button:focus-visible,
