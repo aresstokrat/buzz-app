@@ -30,6 +30,10 @@ import type { Contribution } from "../plugins/contributions";
 import { createPluginInstallRequests } from "../plugins/installer";
 import { createPluginRequests } from "../plugins/requests";
 import { createPluginManager } from "../plugins/manager";
+import {
+  pluginUpdateAvailable,
+  sharedPluginUpdateChecks,
+} from "../plugins/update-checks";
 import { PagesService } from "../features/pages/service";
 import type { PluginStorage } from "../plugins/storage";
 import type {
@@ -4612,7 +4616,7 @@ it("does not reacquire on a new Manage plugins visit while the section stays mou
   expect(checkGit).toHaveBeenCalledOnce();
 });
 
-it("shows the background notice's update immediately on opening Manage plugins without another read", async () => {
+it("shows a background check's update immediately on opening Manage plugins without another read", async () => {
   const fixture = reviewPluginFixture();
   fireEvent.click(screen.getByRole("button", { name: "Profile" }));
   await act(async () => {});
@@ -4620,7 +4624,15 @@ it("shows the background notice's update immediately on opening Manage plugins w
   const checkGit = vi.fn(async () => gitCheckResult("new"));
   Object.assign(fixture.manager, { imports: { checkGit } });
   await act(async () => fixture.publish());
-  await screen.findByText("Update Zebra external");
+  // The background check has published its update before Settings opens.
+  await waitFor(() =>
+    expect(
+      pluginUpdateAvailable(
+        sharedPluginUpdateChecks(fixture.manager.imports).snapshot(),
+        fixture.external as PluginInfo,
+      ),
+    ).toBe(true),
+  );
   expect(checkGit).toHaveBeenCalledOnce();
   fireEvent.click(screen.getByRole("button", { name: "Manage plugins" }));
   expect(
