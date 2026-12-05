@@ -1,9 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
 import { plural } from "@lingui/core/macro";
+import { useChannelActivitySubscription } from "../agents/use-channel-agent-activity";
 import { useActivityFocusHandoff } from "./use-activity-focus-handoff";
 import messageStyles from "./Messages.module.css";
 import {
   usePresentedAgents,
+  usePresentedRequests,
   useReplacedTypers,
 } from "../conversation/typing-presentation";
 import { useChannelIdentityNames } from "../identity-names/react";
@@ -25,9 +27,14 @@ import {
 } from "../profiles/target";
 import {
   currentActivity,
+  workingRequests,
   type CurrentActivity,
 } from "../agents/current-activity";
-import { localWorkLabel, type LocalWork } from "../agents/local-activity";
+import {
+  localWorkLabel,
+  localWorkRoot,
+  type LocalWork,
+} from "../agents/local-activity";
 import { AgentResponsePreview } from "./AgentResponsePreview";
 import { RemoteAgentHint, RemoteWorkIcon } from "./RemoteAgentHint";
 import { remoteWorkDetail } from "../agents/execution-location";
@@ -51,9 +58,19 @@ import type { MessageLinkOrigin } from "./MessageRow";
 import styles from "./TypingIndicator.module.css";
 import { avatarMedia } from "../../shared/avatar-source";
 
-const noSubscribe = () => () => {};
-const noActivity = () => undefined;
 const noRows: readonly never[] = [];
+/** Mounted history presents every request this agent is working on here. */
+const presentsAllWork = (
+  presented: ReadonlySet<string>,
+  ...[snapshot, agent, ...scope]: Parameters<typeof workingRequests>
+) => {
+  if (!presented.size) return false;
+  const work = workingRequests(snapshot, agent, ...scope);
+  return (
+    !!work.length &&
+    work.every((ids) => ids.some((id) => presented.has(`${agent}\n${id}`)))
+  );
+};
 const sameActivity = (
   a: ReadonlyMap<string, CurrentActivity>,
   b: ReadonlyMap<string, CurrentActivity>,
@@ -103,6 +120,7 @@ export function useLiveConversationAgents(
   includeThreads = true,
 ): readonly string[] {
   const presented = usePresentedAgents(session, channelId, threadRootId);
+  const presentedRequests = usePresentedRequests(session, channelId);
   const watchChannel = !threadRootId && !includeThreads;
   const subscribe = useCallback(
     (listener: () => void) => {
@@ -110,7 +128,7 @@ export function useLiveConversationAgents(
         session.typing.subscribe(listener),
         session.agentChoices.subscribe(listener),
         session.profiles.subscribe(listener),
-        session.agentActivity?.subscribe(listener),
+        session.agentActivity?.subscribe(listener, channelId),
         watchChannel
           ? session.channels?.subscribeWindow?.(channelId, listener)
           : undefined,
@@ -123,8 +141,9 @@ export function useLiveConversationAgents(
   );
   const getKey = () => {
     const entries = session.typing.snapshot();
+    const activity = session.agentActivity?.snapshot(channelId);
     const details = currentActivity(
-      (session.agentActivity?.snapshot ?? noActivity)(),
+      activity,
       entries,
       knownAgentsOf(
         session.agentChoices.snapshot(),
@@ -137,7 +156,18 @@ export function useLiveConversationAgents(
       threadRootsOf(channelRowsOf(session, channelId, watchChannel)),
     );
     return [...details.keys()]
-      .filter((key) => !presented.has(key))
+      .filter(
+        (key) =>
+          !presented.has(key) &&
+          !presentsAllWork(
+            presentedRequests,
+            activity,
+            key,
+            channelId,
+            threadRootId,
+            includeThreads,
+          ),
+      )
       .sort()
       .join(",");
   };
@@ -154,6 +184,7 @@ export function useConversationAgents(
 ) {
   const replaced = useReplacedTypers(session, channelId, threadRootId);
   const presented = usePresentedAgents(session, channelId, threadRootId);
+  const presentedRequests = usePresentedRequests(session, channelId);
   const entries = useSyncExternalStore(
     session.typing.subscribe,
     session.typing.snapshot,
@@ -187,10 +218,14 @@ export function useConversationAgents(
     [choices, entries, profiles],
   );
   // Subscribe to what this indicator shows, not every observer frame.
+  const subscribeActivity = useChannelActivitySubscription(
+    session.agentActivity,
+    channelId,
+  );
   const last = useRef<ReadonlyMap<string, CurrentActivity>>(new Map());
   const getDetails = () => {
     const next = currentActivity(
-      (session.agentActivity?.snapshot ?? noActivity)(),
+      session.agentActivity?.snapshot(channelId),
       entries,
       knownAgents,
       channelId,
@@ -202,17 +237,39 @@ export function useConversationAgents(
     return last.current;
   };
   const details = useSyncExternalStore(
-    session.agentActivity?.subscribe ?? noSubscribe,
+    subscribeActivity,
     getDetails,
     getDetails,
   );
-  // A message's live bubble is the agent's working indicator. Recorded history
-  // may own only the step details; then the conversation keeps its busy cue.
+  // A message's live bubble is the agent's working indicator, as is mounted
+  // history presenting every request it is working on here. Uncovered work
+  // keeps the conversation's busy cue.
+  const readCovered = () => {
+    const snapshot = session.agentActivity?.snapshot(channelId);
+    return [...details.keys()]
+      .filter((key) =>
+        presentsAllWork(
+          presentedRequests,
+          snapshot,
+          key,
+          channelId,
+          threadRootId,
+          includeThreads,
+        ),
+      )
+      .join(",");
+  };
+  const covered = useSyncExternalStore(
+    subscribeActivity,
+    readCovered,
+    readCovered,
+  );
+  const activity = session.agentActivity?.snapshot(channelId);
   const agents = [...details.keys()]
-    .filter((key) => !presented.has(key))
+    .filter((key) => !presented.has(key) && !covered.split(",").includes(key))
     .sort();
   return {
-    activity: (session.agentActivity?.snapshot ?? noActivity)(),
+    activity,
     details,
     entries,
     replaced,
@@ -265,9 +322,13 @@ export function TypingIndicator({
     threadRootId,
     !inFlow && audience !== "humans",
   );
+  const subscribeActivity = useChannelActivitySubscription(
+    session.agentActivity,
+    channelId,
+  );
   const lastLocal = useRef(activity?.local ?? noRows);
   const getLocal = () => {
-    const next = session.agentActivity?.snapshot().local ?? noRows;
+    const next = session.agentActivity?.snapshot(channelId).local ?? noRows;
     if (
       next.length !== lastLocal.current.length ||
       next.some((work, index) => work !== lastLocal.current[index])
@@ -275,11 +336,7 @@ export function TypingIndicator({
       lastLocal.current = next;
     return lastLocal.current;
   };
-  useSyncExternalStore(
-    session.agentActivity?.subscribe ?? noSubscribe,
-    getLocal,
-    getLocal,
-  );
+  useSyncExternalStore(subscribeActivity, getLocal, getLocal);
   const agents = audience === "humans" ? [] : activeAgents;
   const hostedAgents = useContext(AgentsContext);
   useAgentsSnapshot(hostedAgents);
@@ -336,10 +393,14 @@ export function TypingIndicator({
     resolveName(pubkey, profiles.get(pubkey)?.name ?? pubkey.slice(0, 10));
   const scopeLabel = (pubkey: string, workRoot?: string) => {
     if (threadRootId) return undefined;
-    const roots = workRoot ? [workRoot] : (details.get(pubkey)?.roots ?? []);
+    // Work whose conversation is unknown has no scope to name.
+    const roots = (
+      workRoot ? [workRoot] : (details.get(pubkey)?.roots ?? [])
+    ).filter((root): root is string | null => root === null || !!root);
+    // The channel alone is the conversation already shown.
+    if (!roots.some(Boolean)) return undefined;
     const labels = roots.slice(0, 2).map((root) => {
       if (root === null) return t`Channel conversation`;
-      if (!root) return t`Work with unconfirmed thread`;
       const text = rows
         .find((row) => row.id === root)
         ?.content.replace(/\s+/g, " ")
@@ -394,7 +455,7 @@ export function TypingIndicator({
     );
     const conversationRoot =
       workRoot ??
-      work?.threadRootId ??
+      (work ? localWorkRoot(work) : undefined) ??
       threadRootId ??
       (knownRoots.length === 1 ? knownRoots[0] : undefined);
     const conversation = conversationRoot
@@ -414,10 +475,7 @@ export function TypingIndicator({
         : detail.detailAvailability === "no-current-step"
           ? (remoteDetail ?? t`No current step details received.`)
           : t`Only typing updates are reaching this app.`;
-    const scope =
-      detail.roots.length === 1 && detail.roots[0] === null
-        ? undefined
-        : scopeLabel(pubkey, workRoot);
+    const scope = scopeLabel(pubkey, workRoot);
     // The row is the way into an agent's transcript for this work.
     if (canOpen && target)
       return (

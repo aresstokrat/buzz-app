@@ -59,8 +59,9 @@ export function KeyRestore({
         ? state.candidates.length === 0
           ? t`We couldn’t find a key backup in this Builderlab account. If you have a copy of your private key, you can enter it instead.`
           : t`We found backups, but none contains the key linked to your account. Enter your private key to continue.`
-        : failed
-          ? t`Try again, or enter your private key if you have a copy.`
+        : state?.status === "error"
+          ? // Native names the cause: canceled, timed out, offline or a retry.
+            `${state.error} Or enter your private key if you have a copy.`
           : saving
             ? t`Restoring your key…`
             : canceling

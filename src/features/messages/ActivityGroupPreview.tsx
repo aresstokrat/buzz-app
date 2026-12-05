@@ -4,7 +4,13 @@ import { ActivityGroupActions } from "./ActivityGroupActions";
 import { useActivityTypingReplacement } from "../conversation/typing-presentation";
 import { useActivityFocusHandoff } from "./use-activity-focus-handoff";
 import { useRef, type ReactNode } from "react";
-import { ActivityDisclosure } from "./ActivityDisclosure";
+import {
+  ActivityDisclosure,
+  ExpandedActivityGroupContext,
+} from "./ActivityDisclosure";
+import { useClockPreference } from "../../shared/clock-preference";
+import { formatItemTimestamp } from "../../shared/datetime";
+import { useLocalDay } from "../../shared/use-local-day";
 import {
   ActivityOutcome,
   activityOutcomeLabel,
@@ -15,6 +21,7 @@ import { RemoteAgentHint, RemoteWorkIcon } from "./RemoteAgentHint";
 import { useActivityIndicator } from "./use-activity-indicator";
 import type { RelaySession } from "../relay/session";
 import { ShimmerText } from "../../shared/design-system/ui/ShimmerText";
+import { TypingDots } from "../../shared/design-system/ui/TypingDots";
 import type { ActivityPresentation } from "./activity-presentation";
 import type { ChannelMessage, Profile } from "../relay/contracts";
 import { avatarMedia } from "../../shared/avatar-source";
@@ -78,6 +85,43 @@ export function ActivityGroupPreview({
     !!group.requestId,
     group.presentedParticipants,
   );
+  // While collapsed, this group's dots are the working cue for its request's
+  // working agents, so the conversation shows no second one for that request
+  // until a newer message follows the group. Expanded, the working update
+  // shows them instead.
+  useActivityTypingReplacement(
+    session
+      ? {
+          session,
+          channelId: row.channelId,
+          threadRootId: row.threadRootId,
+          pubkey: row.authorId,
+          requestId: group.requestId,
+          presence: true,
+        }
+      : undefined,
+    !!group.requestId &&
+      !!group.workingParticipants.length &&
+      !expanded &&
+      !group.followingMessage,
+    group.workingParticipants,
+  );
+  // Expanded, a row whose shown time repeats the row above keeps it only for
+  // assistive technology; with seconds on, every row shows its time.
+  useLocalDay();
+  const { seconds } = useClockPreference();
+  const nowSeconds = Date.now() / 1_000;
+  let previousTime: string | undefined;
+  const repeatsTime = (entry: ChannelMessage) => {
+    if (!expanded || seconds) return false;
+    const time = formatItemTimestamp(entry.createdAt, {
+      withTime: true,
+      nowSeconds,
+    });
+    const repeats = time === previousTime;
+    previousTime = time;
+    return repeats;
+  };
   const primary = history[0]?.authorId ?? row.authorId;
   const profile = profiles.get(primary);
   const named = (id: string) =>
@@ -130,12 +174,15 @@ export function ActivityGroupPreview({
         onToggle={onToggle}
         label={`${expanded ? "Collapse" : "Show"} activity history: ${summaryLabel}`}
         icon={
-          <RemoteWorkIcon
-            session={session}
-            viewer={session?.viewer}
-            pubkey={row.authorId}
-            active={working || live}
-          />
+          <>
+            <RemoteWorkIcon
+              session={session}
+              viewer={session?.viewer}
+              pubkey={row.authorId}
+              active={working || live}
+            />
+            {working && <TypingDots size="message" />}
+          </>
         }
         summary={
           outcomes.length ? (
@@ -197,7 +244,13 @@ export function ActivityGroupPreview({
           ))}
         {renderHistory &&
           history.map((entry) => (
-            <div key={entry.id}>{renderHistory(entry)}</div>
+            <div key={entry.id}>
+              <ExpandedActivityGroupContext.Provider
+                value={repeatsTime(entry) ? "repeat" : "time"}
+              >
+                {renderHistory(entry)}
+              </ExpandedActivityGroupContext.Provider>
+            </div>
           ))}
       </ActivityDisclosure>
     </AgentResponsePreview>

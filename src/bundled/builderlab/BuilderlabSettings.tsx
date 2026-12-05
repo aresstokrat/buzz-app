@@ -67,6 +67,7 @@ export function BuilderlabSettings({
   communities,
   agents,
   summaries,
+  agentServer,
 }: {
   active(): boolean;
   account: ReactNode;
@@ -76,6 +77,8 @@ export function BuilderlabSettings({
   communities(navigation: ReactNode): ReactNode;
   agents: ReactNode;
   summaries?: Record<Section, OverviewSnapshot>;
+  /** The sign-in server remote agents use, when it is not this account's. */
+  agentServer?: string | undefined;
 }) {
   const { t } = useLingui();
   const [selected, setSelected] = useState(initialSection);
@@ -132,9 +135,7 @@ export function BuilderlabSettings({
           id="builderlab-title"
           title={
             selected === "agents"
-              ? agentCount === undefined
-                ? t`Remote agents`
-                : t`Remote agents (${agentCount})`
+              ? t`Remote agents${agentCount === undefined ? "" : ` (${agentCount})`}${agentServer ? ` · ${agentServer}` : ""}`
               : "Builderlab"
           }
         />

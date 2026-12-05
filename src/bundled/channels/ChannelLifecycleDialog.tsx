@@ -3,8 +3,12 @@ import { msg } from "@lingui/core/macro";
 import { i18n } from "../../features/localization/service";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
-import type { ChannelLifecycleCapability } from "../../features/relay/channel-lifecycle";
+import {
+  ChannelLifecycleUnconfirmed,
+  type ChannelLifecycleCapability,
+} from "../../features/relay/channel-lifecycle";
 import type { ChannelLifecycleAction } from "../../features/relay/channel-lifecycle-protocol";
+import { ApiPaused } from "../../features/relay/http-admission";
 import { Dialog, type DialogProps } from "../../shared/design-system/ui/Dialog";
 import {
   ToastNotice,
@@ -20,7 +24,7 @@ export const lifecycleNoun = (
 
 const details = {
   channel: {
-    archive: msg`Archive this channel for everyone and remove it from the sidebar. Messages are kept. Find it in search and open Settings to unarchive it later.`,
+    archive: msg`Archive this channel for everyone and remove it from the sidebar. Messages are kept. Find it in search to unarchive it later.`,
     unarchive: msg`Unarchive this channel for everyone and return it to the sidebar. Members can send messages again.`,
     delete: msg`This deletes the channel for everyone. You can’t undo this.`,
     leave: msg`Leave this channel and remove it from your sidebar. You may need an invitation to rejoin a private channel.`,
@@ -78,6 +82,13 @@ function copyFor(action: ChannelLifecycleAction, noun: LifecycleNoun) {
 // Cancel while retaining the action's prominent treatment.
 const reversible = new Set<ChannelLifecycleAction>(["unarchive", "hide"]);
 
+function wait(milliseconds: number) {
+  const seconds = Math.ceil(milliseconds / 1000);
+  if (seconds < 60) return seconds === 1 ? "1 second" : `${seconds} seconds`;
+  const minutes = Math.ceil(seconds / 60);
+  return minutes === 1 ? "1 minute" : `${minutes} minutes`;
+}
+
 export function ChannelLifecycleDialog({
   channelId,
   channelName,
@@ -102,7 +113,9 @@ export function ChannelLifecycleDialog({
   completed(): void;
   onSubmit?(): void;
   finalFocus?: DialogProps["finalFocus"];
-  failed?(title: string, message: string): void;
+  /** `unconfirmed`: the relay may have applied it anyway
+   * (`ChannelLifecycleUnconfirmed`). */
+  failed?(title: string, message: string, unconfirmed: boolean): void;
   /** Already chosen without a dialog, as Undo is: run it on mount. */
   confirmed?: boolean;
   /** Offered from an immediate archive's result toast. */
@@ -127,6 +140,23 @@ export function ChannelLifecycleDialog({
     action === "archive" && autoJoin ? `${copy.detail} ${starterWarning}` : copy.detail;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // A paused delete keeps its confirmation, with Retry once the pause ends.
+  const [pausedUntil, setPausedUntil] = useState<number>();
+  const [now, setNow] = useState(0);
+  const cooldown =
+    pausedUntil === undefined ? 0 : Math.max(0, pausedUntil - now);
+  useEffect(() => {
+    if (pausedUntil === undefined || !cooldown) return;
+    // Tick on whole-second boundaries, measured from the admission lane's
+    // monotonic clock rather than this render, so a late tick stays exact.
+    // Whole-millisecond delays let a coarse clock advance, so each tick re-renders.
+    const left = pausedUntil - performance.now();
+    const timer = setTimeout(
+      () => setNow(performance.now()),
+      left > 0 ? Math.ceil(left % 1000) || 1000 : 0,
+    );
+    return () => clearTimeout(timer);
+  }, [pausedUntil, cooldown]);
   const notify = useToastNotification();
   const operation = useRef<AbortController | undefined>(undefined);
   useEffect(() => {
@@ -154,12 +184,13 @@ export function ChannelLifecycleDialog({
     return () => clearTimeout(timer);
   }, [immediate, busy]);
   const submit = async () => {
-    if (operation.current || error) return;
+    if (operation.current || error || cooldown) return;
     const controller = new AbortController();
     operation.current = controller;
     onSubmit?.();
     setBusy(true);
     setError("");
+    setPausedUntil(undefined);
     try {
       await lifecycle.run(action, channelId, controller.signal);
       if (!controller.signal.aborted) {
@@ -173,10 +204,25 @@ export function ChannelLifecycleDialog({
         callbacks.current.completed();
       }
     } catch (error) {
-      if (!controller.signal.aborted) {
+      if (
+        !controller.signal.aborted &&
+        action === "delete" &&
+        !immediate &&
+        error instanceof ApiPaused
+      ) {
+        // Admission refused it before sending, and `run` wraps anything after
+        // publication, so a bare pause proves nothing was sent.
+        const at = performance.now();
+        setNow(at);
+        setPausedUntil(at + (error.retryAfterMs ?? 0));
+      } else if (!controller.signal.aborted) {
         const message = error instanceof Error ? error.message : String(error);
         if (callbacks.current.failed)
-          callbacks.current.failed(t`${titleLabel} failed`, message);
+          callbacks.current.failed(
+            t`${copy.title} failed`,
+            message,
+            error instanceof ChannelLifecycleUnconfirmed,
+          );
         else setError(message);
       }
     } finally {
@@ -211,7 +257,15 @@ export function ChannelLifecycleDialog({
             ? t`Delete ${channelName}?`
             : t`${titleLabel}: ${channelName}`
         }
-        description={description}
+        description={
+          pausedUntil === undefined
+            ? description
+            : `${description} Relay requests ${
+                cooldown
+                  ? `are paused, so nothing was deleted. You can retry in ${wait(cooldown)}.`
+                  : "were paused, so nothing was deleted. You can retry now."
+              }`
+        }
         actions={
           <>
             <Button ref={cancel} type="button" onClick={close}>
@@ -227,9 +281,11 @@ export function ChannelLifecycleDialog({
                     ? "prominent"
                     : "subtle"
               }
+              disabled={cooldown > 0}
+              focusableWhenDisabled
               onClick={() => void submit()}
             >
-              {copy.title}
+              {pausedUntil === undefined ? copy.title : "Retry"}
             </Button>
           </>
         }

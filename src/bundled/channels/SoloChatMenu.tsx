@@ -1,13 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useSoloNavigation } from "../../features/channel-navigation/solo-navigation-react";
-import {
-  type ComponentProps,
-  type ReactNode,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { conversionLabel } from "../../features/solo/conversion";
 import { canConvertToChannel } from "../../features/solo/ConvertToChannel";
 import { canShareConversation } from "../../features/solo/share";
@@ -15,9 +8,6 @@ import { canEditLifetime } from "../../features/solo/Lifetime";
 import type { ChannelLifecycleAction } from "../../features/relay/channel-lifecycle-protocol";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
-import { Button } from "../../shared/design-system/ui/Button";
-import { Dialog } from "../../shared/design-system/ui/Dialog";
-import { Input } from "../../shared/design-system/ui/Input";
 import {
   MenuIcon,
   MenuItem,
@@ -50,6 +40,7 @@ export function SoloChatMenuItems({
   onRename,
   onLifecycle,
   onReadResult,
+  includeChannelControls = true,
   children,
 }: {
   /** Additional actions at the end of the first menu group. */
@@ -67,12 +58,13 @@ export function SoloChatMenuItems({
   /** Absent where no owner can confirm lifecycle actions. */
   onLifecycle?: ((action: ChannelLifecycleAction) => void) | undefined;
   /** The menu closes at once; its host reports a failed read change. */
-  onReadResult(error?: string): void;
+  onReadResult?(error?: string): void;
+  includeChannelControls?: boolean;
 }) {
   const { t } = useLingui();
   const handoff = useChannelNavigation();
   const regions = useSoloNavigation(session);
-  const preferences = session.soloPreferences;
+  const preferences = session.sidebarPreferences;
   const snapshot = useSyncExternalStore(
     preferences.subscribe,
     preferences.snapshot,
@@ -85,25 +77,26 @@ export function SoloChatMenuItems({
   const active = !channel.archived;
   return (
     <>
-      {session.unread.sync().capability === "frontier-sync" && (
-        <ChannelReadMenuItem
-          unread={session.unread}
-          channelId={channel.id}
-          pending={false}
-          closeOnClick
-          run={(action) =>
-            action().then(
-              () => onReadResult(),
-              (error: unknown) =>
-                onReadResult(
-                  error instanceof Error
-                    ? error.message
-                    : t`Read state couldn’t be saved. Try again.`,
-                ),
-            )
-          }
-        />
-      )}
+      {includeChannelControls &&
+        session.unread.sync().capability === "frontier-sync" && (
+          <ChannelReadMenuItem
+            unread={session.unread}
+            channelId={channel.id}
+            pending={false}
+            closeOnClick
+            run={(action) =>
+              action().then(
+                () => onReadResult?.(),
+                (error: unknown) =>
+                  onReadResult?.(
+                    error instanceof Error
+                      ? error.message
+                      : t`Read state couldn’t be saved. Try again.`,
+                  ),
+              )
+            }
+          />
+        )}
       {onRename && (
         <MenuItem onClick={onRename}>
           <MenuIcon>
@@ -125,7 +118,7 @@ export function SoloChatMenuItems({
         {t`Chat settings`}
       </MenuItem>
       {active &&
-        !regions.excluded.has(channel.id) &&
+        !regions.managed.has(channel.id) &&
         onMove &&
         onNewWorkspace && (
           <MenuSubmenu>
@@ -161,9 +154,11 @@ export function SoloChatMenuItems({
           {t`Share access`}
         </MenuItem>
       )}
-      <ChannelCopyLinkMenuItem channelId={channel.id} />
+      {includeChannelControls && (
+        <ChannelCopyLinkMenuItem channelId={channel.id} />
+      )}
       {active &&
-        !regions.excluded.has(channel.id) &&
+        !regions.managed.has(channel.id) &&
         onConvert &&
         canConvertToChannel(session, channel) && (
           <MenuItem onClick={onConvert}>
@@ -189,69 +184,3 @@ export function SoloChatMenuItems({
   );
 }
 
-export function NewWorkspaceDialog({
-  name,
-  create,
-  close,
-  finalFocus,
-}: {
-  name: string;
-  create: (name: string) => boolean;
-  close: () => void;
-  finalFocus?: ComponentProps<typeof Dialog>["finalFocus"];
-}) {
-  const { t } = useLingui();
-  const [value, setValue] = useState("");
-  const [blocked, setBlocked] = useState(false);
-  const form = useId();
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <Dialog
-      size="compact"
-      open
-      onOpenChange={(open) => {
-        if (!open) close();
-      }}
-      title={t`Create new workspace`}
-      description={t`Move ${name} into a personal workspace that syncs across Buzz.`}
-      initialFocus={input}
-      finalFocus={finalFocus}
-      actions={
-        <>
-          <Button onClick={close}>{t`Cancel`}</Button>
-          <Button
-            form={form}
-            type="submit"
-            variant="prominent"
-            disabled={!value.trim()}
-          >
-            {t`Create and move`}
-          </Button>
-        </>
-      }
-    >
-      <form
-        id={form}
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (value.trim()) setBlocked(!create(value.trim()));
-        }}
-      >
-        <Input
-          ref={input}
-          aria-label={t`Workspace name`}
-          placeholder={t`Workspace name`}
-          required
-          maxLength={80}
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-        />
-      </form>
-      {blocked && (
-        <p role="alert">
-          {t`Workspaces are unavailable. Close this dialog and retry.`}
-        </p>
-      )}
-    </Dialog>
-  );
-}

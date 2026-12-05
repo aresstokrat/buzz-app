@@ -6,10 +6,11 @@ import { i18n } from "../../../features/localization/service";
 import { invoke } from "@tauri-apps/api/core";
 import type { HostResponse } from "../../../features/host/service";
 import { oauthTarget } from "../oauth/browser";
-import type {
-  BuilderlabRequest,
-  BuilderlabSession,
-  Credential,
+import {
+  UNAUTHORIZED,
+  type BuilderlabRequest,
+  type BuilderlabSession,
+  type Credential,
 } from "../session";
 import { boundKey, type Account, type Backend } from "./api";
 
@@ -99,10 +100,7 @@ export function createNativeBackend(
     });
     const status = response.status;
     ensureCurrent(credential);
-    if (status === 401)
-      throw new Error(
-        i18n._(msg`Your Builderlab session expired. Sign in again.`),
-      );
+    if (response.status === 401) throw new Error(UNAUTHORIZED);
     const value = parse(response.body);
     const ok = status >= 200 && status < 300;
     // Structured `{ error: { code, ... } }` bodies pass through for friendly UI messages.

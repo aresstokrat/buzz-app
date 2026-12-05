@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { OnboardingBack } from "./OnboardingBack";
 import {
   useEffect,
@@ -24,7 +24,7 @@ import { communityDestination } from "../communities/destination";
 import { accountConsents } from "../communities/account-consent";
 import { FindCommunity, type JoinConsent } from "../communities/FindCommunity";
 import type { FoundCommunity } from "../communities/find-community";
-import type { createInviteIntent } from "../communities/invite-intent";
+import type { JoinRequest } from "../communities/invite-intent";
 import {
   type Admission,
   admitCommunity,
@@ -39,6 +39,7 @@ import type { SignInOptions } from "../federated-identity/service";
 import { readErrorKind } from "../relay/errors";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
+import { Checkbox } from "../../shared/design-system/ui/Checkbox";
 import { BackupError } from "./backup";
 import { BackupConsent } from "./BackupConsent";
 import {
@@ -58,6 +59,7 @@ import {
 } from "./builderlab-account";
 import { CommunityUrlField } from "./CommunityUrlField";
 import { ConnectChoice } from "./ConnectChoice";
+import { FindAccount } from "./FindAccount";
 import { CreateCommunityStep } from "./CreateCommunityStep";
 import { InviteCodeField } from "./InviteCodeField";
 import styles from "./IdentitySetup.module.css";
@@ -66,6 +68,13 @@ import { JoinCommunity } from "./JoinCommunity";
 import { KeyImport } from "./KeyImport";
 import { KeyLost } from "./KeyLost";
 import { KeyRestore } from "./KeyRestore";
+import { NoIdentity } from "./NoIdentity";
+import { SignedInAs } from "./SignedInAs";
+import {
+  KEEP_IDENTITY,
+  SWITCH_IDENTITY,
+  SwitchConsequences,
+} from "./SwitchIdentity";
 import { LinkedKeyCheck, useSession } from "./LinkedKeyCheck";
 import { useLegacyIdentityOffer } from "./LegacyIdentityOffer";
 import { OnboardingScreen } from "./OnboardingScreen";
@@ -73,7 +82,11 @@ import { OnboardingWordmark } from "./OnboardingWordmark";
 import { ProfileStep } from "./ProfileStep";
 import { PublicKeyPanel } from "./PublicKeyPanel";
 import type { Restored } from "./restore-communities";
-import { type Identity, nativeIdentityEnabled } from "./service";
+import {
+  type Identity,
+  MALFORMED_IDENTITY,
+  nativeIdentityEnabled,
+} from "./service";
 import {
   adoptLinkedLegacy,
   backUp,
@@ -85,6 +98,7 @@ import {
   createSetup,
   findCommunities,
   importKey,
+  importLegacyKey,
   keepBackup,
   keyForAccount,
   linkKey,
@@ -95,6 +109,7 @@ import {
   unlinkKey,
 } from "./setup";
 import { SetupProgress } from "./SetupProgress";
+import { PrivateKey } from "./PrivateKey";
 import { signOutFailure } from "./SignOut";
 import {
   onSignInRequest,
@@ -166,7 +181,7 @@ export function Welcome({
    * The app's invite intent: a typed address the restore did not admit is
    * handed to the rail's Add-a-community dialog as the gate lifts.
    */
-  invites: Pick<ReturnType<typeof createInviteIntent>, "open">;
+  invites: { open(invite: JoinRequest, viewer: string): void };
   children: ReactNode;
   /**
    * The NIP-FI session as the bundled Builderlab plugin calls it
@@ -214,6 +229,9 @@ export function Welcome({
   // Counts canceled sign-ins: a sign-in continues only if none was canceled
   // since it started, since the session may by then hold a later sign-in.
   const cancels = useRef(0);
+  const legacyImporting = useRef(false);
+  const [legacyError, setLegacyError] = useState<string>();
+  const canFindOnMac = isTauri() && /Mac/i.test(navigator.platform);
   const auth = useSyncExternalStore(login.subscribe, login.snapshot);
   const [setup] = useState(createSetup);
   // A key on this device opens the app; LinkedKeyCheck checks it against the
@@ -223,6 +241,18 @@ export function Welcome({
   const session = useSession(federatedIdentity);
   // Whether the key Replace would sign out has a confirmed backup.
   const [replacingBackedUp, setReplacingBackedUp] = useState(false);
+  // Whether that key, with no confirmed backup, was revealed or copied and the
+  // user says they have it, as Settings' Remove from device asks: until then
+  // Replace would lose it, so it waits.
+  const [replacingKeyKept, setReplacingKeyKept] = useState(false);
+  const [replacingHaveKey, setReplacingHaveKey] = useState(false);
+  // The replace question's safe choice, which it starts on.
+  const keepIdentity = useRef<HTMLButtonElement>(null);
+  // The unreadable saved key's removal: asking, then its native refusal.
+  const [removingKey, setRemovingKey] = useState<{
+    pending: boolean;
+    error?: string;
+  }>();
   const progress = useSyncExternalStore(setup.subscribe, setup.snapshot);
   // The signed-in account's reads, from sign-in until the landing is shown again.
   const reads = useRef<FirstRunAccount | undefined>(undefined);
@@ -239,6 +269,8 @@ export function Welcome({
   const known = useRef<readonly string[] | undefined>(undefined);
   // Backup status belongs to this signed-in account and is cleared on the landing.
   const [backups, setBackups] = useState<readonly string[]>();
+  // The backup lookup failed, so a backup may hold the linked key.
+  const [backupUnknown, setBackupUnknown] = useState(false);
   // The community list that lets Join a community offer Create a community
   // (`checkCreation`), and whether its page is shown; both cleared on the landing.
   const [creatable, setCreatable] = useState<CommunityList>();
@@ -248,6 +280,14 @@ export function Welcome({
   const [entered, setEntered] = useState("");
   const [otherOptions, setOtherOptions] = useState(false);
   const returningFromOptions = useRef(false);
+  // "I've used Buzz before": Let's find your account replaces the landing
+  // until its Back. Kept by every other way back, so a sign-in that ends there
+  // returns to it.
+  const [findingAccount, setFindingAccount] = useState(false);
+  // What the person said about themselves: "new" once they chose I'm new to
+  // Buzz or Create account. Any other sign-in may be a returning user's, so an
+  // account with no key pauses before a new one is made (`no-identity`).
+  const intent = useRef<"new" | "returning" | undefined>(undefined);
   // The canonical origin the user asked to join: before sign-in it drives the
   // discovery lookup; after setup, the Join Community page. Cleared on every
   // return to the landing or choices page.
@@ -363,7 +403,9 @@ export function Welcome({
                 ? "auth-error"
                 : discovering
                   ? "discover"
-                  : "landing"
+                  : findingAccount && !otherOptions
+                    ? "find-account"
+                    : "landing"
           : progress.status === "done"
             ? profileStep
               ? "done:profile"
@@ -414,12 +456,13 @@ export function Welcome({
     returnFocus.current = undefined;
     shown.current = page;
   }, [page]);
-  const legacyOffer = useLegacyIdentityOffer(
-    identity,
-    // Builderlab setup uses old Buzz's identity by itself, so only the
-    // self-hosted route, behind Other options, offers it.
-    otherOptions && !keyLanding && auth.status !== "pending",
-  );
+  const { offer: legacyOffer, available: legacyAvailable } =
+    useLegacyIdentityOffer(
+      identity,
+      // Builderlab setup uses old Buzz's identity by itself, so only the
+      // self-hosted route, behind Join with an invite link, offers it.
+      otherOptions && !keyLanding && auth.status !== "pending",
+    );
   /**
    * Signs this device's key out, which restarts Buzz; the next launch signs in
    * again by itself and, with no key here, takes the lane of the account
@@ -467,6 +510,7 @@ export function Welcome({
   // The linked key is backed up: Welcome back offers a restore, and an
   // import of it skips another backup.
   const backedUp = !!linked && !!backups?.includes(linked);
+  const restorable = backedUp || (!!linked && backupUnknown);
   /**
    * Sign-in leads to the account check, which picks the lane: a linked key
    * pauses on Welcome back, otherwise setup goes on by itself. The backed-up-key
@@ -483,6 +527,8 @@ export function Welcome({
     if (attempt !== cancels.current || login.snapshot().status !== "signed-in")
       return;
     switching.current = false;
+    // Only someone who said they're new gets a key made without asking.
+    const ask = intent.current !== "new";
     const current = account(login.credential(), identity);
     reads.current = current;
     let checkedKey: string | undefined;
@@ -514,9 +560,10 @@ export function Welcome({
             },
           ]
         : []),
-      checkBackup(current, (keys) => {
+      checkBackup(current, (keys, failed) => {
         checkedBackups = keys;
         setBackups(keys);
+        setBackupUnknown(!!failed);
       }),
       {
         label: t`Preparing your identity…`,
@@ -554,14 +601,30 @@ export function Welcome({
           // replacing it, as the account check would for an account whose key
           // is not this device's.
           if (!checkedKey) {
-            if (!onDevice)
+            if (!onDevice) {
+              // Old Buzz's key links as before; otherwise a sign-in that may
+              // be a returning user's stops on No Buzz identity before a new
+              // key is made, and its choices resume from there.
+              const key = keyForAccount(
+                identity,
+                current,
+                ask
+                  ? () => ({ status: "paused", at: "no-identity" })
+                  : undefined,
+              );
               return {
                 next: [
-                  keyForAccount(identity, current),
-                  linkKey(identity, current),
-                  ...afterLink,
+                  {
+                    ...key,
+                    links: true,
+                    run: async () =>
+                      (await key.run()) ?? {
+                        next: [linkKey(identity, current), ...afterLink],
+                      },
+                  },
                 ],
               };
+            }
             const linkHere: SetupStep = {
               ...linkKey(identity, current),
               run: async () => {
@@ -608,15 +671,24 @@ export function Welcome({
   };
   /**
    * Another account's key is here, and replacing it is always the user's
-   * call. A confirmed backup only changes what the question says: that key
-   * can be restored by signing in to its account.
+   * call. With a confirmed backup, that key can be restored by signing in to
+   * its account. Without one, Replace waits until the key is revealed or
+   * copied, as Settings' Remove from device does.
    */
   const askToReplace = async (onDevice: string): Promise<Resting> => {
+    setReplacingKeyKept(false);
+    setReplacingHaveKey(false);
     setReplacingBackedUp(await identity.backedUp(onDevice).catch(() => false));
     return { status: "paused", at: "replace-key" };
   };
-  /** Starts sign-in in a fresh browser tab, replacing one still waiting. */
-  const start = (create: boolean) => {
+  /**
+   * Starts sign-in in a fresh browser tab, replacing one still waiting. A
+   * fresh Sign in says the person has used Buzz before, Create account that
+   * they're new; picking up an unfinished one (`resume`) keeps what they said.
+   */
+  const start = (create: boolean, resume = false) => {
+    if (create) intent.current = "new";
+    else if (!resume) intent.current = "returning";
     if (login.snapshot().status === "pending") {
       cancels.current++;
       login.cancel();
@@ -629,7 +701,15 @@ export function Welcome({
    * finishes without a password, and an unverified one returns to Verify
    * your email.
    */
-  const resumeSignIn = () => start(false);
+  const resumeSignIn = () => start(false, true);
+  /**
+   * A found community's own sign-in: a fresh one, so only a sign-up and its
+   * resume skip No Buzz identity.
+   */
+  const communitySignIn = () => {
+    intent.current = undefined;
+    void signIn();
+  };
   /** Between pauses nothing runs: no key exists until a choice resumes setup. */
   const pause = (at: SetupPause) =>
     void setup.start([], { status: "paused", at });
@@ -742,8 +822,11 @@ export function Welcome({
         try {
           await currentAccount.backUp(pubkey);
         } catch (error) {
-          if (error instanceof BackupError && error.kind === "signed_out")
+          if (error instanceof BackupError && error.kind === "signed_out") {
             expired = true;
+            // Try again signs in first, so it can help here.
+            throw new BackupError("signed_out", true);
+          }
           throw error;
         }
       },
@@ -766,6 +849,7 @@ export function Welcome({
     setLinked(undefined);
     setOwned(undefined);
     setBackups(undefined);
+    setBackupUnknown(false);
     setCreatable(undefined);
     setCreating(false);
     reads.current = undefined;
@@ -936,6 +1020,36 @@ export function Welcome({
   const failedAfterKey =
     progress.status === "failed" && state.status === "ready";
   const blocked = failedAfterKey && progress.skipsLink;
+  /** Both paste and local recovery finish through the same account/backup lane. */
+  const completeKeyImport = () => {
+    const account = reads.current;
+    if (!account) {
+      if (finding) void setup.start([]);
+      else enterApp();
+    } else
+      void setup.start([
+        ...(!linked ? [linkKey(identity, account)] : []),
+        backedUp ? keepBackup(identity) : backupKey(account),
+        ...finish(),
+      ]);
+  };
+  const recoverLegacy = async () => {
+    if (legacyImporting.current) return;
+    legacyImporting.current = true;
+    // Fence both pending browser results and Open Buzz before native can publish.
+    cancels.current++;
+    if (login.snapshot().status === "pending") login.cancel();
+    requestedSignIn.current = () => {};
+    takeSignInRequest();
+    takeExpectedKey();
+    setLegacyError(undefined);
+    try {
+      await importLegacyKey(identity, linked);
+      completeKeyImport();
+    } finally {
+      legacyImporting.current = false;
+    }
+  };
   /**
    * The pages setup rests on. The first two may be reached before any sign-in,
    * for a found community; the rest only after one. A pause this
@@ -952,7 +1066,7 @@ export function Welcome({
             host={new URL(finding).host}
             onConnect={() => {
               setup.reset();
-              void signIn();
+              communitySignIn();
             }}
             onImport={() => pause("key-import")}
             onBack={backToLanding}
@@ -971,6 +1085,26 @@ export function Welcome({
           <KeyImport
             expectedPubkey={linked}
             automaticBackup={!!current && (backedUp ? "kept" : true)}
+            onFindLegacy={
+              canFindOnMac && legacyAvailable === false
+                ? recoverLegacy
+                : undefined
+            }
+            recoverySignInLabel={
+              current ? "Try another email" : "Sign in with Builderlab"
+            }
+            onRecoverySignIn={
+              connect
+                ? () => {
+                    setFindingAccount(true);
+                    if (current) switchAccount();
+                    else {
+                      setup.reset();
+                      start(false);
+                    }
+                  }
+                : undefined
+            }
             onLost={
               linked && current
                 ? () =>
@@ -981,21 +1115,28 @@ export function Welcome({
                 : undefined
             }
             onBack={() => {
+              // Let's find your account opened it, with no account or found
+              // community: its list is the landing's, so setup rests idle.
+              if (!current && !finding) {
+                returnFocus.current = "import";
+                setup.reset();
+                return;
+              }
               // Without a Builderlab sign-in, the found community led straight
               // here, so there is no connect choice to return to.
               if (!current && !connect) return backToLanding();
-              back(!current ? "connect-choice" : "welcome-back", "import");
+              back(
+                !current
+                  ? "connect-choice"
+                  : linked
+                    ? "welcome-back"
+                    : "no-identity",
+                "import",
+              );
             }}
             onImport={async (nsec) => {
               await importKey(identity, nsec);
-              // A key brought without an account is the self-hosted route.
-              if (!current) void setup.start([]);
-              else
-                void setup.start([
-                  ...(!linked ? [linkKey(identity, current)] : []),
-                  backedUp ? keepBackup(identity) : backupKey(current),
-                  ...finish(),
-                ]);
+              completeKeyImport();
             }}
           />
         );
@@ -1005,31 +1146,96 @@ export function Welcome({
     const link = linkKey(identity, current);
     const backUpKey = backupKey(current);
     switch (at) {
+      case "no-identity":
+        // Nothing was made: each choice is setup's own lane from here.
+        return (
+          <NoIdentity
+            email={auth.account?.email}
+            onOtherEmail={() => {
+              setFindingAccount(true);
+              switchAccount();
+            }}
+            onImport={() => pause("key-import")}
+            onCreate={() => {
+              intent.current = "new";
+              void setup.start([
+                createKey(identity),
+                link,
+                backUpKey,
+                ...finish(undefined),
+              ]);
+            }}
+          />
+        );
       case "replace-key":
-        // Cancel leaves this device as it was, signed out of the new account.
+        // Without the account's own key, Builderlab refused this device's key
+        // as another account's: Switch would remove it with nothing to switch
+        // to, so the only way on is another account, keeping the key here.
+        if (!linked)
+          return (
+            <>
+              <SetupProgress label="Signing in…" />
+              <AlertDialog
+                title="This identity belongs to another account"
+                description="This computer’s Buzz identity is connected to a different Builderlab account. Sign in with that account to use it here. Your identity stays on this computer."
+                onClose={switchAccount}
+                initialFocus={keepIdentity}
+                width="onboarding"
+                actions={
+                  <Button
+                    ref={keepIdentity}
+                    variant="prominent"
+                    onClick={switchAccount}
+                  >
+                    Use a different account
+                  </Button>
+                }
+              />
+            </>
+          );
+        // Keep leaves this device as it was, signed out of the new account.
         return (
           <>
             <SetupProgress label={t`Signing in…`} />
             <AlertDialog
-              title={t`A different account is saved on this computer`}
-              description={
-                replacingBackedUp
-                  ? t`Replacing it removes that account from this computer to continue with the one you just signed in to. Its key was backed up in Builderlab: sign in to that account again to restore it.`
-                  : t`Replacing it removes that account from this computer to continue with the one you just signed in to. It may not be backed up.`
-              }
+              title="This computer has a different Buzz identity"
+              description="The account you signed in to uses another identity. Choose which one to use here."
               onClose={switchAccount}
+              initialFocus={keepIdentity}
+              width="onboarding"
               actions={
                 <>
-                  <Button onClick={switchAccount}>{t`Cancel`}</Button>
+                  <Button ref={keepIdentity} onClick={switchAccount}>
+                    {KEEP_IDENTITY}
+                  </Button>
                   <Button
                     variant="destructive"
+                    disabled={
+                      !replacingBackedUp &&
+                      !(replacingKeyKept && replacingHaveKey)
+                    }
                     onClick={() => void setup.start([replaceKey(linked)])}
                   >
-                    {t`Replace`}
+                    {SWITCH_IDENTITY}
                   </Button>
                 </>
               }
-            />
+            >
+              <SwitchConsequences backedUp={replacingBackedUp} keepSignsOut>
+                <PrivateKey
+                  identity={identity}
+                  onInteraction={() => setReplacingKeyKept(true)}
+                />
+                <div className="mt-3">
+                  <Checkbox
+                    label="I have my key"
+                    checked={replacingHaveKey}
+                    disabled={!replacingKeyKept}
+                    onCheckedChange={setReplacingHaveKey}
+                  />
+                </div>
+              </SwitchConsequences>
+            </AlertDialog>
           </>
         );
       case "welcome-back":
@@ -1038,10 +1244,11 @@ export function Welcome({
             <WelcomeBack
               email={auth.account?.email}
               npub={npubEncode(linked)}
+              onDevice={viewer === linked}
               onRestore={
                 viewer === linked
                   ? () => void setup.start(finish())
-                  : backedUp
+                  : restorable
                     ? () => {
                         void current.recovery.beginRecovery();
                         pause("key-restore");
@@ -1094,7 +1301,9 @@ export function Welcome({
         return linked ? (
           <KeyLost
             owned={owned}
-            onBack={() => back("welcome-back", backedUp ? "restore" : "import")}
+            onBack={() =>
+              back("welcome-back", restorable ? "restore" : "import")
+            }
             onStartOver={() => {
               setLinked(undefined);
               setOwned(undefined);
@@ -1120,6 +1329,13 @@ export function Welcome({
       : () => {
           if (progress.status !== "idle" || (discovering && !auth.error))
             return;
+          // An import owns onboarding until it settles: a sign-in started now
+          // could link the imported key to another account.
+          if (
+            legacyImporting.current ||
+            (state.status === "missing" && state.busy)
+          )
+            return;
           setOtherOptions(false);
           resumeSignIn();
         };
@@ -1139,6 +1355,57 @@ export function Welcome({
             </h1>
             {state.status === "loading" ? (
               <p role="status">{t`Opening your saved identity…`}</p>
+            ) : state.error === MALFORMED_IDENTITY ? (
+              // Reading it again gets the same bytes: only removing it, which
+              // restarts into first run's restore or import, gets past it.
+              <>
+                <p role="alert">
+                  Buzz can’t read the key saved on this computer, so it can’t
+                  open with it or copy it. Trying again won’t change that.
+                </p>
+                <Button onClick={() => setRemovingKey({ pending: false })}>
+                  Remove from device
+                </Button>
+                {removingKey && (
+                  <AlertDialog
+                    title="Remove the unreadable key?"
+                    description="This deletes it from this computer’s secure storage, signs you out of your organizations and restarts Buzz. Then sign in to restore your account’s key from its backup, or enter your private key. Without a backup or a copy, that identity can’t be recovered."
+                    pending={removingKey.pending}
+                    onClose={() => setRemovingKey(undefined)}
+                    actions={
+                      <>
+                        <Button
+                          disabled={removingKey.pending}
+                          onClick={() => setRemovingKey(undefined)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          disabled={removingKey.pending}
+                          onClick={() => {
+                            setRemovingKey({ pending: true });
+                            identity
+                              .signOut({ wipe: false, removeAgents: false })
+                              .catch((reason: unknown) =>
+                                setRemovingKey({
+                                  pending: false,
+                                  error: signOutFailure(reason),
+                                }),
+                              );
+                          }}
+                        >
+                          Remove from device
+                        </Button>
+                      </>
+                    }
+                  >
+                    {removingKey.error && (
+                      <p role="alert">{removingKey.error}</p>
+                    )}
+                  </AlertDialog>
+                )}
+              </>
             ) : (
               <>
                 <p role="alert">{state.error}</p>
@@ -1207,6 +1474,77 @@ export function Welcome({
     session?.status === "signed-in" ||
     session?.status === "reauthentication-required";
   const restoring = session?.status === "restoring";
+  /**
+   * Leaves the landing for Let's find your account, ending any sign-in under
+   * way: an earlier I'm new to Buzz no longer stands.
+   */
+  const findAccount = () => {
+    // Fenced before the transition: a sign-in finishing during it can't act.
+    intent.current = "returning";
+    cancels.current++;
+    login.cancel();
+    onboardingTransition(() => {
+      setFinding(undefined);
+      setFindingAccount(true);
+    });
+  };
+  if (
+    progress.status === "idle" &&
+    !auth.error &&
+    !discovering &&
+    findingAccount &&
+    !keyLanding
+  )
+    return (
+      <WireframeScreen key="find-account">
+        <FindAccount
+          legacy={legacyAvailable}
+          canFindOnMac={canFindOnMac}
+          lookupFailed={!!legacyError}
+          busy={state.status === "missing" && state.busy}
+          signingIn={auth.status === "pending"}
+          error={
+            legacyError ??
+            (state.status === "missing" ? state.error : undefined)
+          }
+          // A successful import lifts the gate with no setup, as old Buzz's
+          // offer behind Join with an invite link does. A browser sign-in still waiting
+          // is retired first, so a late reply can't link the imported key.
+          onLegacy={() =>
+            void recoverLegacy().catch((error: unknown) => {
+              setLegacyError(
+                error instanceof Error
+                  ? error.message
+                  : "Couldn’t check this Mac. Try again.",
+              );
+            })
+          }
+          onSignIn={
+            connect
+              ? () => {
+                  setLegacyError(undefined);
+                  start(false);
+                }
+              : undefined
+          }
+          onImport={() => {
+            cancels.current++;
+            login.cancel();
+            pause("key-import");
+          }}
+          onBack={() => {
+            // Fenced on the click, not in the transition: a sign-in finishing
+            // before it runs could otherwise start setup.
+            cancels.current++;
+            login.cancel();
+            onboardingTransition(() => {
+              returnFocus.current = "returning";
+              setFindingAccount(false);
+            }, true);
+          }}
+        />
+      </WireframeScreen>
+    );
   if (progress.status === "idle" && !auth.error && !discovering)
     return (
       <OnboardingScreen
@@ -1224,15 +1562,48 @@ export function Welcome({
           </>
         }
       >
-        {connect && (
-          <Button
-            variant="prominent"
-            size="lg"
-            disabled={restoring}
-            onClick={() => start(!returning)}
-          >
-            {returning ? t`Sign in` : t`Create account`}
-          </Button>
+
+        {!returning ? (
+          // A device with nothing saved asks first: someone who has used Buzz
+          // before is never led into making a second identity.
+          <>
+            <Button
+              variant="prominent"
+              size="lg"
+              disabled={restoring}
+              onClick={() => {
+                intent.current = "new";
+                if (connect) start(true);
+                else
+                  onboardingTransition(() => {
+                    setFinding(undefined);
+                    setOtherOptions(true);
+                  });
+              }}
+            >
+              I’m new to Buzz
+            </Button>
+            <Button
+              size="lg"
+              variant="glass-clear"
+              disabled={restoring}
+              data-return-focus="returning"
+              onClick={findAccount}
+            >
+              I’ve used Buzz before
+            </Button>
+          </>
+        ) : (
+          connect && (
+            <Button
+              variant="prominent"
+              size="lg"
+              disabled={restoring}
+              onClick={() => start(false)}
+            >
+              {t`Sign in`}
+            </Button>
+          )
         )}
         {keyLanding ? (
           // A key is already here, so the app opens on what this device
@@ -1250,36 +1621,41 @@ export function Welcome({
           </Button>
         ) : (
           <>
-            {connect && (
+            {connect && returning && (
               <Button
                 size="lg"
                 variant="glass-clear"
                 disabled={restoring}
-                onClick={() => start(returning)}
+                onClick={() => start(true)}
               >
-                {returning ? t`Create account` : t`Sign in`}
+                {t`Create account`}
               </Button>
             )}
-            <Button
-              size="lg"
-              variant="ghost"
-              ref={(button) => {
-                if (button && returningFromOptions.current) {
-                  returningFromOptions.current = false;
-                  button.focus();
-                }
-              }}
-              onClick={() =>
-                onboardingTransition(() => {
+            {connect && (
+              <Button
+                size="lg"
+                variant="ghost"
+                ref={(button) => {
+                  if (button && returningFromOptions.current) {
+                    returningFromOptions.current = false;
+                    button.focus();
+                  }
+                }}
+                onClick={() => {
+                  // Leaving a sign-up for a community's sign-in: an earlier
+                  // I'm new to Buzz no longer stands.
+                  intent.current = undefined;
                   cancels.current++;
                   login.cancel();
-                  setFinding(undefined);
-                  setOtherOptions(true);
-                })
-              }
-            >
-              {t`Other options`}
-            </Button>
+                  onboardingTransition(() => {
+                    setFinding(undefined);
+                    setOtherOptions(true);
+                  });
+                }}
+              >
+                Join with an invite link
+              </Button>
+            )}
           </>
         )}
       </OnboardingScreen>
@@ -1306,6 +1682,14 @@ export function Welcome({
         onFind={find}
         owned={owned}
         onCreate={creatable ? () => setCreating(true) : undefined}
+        viewer={viewer}
+        name={auth.account?.email}
+        // Someone who said they're new has no communities to miss.
+        onSwitchAccount={
+          reads.current && intent.current !== "new"
+            ? leaveFailedSetup
+            : undefined
+        }
       />
     );
   return (
@@ -1334,6 +1718,14 @@ export function Welcome({
                   }
             }
             publicKey={denied ? npubOf(state) : undefined}
+            signedInAs={
+              denied && viewer
+                ? { viewer, name: auth.account?.email }
+                : undefined
+            }
+            onSwitchAccount={
+              denied && reads.current ? leaveFailedSetup : undefined
+            }
             invite={
               denied && {
                 error: joinError.codeError,
@@ -1386,6 +1778,7 @@ export function Welcome({
         <Failure
           title={t`Couldn’t finish setup`}
           error={progress.error}
+          reference={progress.reference}
           note={
             blocked
               ? t(UNLINKED_NOTE)
@@ -1400,6 +1793,7 @@ export function Welcome({
           onBack={reads.current ? undefined : backToLanding}
           onSwitchAccount={reads.current ? leaveFailedSetup : undefined}
           onRetry={
+            !progress.retryable ||
             progress.unsupportedBackup ||
             progress.bound ||
             progress.error === WRONG_ACCOUNT
@@ -1434,7 +1828,7 @@ export function Welcome({
             const lookup = ++lookups.current;
             void hostedByThisBuilderlab(found, servers).then((hosted) => {
               if (lookup !== lookups.current) return;
-              if (hosted) void signIn();
+              if (hosted) communitySignIn();
               // Without a Builderlab sign-in, a key is the only way in.
               else pause(connect ? "connect-choice" : "key-import");
             });
@@ -1509,8 +1903,8 @@ function npubOf(state: ReturnType<Identity["snapshot"]>) {
 /**
  * What a failed link or unlink leaves undone: the key is not the account's
  * (and, after an unlink, the old key stays bound), and with it the backup,
- * which needs a linked key. The page has no way past it but Try again, or
- * leaving through Use a different account.
+ * which needs a linked key. The page has no way past it but Try again, where
+ * another attempt can help, or leaving through Use a different account.
  */
 const UNLINKED_NOTE =
   msg`Your key is saved on this device, but it isn’t linked to your account or backed up yet.`;
@@ -1518,6 +1912,7 @@ const UNLINKED_NOTE =
 function Failure({
   title,
   error,
+  reference,
   note,
   onBack,
   backLabel,
@@ -1526,10 +1921,13 @@ function Failure({
   onRetry,
   onContinue,
   onSwitchAccount,
+  signedInAs,
   busy,
 }: {
   title: string;
   error: string;
+  /** A code support can look the failure up by, shown apart from the copy. */
+  reference?: string | undefined;
   /** Setup failed after the key was saved: say it is not lost, and what is undone. */
   note?: string | undefined;
   /** The way back or on; absent where the failure blocks and only Try again is offered. */
@@ -1546,6 +1944,8 @@ function Failure({
   onContinue?: (() => void) | undefined;
   /** Offers Use a different account, keeping the saved key. */
   onSwitchAccount?: (() => void) | undefined;
+  /** An invite was asked for: who Buzz is signed in as, in case it's the wrong identity. */
+  signedInAs?: { viewer: string; name?: string | undefined } | undefined;
   /** Which action is in flight: Try again's read, or the code's claim. */
   busy?: "read" | "code" | undefined;
 }) {
@@ -1563,12 +1963,25 @@ function Failure({
         {note && <span>{note} </span>}
         {error}
       </p>
+      {reference && (
+        <p className="text-caption text-subtle">
+          Reference code for support:{" "}
+          <span className="select-all text-mono">{reference}</span>
+        </p>
+      )}
       {invite && (
         <InviteCodeField
           error={invite.error}
           busy={!!busy}
           pending={busy === "code"}
           onSubmit={invite.onSubmit}
+        />
+      )}
+      {signedInAs && (
+        <SignedInAs
+          viewer={signedInAs.viewer}
+          name={signedInAs.name}
+          hint="Is this your community? You might be signed in with a different identity."
         />
       )}
       {publicKey && <PublicKeyPanel publicKey={publicKey} />}

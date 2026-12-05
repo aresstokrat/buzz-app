@@ -1,5 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "../localization/service";
+import { viewerMember } from "../relay/membership.ts";
 import type { ChannelSummary } from "../relay/contracts.ts";
 
 export { SOLO_LABEL, soloLabels } from "./solo-label-protocol.ts";
@@ -15,17 +16,19 @@ export function soloShareDisclosure(multiple = false): string {
   return i18n._(multiple ? SOLO_SHARE_MULTI : SOLO_SHARE_SINGLE);
 }
 
-const SOLO_RETAINED_MEMBERS = msg`People who already joined remain members and keep their access until you remove them in People.`;
-const SOLO_RETAINED_GUESTS = msg`People who joined while it was View only are members and keep reading until you remove them in People.`;
-
 /** Switching an open Solo chat to Private never removes its members. */
 export function soloRetainedAccessWarning(
   base: Pick<ChannelSummary, "visibility" | "joinRole">,
   mayHaveGuestMembers = true,
+  removalLocation: string | null = "People",
 ): string {
   if (base.visibility !== "public") return "";
-  if (base.joinRole !== "guest") return i18n._(SOLO_RETAINED_MEMBERS);
-  return mayHaveGuestMembers ? i18n._(SOLO_RETAINED_GUESTS) : "";
+  const untilRemoved = `until you remove them${removalLocation ? ` in ${removalLocation}` : ""}.`;
+  if (base.joinRole !== "guest")
+    return `People who already joined remain members and keep their access ${untilRemoved}`;
+  return mayHaveGuestMembers
+    ? `People who joined while it was View only are members and keep reading ${untilRemoved}`
+    : "";
 }
 
 /** The viewer's own Solo chat: one they created. Anyone else in a shared
@@ -49,6 +52,23 @@ export function soloChatLinkName(channel: { id: string; name: string }) {
   return channel.name.trim() || channel.id.slice(0, 8);
 }
 
+/** The title a link to a Solo chat itself reads by, in its conversation and
+ * in previews of it, in place of a channel's `#name`; empty for any other
+ * link. `channels` is the session's own list: only a chat the relay has
+ * confirmed counts, and a retained copy's `cached` can be out of date. */
+export function linkedSoloChatName(
+  link: { channelId: string; messageId?: string; threadRootId?: string },
+  channels:
+    | readonly Pick<ChannelSummary, "id" | "name" | "channelType" | "cached">[]
+    | undefined,
+) {
+  if (link.messageId || link.threadRootId) return "";
+  const channel = channels?.find((item) => item.id === link.channelId);
+  return channel?.channelType === "solo" && !channel.cached
+    ? soloChatLinkName(channel)
+    : "";
+}
+
 /** The authorized Solo inventory; unknown metadata never implies Solo. */
 export function eligibleSolo(
   channel: ChannelSummary,
@@ -61,6 +81,6 @@ export function eligibleSolo(
       ownSolo(channel, viewer) ||
       (!!viewer &&
         channel.viewerRole === "guest" &&
-        !!channel.members?.includes(viewer)))
+        viewerMember(channel, viewer)))
   );
 }

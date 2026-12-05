@@ -8,6 +8,7 @@ use sha2::{Digest, Sha256};
 use std::sync::{Mutex, OnceLock};
 
 mod public_image;
+mod public_page;
 
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -403,6 +404,7 @@ async fn send_byte_upload(
         bytes,
     )?;
     let client = reqwest::Client::builder()
+        .user_agent(crate::relay::user_agent())
         .redirect(reqwest::redirect::Policy::none())
         .retry(reqwest::retry::never())
         .timeout(DEADLINE)
@@ -478,6 +480,47 @@ pub(crate) async fn plugin_host_request_bytes(
     tokio::time::timeout_at(end, operation)
         .await
         .map_err(|_| "Host byte request timed out")?
+}
+
+/// One public page's preview fields, for a plugin whose manifest declares
+/// `host.publicPages`. Redirects come back for the plugin to check.
+#[tauri::command]
+pub(crate) async fn plugin_host_read_page(
+    manager: tauri::State<'_, PluginManager>,
+    id: String,
+    revision: String,
+    url: String,
+    timeout_ms: Option<u64>,
+) -> Result<public_page::PageReply, String> {
+    let timeout = timeout_ms.unwrap_or(10_000);
+    if !(1..=30_000).contains(&timeout) {
+        return Err("Invalid page request timeout".into());
+    }
+    let (url, _, _) = validate_request(&HostRequest {
+        url,
+        method: "GET".into(),
+        headers: BTreeMap::new(),
+        body: None,
+        timeout_ms: Some(timeout),
+    })?;
+    let end = tokio::time::Instant::now() + Duration::from_millis(timeout);
+    let operation = async {
+        let _place = crate::host_files::byte_admission(end).await?;
+        if !byte_grants(manager.clone(), &id, &revision)
+            .await?
+            .public_pages
+        {
+            return Err("Plugin may not read public pages".to_owned());
+        }
+        let reply = public_page::read(url, Duration::from_millis(timeout)).await?;
+        if !byte_grants(manager, &id, &revision).await?.public_pages {
+            return Err("Plugin may not read public pages".to_owned());
+        }
+        Ok(reply)
+    };
+    tokio::time::timeout_at(end, operation)
+        .await
+        .map_err(|_| "Host page request timed out")?
 }
 
 /// How a byte request may reach its URL: a declared origin gets any response;
@@ -566,7 +609,7 @@ pub(crate) async fn plugin_host_upload(
         let grants = with_manager(manager, move |manager| manager.host_grants(&id, &revision))
             .await
             .map_err(|_| "Host request is unavailable")?;
-        let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
+        let home = dirs::home_dir();
         let path = upload_path(&grants, &url, &upload.file.path, home.as_deref())?;
         let bytes = tokio::fs::read(&path)
             .await
@@ -623,21 +666,51 @@ pub(crate) fn archive_path(
 ) -> Result<std::path::PathBuf, String> {
     let invalid = || format!("An upload is a {UPLOAD_EXTENSION} file in your home directory");
     let path = std::path::Path::new(path);
+    // Raw canonical paths, so a long path's `\\?\` prefix on Windows does
+    // not keep it from starting with home's.
     let home = home
-        .and_then(|home| home.canonicalize().ok())
+        .and_then(|home| std::fs::canonicalize(home).ok())
         .ok_or_else(invalid)?;
-    if !path.is_absolute() || !path.to_string_lossy().ends_with(UPLOAD_EXTENSION) {
+    // Refused before any file system call, so a path outside home never
+    // opens a share, pipe or device, nor says whether a file exists there.
+    if !path.is_absolute()
+        || !path.to_string_lossy().ends_with(UPLOAD_EXTENSION)
+        || path
+            .components()
+            .any(|part| part == std::path::Component::ParentDir)
+        || !(path.starts_with(&home) || path.starts_with(unverbatim(&home)))
+    {
         return Err(invalid());
     }
     let metadata = std::fs::symlink_metadata(path).map_err(|_| "The upload file does not exist")?;
-    let resolved = path.canonicalize().map_err(|_| invalid())?;
-    if !metadata.is_file() || !resolved.starts_with(&home) || resolved != path {
+    // A link is refused before `canonicalize` follows it.
+    if !metadata.is_file() {
+        return Err(invalid());
+    }
+    let resolved = std::fs::canonicalize(path).map_err(|_| invalid())?;
+    if !resolved.starts_with(&home) || (resolved != path && unverbatim(&resolved) != path) {
         return Err(invalid());
     }
     if metadata.len() > MAX_UPLOAD_BYTES {
         return Err("The upload file is too large".into());
     }
+    // Unchanged: without `\\?\`, a name like `NUL.tar.gz` opens a device.
     Ok(resolved)
+}
+
+/// `path` without a Windows `\\?\` prefix, whatever its length, as callers
+/// write it: `\\?\C:\a` is `C:\a`, and `\\?\UNC\s\a` is `\\s\a`.
+fn unverbatim(path: &std::path::Path) -> std::path::PathBuf {
+    use std::path::{Component, Prefix};
+    let text = path.to_string_lossy();
+    match path.components().next() {
+        Some(Component::Prefix(prefix)) => match prefix.kind() {
+            Prefix::VerbatimDisk(_) => text[4..].into(),
+            Prefix::VerbatimUNC(..) => format!(r"\\{}", &text[8..]).into(),
+            _ => path.into(),
+        },
+        _ => path.into(),
+    }
 }
 
 /// A `multipart/form-data` body: the text fields, then the file.
@@ -804,7 +877,9 @@ pub(crate) fn client(protected: bool) -> Result<&'static reqwest::Client, String
     static PROTECTED: OnceLock<Result<reqwest::Client, reqwest::Error>> = OnceLock::new();
     let cell = if protected { &PROTECTED } else { &PLAIN };
     cell.get_or_init(|| {
-        let builder = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none());
+        let builder = reqwest::Client::builder()
+            .user_agent(crate::relay::user_agent())
+            .redirect(reqwest::redirect::Policy::none());
         if protected {
             // No idle connections, so each one-time request opens its own
             // (reqwest is built without HTTP/2, so none are shared either).
@@ -1045,7 +1120,7 @@ mod tests {
             "Host request origin is not declared"
         );
         let home = tempfile::tempdir().unwrap();
-        let home = home.path().canonicalize().unwrap();
+        let home = dunce::canonicalize(home.path()).unwrap();
         let archive = home.join("app/artifact.tar.gz");
         std::fs::create_dir_all(archive.parent().unwrap()).unwrap();
         std::fs::write(&archive, b"gz").unwrap();
@@ -1053,7 +1128,8 @@ mod tests {
         let at = |path: &std::path::Path| {
             upload_path(&grants, &url, path.to_str().unwrap(), Some(&home))
         };
-        assert_eq!(at(&archive).unwrap(), archive);
+        let canonical = |path: &std::path::Path| std::fs::canonicalize(path).unwrap();
+        assert_eq!(at(&archive).unwrap(), canonical(&archive));
         assert!(at(&home.join("app/secret.txt")).is_err());
         assert!(at(&home.join("app/missing.tar.gz")).is_err());
         assert!(at(&home.join("app")).is_err());
@@ -1063,6 +1139,48 @@ mod tests {
         let elsewhere = outside.path().join("artifact.tar.gz");
         std::fs::write(&elsewhere, b"gz").unwrap();
         assert!(at(&elsewhere).is_err());
+        // Outside home, refused alike whether or not the file exists.
+        let missing = outside.path().join("missing.tar.gz");
+        assert_eq!(at(&elsewhere).unwrap_err(), at(&missing).unwrap_err());
+        #[cfg(windows)]
+        for path in [
+            r"\\host\share\a.tar.gz",
+            r"\\.\pipe\a.tar.gz",
+            r"\\?\UNC\host\share\a.tar.gz",
+        ] {
+            assert_eq!(
+                upload_path(&grants, &url, path, Some(&home)).unwrap_err(),
+                at(&missing).unwrap_err()
+            );
+        }
+        // An ordinary path just under 260 UTF-16 units, checked against
+        // home's ordinary form, comes back in its `\\?\` form.
+        #[cfg(windows)]
+        {
+            use std::os::windows::ffi::OsStrExt as _;
+            let dir = home.join("n".repeat(120));
+            std::fs::create_dir_all(&dir).unwrap();
+            let used = dir.as_os_str().encode_wide().count() + 1 + ".tar.gz".len();
+            let near = dir.join(format!("{}.tar.gz", "a".repeat(258 - used)));
+            std::fs::write(&near, b"gz").unwrap();
+            let verbatim = std::fs::canonicalize(&near).unwrap();
+            assert_eq!(at(&near).unwrap(), verbatim);
+            assert_eq!(at(&verbatim).unwrap(), verbatim);
+        }
+        // Windows keeps `\\?\` on a path of 260 UTF-16 units or more.
+        let long = home
+            .join("l".repeat(200))
+            .join(format!("{}.tar.gz", "a".repeat(80)));
+        std::fs::create_dir_all(long.parent().unwrap()).unwrap();
+        std::fs::write(&long, b"gz").unwrap();
+        assert!(at(&long).is_ok());
+        let far = outside
+            .path()
+            .join("l".repeat(200))
+            .join(format!("{}.tar.gz", "a".repeat(80)));
+        std::fs::create_dir_all(far.parent().unwrap()).unwrap();
+        std::fs::write(&far, b"gz").unwrap();
+        assert!(at(&far).is_err());
         #[cfg(unix)]
         {
             let link = home.join("app/link.tar.gz");
@@ -1218,3 +1336,7 @@ mod replay_tests;
 #[cfg(test)]
 #[path = "host_request/byte_tests.rs"]
 mod byte_tests;
+
+#[cfg(test)]
+#[path = "host_request/user_agent_tests.rs"]
+mod user_agent_tests;

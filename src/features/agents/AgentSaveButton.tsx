@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type Ref,
 } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
@@ -80,6 +81,10 @@ function editingLineBottom(input: HTMLInputElement | HTMLTextAreaElement) {
 /** The agent sidebar supplies a footer; other hosts retain their inline action. */
 export const AgentSaveFooter = createContext<{
   target: HTMLElement | null;
+  /** The dialog already supplies sticky action chrome. */
+  dialog?: true;
+  /** Submitting from a field outside the settings form uses the same action. */
+  submitButton?: Ref<HTMLButtonElement>;
   /** Retain recovery content through exit; data-agent-access-required="false"
    * reserves space without treating a read/save failure as signed out. */
   setPanelNotice?: (content: ReactNode) => void;
@@ -175,7 +180,13 @@ export function AgentSaveButton({
   useLayoutEffect(() => {
     const bar = frame.current;
     const scroll = footer?.target?.parentElement;
-    if (!visible || !bar || !scroll || typeof ResizeObserver === "undefined")
+    if (
+      footer?.dialog ||
+      !visible ||
+      !bar ||
+      !scroll ||
+      typeof ResizeObserver === "undefined"
+    )
       return;
     const reveal = () => {
       const input = document.activeElement;
@@ -202,7 +213,7 @@ export function AgentSaveButton({
       scroll.removeEventListener("input", reveal);
       document.removeEventListener("selectionchange", reveal);
     };
-  }, [footer?.target, visible]);
+  }, [footer?.dialog, footer?.target, visible]);
   const instant =
     reducedMotion ||
     document.documentElement.hasAttribute("data-keyboard-navigation");
@@ -212,17 +223,22 @@ export function AgentSaveButton({
   };
   const button = (
     <Button
+      ref={footer?.submitButton}
       type="submit"
       form={form}
-      variant="prominent"
+      variant={footer?.dialog ? "primary" : "prominent"}
       loading={saving}
       disabled={disabled}
       focusableWhenDisabled
-      style={footer?.target ? { width: "100%" } : undefined}
+      style={footer?.target && !footer.dialog ? { width: "100%" } : undefined}
     >
       {saving ? t`Saving…` : t`Save`}
     </Button>
   );
+  if (footer?.dialog)
+    return footer.target && visible
+      ? createPortal(button, footer.target)
+      : null;
   return footer?.target
     ? createPortal(
         <motion.div
@@ -266,4 +282,25 @@ export function AgentSaveButton({
         footer.target,
       )
     : visible && <div>{button}</div>;
+}
+
+export function ClearModelOverrides({
+  disabled,
+  onClick,
+}: {
+  disabled: boolean;
+  onClick(): void;
+}) {
+  return (
+    <div>
+      <Button
+        type="button"
+        variant="subtle"
+        disabled={disabled}
+        onClick={onClick}
+      >
+        Clear model and thinking overrides
+      </Button>
+    </div>
+  );
 }

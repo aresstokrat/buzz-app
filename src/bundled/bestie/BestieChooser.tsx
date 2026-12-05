@@ -5,7 +5,7 @@ import type { Agents } from "../../features/agents/service";
 import { useAgentChoices } from "../../features/agents/use-choices";
 import { useAgents } from "../../features/agents/react";
 import { useNamesRevision } from "../../features/identity-names/react";
-import { matchPerson } from "../../features/search/person-match";
+import { matchPerson, peopleSearch } from "../../features/search/person-match";
 import { avatarMedia } from "../../shared/avatar-source";
 import { publicKeyLabels } from "../../shared/identity/public-key";
 import type { RelaySession } from "../../features/relay/session";
@@ -18,12 +18,13 @@ import { ChoiceRow } from "../../shared/design-system/ui/ChoiceRow";
 import { Combobox } from "../../shared/design-system/ui/Combobox";
 import { AgentCreateDialog } from "../agents/AgentCreateDialog";
 import { RemoteBestieConfirm, remoteAgent } from "../agents/BestieChoice";
+import { rememberFirstAgent } from "./FirstAgentWelcome";
+import { EmptyBestieAvatar } from "./EmptyBestieAvatar";
 
 const message = (reason: unknown) =>
   reason instanceof Error ? reason.message : String(reason);
 const chooseInstruction = msg`Choose an eligible agent or create a new one:`;
 const CHOOSE_TITLE = msg`Choose your bestie agent`;
-const CHOOSE_DESCRIPTION = msg`This is your primary agent in Buzz. They’ll get special placement and extra capabilities in the app.`;
 
 /** The one Bestie selection owner, shared by first setup and stale-choice recovery. */
 export function BestieChooser({
@@ -47,6 +48,7 @@ export function BestieChooser({
   const { types } = useAgents(agents);
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
+  const [firstCreation, setFirstCreation] = useState(false);
   const [selected, setSelected] = useState("");
   const [created, setCreated] = useState("");
   const [saving, setSaving] = useState(false);
@@ -119,19 +121,35 @@ export function BestieChooser({
     label: names?.(agent.pubkey)?.name ?? agent.managedName ?? agent.name,
     keyLabel: keyLabels.get(agent.pubkey),
   }));
-  const pending = choices.pending || choices.archives.status === "loading";
-  const shownError = error || choices.error;
-  const chooserTitle = title ?? t(CHOOSE_TITLE);
-  const chooserDescription = description ?? t(CHOOSE_DESCRIPTION);
+  const pending =
+    choices.pending ||
+    choices.archives.status === "idle" ||
+    choices.archives.status === "loading";
+  const shownError = error || choices.error || choices.archives.error;
+  const firstAgent =
+    choices.complete &&
+    ["ready", "unavailable"].includes(choices.archives.status) &&
+    !available.length &&
+    !pending &&
+    !shownError &&
+    !created &&
+    !refreshing;
   return (
     <>
       <EmptyState
-        icon={<BestieIcon />}
-        title={chooserTitle}
-        description={chooserDescription}
+        icon={firstAgent ? <EmptyBestieAvatar /> : <BestieIcon />}
+        title={
+          title ?? (firstAgent ? "Create your first agent" : t(CHOOSE_TITLE))
+        }
+        description={
+          description ??
+          (firstAgent
+            ? "Buzz is better with your agents. Create one to get started."
+            : "Choose the agent you want close at hand. Your Bestie gets a pinned DM and is selected for new Solo chats.")
+        }
         action={
           <div className="flex w-full max-w-sm flex-col items-center gap-3">
-            {!available.length && !pending && (
+            {!firstAgent && !available.length && !pending && (
               <p className="m-0 text-body-sm text-secondary">
                 {t(chooseInstruction)}
               </p>
@@ -144,8 +162,12 @@ export function BestieChooser({
                 itemToStringValue={(agent) => agent.pubkey}
                 isItemEqualToValue={(a, b) => a.pubkey === b.pubkey}
                 filter={(agent, query) =>
-                  !!matchPerson(agent.label, query) ||
-                  !!matchPerson(agent.managedName ?? agent.name, query)
+                  !!matchPerson(agent.label, query, peopleSearch) ||
+                  !!matchPerson(
+                    agent.managedName ?? agent.name,
+                    query,
+                    peopleSearch,
+                  )
                 }
                 inputValue={search}
                 onInputValueChange={setSearch}
@@ -200,7 +222,7 @@ export function BestieChooser({
                 </Combobox.Popup>
               </Combobox.Root>
             )}
-            {!available.length && !pending && !shownError && (
+            {!firstAgent && !available.length && !pending && !shownError && (
               <p className="m-0 text-body-sm text-muted" role="status">
                 {t`You don’t have an eligible agent in this community yet.`}
               </p>
@@ -220,11 +242,16 @@ export function BestieChooser({
                 variant={available.length ? "outline" : "prominent"}
                 size={available.length ? "sm" : "md"}
                 disabled={saving || refreshing}
-                onClick={() => setCreating(true)}
+                onClick={() => {
+                  setFirstCreation(
+                    firstAgent && !choices.identities.length && !title,
+                  );
+                  setCreating(true);
+                }}
               >
-                {t`Create agent`}
+                {firstAgent ? "Create an agent" : t`Create agent`}
               </Button>
-              {(choices.error || created) && (
+              {(choices.error || choices.archives.error || created) && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -260,6 +287,7 @@ export function BestieChooser({
           community={community}
           onClose={() => setCreating(false)}
           onCreated={(agent) => {
+            if (firstCreation) rememberFirstAgent(scope, agent.pubkey);
             setCreating(false);
             setCreated(agent.pubkey);
             setRefreshing(true);

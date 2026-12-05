@@ -38,7 +38,8 @@ import {
   ChannelMembersButton,
   ChannelMembersDialog,
 } from "./ChannelMembersDialog";
-import { NewWorkspaceDialog, SoloChatMenuItems } from "./SoloChatMenu";
+import { SoloChatMenuItems } from "./SoloChatMenu";
+import { NewWorkspace } from "../../features/solo/NewWorkspace";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
 import { useSoloOwner } from "./ChatSharedMark";
 
@@ -112,8 +113,10 @@ export function SoloToolbar({
     () => chatMenus?.snapshot(),
   );
   const regions = useSoloNavigation(session);
-  const region = regions.regions.find((region) =>
-    region.channels.some((item) => item.id === channel.id),
+  const region = regions.regions.find(
+    (region) =>
+      region.reason !== "disabled" &&
+      region.channels.some((item) => item.id === channel.id),
   );
   const regionTitle = region?.title;
   const actionsTrigger = useRef<HTMLButtonElement>(null);
@@ -126,12 +129,12 @@ export function SoloToolbar({
   const [creatingWorkspace, setCreatingWorkspace] = useState(false);
   const owner = useSoloOwner(session, channel);
   const [readError, setReadError] = useState<string>();
-  const preferences = session.soloPreferences;
+  const preferences = session.sidebarPreferences;
   const canOpenActions =
     !channel.cached && (!channel.readOnly || channel.viewerRole === "guest");
   return (
     <>
-      {region && (
+      {region && !region.hidden && (
         <Button
           size="sm"
           variant="ghost"
@@ -233,22 +236,19 @@ export function SoloToolbar({
         />
       )}
       {creatingWorkspace && (
-        <NewWorkspaceDialog
-          name={channel.name}
+        <NewWorkspace
+          session={session}
+          moveConversation
           finalFocus={actionsTrigger}
           close={() => setCreatingWorkspace(false)}
-          create={(name) => {
+          create={(section) => {
             if (!preferences.writable || prepareSoloMove(session, channel.id))
-              return false;
-            onMove(
-              preferences.createAndAssign(channel.id, {
-                id: crypto.randomUUID(),
-                name,
-              }),
-            );
-            setCreatingWorkspace(false);
-            return true;
+              throw new Error("Workspaces are unavailable. Try again.");
+            const moving = preferences.createAndAssign(channel.id, section);
+            onMove(moving);
+            return moving;
           }}
+          onCreated={() => {}}
         />
       )}
       {readError && (
@@ -280,7 +280,7 @@ export function SoloToolbar({
  * failure is dismissed. */
 export function useSoloMoveRecovery(session: RelaySession) {
   const { t } = useLingui();
-  const preferences = session.soloPreferences;
+  const preferences = session.sidebarPreferences;
   const placement = useSyncExternalStore(
     preferences.subscribe,
     preferences.snapshot,

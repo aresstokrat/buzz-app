@@ -42,7 +42,7 @@ export function ChannelReadMenuItem({
     <MenuItem
       closeOnClick={closeOnClick}
       disabled={pending}
-      title={hasUnread ? undefined : t`Mark unread on this device only`}
+      title={hasUnread ? undefined : t`Mark as unread`}
       onClick={() =>
         void run(() =>
           hasUnread

@@ -127,9 +127,10 @@ export function useAgentSettingsHost({
   };
 }
 
-const CARRY_LABELS: Record<keyof Carry, MessageDescriptor> = {
+const CARRY_LABELS: Record<keyof Carry, MessageDescriptor | string> = {
   instructions: msg`Instructions`,
   workspace: msg`Workspace`,
+  sessionScope: "Session scope",
 };
 const CARRY_KEYS = Object.keys(CARRY_LABELS) as (keyof Carry)[];
 
@@ -341,7 +342,6 @@ function TypeField({
             ? t`Move ${agentName} to ${migrationTargetTitle}?`
             : t`Move agent?`
         }
-        headerGap="compact"
         actions={
           <>
             <Button
@@ -506,7 +506,9 @@ export function MigrationPreview({
   const SourceIcon = source?.icon;
   const TargetIcon = target.icon;
   const carry = CARRY_KEYS.filter(
-    (key) => preview.moved.includes(key) || preview.dropped.includes(key),
+    (key) =>
+      preview.dropped.includes(key) ||
+      (key !== "sessionScope" && preview.moved.includes(key)),
   );
   const warning = source?.migrationWarning;
   return (

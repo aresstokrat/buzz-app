@@ -120,6 +120,7 @@ struct Budget {
 impl Caller {
     /// Whether any request has spent from its budgets.
     #[cfg(test)]
+    #[cfg_attr(not(unix), allow(dead_code))]
     fn spent(&self) -> bool {
         self.budgets.iter().any(|budget| budget.tokens < BURST)
     }
@@ -446,6 +447,8 @@ impl CredentialService {
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner) = Some(home);
         }
+        #[cfg(not(unix))]
+        let _ = (home, url);
         Ok(())
     }
     /// Removes the advertisement, on quit, if this service wrote it: one
@@ -912,7 +915,9 @@ pub(crate) fn credential_pair_answer(
 pub(crate) async fn credential_pairing_communities(
     service: tauri::State<'_, CredentialService>,
     communities: Vec<String>,
+    active: Option<String>,
 ) -> Result<(), ()> {
+    service.0.pairings.set_active(active);
     service.0.pairings.set_communities(communities).await;
     Ok(())
 }

@@ -8,7 +8,9 @@ import {
 export function OnboardingBack({
   "aria-label": label,
   ...props
-}: Omit<IconButtonProps, "icon" | "aria-label"> & { "aria-label"?: string }) {
+}: Omit<IconButtonProps, "icon" | "emoji" | "aria-label"> & {
+  "aria-label"?: string;
+}) {
   const { t } = useLingui();
   return (
     <IconButton

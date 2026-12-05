@@ -1,6 +1,4 @@
 import { useLingui } from "@lingui/react/macro";
-import { plural } from "@lingui/core/macro";
-import { RenameSidebarSection } from "./RenameSidebarSection";
 import { SidebarActiveDialog, activeWindowLabel } from "./SidebarActiveDialog";
 import { FadingLabel } from "./FadingLabel";
 import {
@@ -10,6 +8,7 @@ import {
   type DOMAttributes,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from "react";
 import {
   MenuGroup,
@@ -36,7 +35,6 @@ import {
   ChatUnreadIcon,
   DotsThreeIcon,
   Filter2Icon,
-  PencilSimpleIcon,
   PlusIcon,
   TextAaIcon,
   TimerIcon,
@@ -52,6 +50,7 @@ import type { SidebarSortMode } from "../../features/relay/sidebar-sort";
 import type { SidebarFilter } from "./useSidebarFilters";
 import { SidebarGroupIcon } from "./SidebarGroupIcon";
 import { SidebarStarIcon } from "./SidebarStarIcon";
+import { isChannelSectionKey } from "./sidebar-sections";
 import { ChannelSidebarMenuItem } from "./ChannelSidebarMenuItem";
 import styles from "./Channels.module.css";
 
@@ -65,7 +64,6 @@ export function SidebarSection({
   headerActions,
   headerNotice,
   hideMoreActions = false,
-  persistentChevron = false,
   createChannel,
   createSection,
   newMessage,
@@ -79,7 +77,7 @@ export function SidebarSection({
   dragging = false,
   move,
   onRemove,
-  onRename,
+  menuActions,
   channelCount,
   removalFocus,
   children,
@@ -93,10 +91,14 @@ export function SidebarSection({
   headerActions?: ReactNode;
   headerNotice?: ReactNode;
   onRemove?: (() => unknown) | undefined;
-  onRename?: ((name: string) => unknown) | undefined;
+  menuActions?:
+    | ((
+        dismiss: () => void,
+        trigger: RefObject<HTMLButtonElement | null>,
+      ) => ReactNode)
+    | undefined;
   hideMoreActions?: boolean;
   /** Keep the disclosure affordance visible instead of revealing it on hover. */
-  persistentChevron?: boolean;
   channelCount?: number | undefined;
   removalFocus?: (() => HTMLElement | null | undefined) | undefined;
   createChannel?:
@@ -155,16 +157,10 @@ export function SidebarSection({
   if (hideMoreActions && menuOpen) setMenuOpen(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [activeOpen, setActiveOpen] = useState(false);
-  const [renameOpen, setRenameOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [removeError, setRemoveError] = useState("");
   const activeWindow = activeWindowLabel(filter?.activeWindowSeconds);
-  const removeTarget =
-    channelCount === undefined
-      ? t`Assigned channels`
-      : plural(channelCount, { one: "# channel", other: "# channels" });
   const canRemove = !!onRemove && sectionKey.startsWith("group:");
-  const canRename = !!onRename && sectionKey.startsWith("group:");
   const remove = async () => {
     if (!onRemove || removing) return;
     setRemoving(true);
@@ -190,7 +186,7 @@ export function SidebarSection({
     >
       <NavigationSectionHeading
         disclosure
-        revealActions
+        revealActions={isChannelSectionKey(sectionKey) ? "overlay" : true}
         actions={
           <>
             {!hideMoreActions && (
@@ -264,7 +260,7 @@ export function SidebarSection({
                             <MenuIcon>
                               <TimerIcon size={14} />
                             </MenuIcon>
-                            {t`Active in the last`}
+                            Active
                             {filter.value === "active" && (
                               <MenuTrailing>
                                 {activeWindow}
@@ -285,7 +281,8 @@ export function SidebarSection({
                                 </MenuGroupLabel>
                                 {channels.rows.map((channel) => {
                                   const select = () => {
-                                    onToggle(true);
+                                    if (channel.channelType !== "solo")
+                                      onToggle(true);
                                     channels.select(channel.id);
                                     setMenuOpen(false);
                                   };
@@ -378,7 +375,7 @@ export function SidebarSection({
                         <MenuIcon>
                           <PlusIcon size={14} />
                         </MenuIcon>
-                        {t`Create section`}
+                        Create workspace
                       </MenuItem>
                     </>
                   )}
@@ -410,19 +407,7 @@ export function SidebarSection({
                       </MenuItem>
                     </>
                   )}
-                  {canRename && (
-                    <MenuItem
-                      onClick={() => {
-                        setMenuOpen(false);
-                        setRenameOpen(true);
-                      }}
-                    >
-                      <MenuIcon>
-                        <PencilSimpleIcon size={14} />
-                      </MenuIcon>
-                      {t`Rename section`}
-                    </MenuItem>
-                  )}
+                  {menuActions?.(() => setMenuOpen(false), actionsTrigger)}
                   {canRemove && (
                     <>
                       <MenuSeparator />
@@ -437,7 +422,7 @@ export function SidebarSection({
                         <MenuIcon>
                           <TrashIcon size={14} />
                         </MenuIcon>
-                        {t`Remove section`}
+                        Remove workspace
                       </MenuItem>
                     </>
                   )}
@@ -466,14 +451,6 @@ export function SidebarSection({
                 finalFocus={actionsTrigger}
               />
             )}
-            {renameOpen && onRename && (
-              <RenameSidebarSection
-                title={title}
-                rename={onRename}
-                close={() => setRenameOpen(false)}
-                finalFocus={actionsTrigger}
-              />
-            )}
             {canRemove && (
               <Dialog
                 size="compact"
@@ -488,7 +465,7 @@ export function SidebarSection({
                     : (removalFocus?.() ?? false)
                 }
                 title={t`Remove ${title}?`}
-                description={t`${removeTarget} will move back to Channels. This does not delete any channels.`}
+                description={`${channelCount === undefined ? "Assigned conversations" : `${channelCount} ${channelCount === 1 ? "conversation" : "conversations"}`} will return to their default sections.`}
                 actions={
                   <>
                     <Button
@@ -505,7 +482,7 @@ export function SidebarSection({
                       loading={removing}
                       onClick={() => void remove()}
                     >
-                      {t`Remove section`}
+                      Remove workspace
                     </Button>
                   </>
                 }
@@ -539,6 +516,7 @@ export function SidebarSection({
           {/* biome-ignore lint/a11y/noStaticElementInteractions: summary has native keyboard activation. */}
           <summary
             ref={dragHandle?.ref}
+            tabIndex={0}
             {...dragHandle?.listeners}
             aria-label={title}
             aria-controls={id}
@@ -555,17 +533,11 @@ export function SidebarSection({
               ) : (
                 icon
               )}
-              <FadingLabel
-                className={`${styles.sectionTitle} ${
-                  persistentChevron ? styles.scopeSectionTitle : ""
-                }`}
-              >
-                {title}
-              </FadingLabel>
+              <FadingLabel className={styles.sectionTitle}>{title}</FadingLabel>
             </span>
             <span
               className={`${styles.sidebarIcon} ${styles.sectionChevron}`}
-              data-navigation-reveal={persistentChevron ? undefined : ""}
+              data-navigation-reveal=""
             >
               <CaretDownIcon strokeWidth={2.5} size={15} />
             </span>

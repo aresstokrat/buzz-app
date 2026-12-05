@@ -3,9 +3,8 @@ import { i18n } from "../../features/localization/service";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ComposerSession } from "../../features/messages/composer-session";
 import type { ChannelSummary } from "../../features/relay/contracts";
-import { allowsOutsideMentions } from "../../features/messages/mention-admission";
 import { matchPerson } from "../../features/search/person-match";
-import { verifiedName } from "../../features/profiles/useVerifiedNames";
+import { searchedNames } from "../../features/profiles/useVerifiedNames";
 import { searchDebounce, searchable } from "../../shared/search-debounce";
 import { typedPublicKey } from "../../shared/identity/public-key";
 
@@ -65,16 +64,15 @@ function prefixPage(session: ComposerSession, query: string) {
       best = [key, page];
   return best?.[1];
 }
-/** The page for `query` read out of a complete page for its prefix. A person
- * the community verified also matches by their verified names, so refining
- * `fake` to `fake n` keeps Fake Name. */
+/** The page for `query` read out of a complete page for its prefix: the
+ * people still matching it by a name the relay searches, so refining `fake`
+ * to `fake n` keeps someone verified as Fake Name. */
 const derive = (session: ComposerSession, page: Page, query: string): Page => ({
-  people: page.people.filter((person) => {
-    const verified = verifiedName(session.profiles, person.pubkey);
-    return [person.name, verified?.displayName, verified?.fullName].some(
-      (name) => name !== undefined && matchPerson(name, query),
-    );
-  }),
+  people: page.people.filter((person) =>
+    searchedNames(session.profiles, person).some((name) =>
+      matchPerson(name, query),
+    ),
+  ),
   more: false,
 });
 // The last settled page per chooser lifetime. Inline completion remounts its
@@ -144,11 +142,8 @@ export function useMentionDirectory(
   enabled: boolean,
   lifetime: string,
 ) {
-  const active =
-    enabled &&
-    allowsOutsideMentions(channel) &&
-    !channel?.archived &&
-    !channel?.readOnly;
+  // The caller applies allowsOutsideMentions: it depends on composer mode.
+  const active = enabled && !!channel && !channel.archived && !channel.readOnly;
   // A retry belongs to the query it was asked for. The picker keeps one hook
   // mounted across openings, so a count that never reset would hold every
   // later query of the session to a fresh read, off the prefix-page and

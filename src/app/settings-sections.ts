@@ -5,6 +5,7 @@ import { developerMode } from "../features/developer/mode";
 import {
   BellIcon,
   BrainIcon,
+  MicrophoneIcon,
   ShieldIcon,
   ChatCircleIcon,
   DownloadIcon,
@@ -61,6 +62,7 @@ const app: readonly BuiltIn[] = [
   { id: "shortcuts", label: msg`Shortcuts`, icon: KeyboardIcon },
   { id: "agents", label: msg`Agent setup`, icon: RobotIcon },
   { id: "decisions", label: msg`Decisions API`, icon: BrainIcon },
+  { id: "speech", label: msg`Speech to text`, icon: MicrophoneIcon },
   { id: "updates", label: msg`Software updates`, icon: DownloadIcon },
 ];
 const plugins: BuiltIn = {

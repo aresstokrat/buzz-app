@@ -24,9 +24,11 @@ import { ChannelTextField } from "./ChannelTextField";
 import { DEFAULT_TEMPORARY_CHANNEL_TTL_SECONDS } from "../../features/relay/channel-writes";
 import styles from "./Channels.module.css";
 
+export type ChannelDetailsField = "name" | "description" | "duration";
+
 export type ChannelDetailsAction = {
   pending: boolean;
-  open(trigger: HTMLButtonElement, field?: "name" | "description"): void;
+  open(trigger: HTMLButtonElement, field?: ChannelDetailsField): void;
 };
 
 /** The capability owns writes; this view owns only a destination-bound editable draft. */
@@ -56,7 +58,7 @@ export function ChannelDetailsEditor({
     scope,
     loading: true,
     editing: false,
-    focusField: "name" as "name" | "description",
+    focusField: "name" as ChannelDetailsField,
     confirmDiscard: false,
     pending: false,
     temporaryTtl: undefined as number | undefined,
@@ -76,6 +78,7 @@ export function ChannelDetailsEditor({
   const busy = useRef(false);
   const nameInput = useRef<HTMLInputElement>(null);
   const descriptionInput = useRef<HTMLTextAreaElement>(null);
+  const durationFocus = useRef<HTMLElement>(null);
   const keepEditing = useRef<HTMLButtonElement>(null);
   const confirmDiscard = view.confirmDiscard && !attempt;
   const previousDiscard = useRef(confirmDiscard);
@@ -174,7 +177,7 @@ export function ChannelDetailsEditor({
     canEdit &&
     dirty &&
     !Object.values(errors ?? {}).some(Boolean);
-  const edit = (focusField: "name" | "description" = "name") => {
+  const edit = (focusField: ChannelDetailsField = "name") => {
     if (!pending && (attempt || (!view.loading && canEdit)))
       patch({
         editing: true,
@@ -315,7 +318,6 @@ export function ChannelDetailsEditor({
         : trigger}
       <Dialog
         open={view.editing}
-        headerGap="compact"
         footerGap="default"
         step={
           confirmDiscard
@@ -345,7 +347,9 @@ export function ChannelDetailsEditor({
             ? undefined
             : view.focusField === "description"
               ? descriptionInput
-              : nameInput
+              : view.focusField === "duration"
+                ? durationFocus
+                : nameInput
         }
         finalFocus={editButton}
         actions={
@@ -425,6 +429,7 @@ export function ChannelDetailsEditor({
                   ttlSeconds={temporaryTtl}
                   error={errors?.lifetime}
                   disabled={locked || !canEdit}
+                  focusRef={durationFocus}
                   onChange={(ttlSeconds) =>
                     patch({
                       draft: { ...draft, ttlSeconds },

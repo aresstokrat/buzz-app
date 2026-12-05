@@ -9,6 +9,7 @@ import { MatchRank, matchName, matchRank } from "../../features/search/match";
 import { settingsSections } from "../settings-sections";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
 import { SwitchPreferenceRow } from "../../shared/design-system/ui/SwitchPreferenceRow";
+import { Switch } from "../../shared/design-system/ui/Switch";
 import { Select } from "../../shared/design-system/ui/Select";
 import { Button } from "../../shared/design-system/ui/Button";
 
@@ -168,8 +169,8 @@ export function useSearchSettings({
       {
         ...controlDestination(
           key,
-          section,
           label,
+          section,
           entry.id === "mode" && appearance ? (
             <ColorMode appearance={appearance} />
           ) : notifications && entry.id !== "mode" ? (
@@ -256,15 +257,15 @@ export function useSearchSettings({
             return [
               controlDestination(
                 key,
-                category,
                 plugin.manifest.name,
+                category,
                 <>
                   {plugin.manifest.id === "buzz.channels" ? (
                     <PreferenceRow
                       variant="search"
                       icon={<SquaresFourIcon size={21} />}
-                      title={category}
-                      subtitle={plugin.manifest.name}
+                      title={plugin.manifest.name}
+                      subtitle={category}
                       trailing={
                         <span className="text-body-sm text-subtle">
                           {i18n._(msg`Required`)}
@@ -275,9 +276,9 @@ export function useSearchSettings({
                     <SwitchPreferenceRow
                       variant="search"
                       icon={<SquaresFourIcon size={21} />}
-                      label={category}
-                      description={pluginName}
-                      aria-label={i18n._(msg`Enable ${pluginName}`)}
+                      label={plugin.manifest.name}
+                      description={category}
+                      aria-label={i18n._(msg`Enable ${plugin.manifest.name}`)}
                       checked={plugin.enabled}
                       readOnly={blocked}
                       aria-disabled={blocked}
@@ -313,11 +314,13 @@ export function useSearchSettings({
   return [
     {
       label: i18n._(msg`Settings`),
+      tone: "page",
       rank: settings[0]?.rank ?? Infinity,
       destinations: settings,
     },
     {
       label: i18n._(msg`Plugins`),
+      tone: "plugin",
       rank: pluginRows[0]?.rank ?? Infinity,
       destinations: pluginRows,
       notice: (
@@ -347,8 +350,8 @@ function ColorMode({ appearance }: { appearance: AppServices["appearance"] }) {
       <PreferenceRow
         variant="search"
         icon={<GearIcon size={21} />}
-        title={t`Appearance`}
-        subtitle={t`Color mode`}
+        title={t`Color mode`}
+        subtitle={t`Appearance`}
         trailing={
           <Select
             label={t`Color mode`}
@@ -402,21 +405,28 @@ function NotificationPreference({
   const key = entry.id === "sound" ? "sound" : "notifyWhileViewing";
   return (
     <>
-      <SwitchPreferenceRow
+      {/* The row still opens Settings when alerts are off or paused, so only
+       * the switch is disabled; a disabled row would dim text that navigates. */}
+      <PreferenceRow
         variant="search"
         icon={<GearIcon size={21} />}
-        label={t`Notifications`}
-        aria-label={label}
-        description={
+        title={label}
+        subtitle={
           state.developmentPaused
-            ? t`${label} · Paused in this development build`
-            : label
+            ? `${t(entry.section)} · Paused in this development build`
+            : t(entry.section)
         }
-        checked={state.preferences[key]}
-        disabled={state.developmentPaused || !state.preferences.enabled}
-        onCheckedChange={(value) =>
-          notifications.updatePreferences({ [key]: value })
-        }
+        trailing={(labelProps) => (
+          <Switch
+            {...labelProps}
+            aria-label={label}
+            checked={state.preferences[key]}
+            disabled={state.developmentPaused || !state.preferences.enabled}
+            onCheckedChange={(value) =>
+              notifications.updatePreferences({ [key]: value })
+            }
+          />
+        )}
       />
       {state.preferencesError && (
         <p role="alert" className="text-body-sm text-subtle">

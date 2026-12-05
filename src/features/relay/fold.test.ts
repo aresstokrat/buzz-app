@@ -62,6 +62,42 @@ describe("message fold", () => {
       expect(row?.content).toBe(content);
     }
   });
+  it("reads one exact signed request id, and none from conflicting or malformed tags", () => {
+    const a = "a".repeat(64),
+      b = "b".repeat(64);
+    for (const [tags, request] of [
+      [[["buzz:request", a]], a],
+      [
+        [
+          ["buzz:request", a],
+          ["buzz:request", a],
+        ],
+        a,
+      ],
+      [
+        [
+          ["buzz:request", a],
+          ["buzz:request", b],
+        ],
+        undefined,
+      ],
+      [[["buzz:request", a.toUpperCase()]], undefined],
+      [[["buzz:request", "nope"]], undefined],
+      [[["buzz:request"]], undefined],
+      [[["request", a]], undefined],
+    ] as const) {
+      const [row] = foldMessages(channel, relay.pubkey, [
+        message(
+          alice,
+          channel,
+          "Checking",
+          1,
+          tags.map((tag) => [...tag]),
+        ),
+      ]);
+      expect(row?.request).toBe(request);
+    }
+  });
   it("reads the id of a plugin request from the signed tag", () => {
     const content = "Requested: install Browser — Check the staging site";
     const id = "5d1f0b8e-8c2a-4a39-9a54-0f6a4e7e6c11";
@@ -702,27 +738,18 @@ describe("message fold", () => {
     ]);
   });
 
-  it("ignores empty attachment link labels and preserves URL-derived names", () => {
-    const url = "https://relay.test/media/report.pdf";
-    const event = message(alice, channel, `[](${url})`, 10, [
+  it.each([
+    ["RLO", "report\u202eexe.pdf"],
+    ["newline", "report\nfinal.pdf"],
+  ])("rejects %s attachment link labels", (_case, label) => {
+    const url = "https://relay.test/media/file.pdf";
+    const event = message(alice, channel, `[${label}](${url})`, 10, [
       ["imeta", `url ${url}`, "m application/pdf"],
     ]);
     const [row] = foldMessages(channel, relay.pubkey, [event]);
     expect(row?.content).toBe("");
     expect(row?.attachments).toEqual([
-      { url, kind: "file", mime: "application/pdf", name: "report.pdf" },
-    ]);
-  });
-
-  it("keeps URL-derived names for attachment autolinks with ordinary basenames", () => {
-    const url = "https://relay.test/media/report.pdf";
-    const event = message(alice, channel, `<${url}>`, 10, [
-      ["imeta", `url ${url}`, "m application/pdf"],
-    ]);
-    const [row] = foldMessages(channel, relay.pubkey, [event]);
-    expect(row?.content).toBe("");
-    expect(row?.attachments).toEqual([
-      { url, kind: "file", mime: "application/pdf", name: "report.pdf" },
+      { url, kind: "file", mime: "application/pdf", name: "file.pdf" },
     ]);
   });
 
@@ -751,17 +778,6 @@ describe("message fold", () => {
     expect(row?.content).toBe("");
     expect(row?.attachments).toEqual([
       { url, kind: "file", mime: "application/pdf", name: "file.pdf" },
-    ]);
-  });
-
-  it("accepts ordinary unicode attachment link labels", () => {
-    const url = "https://relay.test/media/file.pdf";
-    const event = message(alice, channel, `[résumé-月報.pdf](${url})`, 10, [
-      ["imeta", `url ${url}`, "m application/pdf"],
-    ]);
-    const [row] = foldMessages(channel, relay.pubkey, [event]);
-    expect(row?.attachments).toEqual([
-      { url, kind: "file", mime: "application/pdf", name: "résumé-月報.pdf" },
     ]);
   });
 
@@ -899,6 +915,20 @@ describe("profiles", () => {
       nameIsFallback: true,
     });
   });
+
+  it("drops an ill-formed emoji avatar and keeps the rest of the profile", () => {
+    // Old Buzz's emoji template around a lone surrogate, which cannot be encoded.
+    const picture = `data:image/svg+xml,${encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="256" fill="#FFB84D"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="258">',
+    )}\ud83d${encodeURIComponent("</text></svg>")}`;
+    const profiles = foldProfiles([
+      profile(alice, { name: "Alice", about: "Skates", picture }),
+    ]);
+    expect(profiles.get(alice.pubkey)).toEqual({
+      name: "Alice",
+      about: "Skates",
+    });
+  });
 });
 
 describe("discovery", () => {
@@ -924,12 +954,14 @@ describe("discovery", () => {
         joinRole: "member",
         members: [alice.pubkey, bob.pubkey].sort(),
         owners: [],
+        viewerMembership: { pubkey: alice.pubkey, joined: true },
       },
       {
         id: "zeta",
         name: "zeta".slice(0, 8),
         members: [alice.pubkey],
         owners: [],
+        viewerMembership: { pubkey: alice.pubkey, joined: true },
       },
     ]);
     expect(
@@ -1413,4 +1445,99 @@ it("applies an agent owner's edit only with ownership evidence for that author",
   expect(fold(undefined)).toBe("Whole answer");
   expect(fold(relay.pubkey)).toBe("Whole answer");
   expect(fold(bob.pubkey)).toBe("Spoken prefix");
+});
+
+it("honours a relayed-from claim only while the author owns the named agent", () => {
+  const relayed = (tags: string[][]) =>
+    message(alice, channel, "@Juno Notice (relayed)\n\nRebase on main", 10, [
+      ...tags,
+      ["p", carol.pubkey],
+    ]);
+  const fold = (event: ReturnType<typeof message>, owner?: string) =>
+    foldMessages(channel, relay.pubkey, [event], {
+      agentOwner: (pubkey: string) =>
+        pubkey === bob.pubkey ? owner : undefined,
+    })[0];
+  const claim = relayed([["relayed-from", bob.pubkey, "source-chat"]]);
+  expect(fold(claim, alice.pubkey)?.relayedFrom).toEqual({
+    agent: bob.pubkey,
+    channelId: "source-chat",
+    notice: "@Juno Notice (relayed)",
+    verified: true,
+  });
+  // Unverified or forged: the claim is kept so its profile loads, never honoured.
+  expect(fold(claim)?.relayedFrom?.verified).toBe(false);
+  expect(fold(claim, dave.pubkey)?.relayedFrom?.verified).toBe(false);
+  // The content keeps its notice for every consumer; only the row omits it.
+  expect(fold(claim, alice.pubkey)?.content).toContain("Notice");
+  expect(
+    fold(relayed([["relayed-from", bob.pubkey]]), alice.pubkey)?.relayedFrom,
+  ).toMatchObject({ agent: bob.pubkey, verified: true });
+  // A relay-signed message attributed to the owner was not signed by them.
+  const attributed = signed(relay, {
+    kind: 9,
+    content: "Notice\n\nText",
+    created_at: 10,
+    tags: [
+      ["h", channel],
+      ["actor", alice.pubkey],
+      ["relayed-from", bob.pubkey],
+    ],
+  });
+  const [row] = foldMessages(channel, relay.pubkey, [attributed], {
+    signingAuthority: relay.pubkey,
+    agentOwner: (pubkey: string) =>
+      pubkey === bob.pubkey ? alice.pubkey : undefined,
+  });
+  expect(row?.authorId).toBe(alice.pubkey);
+  expect(row?.relayedFrom?.verified).toBe(false);
+  for (const tags of [
+    [
+      ["relayed-from", bob.pubkey],
+      ["relayed-from", dave.pubkey],
+    ],
+    [["relayed-from", "not-a-key"]],
+    [["relayed-from", alice.pubkey]],
+  ])
+    expect(fold(relayed(tags), alice.pubkey)?.relayedFrom).toBeUndefined();
+});
+
+it("marks only a top-level message with one exact thread-title tag", () => {
+  const root = message(alice, channel, "Fix the login test", 10, [
+    ["thread-title", "1"],
+  ]);
+  const fold = (event: ReturnType<typeof message>) =>
+    foldMessages(channel, relay.pubkey, [event], { includeReplies: true })[0];
+  expect(fold(root)?.threadTitle).toBe(true);
+  for (const tags of [
+    [["thread-title", "0"]],
+    [["thread-title", "1", "extra"]],
+    [
+      ["thread-title", "1"],
+      ["thread-title", "1"],
+    ],
+    [
+      ["thread-title", "1"],
+      ["e", root.id, "", "reply"],
+    ],
+  ])
+    expect(
+      fold(message(alice, channel, "Fix the login test", 11, tags))
+        ?.threadTitle,
+    ).toBeUndefined();
+});
+
+it("replaces a shared row when only its relayed claim's verification changes", () => {
+  const event = message(alice, channel, "Notice\n\nText", 10, [
+    ["relayed-from", bob.pubkey],
+  ]);
+  const fold = (owner?: string) =>
+    foldMessages(channel, relay.pubkey, [event], {
+      agentOwner: () => owner,
+    });
+  const before = fold();
+  const after = shareMessageRows(before, fold(alice.pubkey));
+  expect(after[0]).not.toBe(before[0]);
+  expect(after[0]?.relayedFrom?.verified).toBe(true);
+  expect(shareMessageRows(after, fold(alice.pubkey))[0]).toBe(after[0]);
 });

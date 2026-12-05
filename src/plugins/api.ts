@@ -23,6 +23,10 @@ export type PluginManifest = Readonly<{
     agentHooks?: readonly string[];
     /** Offer execution targets for these native agent type keys. */
     agentExecution?: readonly string[];
+    /** Replace these sections of an agent's base instructions, by section
+     * ID, in the conversations the plugin manages. Only sections a plugin
+     * can replace are accepted. */
+    agentPromptSections?: readonly string[];
     commands?: readonly Readonly<{
       id: string;
       program: string;
@@ -76,6 +80,10 @@ export type PluginManifest = Readonly<{
      * address, one hop at a time with no cookies, outside `networkOrigins`.
      * Redirects and pages come back without a body. */
     publicImages?: boolean;
+    /** `host.readPage` may read the title, description, site name, image
+     * and icon a public HTTPS page names in its head, one hop at a time with
+     * no cookies. The page itself never comes back. */
+    publicPages?: boolean;
   }>;
 }>;
 // Module evaluation must be pure. apply owns resources through ctx.effect.
@@ -95,6 +103,7 @@ declare module "@deepseek-ai/cordis" {
       revision: string;
       agentHooks?: readonly string[];
       agentExecution?: readonly string[];
+      agentPromptSections?: readonly string[];
     }>;
   }
 }

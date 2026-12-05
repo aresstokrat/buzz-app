@@ -50,6 +50,7 @@ function ConnectedComposer({
         scope={data.scope}
         channelId={data.room}
         channelName="Huddle"
+        forwardAudience="Everyone in this Huddle"
         label={t`Message this Huddle`}
         placeholder={t`Message this Huddle`}
         disabled={!data.writable}

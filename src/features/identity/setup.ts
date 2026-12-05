@@ -27,7 +27,8 @@ export type Next = Readonly<{ next: readonly SetupStep[] }>;
  * isn't backed up, the connect choice for a found
  * community that is not Builderlab-hosted, an import,
  * or the returning-user pages (Welcome back, a restore from backup, the
- * start-over page for a lost key).
+ * start-over page for a lost key, or the warning that a signed-in account has
+ * no key yet).
  */
 export type SetupPause =
   | "replace-key"
@@ -35,7 +36,8 @@ export type SetupPause =
   | "key-import"
   | "welcome-back"
   | "key-restore"
-  | "key-lost";
+  | "key-lost"
+  | "no-identity";
 export type SetupSnapshot = Readonly<
   | { status: "idle" }
   | { status: "running"; label: string }
@@ -43,13 +45,17 @@ export type SetupSnapshot = Readonly<
   | {
       status: "failed";
       error: string;
-      /** The error says Try again can help, as a retryable `BackupError` does. */
+      /** Try again can help: false when the error says another attempt gets
+       * the same answer (`retryable: false`), as an ended sign-in, a refusal
+       * or a non-retryable `BackupError` does. */
       retryable: boolean;
       /** Continuing past the failure skips the link, so the key stays unlinked. */
       skipsLink: boolean;
       /** Builderlab refused the link for good, so Try again cannot help. */
       bound: boolean;
       unsupportedBackup?: boolean;
+      /** Builderlab's correlation ID for the refusal, for support to look up. */
+      reference?: string;
     }
   | { status: "done" }
 >;
@@ -97,7 +103,7 @@ function saved(identity: Identity) {
 function vacant(identity: Identity) {
   if (identity.snapshot().status === "ready")
     throw new Error(
-      "This Mac already has a different Buzz key. Sign out of Buzz on this Mac first, or use a different account.",
+      "This computer already has a different Buzz key. Sign out of Buzz on this computer first, or use a different account.",
     );
 }
 
@@ -136,10 +142,16 @@ function legacyLinkPending(): boolean {
 export function keyForAccount(
   identity: Identity,
   account: FirstRunAccount,
-): SetupStep {
+  /**
+   * Where setup rests instead of making a new key, for a sign-in that may be
+   * a returning user's: the user then chooses. Old Buzz's key still links
+   * without asking.
+   */
+  beforeCreate?: () => Resting,
+): SetupStep & { run: () => Promise<Resting | undefined> } {
   return {
     label: "Preparing your identity…",
-    run: async () => {
+    run: async (): Promise<Resting | undefined> => {
       vacant(identity);
       if (await identity.legacyAvailable().catch(() => false)) {
         // A failure from here may leave old Buzz's key linked, so the note
@@ -158,8 +170,10 @@ export function keyForAccount(
         }
         noteLegacyLink(false);
       }
+      if (beforeCreate) return beforeCreate();
       await identity.create();
       saved(identity);
+      return undefined;
     },
   };
 }
@@ -208,6 +222,39 @@ export async function importKey(identity: Identity, nsec: string) {
   vacant(identity);
   await identity.importKey(nsec);
   saved(identity);
+}
+
+/** Explicit legacy recovery never creates a key or adopts a different account's key. */
+export async function importLegacyKey(identity: Identity, expected?: string) {
+  vacant(identity);
+  const before = identity.snapshot();
+  if (before.status !== "missing" || before.busy)
+    throw new Error(
+      "Wait for the current identity check to finish, then try again.",
+    );
+  await identity.importLegacy(expected);
+  const after = identity.snapshot();
+  if (after.status === "ready" && (!expected || after.viewer === expected))
+    return;
+  if (after.status === "missing") {
+    if (after.error === "No identity from the earlier Buzz app was found")
+      throw new Error("There’s no Buzz identity saved on this Mac.");
+    if (
+      after.error ===
+      "Secure storage access was denied; allow access explicitly and retry"
+    )
+      throw new Error(
+        "Buzz couldn’t check because access wasn’t allowed. Try again and choose Allow.",
+      );
+    if (!after.error && expected)
+      throw new Error(
+        "Buzz found a different identity on this Mac. Nothing was changed. Try another email or use the key linked to this account.",
+      );
+  }
+  saved(identity);
+  throw new Error(
+    "The recovered identity doesn’t match this account. Nothing was linked.",
+  );
 }
 
 /**
@@ -403,18 +450,20 @@ export function restoreCommunities(
  * Welcome back offers a restore and an import still needs backup.
  * Reported as `undefined` where backup status is unavailable (most Builderlab
  * deployments today) or failed, never as a failed setup: the pages work without it, and
- * no copy implies the user lost a backup.
+ * no copy implies the user lost a backup. A failed lookup also reports
+ * `failed`: a backup may still exist, so Welcome back still offers the restore,
+ * whose own page says when none holds the key.
  */
 export function checkBackup(
   account: FirstRunAccount,
-  onListed: (pubkeys: readonly string[] | undefined) => void,
+  onListed: (pubkeys: readonly string[] | undefined, failed?: true) => void,
 ): SetupStep {
   return {
     label: "Checking for a backed-up key…",
     run: () =>
       account.backupStatus().then(
         (listed) => onListed(listed === "unavailable" ? undefined : listed),
-        () => onListed(undefined),
+        () => onListed(undefined, true),
       ),
   };
 }
@@ -457,12 +506,18 @@ export function createSetup() {
           status: "failed",
           error:
             error instanceof Error ? error.message : "Setup failed. Try again.",
-          retryable:
+          retryable: !(
             error instanceof Error &&
             "retryable" in error &&
-            error.retryable === true,
+            error.retryable === false
+          ),
           skipsLink: left.some((step) => step.links === true),
           bound: boundElsewhere(error),
+          ...(error instanceof Error &&
+          "correlationId" in error &&
+          typeof error.correlationId === "string"
+            ? { reference: error.correlationId }
+            : {}),
           ...(step.backup &&
           !left.some((step) => step.links) &&
           error instanceof BackupError &&

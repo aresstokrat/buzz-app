@@ -61,8 +61,11 @@ export function AgentDelete({
   const cancel = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
+  // Removing it from Buzz without its provider.
+  const [dropping, setDropping] = useState(false);
+  const busy = removing || dropping;
   const [error, setError] = useState("");
-  const agentName = agent.name;
+  const alert = error || agent.strandedError;
   // Forgot where it couldn't reach, so Delete is what is left to press.
   const [forgot, setForgot] = useState(false);
   const memberships =
@@ -83,6 +86,18 @@ export function AgentDelete({
     } catch (reason) {
       setError(message(reason));
       setRemoving(false);
+    }
+  };
+  const removeFromBuzz = async () => {
+    setDropping(true);
+    setError("");
+    try {
+      await agents.removeFromBuzz(agent.key);
+      setConfirming(false);
+      onRemoved();
+    } catch (reason) {
+      setError(message(reason));
+      setDropping(false);
     }
   };
   const forget = async (key: string) => {
@@ -119,28 +134,35 @@ export function AgentDelete({
         size="compact"
         open={confirming}
         initialFocus={cancel}
-        onOpenChange={setConfirming}
-        title={t`Delete ${agentName}?`}
+        onOpenChange={(open) => {
+          setConfirming(open);
+          if (!open) setError("");
+        }}
+        title={`Delete ${agent.name}?`}
         description={
           agent.place === "hosted"
-            ? t`Its provider deletes it and its key, then it leaves every channel and is archived so it no longer appears in member lists or mention suggestions. It can't be undone.`
+            ? `Permanently deletes ${agent.name} and removes it from all channels. This can't be undone.`
             : several
-              ? t`It stops in every community it's in. In each one it leaves every channel and is archived so it no longer appears in member lists or mention suggestions, then its key is deleted from this device. It can't be undone.`
-              : t`It stops, leaves every channel and is archived so it no longer appears in member lists or mention suggestions, then its key is deleted from this device. It can't be undone.`
+              ? `Stops ${agent.name}, removes it from every community below and all their channels, and deletes it from this device. This can't be undone.`
+              : `Stops ${agent.name}, removes it from all channels, and deletes it from this device. This can't be undone.`
         }
-        preventClose={removing}
+        preventClose={busy}
         actions={
           <>
             <Button
               ref={cancel}
-              onClick={() => setConfirming(false)}
-              disabled={removing}
+              onClick={() => {
+                setConfirming(false);
+                setError("");
+              }}
+              disabled={busy}
             >
               {t`Cancel`}
             </Button>
             <Button
               variant="destructive"
               loading={removing}
+              disabled={dropping}
               onClick={() => void remove()}
             >
               {t`Delete`}
@@ -148,52 +170,70 @@ export function AgentDelete({
           </>
         }
       >
-        {several || error || unreachable.length || forgot ? (
+        {several || alert || unreachable.length || forgot ? (
           <div className="flex flex-col gap-3">
             {several && (
               <ul
                 aria-label={t`Its communities`}
                 className="m-0 flex list-none flex-col gap-1 p-0"
               >
-                {memberships.map((membership) => {
-                  const origin = hostOf(membership.origin);
-                  return (
-                    <li
-                      key={membership.key}
-                      className="flex items-center justify-between gap-2 text-body-sm"
-                    >
-                      <span className="truncate">
-                        {origin}
-                        {!membership.connected && (
-                          <span className="text-secondary">
-                            {" · "}{t`Not connected`}
-                          </span>
-                        )}
-                      </span>
-                      {unreachable.includes(membership) && (
-                        <Button
-                          size="compact"
-                          variant="outline"
-                          aria-label={t`Forget it in ${origin}`}
-                          disabled={removing}
-                          onClick={() => void forget(membership.key)}
-                        >
-                          {t`Forget`}
-                        </Button>
+                {memberships.map((membership) => (
+                  <li
+                    key={membership.key}
+                    className="flex items-center justify-between gap-2 text-body-sm"
+                  >
+                    <span className="truncate">
+                      {hostOf(membership.origin)}
+                      {!membership.connected && (
+                        <span className="text-secondary">
+                          {" · "}
+                          {t`Not connected`}
+                        </span>
                       )}
-                    </li>
-                  );
-                })}
+                    </span>
+                    {unreachable.includes(membership) && (
+                      <Button
+                        size="compact"
+                        variant="outline"
+                        aria-label={`Forget it in ${hostOf(membership.origin)}`}
+                        disabled={busy}
+                        onClick={() => void forget(membership.key)}
+                      >
+                        {t`Forget`}
+                      </Button>
+                    )}
+                  </li>
+                ))}
               </ul>
             )}
-            {error ? (
+            {alert ? (
               <p role="alert" className="m-0 text-body-sm text-danger">
-                {error}
+                {alert}
               </p>
             ) : null}
+            {agent.strandedError && (
+              <>
+                <p className="m-0 text-body-sm text-secondary">
+                  Remove from Buzz anyway removes it from this community and
+                  this app without deleting it remotely.
+                </p>
+                <div>
+                  <Button
+                    size="compact"
+                    variant="destructive"
+                    loading={dropping}
+                    disabled={removing}
+                    onClick={() => void removeFromBuzz()}
+                  >
+                    Remove from Buzz anyway
+                  </Button>
+                </div>
+              </>
+            )}
             {unreachable.length > 0 && (
               <p className="m-0 text-body-sm text-secondary">
-                {t`Forget deletes it from this device without reaching that community, so it may stay in its channels there.`}
+                Forget removes it from this device without updating that
+                community, so it may still appear in channels there.
               </p>
             )}
             {forgot &&
@@ -201,7 +241,7 @@ export function AgentDelete({
               // A Delete marks every membership; a Remove only its own.
               memberships.every((membership) => membership.deleting) && (
                 <p className="m-0 text-body-sm text-secondary">
-                  {t`Delete again to finish here.`}
+                  Try deleting again to finish.
                 </p>
               )}
             {!several && unreachable[0] && (
@@ -210,7 +250,7 @@ export function AgentDelete({
                   size="compact"
                   // Its last key goes with it.
                   variant="destructive"
-                  disabled={removing}
+                  disabled={busy}
                   onClick={() => void forget(unreachable[0]?.key ?? "")}
                 >
                   {t`Forget it`}

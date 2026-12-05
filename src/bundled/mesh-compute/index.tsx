@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
 import { i18n } from "../../features/localization/service";
 import { pubkeyOf } from "../../features/agents/membership";
@@ -7,7 +7,7 @@ import { MeshGoose } from "./meshGoose";
 import { createMeshTranscriptTab } from "./MeshTranscriptTab";
 import { MemoryReads, coreOf } from "../../features/agent-harness/core-memory";
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import type { PluginModule } from "../../plugins/api";
 
 import { EmbeddedActivity } from "./EmbeddedActivity";
@@ -283,6 +283,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     setupOnly?: boolean;
     disabled?: boolean;
   }) {
+    const sharingDisclosure = useId();
     const snapshot = useSyncExternalStore(
       ctx.relay.subscribe,
       ctx.relay.snapshot,
@@ -362,7 +363,6 @@ export const apply: PluginModule["apply"] = (ctx) => {
     const otherCommunity = Boolean(
       viewedCommunity && boundCommunity && viewedCommunity !== boundCommunity,
     );
-    const shareName = community?.name ?? t`this community`;
     const replace = async () => {
       if (!viewedCommunity || busy) return;
       setBusy(true);
@@ -579,11 +579,21 @@ export const apply: PluginModule["apply"] = (ctx) => {
       );
     return (
       <ConsumerComputeView
+        headerDescription={
+          isTauri() && status && !otherCommunity ? (
+            <span id={sharingDisclosure}>
+              Members of {community?.name ?? "this community"} can run prompts
+              on this machine. Sharing resumes when Buzz reconnects after
+              relaunch.
+            </span>
+          ) : undefined
+        }
         headerControl={
           isTauri() && status && !otherCommunity ? (
             <div className={styles.sharingControl}>
               <Switch
                 aria-label={t`Share compute`}
+                aria-describedby={sharingDisclosure}
                 checked={shareOn}
                 onCheckedChange={(next) => {
                   if (next) void share();
@@ -624,24 +634,6 @@ export const apply: PluginModule["apply"] = (ctx) => {
         refreshDisabled={busy || !isTauri()}
         refresh={() => void refresh()}
       >
-        {community?.name &&
-          (status?.sharing && !otherCommunity ? (
-            <p className="m-0 text-body">
-              <Trans>
-                Sharing{" "}
-                <strong title={status.sharing}>
-                  {modelNames[status.sharing] ?? status.sharing}
-                </strong>{" "}
-                with <strong>{community.name}</strong>
-              </Trans>
-            </p>
-          ) : (
-            <p className="m-0 text-body-sm text-secondary">
-              <Trans>
-                Shared compute for <strong>{community.name}</strong>
-              </Trans>
-            </p>
-          ))}
         {otherCommunity && (
           <section aria-label={t`Bound compute community`}>
             <p>
@@ -673,9 +665,6 @@ export const apply: PluginModule["apply"] = (ctx) => {
         )}
         {isTauri() && status && !otherCommunity && (
           <section aria-label={t`Share compute`}>
-            <p className="m-0 text-body-sm text-secondary">
-              {t`Let ${shareName} run prompts on this machine. Auto picks the best model for your hardware; you can also choose one. Members serving your helper’s model can read its prompts, conversation history and, in Agent mode, tool output and core memory. Sharing resumes when you reopen Buzz.`}
-            </p>
             {status.sharing && status.download && !status.download.done && (
               <DownloadProgress download={status.download} />
             )}

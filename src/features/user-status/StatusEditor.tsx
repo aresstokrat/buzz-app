@@ -303,17 +303,11 @@ export function StatusEditor({
                   }}
                   aria-label={t`Duration`}
                 >
-                  {statusDurations
-                    .filter(
-                      ([value]) =>
-                        value !== "never" ||
-                        (current && current.expiresAt === undefined),
-                    )
-                    .map(([value, label]) => (
-                      <MenuRadioItem key={value} value={value} closeOnClick>
-                        {t(label)}
-                      </MenuRadioItem>
-                    ))}
+                  {statusDurations.map(([value, label]) => (
+                    <MenuRadioItem key={value} value={value} closeOnClick>
+                      {t(label)}
+                    </MenuRadioItem>
+                  ))}
                 </MenuRadioGroup>
               </MenuPopup>
             </MenuRoot>

@@ -1,14 +1,13 @@
 import type { VisibleEvent } from "../../features/relay/projection";
 import { threadReference } from "../../features/relay/thread-reference";
 import { plainText } from "../../features/notifications/content";
-import { msg } from "@lingui/core/macro";
-import { i18n } from "../localization/service";
 
 export type ReadEvent = VisibleEvent;
 export type Entry = {
   id: string;
   channelId: string;
   threadRootId?: string;
+  subthreadId?: string;
   text: string;
   /** Sent: relay time. Draft: when this device last saw it change. */
   createdAt?: number;
@@ -122,37 +121,4 @@ export function matches(text: string, label: string, search: string) {
     .trim()
     .split(/\s+/)
     .every((word) => haystack.includes(word));
-}
-
-const day = (date: Date) =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-
-export function clockTime(seconds: number) {
-  return new Date(seconds * 1000).toLocaleTimeString(i18n.locale, {
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
-
-export function fullTime(seconds: number) {
-  return new Date(seconds * 1000).toLocaleString(i18n.locale, {
-    dateStyle: "full",
-    timeStyle: "short",
-  });
-}
-
-/** Group heading for a sent message: "Today", "Yesterday", or its date. */
-export function dayLabel(seconds: number, now = Date.now()) {
-  const then = new Date(seconds * 1000);
-  const days = Math.round((day(new Date(now)) - day(then)) / 86400000);
-  if (days === 0) return i18n._(msg`Today`);
-  if (days === 1) return i18n._(msg`Yesterday`);
-  return then.toLocaleDateString(i18n.locale, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    ...(then.getFullYear() === new Date(now).getFullYear()
-      ? {}
-      : { year: "numeric" }),
-  });
 }

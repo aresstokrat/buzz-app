@@ -507,7 +507,6 @@ export function AgentShareDialog({
   return (
     <Dialog
       open
-      headerGap="compact"
       footerGap="compact"
       title={previewing ? t`Export ${agentName}` : t`Share ${agentName}`}
       description={

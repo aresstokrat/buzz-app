@@ -4,7 +4,7 @@ import { Button } from "../../shared/design-system/ui/Button";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
 import type { Updates } from "./updates";
 
-/** Offers restart once a downloaded update is ready, except while Settings shows it inline; dismissal lasts until it resolves. */
+/** Reports a failed install and its retry outside Settings; the top-bar action offers ready updates. */
 export function UpdateNotice({ updates }: { updates: Updates }) {
   const { t } = useLingui();
   const status = useSyncExternalStore(
@@ -17,32 +17,20 @@ export function UpdateNotice({ updates }: { updates: Updates }) {
     updates.inlineVisible,
     updates.inlineVisible,
   );
-  const dismissed = useSyncExternalStore(
-    updates.subscribe,
-    updates.noticeDismissed,
-    updates.noticeDismissed,
-  );
   const recovery = useSyncExternalStore(
     updates.subscribe,
     updates.noticeRecovery,
     updates.noticeRecovery,
   );
+  if (!recovery || inline) return null;
   const { state } = status;
-  const visible = state === "ready" || state === "installing" || recovery;
-  if (!visible || dismissed || inline) return null;
-  const pending = [
-    "checking",
-    "available",
-    "downloading",
-    "installing",
-  ].includes(state);
   const descriptions = {
-    idle: t`Click to update`,
-    ready: t`Click to update`,
-    installing: t`Updating`,
-    checking: t`Checking for updates…`,
-    available: t`Preparing update…`,
-    downloading: t`Downloading update…`,
+    idle: "",
+    ready: "",
+    installing: "",
+    checking: "Checking for updates...",
+    available: "Preparing update...",
+    downloading: "Downloading update...",
     "up-to-date": t`You're on the latest version.`,
     unavailable:
       t`Automatic updates aren't available on this build. Download the latest release manually.`,
@@ -50,13 +38,7 @@ export function UpdateNotice({ updates }: { updates: Updates }) {
   };
   return (
     <ToastNotice
-      title={
-        state === "error"
-          ? t`Update failed`
-          : recovery
-            ? t`Software Updates`
-            : t`Ready to update!`
-      }
+      title={state === "error" ? t`Update failed` : t`Software Updates`}
       description={
         status.state === "error" ? status.message : descriptions[state]
       }
@@ -67,16 +49,10 @@ export function UpdateNotice({ updates }: { updates: Updates }) {
       <Button
         type="button"
         size="sm"
-        loading={pending}
-        onClick={() =>
-          void (state === "ready"
-            ? updates.installAndRelaunch()
-            : updates.checkForUpdate())
-        }
+        loading={["checking", "available", "downloading"].includes(state)}
+        onClick={() => void updates.checkForUpdate()}
       >
-        {state === "ready" || state === "installing"
-          ? t`Update now`
-          : t`Retry`}
+        {t`Retry`}
       </Button>
     </ToastNotice>
   );
