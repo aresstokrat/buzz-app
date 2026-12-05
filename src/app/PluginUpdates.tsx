@@ -710,7 +710,7 @@ export function PluginUpdateAction() {
         data-buzz-ui=""
         className={`buzz-split-button ${styles.action}`}
         data-variant="prominent"
-        data-joined=""
+        data-joined="reveal"
       >
         <Button
           ref={trigger}
@@ -724,7 +724,7 @@ export function PluginUpdateAction() {
           onClick={() => open(only.update, returnFocus)}
         >
           <DownloadIcon size={16} />
-          <span className={styles.label}>Update {only.name}</span>
+          <ActionLabel text={`Update ${only.name}`} />
         </Button>
         {dismissButton(`Dismiss ${only.name} update`, pending)}
       </span>
@@ -739,7 +739,7 @@ export function PluginUpdateAction() {
       data-buzz-ui=""
       className={`buzz-split-button ${styles.action}`}
       data-variant="prominent"
-      data-joined=""
+      data-joined="reveal"
     >
       <MenuRoot>
         <MenuTrigger
@@ -757,7 +757,7 @@ export function PluginUpdateAction() {
               focusableWhenDisabled={!!pending}
             >
               <DownloadIcon size={16} />
-              {action}
+              <ActionLabel text={action} />
             </Button>
           )}
         />
@@ -776,6 +776,17 @@ export function PluginUpdateAction() {
         </MenuPopup>
       </MenuRoot>
       {dismissButton("Dismiss plugin updates", !!pending)}
+    </span>
+  );
+}
+
+/** The action's text. Its resting width is held by a hidden copy, so the
+ * revealed dismiss takes space from the text, which truncates, instead of
+ * widening the action. */
+function ActionLabel({ text }: { text: string }) {
+  return (
+    <span className={styles.label} data-text={text}>
+      <span>{text}</span>
     </span>
   );
 }

@@ -2722,10 +2722,20 @@ test("plugin updates share the top bar with a ready Buzz update", async ({
   await expect(review).toHaveCount(0);
   await expect(plugins).toBeFocused();
 
-  // Hovering the action reveals its dismiss button.
+  // Hovering the action reveals its dismiss button inside the action, which
+  // keeps its width: the label truncates under the button instead.
   const dismiss = button(page, "Dismiss plugin updates");
+  const capsule = page.locator(".buzz-split-button", { has: plugins });
+  await page.mouse.move(0, 400);
+  const resting = await capsule.boundingBox();
   await plugins.hover();
   await expect(dismiss).toBeInViewport({ ratio: 1 });
+  expect(await capsule.boundingBox()).toEqual(resting);
+  const dismissBox = await dismiss.boundingBox();
+  expect(dismissBox.x + dismissBox.width).toBeCloseTo(
+    resting.x + resting.width,
+    0,
+  );
   await page.screenshot({
     path: info.outputPath("top-bar-dismiss-hover-480.png"),
   });
