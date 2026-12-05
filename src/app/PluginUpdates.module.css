@@ -22,3 +22,10 @@
     opacity: 1;
   }
 }
+/* A long plugin name must not push the top bar's controls off screen; the
+ * full name stays in the action's label and tooltip. */
+.label {
+  max-inline-size: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

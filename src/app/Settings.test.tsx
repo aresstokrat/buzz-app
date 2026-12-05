@@ -11,7 +11,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useSyncExternalStore } from "react";
-import { PluginUpdates } from "./PluginUpdates";
+import { PluginUpdateAction, PluginUpdates } from "./PluginUpdates";
 import { ToastProvider } from "../shared/design-system/ui/Toast";
 import { Context } from "@deepseek-ai/cordis";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
@@ -30,10 +30,6 @@ import type { Contribution } from "../plugins/contributions";
 import { createPluginInstallRequests } from "../plugins/installer";
 import { createPluginRequests } from "../plugins/requests";
 import { createPluginManager } from "../plugins/manager";
-import {
-  pluginUpdateAvailable,
-  sharedPluginUpdateChecks,
-} from "../plugins/update-checks";
 import { PagesService } from "../features/pages/service";
 import type { PluginStorage } from "../plugins/storage";
 import type {
@@ -996,6 +992,7 @@ function reviewPluginFixture(
         navigation={{ open: vi.fn() }}
         installRequests={installRequests}
       >
+        <PluginUpdateAction />
         {show && (
           <Settings {...host} cards={cards} plugins={manager} {...extra} />
         )}
@@ -4625,14 +4622,7 @@ it("shows a background check's update immediately on opening Manage plugins with
   Object.assign(fixture.manager, { imports: { checkGit } });
   await act(async () => fixture.publish());
   // The background check has published its update before Settings opens.
-  await waitFor(() =>
-    expect(
-      pluginUpdateAvailable(
-        sharedPluginUpdateChecks(fixture.manager.imports).snapshot(),
-        fixture.external as PluginInfo,
-      ),
-    ).toBe(true),
-  );
+  await screen.findByRole("button", { name: /^Update Zebra external\b/ });
   expect(checkGit).toHaveBeenCalledOnce();
   fireEvent.click(screen.getByRole("button", { name: "Manage plugins" }));
   expect(

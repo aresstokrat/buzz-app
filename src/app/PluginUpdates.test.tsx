@@ -552,11 +552,14 @@ it("offers several plugin updates from one top-bar menu", async () => {
   await user.click(within(review).getByRole("button", { name: "Close" }));
   await waitFor(() => expect(action).toHaveFocus());
 
-  // Dismissing hides every offered update until a newer release.
+  // Dismissing hides every offered update and keeps focus in the top bar.
   await user.click(
     screen.getByRole("button", { name: "Dismiss plugin updates" }),
   );
   expect(screen.queryByRole("button", { name: "Update 2 plugins" })).toBeNull();
+  expect(
+    screen.getByRole("button", { name: "View Notes details" }),
+  ).toHaveFocus();
   expect(screen.queryByRole("button", { name: /^Update Notes\b/ })).toBeNull();
   await user.click(screen.getByRole("button", { name: "Profile" }));
   await user.click(await screen.findByRole("menuitem", { name: /Plugins/ }));

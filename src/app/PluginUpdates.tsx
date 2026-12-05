@@ -65,7 +65,8 @@ const Context = createContext<{
   recommended: readonly string[];
   busy: boolean;
   open(update: PluginUpdate, returnFocus?: () => HTMLElement | null): void;
-  /** Hides updates from the top bar until a newer release arrives. */
+  /** Hides updates from the top bar until Buzz restarts or a newer release
+   * arrives. */
   dismiss(updates: readonly PluginUpdate[]): void;
   manage(): void;
   /** Plugins the owner asked to check again, while that check runs. */
@@ -665,11 +666,12 @@ export function PluginUpdatesMenu({
 /** Top-bar update action, beside Buzz's own, while plugin updates are
  * available. One update opens its review; several share a menu so the top
  * bar stays compact. Hover or focus reveals a dismiss button that hides the
- * offered updates until a newer release; they stay in the Profile menu and
- * Settings. */
+ * offered updates until Buzz restarts or a newer release; they stay in the
+ * Profile menu and Settings. */
 export function PluginUpdateAction() {
   const context = useContext(Context);
   const trigger = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLSpanElement>(null);
   const returnFocus = () => trigger.current;
   const available = context?.available ?? [];
   if (!context || !available.length) return null;
@@ -684,7 +686,11 @@ export function PluginUpdateAction() {
       aria-label={label}
       title={label}
       icon={<XIcon size={16} />}
-      onClick={() => context.dismiss(available.map(({ update }) => update))}
+      onClick={() => {
+        // The action unmounts once dismissed, so hand focus to a neighbour.
+        nextTopBarControl(root.current)?.focus();
+        context.dismiss(available.map(({ update }) => update));
+      }}
     />
   );
   if (available.length === 1 && only) {
@@ -697,7 +703,7 @@ export function PluginUpdateAction() {
           ? `Update ${only.name}. ${only.name} reloads after you confirm.`
           : `Update ${only.name}. You confirm before it installs.`;
     return (
-      <span className={styles.action}>
+      <span ref={root} className={styles.action}>
         <Button
           ref={trigger}
           size="sm"
@@ -710,7 +716,7 @@ export function PluginUpdateAction() {
           onClick={() => open(only.update, returnFocus)}
         >
           <DownloadIcon size={16} />
-          Update {only.name}
+          <span className={styles.label}>Update {only.name}</span>
         </Button>
         {dismissButton(`Dismiss ${only.name} update`)}
       </span>
@@ -720,7 +726,7 @@ export function PluginUpdateAction() {
   const action = `Update ${available.length} plugins`;
   const label = pending ? `Preparing ${pending.name} update` : action;
   return (
-    <span className={styles.action}>
+    <span ref={root} className={styles.action}>
       <MenuRoot>
         <MenuTrigger
           ref={trigger}
@@ -757,6 +763,24 @@ export function PluginUpdateAction() {
       </MenuRoot>
       {dismissButton("Dismiss plugin updates")}
     </span>
+  );
+}
+
+/** The control after `action` in the top bar, or else the one before it. */
+function nextTopBarControl(action: HTMLElement | null) {
+  const bar = action?.parentElement;
+  if (!action || !bar) return undefined;
+  const controls = [
+    ...bar.querySelectorAll<HTMLElement>(
+      "button:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])",
+    ),
+  ].filter((control) => !action.contains(control));
+  return (
+    controls.find(
+      (control) =>
+        action.compareDocumentPosition(control) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ) ?? controls.at(-1)
   );
 }
 
