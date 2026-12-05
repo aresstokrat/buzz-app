@@ -688,7 +688,7 @@ export function PluginUpdateAction() {
       icon={<XIcon size={16} />}
       onClick={() => {
         // The action unmounts once dismissed, so hand focus to a neighbour.
-        nextTopBarControl(root.current)?.focus();
+        focusNextTopBarControl(root.current);
         context.dismiss(available.map(({ update }) => update));
       }}
     />
@@ -766,22 +766,28 @@ export function PluginUpdateAction() {
   );
 }
 
-/** The control after `action` in the top bar, or else the one before it. */
-function nextTopBarControl(action: HTMLElement | null) {
+/** Focuses the first control after `action` in the top bar that takes
+ * focus, or else the nearest one before it. */
+function focusNextTopBarControl(action: HTMLElement | null) {
   const bar = action?.parentElement;
-  if (!action || !bar) return undefined;
+  if (!action || !bar) return;
   const controls = [
     ...bar.querySelectorAll<HTMLElement>(
-      "button:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])",
+      "button:not(:disabled), a[href], [tabindex]",
     ),
-  ].filter((control) => !action.contains(control));
-  return (
-    controls.find(
-      (control) =>
-        action.compareDocumentPosition(control) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ) ?? controls.at(-1)
+  ].filter((control) => !action.contains(control) && control.tabIndex >= 0);
+  const following = controls.filter(
+    (control) =>
+      action.compareDocumentPosition(control) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
   );
+  const preceding = controls
+    .filter((control) => !following.includes(control))
+    .reverse();
+  for (const control of [...following, ...preceding]) {
+    control.focus();
+    if (document.activeElement === control) return;
+  }
 }
 
 /** A failed check, on its plugin's row in Settings → Plugins: what happened,
