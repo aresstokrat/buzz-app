@@ -677,14 +677,16 @@ export function PluginUpdateAction() {
   if (!context || !available.length) return null;
   const { busy, preparing, open } = context;
   const [only] = available;
-  const dismissButton = (label: string) => (
+  // The dismiss half follows the action half: inert while Buzz is busy with
+  // something else, and still offered while a click is being prepared.
+  const dismissButton = (label: string, pending: boolean) => (
     <IconButton
       data-dismiss-action=""
-      size="xs"
-      shape="round"
-      variant="inset"
+      size="sm"
+      variant="prominent"
       aria-label={label}
       title={label}
+      disabled={busy && !pending}
       icon={<XIcon size={16} />}
       onClick={() => {
         // The action unmounts once dismissed, so hand focus to a neighbour.
@@ -703,7 +705,13 @@ export function PluginUpdateAction() {
           ? `Update ${only.name}. ${only.name} reloads after you confirm.`
           : `Update ${only.name}. You confirm before it installs.`;
     return (
-      <span ref={root} className={styles.action}>
+      <span
+        ref={root}
+        data-buzz-ui=""
+        className={`buzz-split-button ${styles.action}`}
+        data-variant="prominent"
+        data-joined=""
+      >
         <Button
           ref={trigger}
           size="sm"
@@ -718,7 +726,7 @@ export function PluginUpdateAction() {
           <DownloadIcon size={16} />
           <span className={styles.label}>Update {only.name}</span>
         </Button>
-        {dismissButton(`Dismiss ${only.name} update`)}
+        {dismissButton(`Dismiss ${only.name} update`, pending)}
       </span>
     );
   }
@@ -726,7 +734,13 @@ export function PluginUpdateAction() {
   const action = `Update ${available.length} plugins`;
   const label = pending ? `Preparing ${pending.name} update` : action;
   return (
-    <span ref={root} className={styles.action}>
+    <span
+      ref={root}
+      data-buzz-ui=""
+      className={`buzz-split-button ${styles.action}`}
+      data-variant="prominent"
+      data-joined=""
+    >
       <MenuRoot>
         <MenuTrigger
           ref={trigger}
@@ -761,7 +775,7 @@ export function PluginUpdateAction() {
           <MenuItem onClick={context.manage}>Manage plugins</MenuItem>
         </MenuPopup>
       </MenuRoot>
-      {dismissButton("Dismiss plugin updates")}
+      {dismissButton("Dismiss plugin updates", !!pending)}
     </span>
   );
 }

@@ -594,6 +594,31 @@
     width: auto;
     padding-inline: var(--space-half);
   }
+  /* A joined split is one filled surface: no hairline, one shared hover
+     fill, and a trailing icon action (such as a dismiss) set inside the
+     capsule's end. */
+  .buzz-split-button[data-joined] {
+    gap: 0;
+  }
+  .buzz-split-button[data-joined] > .buzz-button:first-of-type {
+    padding-inline-end: var(--space-2);
+  }
+  .buzz-split-button[data-joined]
+    > .buzz-button[data-icon-variant]:last-of-type {
+    width: auto;
+    padding-inline: var(--space-1) var(--space-3);
+  }
+  /* Low specificity so a pressed or open half stays a step stronger. */
+  @media (hover: hover) and (pointer: fine) {
+    :where(
+        .buzz-split-button[data-joined][data-variant="prominent"]:hover:not(
+          :has([data-disabled])
+        )
+      )
+      > .buzz-button[data-variant="prominent"] {
+      background: var(--affordance-prominent-hover);
+    }
+  }
   /* The focused half's ring stays above its neighbour. */
   .buzz-split-button > .buzz-button:focus-visible,
   :where(.buzz-dialog) .buzz-split-button > .buzz-button:focus {

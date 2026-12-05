@@ -1,31 +1,23 @@
-/* The top-bar update action and its dismiss button, which sits on the
- * action's trailing corner so revealing it never moves the top bar. */
+/* The top-bar update action and its dismiss button share one joined
+ * capsule. The dismiss slot is always reserved, so revealing it never moves
+ * the top bar. */
 .action {
-  position: relative;
-  display: inline-flex;
   flex: none;
-}
-.action [data-dismiss-action] {
-  position: absolute;
-  inset-block-start: calc(-1 * var(--space-1));
-  inset-inline-end: calc(-1 * var(--space-1));
-  /* The pill's own hover layer must not cover the button. */
-  z-index: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .action [data-dismiss-action] {
+  .action > [data-dismiss-action] > * {
     opacity: 0;
   }
-  .action:hover [data-dismiss-action],
-  .action:focus-within [data-dismiss-action] {
+  .action:hover > [data-dismiss-action] > *,
+  .action:focus-within > [data-dismiss-action] > * {
     opacity: 1;
   }
 }
-/* A long plugin name must not push the top bar's controls off screen; the
- * full name stays in the action's label and tooltip. */
+
 .label {
   max-inline-size: 12rem;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
