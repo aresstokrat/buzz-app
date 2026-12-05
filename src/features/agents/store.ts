@@ -232,6 +232,7 @@ export type AgentRecord = Readonly<{
    * kept here so removing a timer or the agent removes its state with it. */
   timers?: Readonly<Record<string, TimerState>>;
   timerRetryCancellationId?: string;
+  interestPauseIds?: Readonly<Record<string, string>>;
   /** Terminal source runs, matched to the exact registration. */
   sourceRuns?: Readonly<Record<string, string>>;
   attentionHistory?: Readonly<Record<string, AttentionHistory>>;
@@ -458,6 +459,15 @@ function readRecord(
     ...(typeof record.timerRetryCancellationId === "string"
       ? { timerRetryCancellationId: record.timerRetryCancellationId }
       : {}),
+    ...(record.interestPauseIds && {
+      interestPauseIds: Object.fromEntries(
+        Object.entries(record.interestPauseIds).filter(
+          ([slug, id]) =>
+            attention[slug]?.value.type === "interest" &&
+            typeof id === "string",
+        ),
+      ),
+    }),
     ...(record.attentionEnabled === true ? { attentionEnabled: true } : {}),
   };
 }
@@ -623,7 +633,17 @@ export function setAttention(
   const { [slug]: _, ...rest } = record.attention;
   const { [slug]: __, ...skipped } = record.skipped ?? {};
   const { [slug]: state, ...timers } = record.timers ?? {};
-  if (value === null) return { ...record, attention: rest, skipped, timers };
+  if (value === null) {
+    const { [slug]: pauseId, ...interestPauseIds } =
+      record.interestPauseIds ?? {};
+    return {
+      ...record,
+      attention: rest,
+      skipped,
+      timers,
+      ...(pauseId !== undefined && { interestPauseIds }),
+    };
+  }
   const problem = validateObject(slug, value);
   if (problem) throw new Error(problem);
   const kind = group(value);
@@ -642,11 +662,14 @@ export function setAttention(
         ? { ...timers, [slug]: scheduled(value, state, prior, now, schedule) }
         : timers,
   };
-  return value.type === "interest" &&
-    value.paused &&
-    !(prior?.type === "interest" && prior.paused)
-    ? cancelTimerReservations(next, slug, now)
-    : next;
+  if (value.type !== "interest") return next;
+  const paused = value.paused && !(prior?.type === "interest" && prior.paused);
+  if (prior?.type === "interest" && !paused) return next;
+  const fenced = {
+    ...next,
+    interestPauseIds: { ...next.interestPauseIds, [slug]: newGeneration() },
+  };
+  return paused ? cancelTimerReservations(fenced, slug, now) : fenced;
 }
 
 /** Invalidates prepared occurrences across an Interest pause or Attention
