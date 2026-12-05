@@ -3823,6 +3823,8 @@ export class AgentRunners {
       return false;
     }
     await this.host.changed(agent.key);
+    // A holder can compact this occurrence before a stale reservation saves it.
+    await this.host.refreshTimerRecord(agent.key);
     if (
       this.runners.get(runner.key) !== runner ||
       !this.runs(runner.key) ||
