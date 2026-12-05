@@ -175,6 +175,9 @@ export function stats(
   usage: readonly AgentUsage[],
   period: Period,
   unread: ReadonlySet<string> = new Set(),
+  /** By harness, the first day it can still read: what came before is
+   * partly gone. */
+  readable: ReadonlyMap<string, number> = new Map(),
 ): Stats {
   const { start, end } = period;
   const days = dayCount(period);
@@ -210,8 +213,22 @@ export function stats(
   // Keyed by agent and wake: each agent names its own timers and watches.
   const routines = new Map<string, Routine>();
   for (const { agent, harness, sessions: list } of usage) {
+    const first = readable.get(harness) ?? -Infinity;
+    if (previous < first) previousCost.partial = true;
+    // Days before the harness's first are partly gone, from every total.
+    const short = start < first;
+    if (short) {
+      for (const sum of [cost, tokens, output, read]) sum.partial = true;
+      dayCosts.forEach((day, index) => {
+        if ((dayStarts[index] ?? 0) >= first) return;
+        const spent = day.get(harness) ?? new Sum();
+        spent.partial = true;
+        day.set(harness, spent);
+      });
+    }
     const models = new Map<string, number>();
     const agentCost = new Sum();
+    agentCost.partial = short;
     let agentSessions = 0;
     for (const session of list) {
       const active = session.lastAt >= start && session.startedAt < end;
@@ -275,6 +292,7 @@ export function stats(
         sessions: 0,
       };
       routine.cost.include(sessionCost);
+      routine.cost.partial ||= short;
       routine.sessions += 1;
       routines.set(id, routine);
       sessions.push({

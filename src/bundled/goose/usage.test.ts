@@ -649,6 +649,46 @@ describe("markers of another community's agents", () => {
     await read(restarted, agent, ours);
     expect(await read(restarted, other, theirs)).toEqual(["theirs"]);
   });
+
+  it("exports a session again when another's marker is newer than the full one", async () => {
+    const ours = cacheOf();
+    const theirs = cacheOf();
+    const sessions = [...history];
+    await read(
+      new GooseHistory(fakeSpawn({ home: "/home/test", history: sessions })),
+      other,
+      theirs,
+    );
+    // Their session grew after their community saved it, before ours did.
+    sessions[1] = {
+      ...saved("theirs", other),
+      updatedAt: "2026-06-16T08:00:00Z",
+      conversation: [
+        user(ask(other)),
+        reply(start + 1, tokens(1, 2, 3, 0.5)),
+        reply(start + 2, tokens(4, 5, 6, 0.5)),
+      ],
+    };
+    await read(
+      new GooseHistory(fakeSpawn({ home: "/home/test", history: sessions })),
+      agent,
+      ours,
+    );
+    const restarted = new GooseHistory(
+      fakeSpawn({ home: "/home/test", history: sessions }),
+    );
+    await read(restarted, agent, ours);
+    const [session] = await readUsage(
+      restarted,
+      other,
+      "~/.buzz",
+      since,
+      new AbortController().signal,
+      [],
+      theirs,
+    );
+    expect(session?.observations).toHaveLength(2);
+  });
 });
 
 it("stops goose when a read is cancelled while an export is pending", async () => {

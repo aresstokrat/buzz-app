@@ -26,11 +26,12 @@ export type Start = Readonly<{
 
 /** One Claude Code project directory as the app's earlier reads left it. */
 export type Project = {
-  /** The listing under way, which reads made meanwhile share, and the usage
-   * caches of those reads, which what it searches is saved to. */
-  listing?: { done: Promise<void>; caches: Set<UsageCache> } | undefined;
-  /** The earliest modification time the listings have searched from. */
-  searchedSince: number;
+  /** The listing under way, which reads made meanwhile share, the time it
+   * searches from, and the usage caches of those reads, which what it searches
+   * is saved to. */
+  listing?:
+    | { done: Promise<void>; since: number; caches: Set<UsageCache> }
+    | undefined;
   /** Each file's modification time when its start or digest was found. A
    * file the directory no longer has stays while its digest is kept. */
   files: Map<string, number>;
@@ -250,7 +251,6 @@ async function refresh(
   for (const name of unsearched) save(state, project, name, caches);
   state.incomplete = failures.find(Boolean);
   state.subagents = subagents;
-  state.searchedSince = Math.min(state.searchedSince, since);
 }
 
 /** The project directory's files as listed now, its session files changed
@@ -269,7 +269,6 @@ export async function readProject(
   let state = projects.get(project);
   if (!state) {
     state = {
-      searchedSince: Infinity,
       files: new Map(),
       subagents: new Map(),
       starts: new Map(),
@@ -290,10 +289,12 @@ export async function readProject(
   }
   // A listing under way that searched from later is followed by one from
   // `since`.
+  let joined: NonNullable<Project["listing"]>;
   do {
     if (!current.listing) {
       const caches = new Set<UsageCache>();
       const listing: NonNullable<Project["listing"]> = {
+        since,
         caches,
         done: refresh(native, project, current, since, caches).finally(() => {
           if (current.listing === listing) current.listing = undefined;
@@ -301,8 +302,9 @@ export async function readProject(
       };
       current.listing = listing;
     }
-    if (usage) current.listing.caches.add(usage);
-    await current.listing.done;
-  } while (current.searchedSince > since);
+    joined = current.listing;
+    if (usage) joined.caches.add(usage);
+    await joined.done;
+  } while (joined.since > since);
   return current;
 }

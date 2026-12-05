@@ -338,6 +338,44 @@ it("marks every day of a harness whose read failed as partial", () => {
   );
 });
 
+it("marks what falls before the first day a harness can still read as partial, and only that", () => {
+  const usage = [
+    {
+      agent: agent("pixel"),
+      harness: "x/claude",
+      sessions: [session("s", [seen(today, full(1e6))])],
+    },
+    // Read nothing of what is left, and still counted.
+    { agent: agent("relay"), harness: "x/claude", sessions: [] },
+  ];
+  const readable = new Map([["x/claude", dayStart(today, 29)]]);
+  const month = stats(usage, lastDays(now, 30), new Set(), readable);
+  expect(month.cost.partial).toBe(false);
+  expect(month.previousCost.partial).toBe(true);
+  const quarter = stats(usage, lastDays(now, 90), new Set(), readable);
+  for (const total of [
+    quarter.cost,
+    quarter.tokens,
+    quarter.output,
+    quarter.agents[0]?.cost,
+  ])
+    expect(total?.partial).toBe(true);
+  const days = quarter.days.map(
+    (day) => day.costs.get("x/claude")?.partial ?? false,
+  );
+  expect(days.at(0)).toBe(true);
+  expect(days.at(-1)).toBe(false);
+  // Another harness keeps everything.
+  const other = stats(
+    usage.map((entry) => ({ ...entry, harness: "x/goose" })),
+    lastDays(now, 90),
+    new Set(),
+    readable,
+  );
+  expect(other.cost.partial).toBe(false);
+  expect(other.previousCost.partial).toBe(false);
+});
+
 it("replaces a session's snapshot only with a complete one, and keeps sessions a read missed", () => {
   const kept = [
     session("a", [seen(today, full(1))]),

@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentType } from "react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -10,6 +17,7 @@ import type {
   RegisteredAgentType,
   SessionUsage,
 } from "../../features/agents/service";
+import { purgeUsageCache } from "../../features/agents/session-usage";
 import type { RelaySnapshot } from "../../features/relay/service";
 import type { PluginModule } from "../../plugins/api";
 import { readView, writeView } from "../../shared/view-state";
@@ -661,6 +669,40 @@ it("saves nothing until a filter is chosen", async () => {
   });
 });
 
+it("keeps a date as typed until it is a day it can show, and back to the period on leaving", async () => {
+  const scope = "https://store.example:owner";
+  render(
+    <UsagePage
+      agents={host([agent("Pixel")], async () => [session("a", 250_000)])}
+      open={vi.fn()}
+      viewScope={scope}
+    />,
+  );
+  await screen.findByRole("region", { name: "Estimated cost" });
+  await pick("Period", "Custom");
+  const from = screen.getByLabelText("From") as HTMLInputElement;
+  const chosen = from.value;
+  // A year typed digit by digit passes through days long gone.
+  fireEvent.change(from, { target: { value: "0002-03-04" } });
+  expect(from.value).toBe("0002-03-04");
+  expect(readView(scope, "usage:filters", undefined)).toMatchObject({
+    from: chosen,
+  });
+  fireEvent.blur(from);
+  expect(from.value).toBe(chosen);
+  const day = new Date(Date.now() - 10 * 86_400_000);
+  const typed = [
+    day.getFullYear(),
+    String(day.getMonth() + 1).padStart(2, "0"),
+    String(day.getDate()).padStart(2, "0"),
+  ].join("-");
+  fireEvent.change(from, { target: { value: typed } });
+  expect(from.value).toBe(typed);
+  expect(readView(scope, "usage:filters", undefined)).toMatchObject({
+    from: typed,
+  });
+});
+
 it("filters nothing by a saved agent or harness that is gone, and keeps it saved", async () => {
   const saved = {
     days: 30,
@@ -787,6 +829,43 @@ it("reads further back only for a longer period, and shows the last result again
       "$1.00",
     ),
   ).toBeTruthy();
+});
+
+it("waits for an agent read further back before showing a longer period's totals", async () => {
+  const reads: { since: number }[] = [];
+  const agents = host([agent("Pixel")], (_, options) => {
+    reads.push(options);
+    return reads.length > 1
+      ? new Promise(() => {})
+      : Promise.resolve([session("a", 250_000)]);
+  });
+  render(<UsagePage agents={agents} open={vi.fn()} />);
+  const hero = await screen.findByRole("region", { name: "Estimated cost" });
+  expect(within(hero).getByText("$1.00")).toBeTruthy();
+  await pick("Period", "Last 3 months");
+  await vi.waitFor(() => expect(reads).toHaveLength(2));
+  expect(
+    within(screen.getByRole("region", { name: "Estimated cost" })).getByText(
+      "Waiting for every agent",
+    ),
+  ).toBeTruthy();
+});
+
+it("shows nothing kept on reopening after the community's usage cache is cleared", async () => {
+  let pending = false;
+  const agents = host([agent("Pixel")], () =>
+    pending ? new Promise(() => {}) : Promise.resolve([session("a", 250_000)]),
+  );
+  const scope = "https://cleared.example:owner";
+  const first = render(
+    <UsagePage agents={agents} open={vi.fn()} viewScope={scope} />,
+  );
+  await screen.findByRole("region", { name: "Estimated cost" });
+  first.unmount();
+  await purgeUsageCache(scope);
+  pending = true;
+  render(<UsagePage agents={agents} open={vi.fn()} viewScope={scope} />);
+  expect(screen.queryByRole("region", { name: "Estimated cost" })).toBeNull();
 });
 
 it("stops loading on going back to a period already read while a longer one reads", async () => {

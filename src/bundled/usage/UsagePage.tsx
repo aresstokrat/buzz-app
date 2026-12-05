@@ -15,6 +15,7 @@ import type {
 import { relayOrigin } from "../../features/communities/destination";
 import { ownerUsage } from "../../features/agents/owner-view";
 import { ownerReads } from "../../features/agents/reads";
+import { usageCacheGeneration } from "../../features/agents/session-usage";
 import type { Navigation } from "../../features/navigation/controller";
 import {
   ArrowDownIcon,
@@ -28,7 +29,7 @@ import { Button } from "../../shared/design-system/ui/Button";
 import { EmptyState } from "../../shared/design-system/ui/EmptyState";
 import { Header, InlineHeader } from "../../shared/design-system/ui/Header";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
-import { Input } from "../../shared/design-system/ui/Input";
+import { Input, type InputProps } from "../../shared/design-system/ui/Input";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
 import { Select } from "../../shared/design-system/ui/Select";
 import { readView, writeView } from "../../shared/view-state";
@@ -63,6 +64,8 @@ type Range = keyof typeof RANGES;
 const DEFAULT_RANGE = String(DEFAULT_DAYS) as Range;
 /** The days a custom period starts with, ending today. */
 const CUSTOM_DAYS = 30;
+/** How far back a custom period can start: the usage kept goes back a year. */
+const OLDEST_DAYS = 365;
 /** How long after a failed read it is tried once more, before it is reported:
  * a read can fail while the computer is busy, as when the app starts. */
 const RETRY_MS = 500;
@@ -104,10 +107,14 @@ const dayOf = (value: unknown) => {
   ).getTime();
   return dateOf(at) === value ? at : undefined;
 };
-/** The custom period's days, kept within `start <= end <= today`. */
+/** The custom period's days, kept within `oldest <= start <= end <= today`. */
 function customDays(from: unknown, to: unknown, today: number) {
-  const end = Math.min(dayOf(to) ?? today, today);
-  const start = Math.min(dayOf(from) ?? dayStart(end, CUSTOM_DAYS - 1), end);
+  const oldest = dayStart(today, OLDEST_DAYS);
+  const end = Math.max(Math.min(dayOf(to) ?? today, today), oldest);
+  const start = Math.max(
+    Math.min(dayOf(from) ?? dayStart(end, CUSTOM_DAYS - 1), end),
+    oldest,
+  );
   return { from: dateOf(start), to: dateOf(end) };
 }
 /** The days the filters show, ending today unless custom. */
@@ -155,6 +162,9 @@ type Load = Readonly<{
   reasons: ReadonlyMap<string, string>;
   /** Agents whose sessions are still being read. */
   pending: readonly Agent[];
+  /** Agents being read from earlier than before, by `keyOf`: what was found
+   * of them falls short of the period. */
+  widening?: ReadonlySet<string> | undefined;
   /** Whether the price data failed to load, so costs are not estimated. */
   unpriced: boolean;
 }>;
@@ -172,15 +182,23 @@ const scopeOf = (agent: Agent) => ({
 
 /** What Usage last showed, by view scope, so reopening it shows that at
  * once while it reads again; and from when each agent, by `readKey`, has been
- * read or tried. Both last until the app restarts. */
+ * read or tried. Both last until the app restarts or the scope's usage cache
+ * is cleared. */
 const kept = new Map<
   string,
-  { load?: Load | undefined; covered: Map<string, number> }
+  {
+    load?: Load | undefined;
+    covered: Map<string, number>;
+    generation: number;
+  }
 >();
 /** Without a scope, nothing is kept past the page. */
 const keptFor = (scope: string | undefined) => {
-  const entry = (scope && kept.get(scope)) || {
+  const generation = scope ? usageCacheGeneration(scope) : 0;
+  const found = scope ? kept.get(scope) : undefined;
+  const entry = (found?.generation === generation && found) || {
     covered: new Map<string, number>(),
+    generation,
   };
   if (scope) kept.set(scope, entry);
   return entry;
@@ -230,6 +248,13 @@ function useUsage(
     const failed = new Map<string, string>();
     const here = new Set(present.map(keyOf));
     const read = new Set(targets.map(keyOf));
+    const widening = new Set(
+      targets
+        .filter(
+          (agent) => (store.covered.get(readKey(agent)) ?? Infinity) > from,
+        )
+        .map(keyOf),
+    );
     // What agents no longer here found goes, as on a switch of community.
     setLoad(
       (current) =>
@@ -238,6 +263,7 @@ function useUsage(
           usage: current.usage.filter((entry) => here.has(keyOf(entry.agent))),
           failed: current.failed.filter((agent) => here.has(keyOf(agent))),
           pending: targets,
+          widening,
         },
     );
     // Without price data, estimates show as unknown rates rather than wrong.
@@ -290,6 +316,7 @@ function useUsage(
           ),
           reasons: new Map([...(current?.reasons ?? []), ...failed]),
           pending: present.filter((target) => pending.has(keyOf(target))),
+          widening,
           unpriced,
         }));
       });
@@ -337,6 +364,41 @@ function useUsage(
     return () => controller.abort();
   }, [agents, keys, reload, from]);
   return load;
+}
+
+/** A day of a custom period: what is typed stays as typed until it is a day
+ * from `min` to `max`, which is chosen, and goes back to `value` on leaving. */
+function DateInput({
+  min,
+  max,
+  value,
+  onDate,
+  ...props
+}: Omit<InputProps, "type" | "value" | "onChange"> & {
+  min: string;
+  max: string;
+  value: string;
+  onDate: (day: string) => void;
+}) {
+  const [draft, setDraft] = useState<string>();
+  return (
+    <Input
+      {...props}
+      type="date"
+      controlSize="sm"
+      surface="panel"
+      min={min}
+      max={max}
+      value={draft ?? value}
+      onChange={(event) => {
+        const day = event.target.value;
+        const chosen = dayOf(day) !== undefined && min <= day && day <= max;
+        setDraft(chosen ? undefined : day);
+        if (chosen) onDate(day);
+      }}
+      onBlur={() => setDraft(undefined)}
+    />
+  );
 }
 
 /** Whether `active` has held for a second: loading feedback waits that long,
@@ -450,26 +512,37 @@ export function UsagePage({
     harnesses.find((type) => type.key === harness)?.title ?? harness;
   const shown = useMemo(() => {
     if (!load) return undefined;
+    const readable = new Map(
+      types.flatMap((type) =>
+        type.usageDays ? [[type.key, dayStart(today, type.usageDays - 1)]] : [],
+      ),
+    );
     const included = (agent: Agent) =>
       (agentFilter === ALL || agent.pubkey === agentFilter) &&
       (harnessFilter === ALL || agent.type === harnessFilter);
     const failed = load.failed.filter(included);
     const reading = load.pending.filter(included);
+    const unseen = reading.filter(
+      (agent) =>
+        !load.usage.some((entry) => keyOf(entry.agent) === keyOf(agent)),
+    );
     return {
       reading,
       // Agents not yet read, with nothing read before to show meanwhile.
+      unseen,
+      // And those whose earlier read falls short of the period.
       missing: reading.filter(
-        (agent) =>
-          !load.usage.some((entry) => keyOf(entry.agent) === keyOf(agent)),
+        (agent) => unseen.includes(agent) || load.widening?.has(keyOf(agent)),
       ),
       result: stats(
         load.usage.filter((entry) => included(entry.agent)),
         period,
         new Set(failed.map((agent) => agent.type)),
+        readable,
       ),
       unread: failed.length > 0,
     };
-  }, [load, agentFilter, harnessFilter, period]);
+  }, [load, agentFilter, harnessFilter, period, types, today]);
   const result = shown?.result;
   const loading = !load || load.pending.length > 0;
   const refresh = useRef<HTMLButtonElement>(null);
@@ -622,29 +695,24 @@ export function UsagePage({
                   <label className="text-primary" htmlFor={`${dates}-from`}>
                     From
                   </label>
-                  <Input
+                  <DateInput
                     id={`${dates}-from`}
-                    type="date"
-                    controlSize="sm"
-                    surface="panel"
+                    min={dateOf(dayStart(today, OLDEST_DAYS))}
                     max={filters.to}
                     value={filters.from}
-                    onChange={(event) => choose({ from: event.target.value })}
+                    onDate={(from) => choose({ from })}
                   />
                 </div>
                 <div className="buzz-select text-body">
                   <label className="text-primary" htmlFor={`${dates}-to`}>
                     To
                   </label>
-                  <Input
+                  <DateInput
                     id={`${dates}-to`}
-                    type="date"
-                    controlSize="sm"
-                    surface="panel"
                     min={filters.from}
                     max={dateOf(today)}
                     value={filters.to}
-                    onChange={(event) => choose({ to: event.target.value })}
+                    onDate={(to) => choose({ to })}
                   />
                 </div>
               </>
@@ -693,7 +761,7 @@ export function UsagePage({
         }
         notice={failure}
         progress={partial ? { done: total - reading.length, total } : undefined}
-        waiting={missing}
+        waiting={shown?.unseen ?? []}
       />
     );
 

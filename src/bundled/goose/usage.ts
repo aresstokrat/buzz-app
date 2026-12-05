@@ -211,7 +211,7 @@ async function refresh(
 }
 
 /** The settled sessions the usage cache kept under `key`; a full one
- * replaces another community's marker. Returns those it kept as markers. */
+ * replaces another community's marker no newer than it. Returns those it kept as markers. */
 async function restore(state: Workspace, key: string, usage: UsageCache) {
   const prefix = `${JSON.stringify(key)}/`;
   const markers = new Set<string>();
@@ -227,12 +227,12 @@ async function restore(state: Workspace, key: string, usage: UsageCache) {
     );
     if (value.marker && member) continue;
     const known = state.reads.get(sessionId);
-    if (!known || (known.marker && !value.marker))
-      state.reads.set(sessionId, {
-        at: Number(stamp),
-        settled: true,
-        ...value,
-      });
+    const at = Number(stamp);
+    // A marker newer than the full session drops, so the session is exported.
+    if (known?.marker && !value.marker && at < known.at)
+      state.reads.delete(sessionId);
+    else if (!known || (known.marker && !value.marker))
+      state.reads.set(sessionId, { at, settled: true, ...value });
   }
   return markers;
 }

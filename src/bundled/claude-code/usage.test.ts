@@ -596,6 +596,38 @@ it("opens after a restart only the files changed since, and skips old ones", asy
   expect(sessions.map((session) => session.id).sort()).toEqual(["one", "two"]);
 });
 
+it("searches from its own time when a wider read joins a narrower listing", async () => {
+  const base = mkdtempSync(join(tmpdir(), "claude-usage-"));
+  home = base;
+  const project = join(base, ".claude/projects/-Users-me--buzz");
+  mkdirSync(project, { recursive: true });
+  const write = (path: string, id: string, ago: number) => {
+    writeFileSync(
+      join(project, path),
+      `${threadPrompt()}\n${reply(1000, id, usage(1, 2))}`,
+    );
+    const then = new Date(Date.UTC(2026, 9, 16, 9) - ago);
+    utimesSync(join(project, path), then, then);
+  };
+  write("new.jsonl", "m1", 0);
+  const { readUsage: read } = await import("./usage");
+  const host = desktop(base);
+  const since = (ago: number) =>
+    read(
+      host,
+      "~/.buzz",
+      agent,
+      [],
+      Date.UTC(2026, 9, 16, 9) - ago,
+      new AbortController().signal,
+    );
+  await since(100 * HOUR);
+  // Copied in with its old time kept, after the wide read listed.
+  write("old.jsonl", "m0", 50 * HOUR);
+  const [, wide] = await Promise.all([since(2 * HOUR), since(100 * HOUR)]);
+  expect(wide.map((session) => session.id).sort()).toEqual(["new", "old"]);
+});
+
 it("restores each community's cache once, after a read without one, and saves only to the reader's", async () => {
   const base = mkdtempSync(join(tmpdir(), "claude-usage-"));
   home = base;

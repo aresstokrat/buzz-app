@@ -380,6 +380,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
       );
     },
     ...(native && {
+      // Claude Code deletes transcripts after 30 days by default.
+      usageDays: 30,
       usage: async (agent, { since, signal }) => {
         if (await agents.inspectExecution(agent.key))
           throw new Error("Usage is unavailable for remote Claude agents.");
