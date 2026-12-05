@@ -1072,8 +1072,8 @@ export class PiRuntime {
       .then(async (): Promise<TurnResult & { stopped?: true }> => {
         // Interrupted before Pi had it, it says nothing.
         if (!submitted)
-          return key === COMMUNITY_SESSION && interrupted
-            ? { ok: false, stopped: true }
+          return interrupted && (wake || key === COMMUNITY_SESSION)
+            ? { ok: key !== COMMUNITY_SESSION, stopped: true }
             : { ok: true };
         const waited = await this.settle(
           entry,
@@ -1094,6 +1094,9 @@ export class PiRuntime {
         (error: unknown): TurnResult => ({
           ok: false,
           error: errorText(error),
+          ...(interrupted && !submitted && (wake || key === COMMUNITY_SESSION)
+            ? { stopped: true }
+            : {}),
         }),
       )
       .then((result) => {

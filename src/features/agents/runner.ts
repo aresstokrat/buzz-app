@@ -3898,6 +3898,15 @@ export class AgentRunners {
       return false;
     }
     if (saved && runner.cancelling.has(saved.id)) return false;
+    if (prepared.checkpoint) {
+      const { occurrence, reservationId } = prepared.checkpoint;
+      return this.restoreTimerProgress(
+        current,
+        occurrence,
+        reservationId,
+        false,
+      );
+    }
     if (saved?.tombstone) {
       const completed = saved.tombstone.timer;
       return this.restoreTimerProgress(
@@ -3996,6 +4005,26 @@ export class AgentRunners {
         this.reconcileDispatch(runner, current, entry)
       )
         continue;
+      if (state === "prepared") {
+        const completed = await wakes.coveringTimerCheckpoint(entry.record);
+        if (completed) {
+          this.restoreTimerProgress(
+            current,
+            completed.occurrence,
+            completed.reservationId,
+            false,
+          );
+          await wakes.refreshOccurrence(runner.key, entry.id);
+          const saved = wakes.entry(runner.key, entry.id);
+          if (saved && stateOf(saved) === "prepared")
+            await this.cancelSavedWake(
+              runner,
+              entry.id,
+              "superseded reservation",
+            );
+          continue;
+        }
+      }
       if (state === "dispatching" || state === "accepted")
         await this.recoverWakeNotice(runner, entry);
       else if (
@@ -5758,7 +5787,7 @@ export class AgentRunners {
             !lifetime.aborted &&
             this.stillCurrent(runner, job);
           if (
-            (record?.retryOf && stopped) ||
+            (stopped && (record?.retryOf || job.trigger.type === "plugin")) ||
             (job.timerRetryEpoch !== undefined &&
               (job.timerRetryEpoch !== runner.epoch ||
                 (!claimFailed && ownerTimerSetup && !failed)))
