@@ -81,7 +81,7 @@ function dmContext(
   return channel.participants?.length === 1 &&
     channel.participants[0] === sender
     ? "DM"
-    : `DM${join}${dmLabel(channel.participants, profiles, name, channel.name ?? "Direct message")}`;
+    : `DM${join}${dmLabel(channel.participants, profiles, name, channel.name ?? i18n._(msg`Direct message`))}`;
 }
 
 /** Who sent a row and where, as the Inbox page and its sidebar preview name
@@ -118,7 +118,7 @@ function senderName(
   const profile = profiles.get(id);
   const resolved = name(
     id,
-    profile?.name ?? formatPublicKey(id) ?? "Unknown sender",
+    profile?.name ?? formatPublicKey(id) ?? i18n._(msg`Unknown sender`),
     channel?.members,
   );
   return {
@@ -185,12 +185,21 @@ function moreUnread(
   });
   const names = people.map((person) => person.name);
   const rest = others.length - people.length;
-  if (rest) names.push(`${rest} ${rest === 1 ? "other" : "others"}`);
-  const label = `and ${more.count} more ${more.count === 1 ? "message" : "messages"}`;
+  if (rest)
+    names.push(
+      i18n._(msg`${plural(rest, { one: "# other", other: "# others" })}`),
+    );
+  const { count } = more;
+  const label = i18n._(
+    msg`and ${count} more ${plural(count, { one: "message", other: "messages" })}`,
+  );
+  const listedNames = new Intl.ListFormat(undefined, {
+    type: "conjunction",
+  }).format(names);
   return {
     people,
     description: names.length
-      ? `${label} from ${new Intl.ListFormat(undefined, { type: "conjunction" }).format(names)}`
+      ? i18n._(msg`${label} from ${listedNames}`)
       : label,
   };
 }
@@ -401,7 +410,7 @@ export function ReactionRowButton({
       label={
         <span className={rowStyles.content}>
           <span id={nameId} hidden>
-            {`${sender} reacted with ${emojiNames} to your message:`}
+            {t`${sender} reacted with ${emojiNames} to your message:`}
           </span>
           <span className={rowStyles.heading}>
             <span className={rowStyles.identity}>

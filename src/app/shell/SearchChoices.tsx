@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { matchRank } from "../../features/search/match";
 import {
@@ -191,6 +193,22 @@ const GROUP_ROWS = 3;
  * so moving through every joined conversation stays quick. */
 const VIRTUAL_ROWS = 50;
 
+/** Group labels stay English identity keys in the tuples that rank them,
+ * which compare them; display reads them from here. A label arriving
+ * translated, or one from elsewhere, shows as it is. */
+const GROUP_LABELS: Record<string, MessageDescriptor> = {
+  Recents: msg`Recents`,
+  Unread: msg`Unread`,
+  Channels: msg`Channels`,
+  "Direct messages": msg`Direct messages`,
+  Chats: msg`Chats`,
+  Messages: msg`Messages`,
+  People: msg`People`,
+  Agents: msg`Agents`,
+  Pages: msg`Pages`,
+  Filters: msg`Filters`,
+};
+
 /** A chosen filter shown before the typed text. */
 export type SearchChip = {
   /** As the query holds it, e.g. `from:<key>` or `in:<channel id>`. */
@@ -310,6 +328,14 @@ export function SearchChoices({
   onBack?: (() => void) | undefined;
 }) {
   const { t } = useLingui();
+  /** A group's display label: its English key reads from GROUP_LABELS; one
+   * arriving translated, or unknown, shows as it is. */
+  const groupLabel = (label: string) => {
+    const descriptor = Object.hasOwn(GROUP_LABELS, label)
+      ? GROUP_LABELS[label]
+      : undefined;
+    return descriptor ? t(descriptor) : label;
+  };
   const palette = useRef<HTMLDivElement>(null);
   // A hidden preview would still read; it mounts only where it shows.
   const narrow = useSyncExternalStore(watchNarrow, isNarrow);
@@ -885,7 +911,7 @@ export function SearchChoices({
           <button
             type="button"
             className="search-palette-scope"
-            aria-label={`Remove ${scope.label} search scope`}
+            aria-label={t`Remove ${scope.label} search scope`}
             onClick={scope.onRemove}
           >
             {scope.label} <span aria-hidden="true">×</span>
@@ -932,7 +958,7 @@ export function SearchChoices({
           aria-haspopup={hasControls ? "grid" : "listbox"}
           {...highlight.fieldProps}
           {...(label !== undefined ? { label } : {})}
-          placeholder="Search"
+          placeholder={t`Search`}
           value={displayQuery ?? query}
           onValueChange={onDisplayQueryChange ?? onQueryChange}
           spellCheck={false}
@@ -1084,7 +1110,7 @@ export function SearchChoices({
           // as from the field, not out of search.
           <fieldset
             className="search-peek-rail"
-            aria-label="Result groups"
+            aria-label={t`Result groups`}
             onKeyDown={(event) => {
               if (event.key !== "Escape" || !scoped || scoped.label === home)
                 return;
@@ -1115,8 +1141,8 @@ export function SearchChoices({
                   aria-hidden="true"
                 />
                 {group?.label === "Direct messages"
-                  ? "DMs"
-                  : (group?.label ?? "Top results")}
+                  ? t`DMs`
+                  : groupLabel(group?.label ?? t`Top results`)}
                 {/* A landing group has no count yet. Top results has none:
                   it shows only the first rows of each group. */}
                 {group && group !== landing && (
@@ -1124,7 +1150,7 @@ export function SearchChoices({
                 )}
                 {index === 1 && group !== landing && !!query.trim() && (
                   <Badge size="xs" tone="success">
-                    Best match
+                    {t`Best match`}
                   </Badge>
                 )}
               </Button>
@@ -1198,8 +1224,8 @@ export function SearchChoices({
                       // The heading's cut and rerank mark are hidden from
                       // assistive technology, so the group describes them.
                       const summary = [
-                        shown !== undefined && `Top ${shown} of ${count}`,
-                        reranked && "Reranked",
+                        shown !== undefined && t`Top ${shown} of ${count}`,
+                        reranked && t`Reranked`,
                       ]
                         .filter(Boolean)
                         .join(", ");
@@ -1208,7 +1234,7 @@ export function SearchChoices({
                           className={`navigation-section-label text-body text-secondary${headingStatus ? " truncate" : ""}`}
                         >
                           <span className="search-peek-group-label text-label-sm">
-                            {label}
+                            {groupLabel(label)}
                           </span>
                           {peek?.ranked &&
                             ranked.some((group) => group.label === label) && (
@@ -1217,8 +1243,11 @@ export function SearchChoices({
                                 aria-hidden="true"
                               >
                                 {" "}
-                                {shown !== undefined && `· Top ${shown} of `}
-                                {count}
+                                {shown !== undefined ? (
+                                  <>· {t`Top ${shown} of ${count}`}</>
+                                ) : (
+                                  count
+                                )}
                               </span>
                             )}
                           {why && (
@@ -1233,7 +1262,7 @@ export function SearchChoices({
                           {reranked && (
                             <SparklesIcon
                               size={12}
-                              title="Reranked"
+                              title={t`Reranked`}
                               className="search-peek-reranked"
                             />
                           )}
@@ -1247,7 +1276,7 @@ export function SearchChoices({
                         <div
                           key={label}
                           role={hasControls ? "rowgroup" : "group"}
-                          aria-label={label}
+                          aria-label={groupLabel(label)}
                           aria-describedby={
                             summary
                               ? `${peekPanelId(label)}-summary`
@@ -1284,14 +1313,14 @@ export function SearchChoices({
                                   <Button
                                     variant="ghost"
                                     size="xs"
-                                    aria-label={`Show all ${label}`}
+                                    aria-label={t`Show all ${groupLabel(label)}`}
                                     tabIndex={-1}
                                     onMouseDown={(event) =>
                                       event.preventDefault()
                                     }
                                     onClick={() => showScope(label)}
                                   >
-                                    Show all
+                                    {t`Show all`}
                                     <ArrowRightIcon
                                       size={14}
                                       aria-hidden="true"
@@ -1353,7 +1382,7 @@ export function SearchChoices({
           </div>
         </div>
         {preview && !narrow && (
-          <aside className="search-peek-side" aria-label="Preview">
+          <aside className="search-peek-side" aria-label={t`Preview`}>
             {/* Not live: the highlighted row is already announced, and the
               preview changes with every keystroke. */}
             <div className="search-peek-preview">
@@ -1385,35 +1414,35 @@ export function SearchChoices({
         >
           <span>
             <kbd>{formatBinding(steps.previous, apple).text}</kbd>
-            <kbd>{formatBinding(steps.next, apple).text}</kbd> Move
+            <kbd>{formatBinding(steps.next, apple).text}</kbd> {t`Move`}
           </span>
           {ranked.length > 0 && (
             <span>
-              <kbd>Tab</kbd> Next group
+              <kbd>Tab</kbd> {t`Next group`}
             </span>
           )}
           {ranked.length > 0 && (
             <span>
               <kbd>⇧</kbd>
-              <kbd>Tab</kbd> Previous
+              <kbd>Tab</kbd> {t`Previous`}
             </span>
           )}
           <span>
-            <kbd>↵</kbd> {onBack ? "Add" : "Open"}
+            <kbd>↵</kbd> {onBack ? t`Add` : t`Open`}
           </span>
           {conversationShortcut && (
             <span>
-              <kbd>{formatBinding(conversationShortcut, apple).text}</kbd> This
-              conversation
+              <kbd>{formatBinding(conversationShortcut, apple).text}</kbd>{" "}
+              {t`This conversation`}
             </span>
           )}
           <span>
             <kbd>esc</kbd>{" "}
             {onBack
-              ? "Back"
+              ? t`Back`
               : scoped && scoped.label !== home
-                ? `Back to ${home ?? "top"}`
-                : "Close"}
+                ? t`Back to ${home ?? "top"}`
+                : t`Close`}
           </span>
         </div>
       )}

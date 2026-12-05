@@ -218,7 +218,7 @@ export function PageSearch({
         allowInEditable: true,
         run: begin,
       }),
-    [services, begin],
+    [services, begin, t],
   );
   useEffect(
     () =>
@@ -234,7 +234,7 @@ export function PageSearch({
           !!currentChannelId && (openRef.current || !activeModal(document)),
         run: beginScoped,
       }),
-    [services, currentChannelId, beginScoped],
+    [services, currentChannelId, beginScoped, t],
   );
   // The search field matches these itself: Base UI dialogs stop Up and Down
   // before they reach the window dispatcher. Registering them lists them in
@@ -245,10 +245,10 @@ export function PageSearch({
       [
         [
           PREVIOUS_RESULT_ID,
-          "Previous search result",
+          t`Previous search result`,
           DEFAULT_SEARCH_STEPS.previous,
         ],
-        [NEXT_RESULT_ID, "Next search result", DEFAULT_SEARCH_STEPS.next],
+        [NEXT_RESULT_ID, t`Next search result`, DEFAULT_SEARCH_STEPS.next],
       ] as const
     ).map(([id, title, binding], index) =>
       services.shortcuts.registerHost(
@@ -265,7 +265,7 @@ export function PageSearch({
     return () => {
       for (const dispose of remove) dispose();
     };
-  }, [services]);
+  }, [services, t]);
   // The hint follows the person's rebind, derived from the same binding object.
   const { overrides } = useSyncExternalStore(
     services?.shortcutBindings.subscribe ?? noSubscribe,
@@ -434,6 +434,9 @@ export function PageSearch({
               query={query}
               onQueryChange={setQuery}
               input={input}
+              label={
+                scopedChannelId ? t`Search this conversation` : t`Search Buzz`
+              }
               groups={[{ label: t`Pages`, destinations }]}
             />
           ))}
@@ -697,8 +700,8 @@ function CommunitySearch({
           close();
           if (!kept) ask();
           else
-            notify("New chat already has an unsent draft", "info", {
-              label: "Replace it",
+            notify(t`New chat already has an unsent draft`, "info", {
+              label: t`Replace it`,
               // The notice outlives search: after a community or session
               // switch it does nothing rather than overwrite the old draft.
               onClick: () => {

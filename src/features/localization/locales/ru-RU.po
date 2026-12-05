@@ -333,10 +333,30 @@ msgstr "{0} — пустой файл."
 msgid "{0} is turned off"
 msgstr "Плагин {0} отключён"
 
+#. placeholder {0}: messageCount ?? hits
+#: src/app/shell/SearchResults.tsx
+msgid "{0} mention it"
+msgstr "Упоминают: {0}"
+
+#. placeholder {0}: authorName(mention, channel)
+#: src/app/shell/SearchResults.tsx
+msgid "{0} mentioned you"
+msgstr "{0} упомянул(а) вас"
+
 #. placeholder {0}: plugin.manifest.name
 #: src/app/Settings.tsx
 msgid "{0} README"
 msgstr "README «{0}»"
+
+#. placeholder {0}: authorName(thread, channel)
+#: src/app/shell/SearchResults.tsx
+msgid "{0} replied in a thread"
+msgstr "{0} ответил(а) во ветке"
+
+#. placeholder {0}: askAgent?.name ?? "Your agent"
+#: src/app/shell/SearchResults.tsx
+msgid "{0} searches Buzz for you in a new chat"
+msgstr "{0} выполнит поиск в Buzz за вас в новом чате"
 
 #. placeholder {0}: <>{shown.label}</>
 #. placeholder {1}: import { I18nProvider } from "@lingui/react"; import { Trans, useLingui } from "@lingui/react/macro"; import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, } from "react"; import { DEFAULT_DECISION_PROVIDER, DEFAULT_DECISION_PROVIDERS, statusOf, type DecisionsService, } from "../features/decisions/service"; import { SettingsSectionLink } from "../features/navigation/SettingsSectionLink"; import { OwnedContribution } from "../plugins/OwnedContribution"; import typesafeMark from "../shared/assets/typesafe-mark.png"; import { BuilderlabLogoIcon, WarningCircleIcon, } from "../shared/design-system/icons"; import { Dialog } from "../shared/design-system/ui/Dialog"; import { Button } from "../shared/design-system/ui/Button"; import { Field } from "../shared/design-system/ui/Field"; import { Header, InlineHeader } from "../shared/design-system/ui/Header"; import { Radio, RadioGroup } from "../shared/design-system/ui/RadioGroup"; import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup"; import { Select } from "../shared/design-system/ui/Select"; /** Chooses the provider that answers decisions on this device and shows the * selected provider's own settings. Providers are plugins. One picked before * it is ready shows its settings, but the choice is saved only once it is * ready, so a working provider keeps answering until then. The choice is * hidden only when one provider is registered and already answering when * Settings opens. */ export function DecisionsSettings({ decisions, active, onSection, }: { decisions: Pick< DecisionsService, "backend" | "subscribe" | "setBackend" | "providers" >; active(): boolean; onSection?: ((section: string) => void) | undefined; }) { const { i18n, t } = useLingui(); const backend = useSyncExternalStore( decisions.subscribe, decisions.backend, decisions.backend, ); const providers = useSyncExternalStore( decisions.subscribe, decisions.providers, decisions.providers, ); const [picked, setPicked] = useState<string>(); const pending = providers.find((provider) => provider.key === picked); // Re-read on every change: a provider's status is its own. const pendingReady = useSyncExternalStore( decisions.subscribe, () => pending !== undefined && statusOf(pending) === "ready", () => false, ); useEffect(() => { if (!pending || !pendingReady) return; setPicked(undefined); decisions.setBackend(pending.key); }, [pending, pendingReady, decisions]); const selected = pending && pending.key !== backend ? pending : undefined; const current = providers.find((provider) => provider.key === backend); const builderlab = providers.find( (p) => p.key === DEFAULT_DECISION_PROVIDERS[0], ); const ownKey = providers.find((p) => p.key === DEFAULT_DECISION_PROVIDER); const combined = !!builderlab && !!ownKey && providers.length === 2; const builderlabStatus = useSyncExternalStore( decisions.subscribe, () => combined && current?.key === builderlab.key ? statusOf(builderlab) : undefined, () => undefined, ); const shown = combined ? current : (selected ?? current); const choose = (value: string) => { if (!active()) return; const next = providers.find((provider) => provider.key === value); if (!next) return; if (statusOf(next) === "ready" || next.key === backend) { setPicked(undefined); decisions.setBackend(next.key); } else setPicked(next.key); }; // With no provider answering, even a lone one must be choosable: decisions // never move to a provider the user did not choose. Once offered, the choice // stays for this visit, so choosing does not remove the focused control. const [offered, setOffered] = useState(false); const needsChoice = providers.length > 1 || backend === undefined; if (needsChoice && !offered) setOffered(true); const choosable = needsChoice || (offered && providers.length > 0); // A provider can go away while its controls have focus, for example when // a sign-out removes Builderlab. The service notifies before React // re-renders, so the old controls are still in the page: note whether // focus is in this section, then hand it to the selected provider's radio, // or the section itself, if the update dropped it. const section = useRef<HTMLElement>(null); const setupForm = useRef<HTMLDivElement>(null); const hadFocus = useRef(false); useEffect( () => decisions.subscribe(() => { hadFocus.current ||= !!section.current?.contains( document.activeElement, ); }), [decisions], ); useLayoutEffect(() => { if (!hadFocus.current) return; hadFocus.current = false; const element = section.current; const focused = document.activeElement; if ( !element || (focused && focused !== document.body && focused.isConnected) ) return; const radio = element.querySelector<HTMLElement>( '[role="radio"][aria-checked="true"]', ); (radio ?? element).focus({ preventScroll: true }); }); return ( <section ref={section} tabIndex={-1} aria-labelledby="decisions-settings-title" > <Header id="decisions-settings-title" title="Decisions API" subtitle={ <> <strong>Agents</strong>, <strong>plugins</strong> and features like{" "} <strong>Attention</strong> can use this API for quick, inexpensive judgments, such as whether a watched event should wake your agent. Your chosen provider handles these questions and receives the message text sent with them, which may come from private channels. </> } /> {providers.length === 0 ? ( // The host uses the reactive i18n without an app-wide provider; only // the Trans subtrees need Lingui's React context, so provide the // existing host instance just here. <I18nProvider i18n={i18n}> <p role="status" className="mt-4 text-body-sm text-secondary"> <Trans> No decision provider is turned on. Turn one on in{" "} <SettingsSectionLink section="plugins" open={onSection}> {t`Manage plugins`} </SettingsSectionLink>. </Trans> </p> </I18nProvider> ) : ( <div data-buzz-ui="" className="mt-section-gap flex flex-col items-start gap-section-gap" > {choosable && !combined && ( <div className="w-full max-w-md"> <InlineHeader title={t`Decisions API Provider`} /> <Field label={t`Decisions API Provider`} labelVisibility="hidden" nativeLabel={false} > <RadioGroup aria-label={t`Decisions API Provider`} value={shown?.key ?? ""} onValueChange={choose} > {providers.map((provider) => ( <Radio key={provider.key} value={provider.key} variant="card" label={provider.label} description={provider.description} /> ))} </RadioGroup> </Field> </div> )} {combined && ( <div className="w-full"> <SettingsGroup> <Select label="Decision provider" leading={ shown?.key === builderlab.key ? ( <BuilderlabLogoIcon size={20} aria-hidden="true" /> ) : ( <span aria-hidden="true" style={{ width: 20, height: 20, display: "inline-block", backgroundColor: "currentColor", maskImage: `url(${typesafeMark})`, maskSize: "contain", maskPosition: "center", maskRepeat: "no-repeat", }} /> ) } valueSuffix={ shown?.key === builderlab.key && builderlabStatus === "needs-setup" ? ( <WarningCircleIcon size={16} className="ml-2 text-danger" aria-label="Unavailable for this account" /> ) : undefined } variant="preference" value={shown?.key ?? ""} disabled={!active()} onValueChange={choose} groups={[ { label: "Providers", options: [ { value: builderlab.key, label: "Builderlab", description: builderlabStatus === "needs-setup" ? "Unavailable for this account" : undefined, leading: builderlabStatus === "needs-setup" ? ( <WarningCircleIcon size={20} className="text-danger" aria-hidden="true" /> ) : ( <BuilderlabLogoIcon size={20} aria-hidden="true" /> ), }, { value: ownKey.key, label: "TypeSafe", leading: ( <span aria-hidden="true" style={{ width: 20, height: 20, display: "inline-block", backgroundColor: "currentColor", maskImage: `url(${typesafeMark})`, maskSize: "contain", maskPosition: "center", maskRepeat: "no-repeat", }} /> ), }, ], }, ]} /> {shown?.key === builderlab.key && builderlabStatus === "needs-setup" && ( <p role="status" className="m-0 py-4 text-body-sm text-secondary" > Decisions API isn’t available for this Builderlab account. Use your own TypeSafe key or contact your account administrator. </p> )} {shown?.key === ownKey.key && shown.Settings && ( <div className="grid gap-4 py-4"> <OwnedContribution entry={shown} registry={{ snapshot: decisions.providers }} fallback={ <p role="alert">TypeSafe settings are unavailable.</p> } > {(entry, owned) => { const Settings = entry.Settings; return ( Settings && ( <Settings active={() => active() && owned()} grouped={false} /> ) ); }} </OwnedContribution> </div> )} </SettingsGroup> </div> )} {shown && !combined && ( <div className="w-full"> {shown.showSettingsHeading !== false && ( <InlineHeader title={shown.label} /> )} {shown.Settings && ( // A provider's settings are plugin code: if they fail, only // this part does, and Manage plugins can turn it off. <OwnedContribution entry={shown} registry={{ snapshot: decisions.providers }} fallback={ <I18nProvider i18n={i18n}> <p role="alert" className="text-body-sm text-secondary"> <Trans> {/* The label is raw plugin data. A non-string value is rendered as a literal React node; a raw string would pass through the rich renderer's tag parse. */} {<>{shown.label}</>} settings are unavailable. You can turn its plugin off in{" "} <SettingsSectionLink section="plugins" open={onSection}> {t`Manage plugins`} </SettingsSectionLink>. </Trans> </p> </I18nProvider> } > {(entry, owned) => { const Settings = entry.Settings; return ( Settings && ( <Settings active={() => active() && owned()} /> ) ); }} </OwnedContribution> )} </div> )} </div> )} {combined && selected?.Settings && ( <Dialog open visit title={ selected.key === ownKey.key ? "Connect TypeSafe" : "Set up Builderlab" } description={ selected.key === ownKey.key ? ( <> Create an API key at{" "} <Button variant="link" size="text" nativeButton={false} role="link" render={ <a href="https://console.typesafe.ai/keys" target="_blank" rel="noreferrer" /> } > console.typesafe.ai </Button>{" "} and paste it below. </> ) : ( "Complete account setup to use Builderlab for decision requests." ) } dismissOnOutsideClick onOpenChange={(open) => !open && setPicked(undefined)} initialFocus={ selected.key === ownKey.key ? () => setupForm.current?.querySelector<HTMLInputElement>( "input:not([readonly])", ) ?? null : undefined } finalFocus={() => section.current?.querySelector<HTMLElement>('[role="combobox"]') ?? section.current } > <div ref={setupForm}> <OwnedContribution entry={selected} registry={{ snapshot: decisions.providers }} fallback={<p role="alert">TypeSafe settings are unavailable.</p>} > {(entry, owned) => { const Settings = entry.Settings; return ( Settings && ( <Settings active={() => active() && owned()} grouped={false} /> ) ); }} </OwnedContribution> </div> </Dialog> )} </section> ); } 
@@ -424,6 +444,10 @@ msgstr "{agentsCount, plural, one {# агент} few {# агента} many {# а
 msgid "{archivedReason} Turn this workflow off to save it."
 msgstr "{archivedReason} Выключите этот workflow, чтобы сохранить его."
 
+#: src/features/channel-navigation/WorkspaceComposition.tsx
+msgid "{assignedCount, plural, one {# conversation} other {# conversations}} will return to their default sections."
+msgstr "{assignedCount, plural, one {# диалог вернётся} few {# диалога вернутся} many {# диалогов вернутся} other {# диалога вернутся}} в разделы по умолчанию."
+
 #: src/bundled/channels/CanvasHistory.tsx
 msgid "{authorName} · {revisionId}"
 msgstr "{authorName} · {revisionId}"
@@ -451,6 +475,10 @@ msgstr "{candidateName} подключён"
 #: src/bundled/watching/WatchRow.tsx
 msgid "{channelCount, plural, one {# channel} other {# channels}}"
 msgstr "{channelCount, plural, one {# канал} few {# канала} many {# каналов} other {# канала}}"
+
+#: src/bundled/channels/SidebarSection.tsx
+msgid "{channelCount, plural, one {# conversation} other {# conversations}} will return to their default sections."
+msgstr "{channelCount, plural, one {# диалог вернётся} few {# диалога вернутся} many {# диалогов вернутся} other {# диалогов вернутся}} в разделы по умолчанию."
 
 #. placeholder {0}: conflict.origin === "host" ? shortLabel(conflict.title) : conflict.title
 #. placeholder {1}: conflict.origin === "host" ? shortLabel(conflict.owner) : conflict.owner
@@ -761,6 +789,10 @@ msgstr "{label} содержит “{atom}”, это не поддержива�
 #: src/features/messages/MessageActionBar.tsx
 msgid "{label} copied"
 msgstr "Скопировано: {label}"
+
+#: src/bundled/inbox/InboxRow.tsx
+msgid "{label} from {listedNames}"
+msgstr "{label} от {listedNames}"
 
 #: src/bundled/workflows/cronExpression.ts
 msgid "{label} has an empty list item."
@@ -1183,6 +1215,10 @@ msgstr "{sectionName}: {gapText}"
 #: src/features/agents/AgentConfigHistory.tsx
 msgid "{sectionName}: No revisions returned."
 msgstr "{sectionName}: ревизии не вернулись."
+
+#: src/bundled/inbox/InboxRow.tsx
+msgid "{sender} reacted with {emojiNames} to your message:"
+msgstr "{sender} отреагировал(а) {emojiNames} на ваше сообщение:"
 
 #: src/bundled/usage/UsagePage.tsx
 msgid "{sessionsCount, plural, one {# session} other {# sessions}}"
@@ -1619,6 +1655,7 @@ msgstr "Действия"
 
 #. placeholder {0}: channel.name
 #: src/bundled/channels/ChannelSidebarItem.tsx
+#: src/features/channel-navigation/RegionChannelGroup.tsx
 msgid "Actions for {0}"
 msgstr "Действия для {0}"
 
@@ -1643,10 +1680,12 @@ msgid "Actions for {sender} in {context}"
 msgstr "Действия для {sender} в {context}"
 
 #: src/bundled/channels/SoloWorkspaces.tsx
+#: src/features/channel-navigation/WorkspaceComposition.tsx
 msgid "Actions for {title}"
 msgstr "Действия для {title}"
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
+#: src/bundled/channels/SidebarSection.tsx
 #: src/bundled/watching/WatchRow.tsx
 msgid "Active"
 msgstr "Активные"
@@ -1729,6 +1768,7 @@ msgid "Activity: {firstAgentName} working"
 msgstr "Активность: {firstAgentName} работает"
 
 #: src/app/PluginImport.tsx
+#: src/app/shell/SearchChoices.tsx
 #: src/bundled/channels/ChannelMembersDialog.tsx
 #: src/bundled/relay-staff/Operators.tsx
 #: src/features/solo/WorkspaceFields.tsx
@@ -1956,6 +1996,10 @@ msgstr "Добавить во все мои частные каналы"
 #: src/bundled/agents/AgentCardLink.tsx
 msgid "Add to Buzz"
 msgstr "Добавить в Buzz"
+
+#: src/features/channel-navigation/ChannelSidebarDnd.tsx
+msgid "Add to new workspace"
+msgstr "Добавить в новую рабочую область"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Add to participate"
@@ -2219,6 +2263,7 @@ msgstr "агенты"
 
 #: src/app/plugin-categories.ts
 #: src/app/Settings.tsx
+#: src/app/shell/SearchChoices.tsx
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/agents/AgentsPage.tsx
 #: src/bundled/agents/index.tsx
@@ -2441,6 +2486,10 @@ msgstr "Выражение evalexpr; оставьте пустым, чтобы �
 #: src/app/PluginImport.tsx
 msgid "an unknown source"
 msgstr "неизвестный источник"
+
+#: src/bundled/inbox/InboxRow.tsx
+msgid "and {count} more {count, plural, one {message} other {messages}}"
+msgstr "и ещё {count} {count, plural, one {сообщение} few {сообщения} many {сообщений} other {сообщений}}"
 
 #: src/features/messages/image-metadata.ts
 msgid "Animated images with an ICC profile cannot be cleaned without changing their colors."
@@ -2673,6 +2722,11 @@ msgstr "Аргументы: нет"
 msgid "as {email}"
 msgstr "как {email}"
 
+#. placeholder {0}: askAgent?.name ?? "your agent"
+#: src/app/shell/SearchResults.tsx
+msgid "Ask {0}"
+msgstr "Спросить {0}"
+
 #: src/bundled/watching/WatchRow.tsx
 msgid "Ask {agentName} to set this timer’s next run."
 msgstr "Попросите {agentName} установить следующий запуск этого таймера."
@@ -2692,6 +2746,11 @@ msgstr "Попросите администратора сообщества д�
 #: src/features/federated-identity/CommunitySignIn.tsx
 msgid "Ask the community’s admin which Buzz version or server to use."
 msgstr "Спросите у администратора сообщества, какую версию Buzz или какой сервер использовать."
+
+#: src/bundled/channels/SidebarSection.tsx
+#: src/features/channel-navigation/WorkspaceComposition.tsx
+msgid "Assigned conversations will return to their default sections."
+msgstr "Привязанные диалоги вернутся в разделы по умолчанию."
 
 #: src/bundled/reminders/model.ts
 #: src/shared/datetime.ts
@@ -2917,6 +2976,7 @@ msgstr "Отошёл"
 
 #: src/app/IdentityBadge.tsx
 #: src/app/PluginImport.tsx
+#: src/app/shell/SearchChoices.tsx
 #: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/agents/AgentShareDialog.tsx
 #: src/bundled/relay-staff/Communities.tsx
@@ -2928,6 +2988,11 @@ msgstr "Отошёл"
 #: src/features/identity/Welcome.tsx
 msgid "Back"
 msgstr "Назад"
+
+#. placeholder {0}: home ?? "top"
+#: src/app/shell/SearchChoices.tsx
+msgid "Back to {0}"
+msgstr "Назад к {0}"
 
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "Back to agent settings"
@@ -3057,6 +3122,10 @@ msgstr "Поведение"
 #: src/bundled/github/PullChecklist.tsx
 msgid "Behind "
 msgstr "Отстаёт от "
+
+#: src/app/shell/SearchChoices.tsx
+msgid "Best match"
+msgstr "Лучшее совпадение"
 
 #: src/bundled/usage/UsagePage.tsx
 msgid "Best-effort estimate from local session files at published API prices, not your bill."
@@ -3491,6 +3560,7 @@ msgstr "Не удаётся подключиться"
 #: src/bundled/workflows/WorkflowLanding.tsx
 #: src/features/agents/AgentManage.tsx
 #: src/features/agents/ModelPicker.tsx
+#: src/features/channel-navigation/WorkspaceComposition.tsx
 #: src/features/communities/CommunityDialog.tsx
 #: src/features/communities/CommunityPicker.tsx
 #: src/features/communities/FindCommunity.tsx
@@ -3827,6 +3897,7 @@ msgid "channels"
 msgstr "каналы"
 
 #: src/app/Settings.tsx
+#: src/app/shell/SearchChoices.tsx
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/agents/AgentShareRecipients.tsx
 #: src/bundled/channels/ChannelMembersDialog.tsx
@@ -3928,6 +3999,7 @@ msgstr "Чат с {bestie}"
 msgid "Chat: no tools."
 msgstr "Chat: без инструментов."
 
+#: src/app/shell/SearchChoices.tsx
 #: src/bundled/channels/SoloChatMenu.tsx
 #: src/bundled/channels/SoloWorkspaces.tsx
 msgid "Chats"
@@ -4600,6 +4672,7 @@ msgid "Clock preference wasn’t saved"
 msgstr "Настройка часов не сохранена"
 
 #: src/app/ManagedPlugins.tsx
+#: src/app/shell/SearchChoices.tsx
 #: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/agents/AgentsPage.tsx
 #: src/bundled/channels/ChannelDetailsEditor.tsx
@@ -5319,6 +5392,7 @@ msgid "Conversations"
 msgstr "Разговоры"
 
 #: src/features/channel-navigation/SidebarBoundary.tsx
+#: src/features/channel-navigation/SidebarSectionSources.tsx
 msgid "Conversations couldn’t open."
 msgstr "Не удалось открыть диалоги."
 
@@ -6065,6 +6139,10 @@ msgstr "Не удалось загрузить ваш сохранённый ш�
 msgid "Couldn’t load. Try again"
 msgstr "Не удалось загрузить. Попробуйте ещё раз"
 
+#: src/bundled/inbox/InboxPreview.tsx
+msgid "Couldn’t mark as read"
+msgstr "Не удалось отметить как прочитанное"
+
 #: src/features/communities/CommunityPickerItem.tsx
 msgid "Couldn’t mark everything as read."
 msgstr "Не удалось пометить всё прочитанным."
@@ -6184,6 +6262,10 @@ msgstr "Не удалось сохранить команду {teamErrorName}. �
 #: src/app/CommunityLocalSettings.tsx
 msgid "Couldn’t save the display name. Try again."
 msgstr "Не удалось сохранить отображаемое имя. Попробуйте ещё раз."
+
+#: src/bundled/channels/SoloWorkspaces.tsx
+msgid "Couldn’t save the move for {failedMoveSectionName}. {failedMoveError}"
+msgstr "Не удалось сохранить перемещение для {failedMoveSectionName}. {failedMoveError}"
 
 #: src/features/solo/DefaultLifetimeSettings.tsx
 msgid "Couldn’t save this on this device. Try again."
@@ -6340,6 +6422,10 @@ msgstr "Создать команду"
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Create workflow"
 msgstr "Создать workflow"
+
+#: src/bundled/channels/SidebarSection.tsx
+msgid "Create workspace"
+msgstr "Создать рабочую область"
 
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Create your first agent"
@@ -6655,6 +6741,10 @@ msgstr "Удалить этот workflow?"
 msgid "Delete workflow"
 msgstr "Удалить workflow"
 
+#: src/bundled/channels/SoloWorkspaces.tsx
+msgid "Delete workspace"
+msgstr "Удалить рабочую область"
+
 #: src/app/PluginRequestCard.tsx
 #: src/bundled/diffs/parse.ts
 msgid "Deleted"
@@ -6862,12 +6952,15 @@ msgstr "Diff: {title}"
 msgid "Different account needed"
 msgstr "Нужна другая учётная запись"
 
+#: src/app/shell/SearchResults.tsx
+#: src/bundled/inbox/InboxRow.tsx
 #: src/bundled/reminders/RemindersPage.tsx
 #: src/features/channels/channel-icon.ts
 msgid "Direct message"
 msgstr "Личное сообщение"
 
 #: src/app/NotificationSettings.tsx
+#: src/app/shell/SearchChoices.tsx
 msgid "Direct messages"
 msgstr "Личные сообщения"
 
@@ -7023,10 +7116,15 @@ msgstr "Отображаемое имя"
 msgid "Display name saved on this device."
 msgstr "Отображаемое имя сохранено на этом устройстве."
 
+#: src/app/shell/SearchResults.tsx
+msgid "DM"
+msgstr "ЛС"
+
 #: src/bundled/channels/useConversationTabs.tsx
 msgid "DM · {dmName}"
 msgstr "Личное · {dmName}"
 
+#: src/app/shell/SearchChoices.tsx
 #: src/bundled/inbox/InboxFilters.tsx
 msgid "DMs"
 msgstr "Личные чаты"
@@ -7755,6 +7853,10 @@ msgstr "Все в этом сообществе смогут просматри�
 msgid "Everyone who reacted"
 msgstr "Все, кто поставил реакцию"
 
+#: src/app/shell/SearchResults.tsx
+msgid "Exact name"
+msgstr "Точное совпадение имени"
+
 #: src/bundled/composer/lab/ComposerStateGallery.tsx
 msgid "Example delivery failed. Your message is still here."
 msgstr "Доставка примера не удалась. Ваше сообщение всё ещё здесь."
@@ -7974,9 +8076,19 @@ msgstr "Фильтр: {title}"
 msgid "Filtered messages"
 msgstr "Отфильтрованные сообщения"
 
+#: src/app/shell/SearchChoices.tsx
+#: src/app/shell/SearchResults.tsx
 #: src/bundled/watching/WatchRow.tsx
 msgid "Filters"
 msgstr "Фильтры"
+
+#: src/app/shell/SearchResults.tsx
+msgid "Filters (type ?)"
+msgstr "Фильтры (нажмите ?)"
+
+#: src/app/shell/SearchResults.tsx
+msgid "Filters apply to messages"
+msgstr "Фильтры применяются к сообщениям"
 
 #: src/app/PluginImport.tsx
 msgid "Find"
@@ -8488,6 +8600,14 @@ msgstr "Скрыть боковую панель"
 #: src/features/messages/MessageMarkdown.tsx
 msgid "Hide spoiler"
 msgstr "Скрыть спойлер"
+
+#: src/features/channel-navigation/WorkspaceComposition.tsx
+msgid "Hide tasks and chats in {title}"
+msgstr "Скрыть задачи и чаты в {title}"
+
+#: src/features/channel-navigation/WorkspaceComposition.tsx
+msgid "Hide tasks in {title}"
+msgstr "Скрыть задачи в {title}"
 
 #: src/bundled/terminal/TerminalPanel.tsx
 msgid "Hide terminal"
@@ -9435,6 +9555,11 @@ msgstr "За последние {range} {range, plural, one {день} few {дн
 msgid "Last active {lastActive}"
 msgstr "Последняя активность: {lastActive}"
 
+#. placeholder {0}: relativeTimestamp(channel.lastActivityAt)
+#: src/app/shell/SearchResults.tsx
+msgid "Last message {0}"
+msgstr "Последнее сообщение: {0}"
+
 #: src/bundled/channels/LiveStatus.tsx
 msgid "Last rejection:"
 msgstr "Последний отказ:"
@@ -10127,14 +10252,21 @@ msgstr "Отметить всё как прочитанное"
 #: src/bundled/channels/ChannelActivityPopover.tsx
 #: src/bundled/channels/ChannelReadMenuItem.tsx
 #: src/bundled/inbox/InboxPage.tsx
+#: src/bundled/inbox/InboxPreview.tsx
 msgid "Mark as read"
 msgstr "Отметить прочитанным"
 
 #: src/bundled/inbox/InboxPage.tsx
+#: src/bundled/inbox/InboxPreview.tsx
 msgid "Mark as read {sender} in {context}"
 msgstr "Отметить прочитанным: {sender} в {context}"
 
+#: src/bundled/channels/UnreadBadge.tsx
+msgid "Mark as read through loaded messages"
+msgstr "Отметить прочитанным до загруженных сообщений"
+
 #: src/bundled/channels/ChannelReadMenuItem.tsx
+#: src/bundled/channels/UnreadBadge.tsx
 #: src/bundled/inbox/InboxPage.tsx
 msgid "Mark as unread"
 msgstr "Отметить непрочитанным"
@@ -10307,6 +10439,7 @@ msgstr "Память не загружена."
 msgid "Memory name copied."
 msgstr "Название памяти скопировано."
 
+#: src/app/shell/SearchResults.tsx
 #: src/bundled/mentions/index.tsx
 msgid "Mention"
 msgstr "Упомянуть"
@@ -10338,6 +10471,10 @@ msgstr "Правила упоминаний"
 #: src/bundled/workflows/WorkflowMessageText.tsx
 msgid "Mention suggestions"
 msgstr "Предложения упоминаний"
+
+#: src/app/shell/SearchResults.tsx
+msgid "Mentioned"
+msgstr "Упомянуто"
 
 #: src/app/NotificationSettings.tsx
 #: src/bundled/channels/ChannelActivityPopover.tsx
@@ -10534,6 +10671,7 @@ msgid "Message your agents"
 msgstr "Написать вашим агентам"
 
 #: src/app/shell/presentation.ts
+#: src/app/shell/SearchChoices.tsx
 #: src/bundled/watching/WatchRow.tsx
 msgid "Messages"
 msgstr "Сообщения"
@@ -10727,6 +10865,7 @@ msgstr "Сначала новые"
 msgid "Most relevant"
 msgstr "По релевантности"
 
+#: src/app/shell/SearchChoices.tsx
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Move"
 msgstr "Перенос"
@@ -10752,6 +10891,8 @@ msgid "Move conversation"
 msgstr "Переместить диалог"
 
 #: src/bundled/channels/SidebarSection.tsx
+#: src/bundled/channels/SoloWorkspaces.tsx
+#: src/features/channel-navigation/WorkspaceComposition.tsx
 msgid "Move down"
 msgstr "Переместить вниз"
 
@@ -10764,6 +10905,8 @@ msgid "Move to…"
 msgstr "Переместить в…"
 
 #: src/bundled/channels/SidebarSection.tsx
+#: src/bundled/channels/SoloWorkspaces.tsx
+#: src/features/channel-navigation/WorkspaceComposition.tsx
 msgid "Move up"
 msgstr "Переместить вверх"
 
@@ -10826,6 +10969,10 @@ msgstr "Мои workflow"
 #: src/features/solo/NewWorkspace.tsx
 msgid "Name"
 msgstr "Имя"
+
+#: src/app/shell/SearchResults.tsx
+msgid "Name starts with it"
+msgstr "Имя начинается с него"
 
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "Name the agent"
@@ -10916,9 +11063,15 @@ msgstr "Новый канал"
 
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/channels/SoloInventory.tsx
+#: src/bundled/channels/SoloWorkspaces.tsx
+#: src/bundled/channels/WorkspaceNewMenu.tsx
 #: src/features/solo/SoloPresentation.tsx
 msgid "New chat"
 msgstr "Новый чат"
+
+#: src/app/shell/PageSearch.tsx
+msgid "New chat already has an unsent draft"
+msgstr "В «Новом чате» уже есть неотправленный черновик"
 
 #: src/features/solo/SoloDraft.tsx
 msgid "New chat has a newer draft, so your message was not restored."
@@ -10935,6 +11088,11 @@ msgstr "Новый чат в {name}"
 #: src/bundled/channels/SoloInventory.tsx
 msgid "New chat or workspace"
 msgstr "Новый чат или рабочая область"
+
+#. placeholder {0}: askAgent?.name ?? "your agent"
+#: src/app/shell/SearchResults.tsx
+msgid "New chat with {0}"
+msgstr "Новый чат с {0}"
 
 #: src/bundled/github/SubmitReview.tsx
 msgid "New commits were pushed after you started this review."
@@ -10979,6 +11137,14 @@ msgstr "Новые сообщения в {eventScope}, отфильтрован�
 msgid "New messages in {eventScope}."
 msgstr "Новые сообщения в {eventScope}."
 
+#: src/app/shell/NewMenu.tsx
+msgid "New options"
+msgstr "Новые варианты"
+
+#: src/bundled/channels/WorkspaceNewMenu.tsx
+msgid "New options in {name}"
+msgstr "Новые варианты в {name}"
+
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 msgid "New people can only view."
 msgstr "Новые люди могут только просматривать."
@@ -11011,6 +11177,20 @@ msgstr "Новое горячее сочетание для: {0}"
 #: src/features/solo/DefaultLifetimeSettings.tsx
 msgid "New Solo chats"
 msgstr "Новые Solo-чаты"
+
+#: src/features/channel-navigation/RegionChannelGroup.tsx
+#: src/features/channel-navigation/WorkspaceComposition.tsx
+msgid "New task"
+msgstr "Новая задача"
+
+#. placeholder {0}: channel.name
+#: src/features/channel-navigation/RegionChannelGroup.tsx
+msgid "New task in {0}"
+msgstr "Новая задача в {0}"
+
+#: src/features/channel-navigation/WorkspaceComposition.tsx
+msgid "New task in {title}"
+msgstr "Новая задача в {title}"
 
 #: src/bundled/agents/AgentsPage.tsx
 msgid "New team"
@@ -11048,6 +11228,10 @@ msgstr "Следующее вложение"
 msgid "Next conversation"
 msgstr "Следующий разговор"
 
+#: src/app/shell/SearchChoices.tsx
+msgid "Next group"
+msgstr "Следующая группа"
+
 #: src/features/messages/ImageReviewStage.tsx
 msgid "Next image"
 msgstr "Следующее изображение"
@@ -11060,6 +11244,10 @@ msgstr "Следующее медиа"
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "Next Monday at 9am"
 msgstr "В понедельник в 9:00"
+
+#: src/app/shell/PageSearch.tsx
+msgid "Next search result"
+msgstr "Следующий результат поиска"
 
 #: src/bundled/channels/index.tsx
 msgid "Next unread conversation"
@@ -11096,6 +11284,10 @@ msgstr "Активности пока нет"
 #: src/app/PluginAccessReview.tsx
 msgid "No additional capabilities declared."
 msgstr "Дополнительные возможности не заявлены."
+
+#: src/app/shell/SearchResults.tsx
+msgid "No agent is set up to ask yet. Add one in Agents."
+msgstr "Агент для вопросов ещё не настроен. Добавьте его в «Агенты»."
 
 #: src/bundled/usage/UsagePage.tsx
 msgid "No agent usage to show"
@@ -11758,6 +11950,10 @@ msgstr "Нудистика или сексуальный контент"
 msgid "Observe and influence {agent}"
 msgstr "Наблюдать за {agent} и влиять на него"
 
+#: src/bundled/channels/UnreadBadge.tsx
+msgid "Observed messages only—not exact totals. Marking a whole channel unread syncs to your other devices when this relay supports it; otherwise it stays on this device. Older read hints can expire; this is not an everlasting read receipt log."
+msgstr "Только наблюдаемые сообщения — не точные итоги. Отметка целого канала непрочитанным синхронизируется с вашими другими устройствами, если этот relay это поддерживает; иначе она остаётся на этом устройстве. Старые отметки прочтения могут устаревать; это не вечный журнал подтверждений прочтения."
+
 #: src/features/messages/MessageRow.tsx
 msgid "Observed unread replies; may be out of date. Not an exact total."
 msgstr "Наблюдаются непрочитанные ответы; данные могут быть неактуальными. Не точное число."
@@ -11990,10 +12186,16 @@ msgstr "Отчёты присылает только ваш Bestie."
 msgid "open"
 msgstr "открыт"
 
+#: src/app/shell/SearchChoices.tsx
 #: src/bundled/agents/AgentCardAttachment.tsx
 #: src/bundled/huddles/HuddleCard.tsx
 msgid "Open"
 msgstr "Открыть"
+
+#. placeholder {0}: page.label
+#: src/app/shell/SearchResults.tsx
+msgid "Open {0}"
+msgstr "Открыть {0}"
 
 #: src/features/messages/FileAttachment.tsx
 msgid "Open {displayName}"
@@ -12443,6 +12645,7 @@ msgstr "Навигация по страницам"
 
 #: src/app/shell/AppShell.tsx
 #: src/app/shell/PageSearch.tsx
+#: src/app/shell/SearchChoices.tsx
 msgid "Pages"
 msgstr "Страницы"
 
@@ -12519,6 +12722,10 @@ msgstr "Вкладки панели"
 #: src/shared/design-system/ui/SwapWorkspaceExperiment.tsx
 msgid "Panels combined as tabs."
 msgstr "Панели объединены в вкладки."
+
+#: src/app/shell/SearchResults.tsx
+msgid "Part of a name"
+msgstr "Часть имени"
 
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Part of this tool call was too large and was elided by the agent."
@@ -12644,6 +12851,7 @@ msgstr "PDF-файл"
 msgid "Pending"
 msgstr "Ожидание"
 
+#: src/app/shell/SearchChoices.tsx
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/agents/AgentShareRecipients.tsx
 #: src/bundled/channels/ChannelMembersDialog.tsx
@@ -12930,6 +13138,10 @@ msgstr "Нажмите Enter, чтобы добавить или убрать э
 msgid "Press Enter to mention."
 msgstr "Нажмите Enter, чтобы упомянуть."
 
+#: src/app/shell/SearchChoices.tsx
+msgid "Preview"
+msgstr "Предпросмотр"
+
 #: src/features/messages/ComposerAttachments.tsx
 msgid "Preview {fileName}"
 msgstr "Просмотр: {fileName}"
@@ -12959,6 +13171,7 @@ msgstr "Предпросмотр обновляется…"
 msgid "Preview: ABC 0123"
 msgstr "Предпросмотр: ABC 0123"
 
+#: src/app/shell/SearchChoices.tsx
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Previous"
 msgstr "Назад"
@@ -12982,6 +13195,10 @@ msgstr "Предыдущее изображение"
 #: src/features/messages/MediaReviewViewer.tsx
 msgid "Previous media"
 msgstr "Предыдущее медиа"
+
+#: src/app/shell/PageSearch.tsx
+msgid "Previous search result"
+msgstr "Предыдущий результат поиска"
 
 #: src/bundled/channels/index.tsx
 msgid "Previous unread conversation"
@@ -13421,6 +13638,10 @@ msgstr "Чтение…"
 msgid "Reads during {phaseLabel}: {queries} ({background} background), {kb} KB"
 msgstr "Чтений за {phaseLabel}: {queries} ({background} в фоне), {kb} КБ"
 
+#: src/app/shell/SearchResults.tsx
+msgid "Reads like a topic"
+msgstr "Похоже на тему"
+
 #: src/bundled/agents/AgentDefaults.tsx
 #: src/features/messages/ComposerAttachments.tsx
 msgid "Ready"
@@ -13503,6 +13724,10 @@ msgstr "Недавние workflow"
 msgid "Recently updated"
 msgstr "Недавно обновлённые"
 
+#: src/app/shell/SearchChoices.tsx
+msgid "Recents"
+msgstr "Недавние"
+
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Recipient npub"
 msgstr "npub получателя"
@@ -13578,6 +13803,10 @@ msgstr "Обновить историю"
 #: src/bundled/workflows/WorkflowRuns.tsx
 msgid "Refresh runs"
 msgstr "Обновить запуски"
+
+#: src/bundled/channels/SoloWorkspaces.tsx
+msgid "Refresh saved workspace preferences before retrying this move."
+msgstr "Обновите сохранённые настройки рабочей области, прежде чем повторить это перемещение."
 
 #: src/features/agents/TranscriptPanel.tsx
 msgid "Refresh transcript"
@@ -13743,6 +13972,11 @@ msgstr "Удалить :{shortcode}:"
 msgid "Remove {0}"
 msgstr "Удалить {0}"
 
+#. placeholder {0}: scope.label
+#: src/app/shell/SearchChoices.tsx
+msgid "Remove {0} search scope"
+msgstr "Убрать область поиска {0}"
+
 #: src/features/agents/AgentManage.tsx
 msgid "Remove {agentName} from {place}?"
 msgstr "Убрать {agentName} из {place}?"
@@ -13800,8 +14034,13 @@ msgid "Remove {rowLabel} condition"
 msgstr "Удалить условие {rowLabel}"
 
 #: src/bundled/channels/SidebarSection.tsx
+#: src/features/channel-navigation/WorkspaceComposition.tsx
 msgid "Remove {title}?"
 msgstr "Удалить {title}?"
+
+#: src/app/shell/SearchResults.tsx
+msgid "Remove <0>ask:</0> to search messages yourself."
+msgstr "Уберите <0>ask:</0>, чтобы искать сообщения самостоятельно."
 
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Remove as bestie"
@@ -13812,10 +14051,33 @@ msgstr "Убрать из Bestie"
 msgid "Remove as Bestie"
 msgstr "Убрать из Bestie"
 
+#. placeholder {0}: askAgent?.name ?? "your agent"
+#: src/app/shell/SearchResults.tsx
+msgid "Remove Ask {0}"
+msgstr "Убрать «Спросить {0}»"
+
+#: src/app/shell/SearchResults.tsx
+msgid "Remove author {label}"
+msgstr "Убрать автора {label}"
+
+#: src/app/shell/SearchResults.tsx
+msgid "Remove author {name}"
+msgstr "Убрать автора {name}"
+
+#: src/app/shell/SearchResults.tsx
+msgid "Remove author me"
+msgstr "Убрать автора «я»"
+
 #: src/bundled/agents/AgentIdentityDialog.tsx
 #: src/features/profiles/AvatarEditor.tsx
 msgid "Remove avatar"
 msgstr "Убрать аватар"
+
+#. placeholder {0}: channel.name
+#. placeholder {0}: found.name
+#: src/app/shell/SearchResults.tsx
+msgid "Remove channel {0}"
+msgstr "Убрать канал {0}"
 
 #: src/app/shell/SearchResults.tsx
 msgid "Remove channel {name}"
@@ -13824,6 +14086,14 @@ msgstr "Убрать канал {name}"
 #: src/app/CommunityDepartureSettings.tsx
 msgid "Remove community from Buzz on this device or leave community completely."
 msgstr "Удалите сообщество из Buzz на этом устройстве или полностью покиньте сообщество."
+
+#: src/app/shell/SearchResults.tsx
+msgid "Remove conversation with {label}"
+msgstr "Убрать диалог с {label}"
+
+#: src/app/shell/SearchResults.tsx
+msgid "Remove conversation with {name}"
+msgstr "Убрать диалог с {name}"
 
 #: src/app/shell/SearchResults.tsx
 msgid "Remove date {operand}"
@@ -13896,6 +14166,11 @@ msgstr "Убрать нечитаемое {slug}"
 msgid "Remove voice note"
 msgstr "Удалить голосовое сообщение"
 
+#: src/bundled/channels/SidebarSection.tsx
+#: src/features/channel-navigation/WorkspaceComposition.tsx
+msgid "Remove workspace"
+msgstr "Удалить рабочую область"
+
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 msgid "Removed :{removed}:"
 msgstr "Удалён :{removed}:"
@@ -13922,6 +14197,7 @@ msgid "Removing an item from the outbox does not delete a sent message."
 msgstr "Удаление элемента из очереди отправки не удаляет уже отправленное сообщение."
 
 #: src/bundled/channels/SidebarSection.tsx
+#: src/features/channel-navigation/WorkspaceComposition.tsx
 msgid "Removing section and waiting for confirmation…"
 msgstr "Удаление раздела и ожидание подтверждения…"
 
@@ -13997,6 +14273,10 @@ msgstr "Повтор"
 #: src/bundled/claude-code/auth.tsx
 msgid "Replace API key"
 msgstr "Заменить API-ключ"
+
+#: src/app/shell/PageSearch.tsx
+msgid "Replace it"
+msgstr "Заменить его"
 
 #: src/bundled/workflows/WorkflowConditions.tsx
 msgid "Replace with basic filters"
@@ -14166,6 +14446,10 @@ msgstr "Требуется"
 msgid "Required unless you approve."
 msgstr "Обязательно, если не одобряете."
 
+#: src/app/shell/SearchChoices.tsx
+msgid "Reranked"
+msgstr "Переранжировано"
+
 #: src/app/ShortcutSettings.tsx
 msgid "Reserved by Buzz"
 msgstr "Зарезервировано Buzz"
@@ -14310,6 +14594,10 @@ msgstr "Восстанавливаем ваш ключ…"
 msgid "Restrictions"
 msgstr "Ограничения"
 
+#: src/app/shell/SearchChoices.tsx
+msgid "Result groups"
+msgstr "Группы результатов"
+
 #: src/bundled/watching/WatchRow.tsx
 msgid "Resume"
 msgstr "Продолжить"
@@ -14343,6 +14631,7 @@ msgstr "Повторы"
 #: src/features/agents/AgentManage.tsx
 #: src/features/channel-navigation/ChannelNavigationState.tsx
 #: src/features/channel-navigation/SidebarContributionSection.tsx
+#: src/features/channel-navigation/SidebarSectionSources.tsx
 #: src/features/communities/FindCommunity.tsx
 #: src/features/drafts-sent/DraftsSentPage.tsx
 #: src/features/messages/ComposerAttachments.tsx
@@ -14363,6 +14652,10 @@ msgstr "Повторить {0}"
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "Retry {name}"
 msgstr "Повторить {name}"
+
+#: src/features/channel-navigation/SidebarSectionSources.tsx
+msgid "Retry {title}"
+msgstr "Повторить {title}"
 
 #: src/app/PluginUpdates.tsx
 msgid "Retry activation"
@@ -14641,6 +14934,7 @@ msgid "Retry share"
 msgstr "Повторить разделение доступом"
 
 #: src/features/channel-navigation/SidebarBoundary.tsx
+#: src/features/channel-navigation/SidebarSectionSources.tsx
 msgid "Retry sidebar"
 msgstr "Повторить загрузку боковой панели"
 
@@ -15260,12 +15554,17 @@ msgid "Schedule"
 msgstr "Расписание"
 
 #: src/app/shell/PageSearch.tsx
+#: src/app/shell/SearchChoices.tsx
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 #: src/features/agents/ActivityTranscript.tsx
 #: src/shared/design-system/ui/Combobox.tsx
 #: src/shared/design-system/ui/SearchField.tsx
 msgid "Search"
 msgstr "Поиск"
+
+#: src/app/shell/SearchResults.tsx
+msgid "Search again"
+msgstr "Повторить поиск"
 
 #: src/app/shell/PageSearch.tsx
 #: src/app/shell/SearchResults.tsx
@@ -15276,6 +15575,10 @@ msgstr "Поиск в Buzz"
 #: src/app/shell/PageSearch.tsx
 msgid "Search Buzz ({bindingText})"
 msgstr "Поиск в Buzz ({bindingText})"
+
+#: src/app/shell/SearchResults.tsx
+msgid "Search Buzz to answer: {text}"
+msgstr "Поиск в Buzz для ответа: {text}"
 
 #: src/bundled/relay-staff/Communities.tsx
 msgid "Search by host (e.g. team.example.com)"
@@ -15965,9 +16268,15 @@ msgstr "Показать активность для {label}"
 msgid "Show activity history: {history}"
 msgstr "Показать историю активности: {history}"
 
+#: src/app/shell/SearchChoices.tsx
 #: src/bundled/inbox/InboxPage.tsx
 msgid "Show all"
 msgstr "Показать все"
+
+#. placeholder {0}: groupLabel(label)
+#: src/app/shell/SearchChoices.tsx
+msgid "Show all {0}"
+msgstr "Показать все: {0}"
 
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Show all channel workflows"
@@ -15988,6 +16297,10 @@ msgstr "Показать комментарии"
 #: src/bundled/usage/DailyCostChart.tsx
 msgid "Show daily figures"
 msgstr "Показать дневные цифры"
+
+#: src/bundled/channels/SoloWorkspaces.tsx
+msgid "Show fewer"
+msgstr "Показать меньше"
 
 #: src/bundled/channels/SoloWorkspaces.tsx
 msgid "Show fewer chats in {name}"
@@ -16013,6 +16326,7 @@ msgid "Show members"
 msgstr "Показать участников"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
+#: src/bundled/channels/SoloWorkspaces.tsx
 msgid "Show more"
 msgstr "Показать ещё"
 
@@ -16051,6 +16365,14 @@ msgstr "Показывать секунды"
 #: src/app/shell/AppShell.tsx
 msgid "Show sidebar"
 msgstr "Показать боковую панель"
+
+#: src/features/channel-navigation/WorkspaceComposition.tsx
+msgid "Show tasks and chats in {title}"
+msgstr "Показать задачи и чаты в {title}"
+
+#: src/features/channel-navigation/WorkspaceComposition.tsx
+msgid "Show tasks in {title}"
+msgstr "Показать задачи в {title}"
 
 #: src/bundled/builderlab/adapter-type/Activity.tsx
 msgid "Show this conversation"
@@ -16493,6 +16815,10 @@ msgstr "Сортировка: {title}"
 msgid "Sort messages"
 msgstr "Сортировка сообщений"
 
+#: src/app/shell/SearchResults.tsx
+msgid "Sort messages: {order}"
+msgstr "Сортировка сообщений: {order}"
+
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Sort workflows"
 msgstr "Сортировка workflow"
@@ -16608,6 +16934,10 @@ msgstr "Начать новую синхронизацию"
 #: src/app/Settings.tsx
 msgid "Start audio conversations with people in your channels."
 msgstr "Начинать голосовые разговоры с участниками ваших каналов."
+
+#: src/app/shell/SearchResults.tsx
+msgid "Start chat"
+msgstr "Начать чат"
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Start deletion"
@@ -16800,6 +17130,10 @@ msgstr "По-прежнему не удаётся подключиться. Пр
 #: src/bundled/builderlab/adapter-type/ModelSettings.tsx
 msgid "Still loading…"
 msgstr "Всё ещё загружается…"
+
+#: src/app/shell/SearchResults.tsx
+msgid "Still searching messages…"
+msgstr "Всё ещё идёт поиск сообщений…"
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 #: src/features/messages/TypingIndicator.tsx
@@ -17358,6 +17692,10 @@ msgstr "Плагин сам выбирает адрес, поэтому може
 msgid "The plugin source changed. Close this review and check again."
 msgstr "Источник плагина изменился. Закройте это ревью и проверьте ещё раз."
 
+#: src/bundled/channels/SoloWorkspaces.tsx
+msgid "The previous order is shown. A partial save may already exist on the relay."
+msgstr "Показан предыдущий порядок. Частичное сохранение уже могло остаться на relay."
+
 #: src/features/agents/AgentConfigHistory.tsx
 msgid "The previous revision isn't loaded, so changes can't be shown."
 msgstr "Предыдущая ревизия не загружена, поэтому изменения нельзя показать."
@@ -17845,6 +18183,7 @@ msgid "this conversation"
 msgstr "этом диалоге"
 
 #: src/app/shell/PageSearch.tsx
+#: src/app/shell/SearchChoices.tsx
 msgid "This conversation"
 msgstr "Этот диалог"
 
@@ -17952,6 +18291,10 @@ msgstr "Этот диалог Huddle недоступен."
 msgid "This identity has a deletion request saved from a different app address on this device. It can't be checked here, so contact support before starting another deletion."
 msgstr "У этой идентичности есть запрос удаления, сохранённый с другого адреса приложения на этом устройстве. Проверить его здесь нельзя, поэтому свяжитесь с поддержкой, прежде чем начинать новое удаление."
 
+#: src/app/shell/SearchResults.tsx
+msgid "This identity is archived or being deleted in this community."
+msgstr "Эта идентичность архивирована или удаляется в этом сообществе."
+
 #: src/bundled/watching/WatchRow.tsx
 msgid "This interest is paused. Resume it to run enabled watches."
 msgstr "Этот интерес на паузе. Продолжите его, чтобы запустить включённые наблюдения."
@@ -18052,6 +18395,10 @@ msgstr "Это имя видно только вам. Другие пользо�
 #: src/bundled/agents/ExternalConnectionSettings.tsx
 msgid "This older approval gives limited access, which no longer works. Update the app and start setup again to approve full agent access."
 msgstr "Это старое одобрение даёт ограниченный доступ, который больше не работает. Обновите приложение и повторите настройку, чтобы разрешить полный доступ к агенту."
+
+#: src/features/channel-navigation/SidebarSectionSources.tsx
+msgid "This optional control is unavailable. Other settings and channel recovery remain available."
+msgstr "Этот дополнительный элемент недоступен. Другие настройки и восстановление каналов остаются доступными."
 
 #: src/app/App.tsx
 msgid "This page isn’t available"
@@ -18276,6 +18623,10 @@ msgstr "Этот workflow всё ещё есть в сохранённой ко�
 msgid "This workflow may run often"
 msgstr "Этот workflow может запускаться часто"
 
+#: src/bundled/channels/SoloWorkspaces.tsx
+msgid "this workspace"
+msgstr "этой рабочей области"
+
 #: src/features/solo/workspace.ts
 msgid "This workspace is unavailable. Refresh workspaces before starting a chat."
 msgstr "Эта рабочая область недоступна. Обновите список рабочих областей, прежде чем начать чат."
@@ -18297,6 +18648,7 @@ msgstr "Мысль"
 msgid "thread"
 msgstr "ветка"
 
+#: src/app/shell/SearchResults.tsx
 #: src/bundled/channels/useConversationTabs.tsx
 #: src/bundled/huddles/HuddleDiscussionView.tsx
 #: src/bundled/mesh-compute/MeshTranscriptTab.tsx
@@ -18499,6 +18851,14 @@ msgstr "Инструмент"
 msgid "Tools paired on this device, and applications you authorize to act as you."
 msgstr "Инструменты, сопряжённые на этом устройстве, и приложения, которые вы авторизовали действовать от вашего имени."
 
+#: src/app/shell/SearchChoices.tsx
+msgid "Top {shown} of {count}"
+msgstr "Лучшие {shown} из {count}"
+
+#: src/app/shell/SearchChoices.tsx
+msgid "Top results"
+msgstr "Лучшие результаты"
+
 #: src/shared/design-system/ui/SwapWorkspaceExperiment.tsx
 msgid "top to bottom"
 msgstr "сверху вниз"
@@ -18696,6 +19056,11 @@ msgstr "Эксперимент с двумя панелями. Ширины и �
 msgid "Type a name to search people."
 msgstr "Введите имя, чтобы искать людей."
 
+#. placeholder {0}: askAgent?.name ?? "your agent"
+#: src/app/shell/SearchResults.tsx
+msgid "Type a question for {0}."
+msgstr "Введите вопрос для {0}."
+
 #: src/bundled/terminal/TerminalSettings.tsx
 msgid "Type an installed font family name. For Nerd Fonts, use a Mono variant for cell alignment."
 msgstr "Введите имя установленного семейства шрифта. Для Nerd Fonts используйте вариант Mono для выравнивания ячеек."
@@ -18714,6 +19079,10 @@ msgstr "Введите как минимум {MESSAGE_SEARCH_MIN_CHARS} симв
 #: src/features/direct-messages/RecipientPicker.tsx
 msgid "Type at least {SEARCH_MIN_CHARS} characters to search people."
 msgstr "Введите как минимум {SEARCH_MIN_CHARS} символов, чтобы искать людей."
+
+#: src/app/shell/SearchResults.tsx
+msgid "Type one, or press ↵ to add it"
+msgstr "Введите один или нажмите ↵, чтобы добавить его"
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Type the exact host"
@@ -18843,6 +19212,10 @@ msgstr "Отменить"
 msgid "Undo changes"
 msgstr "Отменить изменения"
 
+#: src/features/channel-navigation/WorkspaceComposition.tsx
+msgid "Unfiled"
+msgstr "Без раздела"
+
 #: src/features/messages/MessageManagement.tsx
 msgid "Unfollow thread"
 msgstr "Отписаться от ветки"
@@ -18892,6 +19265,7 @@ msgstr "Неизвестный владелец"
 msgid "Unknown person"
 msgstr "Неизвестный человек"
 
+#: src/bundled/inbox/InboxRow.tsx
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "Unknown sender"
 msgstr "Неизвестный отправитель"
@@ -18933,6 +19307,8 @@ msgstr "Участник без имени"
 msgid "Unnamed or malformed workflow"
 msgstr "Workflow без названия или с ошибкой"
 
+#: src/app/shell/SearchChoices.tsx
+#: src/app/shell/SearchResults.tsx
 #: src/bundled/inbox/InboxFilters.tsx
 msgid "Unread"
 msgstr "Непрочитанное"
@@ -19843,6 +20219,10 @@ msgstr "без активности."
 msgid "Without merging"
 msgstr "Без слияния"
 
+#: src/app/shell/SearchResults.tsx
+msgid "Words in the name"
+msgstr "Слова в имени"
+
 #: src/features/solo/WorkspaceFields.tsx
 msgid "Work in a new worktree"
 msgstr "Работать в новом worktree"
@@ -19987,6 +20367,10 @@ msgstr "Рабочую область не удалось создать. Пов
 msgid "Workspace could not be deleted. Try again."
 msgstr "Не удалось удалить рабочую область. Попробуйте ещё раз."
 
+#: src/features/channel-navigation/WorkspaceComposition.tsx
+msgid "Workspace could not be removed. Try again."
+msgstr "Не удалось удалить рабочую область. Попробуйте ещё раз."
+
 #: src/features/solo/WorkspaceSettings.tsx
 msgid "Workspace defaults are confirmed, but the saved draft couldn’t be cleared on this device."
 msgstr "Настройки рабочей области по умолчанию подтверждены, но сохранённый черновик не удалось удалить на этом устройстве."
@@ -20028,6 +20412,8 @@ msgstr "Название рабочей области"
 msgid "Workspace name saved. {failure}"
 msgstr "Имя рабочей области сохранено. {failure}"
 
+#: src/bundled/channels/SoloWorkspaces.tsx
+#: src/features/channel-navigation/WorkspaceComposition.tsx
 #: src/features/solo/WorkspaceSettings.tsx
 msgid "Workspace settings"
 msgstr "Настройки рабочей области"
@@ -20173,6 +20559,10 @@ msgstr "У вас больше нет прав на удаление этого 
 msgid "You no longer have permission to edit this conversation."
 msgstr "У вас больше нет разрешения редактировать этот диалог."
 
+#: src/app/shell/SearchResults.tsx
+msgid "You picked this before"
+msgstr "Вы уже выбирали это"
+
 #: src/features/communities/departure.ts
 msgid "You were no longer a member of {name}, so it was removed from this device."
 msgstr "Вы уже не были участником {name}, поэтому оно было удалено с этого устройства."
@@ -20237,6 +20627,10 @@ msgstr "Ваш аккаунт недоступен. Откройте локал�
 #: src/bundled/pairing/PairingSettings.tsx
 msgid "Your account was sent. Check that it’s signed in on your phone."
 msgstr "Ваша учётная запись отправлена. Убедитесь, что с неё выполнен вход на телефоне."
+
+#: src/app/shell/SearchResults.tsx
+msgid "Your agent"
+msgstr "Ваш агент"
 
 #: src/bundled/agents/AgentsPage.tsx
 #: src/bundled/channels/ChannelMembersDialog.tsx

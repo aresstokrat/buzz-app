@@ -1,3 +1,5 @@
+import { useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
 import {
   createContext,
   useContext,
@@ -210,12 +212,13 @@ function WorkspaceSourceMenuActions({
     | ((action: () => void | Promise<void>) => Promise<void>)
     | undefined;
 }) {
+  const { t } = useLingui();
   return (
     <>
       {leading && (
         <MenuItem onClick={leading.onActivate}>{leading.label}</MenuItem>
       )}
-      {onNewTask && <MenuItem onClick={onNewTask}>New task</MenuItem>}
+      {onNewTask && <MenuItem onClick={onNewTask}>{t`New task`}</MenuItem>}
       {headerMenuActions?.map((action) => (
         <MenuItem
           key={action.id}
@@ -235,13 +238,14 @@ function WorkspaceNewTaskButton({
   title: string;
   onNewTask?: (() => void) | undefined;
 }) {
+  const { t } = useLingui();
   if (!onNewTask) return null;
   return (
     <IconButton
       size="compact"
       data-solo-workspace-new-task=""
-      aria-label={`New task in ${title}`}
-      title="New task"
+      aria-label={t`New task in ${title}`}
+      title={t`New task`}
       icon={<PlusIcon size={15} strokeWidth={2.5} />}
       onClick={onNewTask}
     />
@@ -250,6 +254,7 @@ function WorkspaceNewTaskButton({
 
 /** One shared workspace surface. A source supplies its tasks and selection. */
 export function RegionWorkspace(props: SoloWorkspaceProps) {
+  const { t } = useLingui();
   const parts = useContext(WorkspaceCompositionContext);
   const destination = useContext(RegionDestinationContext);
   if (!parts) return <IndependentRegionWorkspace key={props.id} {...props} />;
@@ -257,7 +262,7 @@ export function RegionWorkspace(props: SoloWorkspaceProps) {
     (item) => item.id === (props.id ?? ""),
   );
   if (!workspace || !props.id) return null;
-  const title = props.id ? workspace.name : "Unfiled";
+  const title = props.id ? workspace.name : t`Unfiled`;
   const leading = props.headerLeading;
   const accessory =
     props.headerAccessory != null && typeof props.headerAccessory !== "boolean"
@@ -266,7 +271,11 @@ export function RegionWorkspace(props: SoloWorkspaceProps) {
   const disclosure = (
     <SoloDisclosure
       leading={leading}
-      label={`${workspace.open ? "Hide" : "Show"} tasks and chats in ${title}`}
+      label={
+        workspace.open
+          ? t`Hide tasks and chats in ${title}`
+          : t`Show tasks and chats in ${title}`
+      }
       summary={props.id ? "" : title}
       expanded={workspace.open}
       controls={`workspace-${workspace.id || "unfiled"}`}
@@ -388,6 +397,7 @@ function visibleRegionWorkspaceIds(
 
 /** Native workspace chrome for an independent source without consuming ordinary chats. */
 function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
+  const { t } = useLingui();
   const destination = useContext(RegionDestinationContext);
   const host = useContext(RegionWorkspaceHostContext);
   const preferences = destination?.session.sidebarPreferences;
@@ -594,7 +604,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
         setRemoveError(
           error instanceof Error
             ? error.message
-            : "Workspace could not be removed. Try again.",
+            : t`Workspace could not be removed. Try again.`,
         );
     } finally {
       deletingRef.current = false;
@@ -648,7 +658,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
         <MenuIcon>
           <ArrowUpIcon size={14} />
         </MenuIcon>
-        Move up
+        {t`Move up`}
       </MenuItem>
       <MenuItem
         disabled={!orderWritable || deleting || !canMoveDown}
@@ -657,7 +667,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
         <MenuIcon>
           <ArrowDownIcon size={14} />
         </MenuIcon>
-        Move down
+        {t`Move down`}
       </MenuItem>
       <MenuItem
         disabled={deleting}
@@ -666,7 +676,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
           pendingDialog.current = "settings";
         }}
       >
-        Workspace settings
+        {t`Workspace settings`}
       </MenuItem>
       <MenuSeparator />
       <MenuItem
@@ -682,7 +692,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
         <MenuIcon>
           <TrashIcon size={14} />
         </MenuIcon>
-        Remove workspace
+        {t`Remove workspace`}
       </MenuItem>
     </>
   );
@@ -702,13 +712,13 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
             {...triggerProps}
             variant="bare"
             size="compact"
-            aria-label={`Actions for ${title}`}
+            aria-label={t`Actions for ${title}`}
             icon={<DotsThreeIcon size={15} strokeWidth={2.5} />}
           />
         )}
       />
       <MenuPopup
-        aria-label={`Actions for ${title}`}
+        aria-label={t`Actions for ${title}`}
         align="end"
         finalFocus={menuFinalFocus}
       >
@@ -719,7 +729,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
   const disclosure = (
     <SoloDisclosure
       leading={leading}
-      label={`${open ? "Hide" : "Show"} tasks in ${title}`}
+      label={open ? t`Hide tasks in ${title}` : t`Show tasks in ${title}`}
       summary=""
       expanded={open}
       controls={panelId}
@@ -835,7 +845,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
               </NavigationSectionHeading>
             </ContextMenuTrigger>
             <MenuPopup
-              aria-label={`Actions for ${title}`}
+              aria-label={t`Actions for ${title}`}
               anchor={contextMenuAnchor}
               finalFocus={menuFinalFocus}
             >
@@ -856,8 +866,12 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
           preventClose={deleting}
           initialFocus={cancelRemove}
           finalFocus={restoreFocus}
-          title={`Remove ${title}?`}
-          description={`${assignedCount === undefined ? "Assigned conversations" : `${assignedCount} ${assignedCount === 1 ? "conversation" : "conversations"}`} will return to their default sections.`}
+          title={t`Remove ${title}?`}
+          description={
+            assignedCount === undefined
+              ? t`Assigned conversations will return to their default sections.`
+              : t`${plural(assignedCount, { one: "# conversation", other: "# conversations" })} will return to their default sections.`
+          }
           actions={
             <>
               <Button
@@ -869,7 +883,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
                   setRemoveOpen(false);
                 }}
               >
-                Cancel
+                {t`Cancel`}
               </Button>
               <Button
                 type="button"
@@ -877,7 +891,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
                 loading={deleting}
                 onClick={() => void confirmRemove()}
               >
-                Remove workspace
+                {t`Remove workspace`}
               </Button>
             </>
           }
@@ -885,7 +899,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
           {removeError && <p role="alert">{removeError}</p>}
           {deleting && (
             <p role="status" className="sr-only">
-              Removing section and waiting for confirmation…
+              {t`Removing section and waiting for confirmation…`}
             </p>
           )}
         </Dialog>

@@ -1,5 +1,6 @@
 import { msg, plural } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react/macro";
+import { I18nProvider } from "@lingui/react";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { workflowLabel } from "../../features/relay/workflow-attribution";
 import {
   useIdentityNames,
@@ -354,7 +355,7 @@ export function SearchResults({
    * and open-channel lookups wait for the connection instead of failing. */
   offline?: ReactNode;
 } & SearchInputProps) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const agentsLabel = t`Agents`;
   const resolveName = useIdentityNames(session.names);
   const list = useChannelList(session.channels);
@@ -391,7 +392,7 @@ export function SearchResults({
           operand,
           text: operand,
           edit: operand,
-          label: "Remove author me",
+          label: t`Remove author me`,
         });
       else if (person) {
         const name = resolveName(
@@ -402,7 +403,10 @@ export function SearchResults({
           operand,
           text: `${kind}:@${name}`,
           edit: `${kind}:@${name.split(/\s/)[0]}`,
-          label: `Remove ${kind === "in" ? "conversation with" : "author"} ${name}`,
+          label:
+            kind === "in"
+              ? t`Remove conversation with ${name}`
+              : t`Remove author ${name}`,
           title: npubEncode(pubkey),
         });
       } else if (channel)
@@ -410,7 +414,7 @@ export function SearchResults({
           operand,
           text: `in:#${channel.name}`,
           edit: `in:#${channel.name}`,
-          label: `Remove channel ${channel.name}`,
+          label: t`Remove channel ${channel.name}`,
           title: channel.id,
         });
       // Only a date the parser reads; anything else is literal text.
@@ -422,7 +426,7 @@ export function SearchResults({
           operand,
           text: operand,
           edit: operand,
-          label: `Remove date ${operand}`,
+          label: t`Remove date ${operand}`,
         });
       else break;
       end = token.lastIndex;
@@ -1208,7 +1212,9 @@ export function SearchResults({
                     text: `${operator}:@${label}`,
                     // Its first word reopens the picker on this person.
                     edit: `${operator}:@${label.split(/\s/)[0]}`,
-                    label: `Remove ${conversation ? "conversation with" : "author"} ${label}`,
+                    label: conversation
+                      ? t`Remove conversation with ${label}`
+                      : t`Remove author ${label}`,
                     title: npubEncode(pubkey),
                   },
                 );
@@ -1648,7 +1654,7 @@ export function SearchResults({
     !muted.includes(channel.id);
   const unreadBadge = (channel: ChannelSummary | undefined) =>
     channel && unreadDm(channel)
-      ? { trailing: <Badge size="xs">Unread</Badge> }
+      ? { trailing: <Badge size="xs">{t`Unread`}</Badge> }
       : {};
   // A conversation with someone says when it was last active, or its newest
   // message while unread; only a group conversation names who wrote it.
@@ -1659,8 +1665,8 @@ export function SearchResults({
         ? `${authorName(latest, channel)}: ${latest.preview}`
         : latest.preview;
     return channel.lastActivityAt
-      ? `Last message ${relativeTimestamp(channel.lastActivityAt)}`
-      : "Direct message";
+      ? t`Last message ${relativeTimestamp(channel.lastActivityAt)}`
+      : t`Direct message`;
   };
   // A DM shows who it is with, as person rows do: their avatar for one
   // person (squircle for an agent), the people icon for a group.
@@ -1800,7 +1806,7 @@ export function SearchResults({
       setPersonOpen({
         name,
         error: agentUnavailable(session, pubkey)
-          ? "This identity is archived or being deleted in this community."
+          ? t`This identity is archived or being deleted in this community.`
           : t`This agent is not ready to message in this community.`,
       });
       return;
@@ -2095,11 +2101,11 @@ export function SearchResults({
         : latest.preview);
     const tag =
       channel.channelType === "dm"
-        ? "DM"
+        ? t`DM`
         : mention
-          ? "Mentioned"
+          ? t`Mentioned`
           : reason?.thread
-            ? "Thread"
+            ? t`Thread`
             : undefined;
     return {
       ...row,
@@ -2109,17 +2115,17 @@ export function SearchResults({
       ...(shown && { detail: shown }),
       ...(thread && {
         detailIcon: ThreadIcon,
-        detailIconLabel: "Thread reply",
+        detailIconLabel: t`Thread reply`,
         detail: thread.preview.trim()
           ? `${authorName(thread, channel)}: ${thread.preview}`
-          : `${authorName(thread, channel)} replied in a thread`,
+          : t`${authorName(thread, channel)} replied in a thread`,
       }),
       ...(mention && {
         detailIcon: AtIcon,
-        detailIconLabel: "Mention",
+        detailIconLabel: t`Mention`,
         detail: mention.preview.trim()
           ? `${authorName(mention, channel)}: ${mention.preview}`
-          : `${authorName(mention, channel)} mentioned you`,
+          : t`${authorName(mention, channel)} mentioned you`,
       }),
       ...(tag && { trailing: <Badge size="xs">{tag}</Badge> }),
     };
@@ -2136,7 +2142,7 @@ export function SearchResults({
     );
   const whereOf = (channelId: string) => {
     const channel = session.channels.get?.(channelId);
-    const name = names.get(channelId) ?? channel?.name ?? "Conversation";
+    const name = names.get(channelId) ?? channel?.name ?? t`Conversation`;
     return channel?.channelType === "stream" || channel?.channelType === "forum"
       ? `#${name}`
       : name;
@@ -2273,11 +2279,11 @@ export function SearchResults({
       ? (text: string): SearchDestination => ({
           key: "ask",
           label: askAgent.name,
-          detail: `Search Buzz to answer: ${text}`,
+          detail: t`Search Buzz to answer: ${text}`,
           icon: RobotIcon,
           trailing: (
             <span className="search-peek-start text-body-sm text-subtle">
-              Start chat{" "}
+              {t`Start chat`}{" "}
               <span aria-hidden="true">
                 <kbd>↵</kbd>
               </span>
@@ -2321,7 +2327,7 @@ export function SearchResults({
     : [];
   const guideGroup: SearchGroup = {
     label: "Filters",
-    why: "Type one, or press ↵ to add it",
+    why: t`Type one, or press ↵ to add it`,
     destinations: filters.map((filter) => ({
       key: `guide:${filter.key}`,
       label: filter.label,
@@ -2347,7 +2353,7 @@ export function SearchResults({
           operand: `in:${found.id}`,
           text: `in:#${found.name}`,
           edit: `in:#${found.name}`,
-          label: `Remove channel ${found.name}`,
+          label: t`Remove channel ${found.name}`,
           title: found.id,
         }
       : undefined;
@@ -2372,7 +2378,7 @@ export function SearchResults({
         variant="outline-subtle"
         size="xs"
         tabIndex={-1}
-        aria-label={`Remove Ask ${askAgent?.name ?? "your agent"}`}
+        aria-label={t`Remove Ask ${askAgent?.name ?? "your agent"}`}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
           setChipQuery(chips, askText);
@@ -2385,11 +2391,11 @@ export function SearchResults({
           className="search-peek-filter-icon"
           data-operator="ask"
         />
-        Ask {askAgent?.name ?? "your agent"}
+        {t`Ask ${askAgent?.name ?? "your agent"}`}
         <XIcon size={12} aria-hidden="true" />
       </Button>
       <span className="text-body-sm text-subtle">
-        {askAgent?.name ?? "Your agent"} searches Buzz for you in a new chat
+        {t`${askAgent?.name ?? "Your agent"} searches Buzz for you in a new chat`}
       </span>
     </div>
   ) : undefined;
@@ -2479,14 +2485,14 @@ export function SearchResults({
       icon: HashIcon,
       destinations: channelResults.map(channelDestination),
       best: Math.min(...channelResults.map(channelRank)),
-      headingStatus: slowChannels ? "Searching…" : undefined,
+      headingStatus: slowChannels ? t`Searching…` : undefined,
     },
     {
       label: "People",
       tone: "person" as const,
       icon: UserIcon,
       destinations: personResults,
-      headingStatus: slowPeople ? "Searching…" : undefined,
+      headingStatus: slowPeople ? t`Searching…` : undefined,
       best: Math.min(...personResults.map(({ score }) => score)),
       nameTier: peopleTier,
     },
@@ -2499,7 +2505,7 @@ export function SearchResults({
       destinations: byMatch(pages, (page) => rankOf(page.label, page.key)).map(
         (page) => ({
           ...page,
-          action: `Open ${page.label}`,
+          action: t`Open ${page.label}`,
           run: choose(page.key, page.run),
         }),
       ),
@@ -2529,16 +2535,16 @@ export function SearchResults({
       const remembered =
         !!top && (top.key === picked || top.key === pickedPerson);
       const why = named
-        ? "Exact name"
+        ? t`Exact name`
         : lead
-          ? "Your agent"
+          ? t`Your agent`
           : remembered
-            ? "You picked this before"
+            ? t`You picked this before`
             : tier === MatchRank.prefix
-              ? "Name starts with it"
+              ? t`Name starts with it`
               : tier === MatchRank.wordStart
-                ? "Words in the name"
-                : "Part of a name";
+                ? t`Words in the name`
+                : t`Part of a name`;
       const strength =
         named || lead || remembered
           ? 100
@@ -2585,8 +2591,8 @@ export function SearchResults({
     rank: messageLead === 0 ? -Infinity : Infinity,
     why: hits
       ? words >= 3
-        ? "Reads like a topic"
-        : `${messageCount ?? hits} mention it`
+        ? t`Reads like a topic`
+        : t`${messageCount ?? hits} mention it`
       : undefined,
     reranked: rerank.reranked,
     count: messageCount,
@@ -2597,7 +2603,7 @@ export function SearchResults({
     empty: hits
       ? undefined
       : slowMessages
-        ? "Still searching messages…"
+        ? t`Still searching messages…`
         : directMessageResults.length ||
             chatResults.length ||
             channelResults.length ||
@@ -2659,21 +2665,25 @@ export function SearchResults({
         : asking
           ? [
               {
-                label: `New chat with ${askAgent?.name ?? "your agent"}`,
+                label: t`New chat with ${askAgent?.name ?? "your agent"}`,
                 icon: RobotIcon,
                 tone: "agent",
                 multiline: true,
                 destinations: question && askRow ? [askRow(question)] : [],
                 empty: !askRow
-                  ? "No agent is set up to ask yet. Add one in Agents."
-                  : `Type a question for ${askAgent?.name ?? "your agent"}.`,
+                  ? t`No agent is set up to ask yet. Add one in Agents.`
+                  : t`Type a question for ${askAgent?.name ?? "your agent"}.`,
                 notice: (
-                  <p className="search-peek-note text-body-sm text-subtle">
-                    <InfoIcon size={14} aria-hidden="true" />
-                    <span>
-                      Remove <code>ask:</code> to search messages yourself.
-                    </span>
-                  </p>
+                  <I18nProvider i18n={i18n}>
+                    <p className="search-peek-note text-body-sm text-subtle">
+                      <InfoIcon size={14} aria-hidden="true" />
+                      <span>
+                        <Trans>
+                          Remove <code>ask:</code> to search messages yourself.
+                        </Trans>
+                      </span>
+                    </p>
+                  </I18nProvider>
                 ),
               },
             ]
@@ -2686,7 +2696,7 @@ export function SearchResults({
                   why: sortable
                     ? order
                     : hasOperator
-                      ? "Filters apply to messages"
+                      ? t`Filters apply to messages`
                       : undefined,
                   reranked: rerank.reranked,
                   destinations: messageRows,
@@ -2719,7 +2729,7 @@ export function SearchResults({
                                   .join(" "),
                                 icon: ClockIcon,
                                 kind: "page",
-                                action: "Search again",
+                                action: t`Search again`,
                                 run: () =>
                                   setChipQuery(
                                     restored.chips,
@@ -2774,7 +2784,7 @@ export function SearchResults({
                   ...(offerAsk && askRow
                     ? [
                         {
-                          label: `Ask ${askAgent?.name ?? "your agent"}`,
+                          label: t`Ask ${askAgent?.name ?? "your agent"}`,
                           icon: RobotIcon,
                           tone: "agent" as const,
                           destinations: [askRow(parsed.text)],
@@ -2834,7 +2844,7 @@ export function SearchResults({
                       {...props}
                       variant="ghost"
                       // The heading's order is visual only; name it here.
-                      aria-label={`Sort messages: ${order}`}
+                      aria-label={t`Sort messages: ${order}`}
                       title={t`Sort messages`}
                       icon={<ArrowsDownUpIcon size={16} aria-hidden="true" />}
                     />
@@ -2866,11 +2876,11 @@ export function SearchResults({
               <IconButton
                 variant={guideOpen ? "subtle" : "ghost"}
                 size="sm"
-                aria-label="Filters"
+                aria-label={t`Filters`}
                 aria-pressed={guideOpen}
                 aria-keyshortcuts="?"
                 data-search-filters=""
-                title="Filters (type ?)"
+                title={t`Filters (type ?)`}
                 // The field keeps focus, so typing goes on from the guide.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => {

@@ -98,8 +98,7 @@ export function InboxPreview({
           : connection.denied
             ? // Its notice, on every page, offers what fixes it.
               communityRefusalTitle(connection.refusal)
-            : (connection.error ??
-              t`Choose a community to see your activity.`)}
+            : (connection.error ?? t`Choose a community to see your activity.`)}
       </p>
       {connection.status === "error" && !connection.denied && (
         <div className={styles.notice}>
@@ -292,7 +291,7 @@ function InboxPreviewCard({
     try {
       await readRow(session, item);
     } catch {
-      notify("Couldn't mark as read", "error");
+      notify(t`Couldn’t mark as read`, "error");
     } finally {
       setReading((current) => {
         const next = new Set(current);
@@ -409,6 +408,8 @@ function InboxPreviewCard({
                     name,
                   )
                 : undefined;
+            const sender = identity?.sender ?? "";
+            const context = identity?.context ?? "";
             return (
               <li
                 key={item.id}
@@ -442,8 +443,8 @@ function InboxPreviewCard({
                             size="sm"
                             variant="ghost"
                             loading={reading.has(item.id)}
-                            aria-label={`Mark as read ${identity.sender} in ${identity.context}`}
-                            title="Mark as read"
+                            aria-label={t`Mark as read ${sender} in ${context}`}
+                            title={t`Mark as read`}
                             onClick={() => void markRead(row.item)}
                             icon={
                               <EnvelopeOpenIcon size={16} aria-hidden="true" />
@@ -477,9 +478,7 @@ function InboxPreviewCard({
               level={4}
               icon={<ChecksIcon />}
               title={t`You're all caught up`}
-              description={
-                t`No unread mentions, direct messages, or thread replies.`
-              }
+              description={t`No unread mentions, direct messages, or thread replies.`}
               action={
                 recent.length || reactions.items.length ? (
                   <Button
@@ -498,9 +497,7 @@ function InboxPreviewCard({
               level={4}
               icon={<ChecksIcon />}
               title={t`No recent activity`}
-              description={
-                t`Mentions, direct messages, thread replies, and reactions to your messages appear here.`
-              }
+              description={t`Mentions, direct messages, thread replies, and reactions to your messages appear here.`}
             />
           )}
         </div>

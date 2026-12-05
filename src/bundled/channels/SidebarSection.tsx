@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
 import { SidebarActiveDialog, activeWindowLabel } from "./SidebarActiveDialog";
 import { FadingLabel } from "./FadingLabel";
 import {
@@ -260,11 +261,9 @@ export function SidebarSection({
                             <MenuIcon>
                               <TimerIcon size={14} />
                             </MenuIcon>
-                            Active
+                            {t`Active`}
                             {filter.value === "active" && (
-                              <MenuTrailing>
-                                {activeWindow}
-                              </MenuTrailing>
+                              <MenuTrailing>{activeWindow}</MenuTrailing>
                             )}
                           </MenuRadioItem>
                         </MenuRadioGroup>
@@ -375,7 +374,7 @@ export function SidebarSection({
                         <MenuIcon>
                           <PlusIcon size={14} />
                         </MenuIcon>
-                        Create workspace
+                        {t`Create workspace`}
                       </MenuItem>
                     </>
                   )}
@@ -422,7 +421,7 @@ export function SidebarSection({
                         <MenuIcon>
                           <TrashIcon size={14} />
                         </MenuIcon>
-                        Remove workspace
+                        {t`Remove workspace`}
                       </MenuItem>
                     </>
                   )}
@@ -465,7 +464,11 @@ export function SidebarSection({
                     : (removalFocus?.() ?? false)
                 }
                 title={t`Remove ${title}?`}
-                description={`${channelCount === undefined ? "Assigned conversations" : `${channelCount} ${channelCount === 1 ? "conversation" : "conversations"}`} will return to their default sections.`}
+                description={
+                  channelCount === undefined
+                    ? t`Assigned conversations will return to their default sections.`
+                    : t`${plural(channelCount, { one: "# conversation", other: "# conversations" })} will return to their default sections.`
+                }
                 actions={
                   <>
                     <Button
@@ -482,7 +485,7 @@ export function SidebarSection({
                       loading={removing}
                       onClick={() => void remove()}
                     >
-                      Remove workspace
+                      {t`Remove workspace`}
                     </Button>
                   </>
                 }

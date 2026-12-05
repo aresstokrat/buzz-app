@@ -1,4 +1,5 @@
 import { msg } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import { i18n } from "../../features/localization/service";
 import { type RefObject, useRef, useState } from "react";
 import {
@@ -12,7 +13,7 @@ import { SplitButton } from "../../shared/design-system/ui/SplitButton";
 import { readView, writeView } from "../../shared/view-state";
 
 const labels = {
-  chat: "New chat",
+  chat: i18n._(msg`New chat`),
   channel: i18n._(msg`New channel`),
   dm: i18n._(msg`New DM`),
 } as const;
@@ -38,6 +39,7 @@ export function WorkspaceNewMenu({
   menuAnchor?: RefObject<HTMLButtonElement | null> | undefined;
   choose: (action: WorkspaceNewAction, trigger: HTMLButtonElement) => void;
 }) {
+  const { t } = useLingui();
   const key = `workspace-new-action:${workspace}`;
   const [action, setAction] = useState<WorkspaceNewAction>(() => {
     const saved = readView<unknown>(scope, key, "chat");
@@ -80,7 +82,7 @@ export function WorkspaceNewMenu({
       variant="ghost"
       size="sm"
       icon
-      menuLabel={`New options in ${name}`}
+      menuLabel={t`New options in ${name}`}
       menu={items}
     />
   );

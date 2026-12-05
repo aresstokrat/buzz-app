@@ -239,7 +239,7 @@ export function UnreadOptions({
             run(session.unread.markUnreadLocal({ kind: "channel", channelId }))
           }
         >
-          Mark as unread
+          {t`Mark as unread`}
         </Button>
       )}
       {channelId && sync.capability === "frontier-sync" && (
@@ -257,24 +257,20 @@ export function UnreadOptions({
                   last.id,
                 ),
               );
-            else setError(t`Load a verified message before marking through it.`);
+            else
+              setError(t`Load a verified message before marking through it.`);
           }}
         >
-          Mark as read through loaded messages
+          {t`Mark as read through loaded messages`}
         </Button>
       )}
       {error && <p role="alert">{error}</p>}
       <details>
         <summary>{t`Unread status`}</summary>
         <p>
-          Observed messages only—not exact totals. Marking a whole channel
-          unread syncs to your other devices when this relay supports it;
-          otherwise it stays on this device. Older read hints can expire; this
-          is not an everlasting read receipt log.
+          {t`Observed messages only—not exact totals. Marking a whole channel unread syncs to your other devices when this relay supports it; otherwise it stays on this device. Older read hints can expire; this is not an everlasting read receipt log.`}
         </p>
-        <p>
-          {t`Read sync: ${syncCapability} · ${syncStatus}`}
-        </p>
+        <p>{t`Read sync: ${syncCapability} · ${syncStatus}`}</p>
         {sync.error && <p role="alert">{sync.error}</p>}
         <Button type="button" onClick={() => run(session.unread.refresh())}>
           {t`Refresh unread observations`}

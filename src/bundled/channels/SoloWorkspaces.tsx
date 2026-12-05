@@ -629,7 +629,7 @@ export function SoloWorkspaces({
               <MenuIcon>
                 <ArrowUpIcon size={14} />
               </MenuIcon>
-              Move up
+              {t`Move up`}
             </MenuItem>
             <MenuItem
               disabled={!orderWritable || groupIndex >= lastIndex}
@@ -638,10 +638,10 @@ export function SoloWorkspaces({
               <MenuIcon>
                 <ArrowDownIcon size={14} />
               </MenuIcon>
-              Move down
+              {t`Move down`}
             </MenuItem>
             <MenuItem onClick={() => setSettingsFor(project)}>
-              Workspace settings
+              {t`Workspace settings`}
             </MenuItem>
             <MenuItem
               tone="danger"
@@ -666,7 +666,7 @@ export function SoloWorkspaces({
                   .finally(() => setDeleting(undefined));
               }}
             >
-              Delete workspace
+              {t`Delete workspace`}
             </MenuItem>
           </>
         )}
@@ -708,8 +708,8 @@ export function SoloWorkspaces({
                         (!compose || !project.id) && (
                           <IconButton
                             size="compact"
-                            aria-label={`New chat in ${project.name}`}
-                            title="New chat"
+                            aria-label={project.newChatLabel}
+                            title={t`New chat`}
                             icon={<PlusIcon size={15} strokeWidth={2.5} />}
                             onClick={() => onNew(project.id || undefined)}
                           />
@@ -749,7 +749,7 @@ export function SoloWorkspaces({
             <ChatActionsMenu
               key={draft.id}
               id={`new-chat-draft:${draft.id}`}
-              title="New chat"
+              title={t`New chat`}
               className={styles.organizedRow}
               content={null}
               enabled={false}
@@ -814,8 +814,8 @@ export function SoloWorkspaces({
               <NavigationItem
                 variant="text"
                 data-solo-show-more-expand=""
-                label="Show more"
-                aria-label={`Show more chats in ${project.name}`}
+                label={t`Show more`}
+                aria-label={project.showMoreLabel}
                 icon={
                   <span className={styles.conversationIcon} aria-hidden="true">
                     <CaretDownIcon size={16} />
@@ -830,8 +830,8 @@ export function SoloWorkspaces({
               <NavigationItem
                 variant="text"
                 data-solo-show-more-fold=""
-                label="Show fewer"
-                aria-label={`Show fewer chats in ${project.name}`}
+                label={t`Show fewer`}
+                aria-label={project.showFewerLabel}
                 onClick={() => expand(project.id, 0)}
               />
             )}
@@ -843,9 +843,9 @@ export function SoloWorkspaces({
           (onNew ? (
             <NavigationItem
               variant="row"
-              label="New chat"
-              aria-label={`New chat in ${project.name}`}
-              title={`New chat in ${project.name}`}
+              label={t`New chat`}
+              aria-label={project.newChatLabel}
+              title={project.newChatLabel}
               icon={
                 <span className={styles.conversationIcon}>
                   <PlusIcon size={16} strokeWidth={2.5} />
@@ -929,6 +929,12 @@ export function SoloWorkspaces({
         : entries.map((entry) => entry.ordinary)}
     </>
   );
+  // The failed move's section name and the relay's error, for the order notice.
+  const failedMoveSectionName = snapshot.orderError
+    ? (groups.find(({ id }) => id === snapshot.orderError?.sectionId)?.name ??
+      t`this workspace`)
+    : undefined;
+  const failedMoveError = snapshot.orderError?.error ?? "";
   return (
     <>
       {(snapshot.status === "idle" || snapshot.status === "loading") && (
@@ -994,19 +1000,15 @@ export function SoloWorkspaces({
       )}
       {snapshot.orderError && (
         <div role="alert" className={styles.listMessage}>
-          <p>
-            Couldn’t save the move for{" "}
-            {groups.find(({ id }) => id === snapshot.orderError?.sectionId)
-              ?.name ?? "this workspace"}
-            . {snapshot.orderError.error}
+          <p lang={i18n.locale}>
+            {t`Couldn’t save the move for ${failedMoveSectionName}. ${failedMoveError}`}
           </p>
-          <p>
-            The previous order is shown. A partial save may already exist on the
-            relay.
+          <p lang={i18n.locale}>
+            {t`The previous order is shown. A partial save may already exist on the relay.`}
           </p>
           {!orderWritable && (
-            <p>
-              Refresh saved workspace preferences before retrying this move.
+            <p lang={i18n.locale}>
+              {t`Refresh saved workspace preferences before retrying this move.`}
             </p>
           )}
           <Button
@@ -1021,7 +1023,7 @@ export function SoloWorkspaces({
               }
             }}
           >
-            Retry move
+            {t`Retry move`}
           </Button>
           <Button
             onClick={() => {
@@ -1029,7 +1031,7 @@ export function SoloWorkspaces({
               preferences.dismissOrderError();
             }}
           >
-            Dismiss
+            {t`Dismiss`}
           </Button>
         </div>
       )}

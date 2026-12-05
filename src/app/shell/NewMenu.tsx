@@ -124,8 +124,8 @@ function ReadyNewMenu({
         <IconButton
           ref={caret}
           disabled={!available}
-          aria-label="New options"
-          title="New options"
+          aria-label={t`New options`}
+          title={t`New options`}
           shape="round"
           size="md"
           icon={<PlusIcon strokeWidth={2.5} size={18} />}

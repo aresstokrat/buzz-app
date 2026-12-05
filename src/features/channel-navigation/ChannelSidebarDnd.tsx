@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   DndContext,
   DragOverlay,
@@ -150,6 +151,7 @@ export function ChannelSidebarDnd({
 }
 
 function CreateSectionDropTarget({ available }: { available: boolean }) {
+  const { t } = useLingui();
   const { active, measureDroppableContainers } = useDndContext();
   const enabled =
     useContext(Writable) &&
@@ -207,7 +209,7 @@ function CreateSectionDropTarget({ available }: { available: boolean }) {
           data-drop-target={isOver || undefined}
         >
           <PlusIcon size={24} />
-          <span>Add to new workspace</span>
+          <span>{t`Add to new workspace`}</span>
         </div>
       </motion.div>
     </div>
