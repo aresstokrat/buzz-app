@@ -209,6 +209,7 @@ export type AgentRecord = Readonly<{
   /** Run state of its timers, by slug. Not config, so it never leaves the device;
    * kept here so removing a timer or the agent removes its state with it. */
   timers?: Readonly<Record<string, TimerState>>;
+  timerRetryCancellationId?: string;
   /** Terminal source runs, matched to the exact registration. */
   sourceRuns?: Readonly<Record<string, string>>;
   attentionHistory?: Readonly<Record<string, AttentionHistory>>;
@@ -432,6 +433,9 @@ function readRecord(
         }
       : {}),
     timers,
+    ...(typeof record.timerRetryCancellationId === "string"
+      ? { timerRetryCancellationId: record.timerRetryCancellationId }
+      : {}),
     ...(record.attentionEnabled === true ? { attentionEnabled: true } : {}),
   };
 }
@@ -644,6 +648,8 @@ export function cancelTimerReservations(
       [slug]: { ...timerState(value, timers[slug], now), cancellationId },
     };
   }
+  if (!interest)
+    return { ...record, timers, timerRetryCancellationId: cancellationId };
   return timers === prior ? record : { ...record, timers };
 }
 
