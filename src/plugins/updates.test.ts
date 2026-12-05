@@ -328,17 +328,32 @@ it.each([false, true])(
   },
 );
 
-it("discovers without acquiring a preview or installing", async () => {
+it("discovers without acquiring a preview or installing; Later lasts for the candidate and run", async () => {
+  vi.useFakeTimers();
   const f = fixture();
   const updates = createPluginUpdates(f.manager, f.authorize);
   await updates.check();
-  expect(updates.snapshot()[0]?.candidate?.revision).toBe("new");
+  const first = updates.snapshot()[0];
+  expect(first?.candidate?.revision).toBe("new");
   expect(f.imports.git).not.toHaveBeenCalled();
   expect(f.imports.install).not.toHaveBeenCalled();
   expect(f.imports.discard).not.toHaveBeenCalled();
+  if (!first) throw new Error("Expected update");
+  updates.later(first);
+  expect(updates.hidden(first)).toBe(true);
   await updates.check();
   expect(f.checkGit).toHaveBeenCalledTimes(1);
+  vi.advanceTimersByTime(3_600_000);
+  await updates.check();
+  expect(updates.snapshot().map(updates.hidden)).toEqual([true]);
+  f.candidate.revision = "newer";
+  await updates.check(true);
+  expect(updates.snapshot().map(updates.hidden)).toEqual([false]);
   updates.dispose();
+  const nextRun = createPluginUpdates(f.manager, f.authorize);
+  await nextRun.check();
+  expect(nextRun.snapshot().map(nextRun.hidden)).toEqual([false]);
+  nextRun.dispose();
 });
 
 it("keeps a useful authentication error and retries discovery without installation", async () => {
@@ -967,6 +982,7 @@ it.each(["review", "details"])(
     await updates.check();
     const first = updates.snapshot()[0];
     if (!first) throw new Error("Expected update");
+    updates.later(first);
     const candidate = {
       ...f.candidate,
       revision: "newer",
@@ -987,6 +1003,9 @@ it.each(["review", "details"])(
       { ...first, candidate, token: expect.any(String) },
     ]);
     expect(updates.snapshot()[0]?.token).not.toBe(first.token);
+    const latest = updates.snapshot()[0];
+    if (!latest) throw new Error("Expected latest update");
+    expect(updates.hidden(latest)).toBe(false);
     expect(pluginUpdateAvailable(checks.snapshot(), f.plugin)).toBe(true);
     await updates.check();
     expect(updates.snapshot()[0]?.candidate).toEqual(candidate);

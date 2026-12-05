@@ -292,6 +292,7 @@ export function createPluginUpdates(
   let lastSources = "";
   let freshnessTimer: ReturnType<typeof setTimeout> | undefined;
   let revision = 0;
+  const dismissed = new Set<string>();
   const listeners = new Set<() => void>();
   const queues = new Map<string, UpdateQueueRecord>();
   const queueRequests = new Map<
@@ -308,6 +309,8 @@ export function createPluginUpdates(
     // A confirmed operation keeps its review, and so this lifetime, open past dispose.
     if (closed && !activeReview) lifetime.retired = true;
   };
+  const key = (update: PluginUpdate) =>
+    `${update.id}:${updateSourceKey(update.source)}:${update.candidate?.revision ?? update.error}:${update.candidate?.publisher ?? ""}`;
   const getSources = () => {
     const { configuration } = plugins.snapshot();
     return configuration.status === "ready"
@@ -1230,6 +1233,11 @@ export function createPluginUpdates(
       return () => {
         listeners.delete(listener);
       };
+    },
+    hidden: (update: PluginUpdate) => dismissed.has(key(update)),
+    later(update: PluginUpdate) {
+      dismissed.add(key(update));
+      publish([...updates]);
     },
     check,
     nextCheck: () => delay(!!pending),

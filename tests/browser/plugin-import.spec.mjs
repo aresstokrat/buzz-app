@@ -2723,6 +2723,32 @@ test("plugin updates share the top bar with a ready Buzz update", async ({
   await review.getByRole("button", { name: "Close", exact: true }).click();
   await expect(review).toHaveCount(0);
   await expect(plugins).toBeFocused();
+
+  // The dismiss button shows only while the pointer or focus is on the action.
+  const dismiss = button(page, "Dismiss plugin updates");
+  await page.mouse.move(0, 400);
+  await plugins.blur();
+  await expect(dismiss).toHaveCSS("opacity", "0");
+  await plugins.hover();
+  await expect(dismiss).toHaveCSS("opacity", "1");
+  await expect(dismiss).toBeInViewport({ ratio: 1 });
+  await page.screenshot({
+    path: info.outputPath("top-bar-dismiss-hover-480.png"),
+  });
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await plugins.hover();
+  await expect(dismiss).toBeInViewport({ ratio: 1 });
+  await page.screenshot({
+    path: info.outputPath("top-bar-dismiss-hover-1440.png"),
+  });
+  await dismiss.click();
+  await expect(plugins).toHaveCount(0);
+  await expect(buzz).toBeVisible();
+  // Dismissed updates stay in Manage plugins.
+  await openSettings(page);
+  await selectSettingsSection(page, "Manage plugins");
+  await expect(button(page, "Update Notes")).toBeVisible();
+  await expect(button(page, "Update Tasks")).toBeVisible();
 });
 
 test("a policy's automatic install is noted once and labelled in Settings", async ({

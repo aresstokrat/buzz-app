@@ -38,7 +38,13 @@ import {
   MenuSeparator,
   MenuTrailing,
 } from "../shared/design-system/ui/Menu";
-import { DownloadIcon, SquaresFourIcon } from "../shared/design-system/icons";
+import {
+  DownloadIcon,
+  SquaresFourIcon,
+  XIcon,
+} from "../shared/design-system/icons";
+import { IconButton } from "../shared/design-system/ui/IconButton";
+import styles from "./PluginUpdates.module.css";
 import { RecommendationCount } from "./RecommendationCount";
 import { PluginImport } from "./PluginImport";
 import { pluginAccessIncreases } from "./PluginAccessReview";
@@ -59,6 +65,8 @@ const Context = createContext<{
   recommended: readonly string[];
   busy: boolean;
   open(update: PluginUpdate, returnFocus?: () => HTMLElement | null): void;
+  /** Hides updates from the top bar until a newer release arrives. */
+  dismiss(updates: readonly PluginUpdate[]): void;
   manage(): void;
   /** Plugins the owner asked to check again, while that check runs. */
   checking: readonly string[];
@@ -262,6 +270,14 @@ export function PluginUpdates({
     }
     void continueNotificationAction(intent);
   };
+  const dismiss = (dismissed: readonly PluginUpdate[]) => {
+    const intent = pendingAction.current;
+    if (intent && dismissed.some((update) => update.id === intent.update.id)) {
+      clearPendingAction(intent);
+      if (intent.queueId) intent.store.capability.cancelQueue(intent.queueId);
+    }
+    for (const update of dismissed) store?.later(update);
+  };
   useEffect(() => {
     if (
       !store ||
@@ -437,9 +453,16 @@ export function PluginUpdates({
       setChecking((ids) => ids.filter((item) => item !== id));
     }
   };
-  // A failed check stays on its Settings row. An update under review stays
-  // listed, so the top-bar action keeps its shape and can take focus back.
-  const visibleUpdates = updates.filter((update) => update.candidate);
+  // A failed check stays on its Settings row. A dismissed update stays in the
+  // Profile menu and Settings. An update under review stays listed, so the
+  // top-bar action keeps its shape and can take focus back.
+  const visibleUpdates = updates.filter(
+    (update) =>
+      update.candidate &&
+      (!store?.hidden(update) ||
+        update.id === pendingUpdate?.id ||
+        update.id === action?.id),
+  );
   // A clicked update stays offered while it is prepared, even if a check
   // retires its candidate meanwhile.
   const offered =
@@ -461,6 +484,7 @@ export function PluginUpdates({
         available,
         preparing: pendingUpdate?.id,
         open,
+        dismiss,
         manage: () =>
           void navigation.open({
             version: 1,
@@ -640,7 +664,9 @@ export function PluginUpdatesMenu({
 
 /** Top-bar update action, beside Buzz's own, while plugin updates are
  * available. One update opens its review; several share a menu so the top
- * bar stays compact. */
+ * bar stays compact. Hover or focus reveals a dismiss button that hides the
+ * offered updates until a newer release; they stay in the Profile menu and
+ * Settings. */
 export function PluginUpdateAction() {
   const context = useContext(Context);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -649,6 +675,18 @@ export function PluginUpdateAction() {
   if (!context || !available.length) return null;
   const { busy, preparing, open } = context;
   const [only] = available;
+  const dismissButton = (label: string) => (
+    <IconButton
+      data-dismiss-action=""
+      size="xs"
+      shape="round"
+      variant="inset"
+      aria-label={label}
+      title={label}
+      icon={<XIcon size={16} />}
+      onClick={() => context.dismiss(available.map(({ update }) => update))}
+    />
+  );
   if (available.length === 1 && only) {
     const pending = preparing === only.update.id;
     const label = pending
@@ -659,60 +697,66 @@ export function PluginUpdateAction() {
           ? `Update ${only.name}. ${only.name} reloads after you confirm.`
           : `Update ${only.name}. You confirm before it installs.`;
     return (
-      <Button
-        ref={trigger}
-        size="sm"
-        variant="prominent"
-        aria-label={label}
-        title={label}
-        disabled={busy}
-        loading={pending}
-        focusableWhenDisabled={pending}
-        onClick={() => open(only.update, returnFocus)}
-      >
-        <DownloadIcon size={16} />
-        Update {only.name}
-      </Button>
+      <span className={styles.action}>
+        <Button
+          ref={trigger}
+          size="sm"
+          variant="prominent"
+          aria-label={label}
+          title={label}
+          disabled={busy}
+          loading={pending}
+          focusableWhenDisabled={pending}
+          onClick={() => open(only.update, returnFocus)}
+        >
+          <DownloadIcon size={16} />
+          Update {only.name}
+        </Button>
+        {dismissButton(`Dismiss ${only.name} update`)}
+      </span>
     );
   }
   const pending = available.find(({ update }) => update.id === preparing);
   const action = `Update ${available.length} plugins`;
   const label = pending ? `Preparing ${pending.name} update` : action;
   return (
-    <MenuRoot>
-      <MenuTrigger
-        ref={trigger}
-        disabled={busy}
-        render={(props) => (
-          <Button
-            {...props}
-            size="sm"
-            variant="prominent"
-            aria-label={label}
-            title={label}
-            disabled={busy}
-            loading={!!pending}
-            focusableWhenDisabled={!!pending}
-          >
-            <DownloadIcon size={16} />
-            {action}
-          </Button>
-        )}
-      />
-      <MenuPopup align="end">
-        {available.map(({ update, name }) => (
-          <MenuItem
-            key={update.id}
-            disabled={busy}
-            onClick={() => open(update, returnFocus)}
-          >
-            Update {name}
-          </MenuItem>
-        ))}
-        <MenuSeparator />
-        <MenuItem onClick={context.manage}>Manage plugins</MenuItem>
-      </MenuPopup>
-    </MenuRoot>
+    <span className={styles.action}>
+      <MenuRoot>
+        <MenuTrigger
+          ref={trigger}
+          disabled={busy}
+          render={(props) => (
+            <Button
+              {...props}
+              size="sm"
+              variant="prominent"
+              aria-label={label}
+              title={label}
+              disabled={busy}
+              loading={!!pending}
+              focusableWhenDisabled={!!pending}
+            >
+              <DownloadIcon size={16} />
+              {action}
+            </Button>
+          )}
+        />
+        <MenuPopup align="end">
+          {available.map(({ update, name }) => (
+            <MenuItem
+              key={update.id}
+              disabled={busy}
+              onClick={() => open(update, returnFocus)}
+            >
+              Update {name}
+            </MenuItem>
+          ))}
+          <MenuSeparator />
+          <MenuItem onClick={context.manage}>Manage plugins</MenuItem>
+        </MenuPopup>
+      </MenuRoot>
+      {dismissButton("Dismiss plugin updates")}
+    </span>
   );
 }
 

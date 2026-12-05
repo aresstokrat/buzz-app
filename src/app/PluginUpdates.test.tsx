@@ -551,6 +551,18 @@ it("offers several plugin updates from one top-bar menu", async () => {
   expect(f.installImport).not.toHaveBeenCalled();
   await user.click(within(review).getByRole("button", { name: "Close" }));
   await waitFor(() => expect(action).toHaveFocus());
+
+  // Dismissing hides every offered update until a newer release.
+  await user.click(
+    screen.getByRole("button", { name: "Dismiss plugin updates" }),
+  );
+  expect(screen.queryByRole("button", { name: "Update 2 plugins" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Update Notes\b/ })).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Profile" }));
+  await user.click(await screen.findByRole("menuitem", { name: /Plugins/ }));
+  expect(
+    await screen.findByRole("menuitem", { name: "Update Other" }),
+  ).toBeVisible();
 });
 
 it("requires explicit update confirmation before showing installation progress", async () => {
@@ -1000,7 +1012,7 @@ it("does not navigate when a pending notification refresh finishes after unmount
   expect(f.installImport).not.toHaveBeenCalled();
 });
 
-it("queues a menu-started update behind another review and returns focus to Profile", async () => {
+it("keeps a menu-started update cancellable after dismissal and returns focus to Profile", async () => {
   const user = userEvent.setup();
   const f = fixture();
   const releaseReview = f.installRequests.tryHoldReview();
@@ -1009,6 +1021,9 @@ it("queues a menu-started update behind another review and returns focus to Prof
   await screen.findByRole("button", {
     name: "Update Notes. Notes reloads after you confirm.",
   });
+  await user.click(
+    screen.getByRole("button", { name: "Dismiss Notes update" }),
+  );
   const profile = screen.getByRole("button", { name: "Profile" });
 
   try {
@@ -1026,6 +1041,10 @@ it("queues a menu-started update behind another review and returns focus to Prof
     expect(
       await screen.findByRole("button", { name: "Preparing Notes update" }),
     ).toHaveAttribute("aria-disabled", "true");
+    // The preparing update returns to the top bar, where it can be dismissed.
+    expect(
+      screen.getByRole("button", { name: "Dismiss Notes update" }),
+    ).toBeInTheDocument();
     expect(f.imports.git).not.toHaveBeenCalled();
     expect(f.installImport).not.toHaveBeenCalled();
   } finally {
@@ -1042,6 +1061,58 @@ it("queues a menu-started update behind another review and returns focus to Prof
   expect(f.imports.git).toHaveBeenCalledOnce();
   await user.click(within(review).getByRole("button", { name: "Close" }));
   await waitFor(() => expect(profile).toHaveFocus());
+  expect(f.installImport).not.toHaveBeenCalled();
+});
+
+it("cancels a queued top-bar update when dismissed and keeps it in Plugins", async () => {
+  const user = userEvent.setup();
+  const f = fixture();
+  const releaseReview = f.installRequests.tryHoldReview();
+  if (!releaseReview) throw new Error("Expected to hold the review lease");
+  const registerUpdates = vi.spyOn(f.installRequests, "registerUpdates");
+  f.mount();
+  const update = await screen.findByRole("button", {
+    name: "Update Notes. Notes reloads after you confirm.",
+  });
+  const capability = registerUpdates.mock.calls[0]?.[0]?.capability;
+  if (!capability) throw new Error("Expected an update capability");
+  const queueUpdates = vi.spyOn(capability, "queueUpdates");
+
+  try {
+    fireEvent.click(update);
+    await screen.findByRole("button", { name: "Preparing Notes update" });
+    const queued = queueUpdates.mock.results[0]?.value;
+    if (!queued)
+      throw new Error("Expected the host to accept the notification queue");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Dismiss Notes update" }),
+    );
+    await waitFor(() =>
+      expect(capability.getQueue(queued.id)?.status).toBe("cancelled"),
+    );
+  } finally {
+    act(() => releaseReview());
+  }
+
+  expect(screen.queryByRole("dialog", { name: "Update Notes" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Update Notes\b/ })).toBeNull();
+  expect(f.navigation.open).not.toHaveBeenCalled();
+  expect(f.installImport).not.toHaveBeenCalled();
+  screen.getByRole("button", { name: "Profile" }).focus();
+  await user.keyboard("{ArrowDown}");
+  const plugins = await screen.findByRole("menuitem", { name: /Plugins/ });
+  plugins.focus();
+  await user.keyboard("{ArrowRight}");
+  const menuUpdate = await screen.findByRole("menuitem", {
+    name: "Update Notes",
+  });
+  expect(menuUpdate).not.toHaveAttribute("aria-disabled", "true");
+  menuUpdate.focus();
+  await user.keyboard("{Enter}");
+  expect(
+    await screen.findByRole("dialog", { name: "Update Notes" }),
+  ).toBeVisible();
+  expect(f.imports.git).toHaveBeenCalledOnce();
   expect(f.installImport).not.toHaveBeenCalled();
 });
 
@@ -1118,6 +1189,145 @@ it("opens plugin settings if a queued notification update becomes stale", async 
   );
   expect(f.installImport).not.toHaveBeenCalled();
 });
+
+it("does not open a review after dismissing a pending top-bar click", async () => {
+  const f = fixture();
+  f.mount();
+  const update = await screen.findByRole("button", {
+    name: "Update Notes. Notes reloads after you confirm.",
+  });
+  const capability = f.installRequests.updates;
+  if (!capability) throw new Error("Expected an update capability");
+
+  let releaseCheck!: () => void;
+  f.imports.checkGit.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        releaseCheck = () => resolve(f.discovered);
+      }),
+  );
+  const refresh = capability.refresh();
+  await waitFor(() => expect(f.imports.checkGit).toHaveBeenCalledTimes(2));
+  fireEvent.click(update);
+  fireEvent.click(screen.getByRole("button", { name: "Dismiss Notes update" }));
+
+  await act(async () => {
+    releaseCheck();
+    await refresh;
+  });
+
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog", { name: "Update Notes" })).toBeNull(),
+  );
+  expect(f.navigation.open).not.toHaveBeenCalled();
+  expect(f.installImport).not.toHaveBeenCalled();
+});
+
+it.each(["error", "up to date"] as const)(
+  "keeps a pending top-bar update dismissible when its candidate disappears (%s) before a later check finishes",
+  async (outcome) => {
+    const f = fixture();
+    const configuration = f.state().configuration;
+    if (configuration.status !== "ready") throw new Error("Expected catalog");
+    const otherSource = {
+      repository: "https://example.com/other.git",
+      reference: "main",
+      path: "other",
+    };
+    const other: PluginInfo = {
+      ...f.plugin,
+      manifest: { ...f.plugin.manifest, id: "example.other", name: "Other" },
+      updateSource: otherSource,
+    };
+    const otherDiscovered: ImportPreview = {
+      token: "other-metadata",
+      source: otherSource.repository,
+      commit: "b".repeat(40),
+      candidates: [
+        {
+          path: otherSource.path,
+          manifest: other.manifest,
+          revision: other.revision,
+          publisher: null,
+        },
+      ],
+      warnings: [],
+    };
+    f.emit({
+      configuration: {
+        ...configuration,
+        catalog: { ...configuration.catalog, plugins: [f.plugin, other] },
+      },
+    });
+    f.imports.checkGit
+      .mockResolvedValueOnce(f.discovered)
+      .mockResolvedValueOnce(otherDiscovered);
+    f.mount();
+    const update = await screen.findByRole("button", {
+      name: "Update Notes. Notes reloads after you confirm.",
+    });
+    const capability = f.installRequests.updates;
+    if (!capability) throw new Error("Expected an update capability");
+
+    let releaseNotes!: () => void;
+    let releaseOther!: () => void;
+    f.imports.checkGit
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve, reject) => {
+            releaseNotes = () =>
+              outcome === "error"
+                ? reject(new Error("Notes repository failed"))
+                : resolve({
+                    ...f.discovered,
+                    candidates: [
+                      { ...f.candidate, revision: f.plugin.revision },
+                    ],
+                  });
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            releaseOther = () => resolve(otherDiscovered);
+          }),
+      );
+
+    const refresh = capability.refresh();
+    try {
+      await waitFor(() => expect(releaseNotes).toBeTypeOf("function"));
+      fireEvent.click(update);
+      expect(
+        await screen.findByRole("button", { name: "Preparing Notes update" }),
+      ).toHaveAttribute("aria-disabled", "true");
+
+      await act(async () => {
+        releaseNotes();
+      });
+      await waitFor(() => expect(releaseOther).toBeTypeOf("function"));
+      await waitFor(() =>
+        expect(capability.getSnapshot().candidates).toEqual([]),
+      );
+      expect(
+        screen.getByRole("button", { name: "Preparing Notes update" }),
+      ).toBeVisible();
+      fireEvent.click(
+        screen.getByRole("button", { name: "Dismiss Notes update" }),
+      );
+    } finally {
+      await act(async () => {
+        releaseOther?.();
+        await refresh;
+      });
+    }
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Update Notes" })).toBeNull(),
+    );
+    expect(f.navigation.open).not.toHaveBeenCalled();
+    expect(f.installImport).not.toHaveBeenCalled();
+  },
+);
 
 it("keeps Profile focus tied to its own request when another queued review runs first", async () => {
   const user = userEvent.setup();
@@ -1793,7 +2003,7 @@ it.each(["discovered", "fresh", "publisher"] as const)(
   },
 );
 
-it("opens an update from the Plugins menu, and cancellation leaves the plugin running", async () => {
+it("keeps dismissed updates in the Plugins menu and cancellation leaves the plugin running", async () => {
   const f = fixture();
   f.freshCandidate.manifest = {
     ...f.plugin.manifest,
@@ -1803,6 +2013,12 @@ it("opens an update from the Plugins menu, and cancellation leaves the plugin ru
   await screen.findByRole("button", {
     name: "Update Notes. Notes reloads after you confirm.",
   });
+  fireEvent.click(screen.getByRole("button", { name: "Dismiss Notes update" }));
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("button", { name: /^Update Notes\b/ }),
+    ).toBeNull(),
+  );
   fireEvent.click(screen.getByRole("button", { name: "Profile" }));
   fireEvent.click(await screen.findByRole("menuitem", { name: /Plugins/ }));
   fireEvent.click(
