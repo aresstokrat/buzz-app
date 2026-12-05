@@ -198,7 +198,7 @@ export function useOutsideMentions({
       relay
         ? {
             label: "Remove",
-            done: "Removed",
+            done: `Removed ${names(added)} from ${where}`,
             timeout: UNDO_MS,
             onClick: async () => {
               const kept = await undoAgentAdds(
