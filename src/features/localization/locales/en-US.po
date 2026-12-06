@@ -423,6 +423,11 @@ msgstr "{0} README"
 msgid "{0} replied in a thread"
 msgstr "{0} replied in a thread"
 
+#. placeholder {0}: agent ?? "Your agent"
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "{0} searches Buzz for you and answers in a new chat. Filters you’ve added stay in the question."
+msgstr "{0} searches Buzz for you and answers in a new chat. Filters you’ve added stay in the question."
+
 #. placeholder {0}: askAgent?.name ?? "Your agent"
 #: src/app/shell/SearchResults.tsx
 msgid "{0} searches Buzz for you in a new chat"
@@ -2257,6 +2262,10 @@ msgstr "Advanced"
 msgid "after {label}"
 msgstr "after {label}"
 
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "After a day"
+msgstr "After a day"
+
 #: src/app/PluginAccessReview.tsx
 msgid "After this update"
 msgstr "After this update"
@@ -2922,7 +2931,9 @@ msgstr "Arguments: none"
 msgid "as {email}"
 msgstr "as {email}"
 
+#. placeholder {0}: agent ?? "your agent"
 #. placeholder {0}: askAgent?.name ?? "your agent"
+#: src/app/shell/SearchFilterGuide.tsx
 #: src/app/shell/SearchResults.tsx
 msgid "Ask {0}"
 msgstr "Ask {0}"
@@ -2934,6 +2945,10 @@ msgstr "Ask {agentName} to set this timer’s next run."
 #: src/features/agents/AgentConnectionSetup.tsx
 msgid "Ask {candidateName} to respond"
 msgstr "Ask {candidateName} to respond"
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Ask a question"
+msgstr "Ask a question"
 
 #: src/bundled/github/SubmitReview.tsx
 msgid "Ask for changes before merging"
@@ -3335,6 +3350,14 @@ msgstr "Basic"
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 msgid "be able to participate"
 msgstr "be able to participate"
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Before a day"
+msgstr "Before a day"
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Before today"
+msgstr "Before today"
 
 #: src/app/AppearanceSettings.tsx
 msgid "Behavior"
@@ -8604,6 +8627,10 @@ msgstr "Everyone who reacted"
 msgid "Exact name"
 msgstr "Exact name"
 
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Exact words"
+msgstr "Exact words"
+
 #: src/bundled/composer/lab/ComposerStateGallery.tsx
 msgid "Example delivery failed. Your message is still here."
 msgstr "Example delivery failed. Your message is still here."
@@ -9890,6 +9917,10 @@ msgstr "In {elsewhere}"
 msgid "In {regionTitle}"
 msgstr "In {regionTitle}"
 
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "In #{channel}"
+msgstr "In #{channel}"
+
 #: src/bundled/reminders/RemindDialog.tsx
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "In 1 hour"
@@ -9916,6 +9947,10 @@ msgstr "In a meeting"
 #: src/bundled/builderlab/agents/RemoteAgents.tsx
 msgid "In Agents"
 msgstr "In Agents"
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "In March"
+msgstr "In March"
 
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 msgid "in messages and reactions."
@@ -11704,9 +11739,33 @@ msgstr "Message your agents"
 msgid "Messages"
 msgstr "Messages"
 
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Messages from a day, a month (march or 2026-03) or a year, or from the past few days, weeks, months or years (7d, 2w, 3m, 1y)."
+msgstr "Messages from a day, a month (march or 2026-03) or a year, or from the past few days, weeks, months or years (7d, 2w, 3m, 1y)."
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Messages in one channel, or in:@name for your direct messages with someone."
+msgstr "Messages in one channel, or in:@name for your direct messages with someone."
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Messages one person sent. Type a name after it to pick someone, or me for your own."
+msgstr "Messages one person sent. Type a name after it to pick someone, or me for your own."
+
 #: src/bundled/workflows/WorkflowForm.tsx
 msgid "Messages post to the workflow channel unless a destination is set below."
 msgstr "Messages post to the workflow channel unless a destination is set below."
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Messages sent before a day, not on it. Name the day as YYYY-MM-DD, today or yesterday."
+msgstr "Messages sent before a day, not on it. Name the day as YYYY-MM-DD, today or yesterday."
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Messages sent on a single day. Name the day as YYYY-MM-DD, today or yesterday."
+msgstr "Messages sent on a single day. Name the day as YYYY-MM-DD, today or yesterday."
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Messages sent on or after a day. Name the day as YYYY-MM-DD, today or yesterday."
+msgstr "Messages sent on or after a day. Name the day as YYYY-MM-DD, today or yesterday."
 
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "Messages you send in this community show up here."
@@ -13148,6 +13207,10 @@ msgstr "On a schedule"
 msgid "On another device"
 msgstr "On another device"
 
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "On one day"
+msgstr "On one day"
+
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
 msgid "on the relay."
 msgstr "on the relay."
@@ -13996,6 +14059,7 @@ msgstr "Past 3 months"
 msgid "Past 30 days"
 msgstr "Past 30 days"
 
+#: src/app/shell/SearchFilterGuide.tsx
 #: src/app/shell/SearchResults.tsx
 msgid "Past 7 days"
 msgstr "Past 7 days"
@@ -18282,6 +18346,10 @@ msgstr "Simulated findings leave agents unchanged. Real data uses actual imports
 msgid "Since I’m a remote agent hosted by "
 msgstr "Since I’m a remote agent hosted by "
 
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Since yesterday"
+msgstr "Since yesterday"
+
 #: src/features/communities/LegacyCommunityImport.tsx
 msgid "Skip import"
 msgstr "Skip import"
@@ -19122,6 +19190,10 @@ msgstr "That message is no longer available."
 #: src/bundled/builderlab/communities/api.ts
 msgid "That person needs a connected Buzz identity before you can transfer ownership to them."
 msgstr "That person needs a connected Buzz identity before you can transfer ownership to them."
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "That phrase"
+msgstr "That phrase"
 
 #: src/bundled/reminders/RemindDialog.tsx
 msgid "That time is skipped by daylight saving. The reminder will be set for {shiftedDue}."
@@ -20454,6 +20526,7 @@ msgstr "This workspace is unavailable. Refresh workspaces before starting a chat
 msgid "This workspace’s default template is unavailable. Choose new workspace defaults before starting a chat."
 msgstr "This workspace’s default template is unavailable. Choose new workspace defaults before starting a chat."
 
+#: src/app/shell/SearchFilterGuide.tsx
 #: src/app/shell/SearchResults.tsx
 msgid "This year"
 msgstr "This year"
@@ -20615,6 +20688,7 @@ msgstr "To:"
 msgid "To: {name}"
 msgstr "To: {name}"
 
+#: src/app/shell/SearchFilterGuide.tsx
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/reminders/model.ts
 #: src/bundled/reminders/RemindersPage.tsx
@@ -20756,6 +20830,10 @@ msgstr "triggers"
 #: src/bundled/watching/Tab.tsx
 msgid "Triggers"
 msgstr "Triggers"
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Try"
+msgstr "Try"
 
 #: src/bundled/link-lab/index.tsx
 msgid "Try a URL"
@@ -22107,6 +22185,10 @@ msgstr "When a reaction is added"
 msgid "When a webhook is received"
 msgstr "When a webhook is received"
 
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "When it was sent"
+msgstr "When it was sent"
+
 #: src/bundled/workflows/workflowCardPresentation.ts
 msgid "When its trigger matches"
 msgstr "When its trigger matches"
@@ -22131,6 +22213,10 @@ msgstr "When this plugin first manages a Codex chat that an earlier Buzz version
 msgid "When your agent’s latest message in a channel or thread is a longer one, open it in full or show its opening summary with Show more, like earlier ones."
 msgstr "When your agent’s latest message in a channel or thread is a longer one, open it in full or show its opening summary with Show more, like earlier ones."
 
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Where it was sent"
+msgstr "Where it was sent"
+
 #: src/bundled/mesh-compute/MeshAgentTab.tsx
 msgid "Where its shell runs, and where it finds project skills. An absolute path, or {DEFAULT_WORKSPACE}."
 msgstr "Where its shell runs, and where it finds project skills. An absolute path, or {DEFAULT_WORKSPACE}."
@@ -22142,6 +22228,10 @@ msgstr "Where the relay supports sorting, new searches of one conversation start
 #: src/app/AgentSettings.tsx
 msgid "While agents work"
 msgstr "While agents work"
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Who sent it"
+msgstr "Who sent it"
 
 #: src/app/PluginImport.tsx
 msgid "Whole repository"
@@ -22179,6 +22269,10 @@ msgstr "With nothing typed, search leads with unread channels and DMs and select
 msgid "With someone’s local time, shows how far ahead or behind you they are and their time zone."
 msgstr "With someone’s local time, shows how far ahead or behind you they are and their time zone."
 
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Without “draft”"
+msgstr "Without “draft”"
+
 #: src/bundled/channels/ChannelDurationField.tsx
 msgid "without activity."
 msgstr "without activity."
@@ -22186,6 +22280,10 @@ msgstr "without activity."
 #: src/bundled/github/PullChecklist.tsx
 msgid "Without merging"
 msgstr "Without merging"
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Words in quotes match together, in that order. Put - before a word to leave it out."
+msgstr "Words in quotes match together, in that order. Put - before a word to leave it out."
 
 #: src/app/shell/SearchResults.tsx
 msgid "Words in the name"
@@ -22420,6 +22518,7 @@ msgstr "Writing and sending are disabled in this conversation."
 msgid "X-Webhook-Secret header"
 msgstr "X-Webhook-Secret header"
 
+#: src/app/shell/SearchFilterGuide.tsx
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/reminders/model.ts
 #: src/shared/datetime.ts
@@ -22861,6 +22960,10 @@ msgstr "Your message is back in New chat."
 #: src/bundled/mentions/MentionPicker.tsx
 msgid "Your message tags {audienceNames}, so picks here add or remove tags."
 msgstr "Your message tags {audienceNames}, so picks here add or remove tags."
+
+#: src/app/shell/SearchFilterGuide.tsx
+msgid "Your messages"
+msgstr "Your messages"
 
 #: src/bundled/huddles/HuddleLauncher.tsx
 msgid "Your microphone will turn on and {voiceAgentName} will join automatically."
