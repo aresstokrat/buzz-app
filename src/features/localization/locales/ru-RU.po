@@ -7058,6 +7058,10 @@ msgstr "Создать сообщество"
 msgid "Create link"
 msgstr "Создать ссылку"
 
+#: src/bundled/channels/ChannelInventory.tsx
+msgid "Create new…"
+msgstr "Создать новый…"
+
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Create permanent link"
 msgstr "Создать постоянную ссылку"
@@ -11892,6 +11896,11 @@ msgstr "По релевантности"
 msgid "Move"
 msgstr "Перенос"
 
+#. placeholder {0}: channel.name
+#: src/bundled/channels/ChannelInventory.tsx
+msgid "Move {0} to workspace"
+msgstr "Переместить {0} в рабочую область"
+
 #: src/bundled/agents/AgentSettingsHost.tsx
 msgid "Move {agentName} to {migrationTargetTitle}?"
 msgstr "Переместить {agentName} в {migrationTargetTitle}?"
@@ -11966,6 +11975,7 @@ msgstr "Перемещения"
 msgid "Moves this report back to the open queue for re-triage."
 msgstr "Возвращает эту жалобу в очередь открытых для повторной триажа."
 
+#: src/bundled/channels/ChannelInventory.tsx
 #: src/bundled/huddles/HuddleCapsule.tsx
 #: src/bundled/huddles/HuddleWindowView.tsx
 msgid "Mute"
@@ -18483,6 +18493,7 @@ msgstr "Объединить коммиты и слить"
 msgid "Standby"
 msgstr "Ожидание"
 
+#: src/bundled/channels/ChannelInventory.tsx
 #: src/bundled/channels/CreateChannelDialog.tsx
 msgid "Starred"
 msgstr "Закреплено"
@@ -21047,6 +21058,7 @@ msgstr "Отменить"
 msgid "Undo changes"
 msgstr "Отменить изменения"
 
+#: src/bundled/channels/ChannelInventory.tsx
 #: src/features/channel-navigation/WorkspaceComposition.tsx
 msgid "Unfiled"
 msgstr "Без раздела"
@@ -21126,6 +21138,7 @@ msgstr "Для отвязки нужно нативное desktop-подключ
 msgid "Unlinking pull request…"
 msgstr "Отвязка pull request…"
 
+#: src/bundled/channels/ChannelInventory.tsx
 #: src/bundled/huddles/HuddleCapsule.tsx
 #: src/bundled/huddles/HuddleWindowView.tsx
 msgid "Unmute"

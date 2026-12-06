@@ -1284,10 +1284,10 @@ export function ChannelInventory({
             <MenuIcon>
               <FolderSimpleIcon size={14} />
             </MenuIcon>
-            Move to…
+            {t`Move to…`}
           </MenuSubmenuTrigger>
           <MenuSubmenuPopup
-            aria-label={`Move ${channel.name} to workspace`}
+            aria-label={t`Move ${channel.name} to workspace`}
             // The root restores by channel identity after relocation;
             // a nested popup must not refocus its retired trigger.
             finalFocus={false}
@@ -1320,7 +1320,7 @@ export function ChannelInventory({
             >
               <MenuRadioItem value="starred" closeOnClick={false}>
                 <MenuIcon>★</MenuIcon>
-                Starred
+                {t`Starred`}
               </MenuRadioItem>
               {preferences.data?.sections.map((group) => (
                 <MenuRadioItem
@@ -1348,7 +1348,7 @@ export function ChannelInventory({
                   <ChatCircleIcon size={14} />
                 </MenuIcon>
                 {sections.find((section) => section.key === home)?.title ??
-                  "Unfiled"}
+                  t`Unfiled`}
               </MenuRadioItem>
             </MenuRadioGroup>
             <MenuSeparator />
@@ -1372,7 +1372,7 @@ export function ChannelInventory({
               <MenuIcon>
                 <PlusIcon size={14} />
               </MenuIcon>
-              Create new…
+              {t`Create new…`}
             </MenuItem>
             {(starred || currentSectionId) && (
               <MenuItem
@@ -1412,7 +1412,7 @@ export function ChannelInventory({
           <MenuIcon>
             {muted ? <BellIcon size={14} /> : <BellSlashIcon size={14} />}
           </MenuIcon>
-          {muted ? "Unmute" : "Mute"}
+          {muted ? t`Unmute` : t`Mute`}
         </MenuItem>,
       );
     }

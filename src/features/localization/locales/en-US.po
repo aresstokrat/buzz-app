@@ -7058,6 +7058,10 @@ msgstr "Create community"
 msgid "Create link"
 msgstr "Create link"
 
+#: src/bundled/channels/ChannelInventory.tsx
+msgid "Create new…"
+msgstr "Create new…"
+
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Create permanent link"
 msgstr "Create permanent link"
@@ -11892,6 +11896,11 @@ msgstr "Most relevant"
 msgid "Move"
 msgstr "Move"
 
+#. placeholder {0}: channel.name
+#: src/bundled/channels/ChannelInventory.tsx
+msgid "Move {0} to workspace"
+msgstr "Move {0} to workspace"
+
 #: src/bundled/agents/AgentSettingsHost.tsx
 msgid "Move {agentName} to {migrationTargetTitle}?"
 msgstr "Move {agentName} to {migrationTargetTitle}?"
@@ -11966,6 +11975,7 @@ msgstr "Moves"
 msgid "Moves this report back to the open queue for re-triage."
 msgstr "Moves this report back to the open queue for re-triage."
 
+#: src/bundled/channels/ChannelInventory.tsx
 #: src/bundled/huddles/HuddleCapsule.tsx
 #: src/bundled/huddles/HuddleWindowView.tsx
 msgid "Mute"
@@ -18483,6 +18493,7 @@ msgstr "Squash and merge"
 msgid "Standby"
 msgstr "Standby"
 
+#: src/bundled/channels/ChannelInventory.tsx
 #: src/bundled/channels/CreateChannelDialog.tsx
 msgid "Starred"
 msgstr "Starred"
@@ -21047,6 +21058,7 @@ msgstr "Undo"
 msgid "Undo changes"
 msgstr "Undo changes"
 
+#: src/bundled/channels/ChannelInventory.tsx
 #: src/features/channel-navigation/WorkspaceComposition.tsx
 msgid "Unfiled"
 msgstr "Unfiled"
@@ -21126,6 +21138,7 @@ msgstr "Unlinking needs a native desktop relay connection."
 msgid "Unlinking pull request…"
 msgstr "Unlinking pull request…"
 
+#: src/bundled/channels/ChannelInventory.tsx
 #: src/bundled/huddles/HuddleCapsule.tsx
 #: src/bundled/huddles/HuddleWindowView.tsx
 msgid "Unmute"
