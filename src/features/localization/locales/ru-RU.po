@@ -6710,6 +6710,10 @@ msgstr "Не удалось загрузить каналы."
 msgid "Couldn’t load models"
 msgstr "Не удалось загрузить модели"
 
+#: src/bundled/channels/pins-panel.tsx
+msgid "Couldn’t load pinned messages"
+msgstr "Не удалось загрузить закреплённые сообщения"
+
 #: src/bundled/usage/UsagePage.tsx
 msgid "Couldn’t load prices to estimate costs."
 msgstr "Не удалось загрузить цены для оценки стоимости."
@@ -10936,6 +10940,10 @@ msgstr "Загрузка людей…"
 msgid "Loading Pi's providers…"
 msgstr "Загрузка провайдеров Pi…"
 
+#: src/bundled/channels/pins-panel.tsx
+msgid "Loading pinned messages…"
+msgstr "Загрузка закреплённых сообщений…"
+
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Loading profile…"
 msgstr "Загрузка профиля…"
@@ -12712,6 +12720,10 @@ msgstr "По запросу «{0}» не найдено ни людей, ни к
 msgid "No people or channels match your search."
 msgstr "Никто и ни один канал не подходят по вашему поиску."
 
+#: src/bundled/channels/pins-panel.tsx
+msgid "No pinned messages"
+msgstr "Нет закреплённых сообщений"
+
 #: src/app/ManagedPlugins.tsx
 msgid "No plugin found at this URL."
 msgstr "Плагин по этому URL не найден."
@@ -14202,6 +14214,14 @@ msgstr "Аватары, внимание, сохранённая память и
 #: src/features/messages/MessageManagement.tsx
 msgid "Pin"
 msgstr "Закрепить"
+
+#: src/bundled/channels/pins-panel.tsx
+msgid "Pin a message from its More menu to keep it here."
+msgstr "Закрепите сообщение из меню «Другие параметры», чтобы оно осталось здесь."
+
+#: src/bundled/channels/pins-panel.tsx
+msgid "Pinned messages"
+msgstr "Закреплённые сообщения"
 
 #. placeholder {0}: shortCommit(constraint.commit)
 #. placeholder {1}: constraint.reference
@@ -20756,6 +20776,7 @@ msgstr "Попробовать URL"
 #: src/bundled/builderlab/agents/RemoteAgents.tsx
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 #: src/bundled/channels/ChannelsPage.tsx
+#: src/bundled/channels/pins-panel.tsx
 #: src/bundled/emoji/GifPicker.tsx
 #: src/bundled/goose/tabs.tsx
 #: src/bundled/pairing/PairingSettings.tsx

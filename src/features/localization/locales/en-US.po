@@ -6710,6 +6710,10 @@ msgstr "Couldn’t load channels."
 msgid "Couldn’t load models"
 msgstr "Couldn’t load models"
 
+#: src/bundled/channels/pins-panel.tsx
+msgid "Couldn’t load pinned messages"
+msgstr "Couldn’t load pinned messages"
+
 #: src/bundled/usage/UsagePage.tsx
 msgid "Couldn’t load prices to estimate costs."
 msgstr "Couldn’t load prices to estimate costs."
@@ -10936,6 +10940,10 @@ msgstr "Loading people…"
 msgid "Loading Pi's providers…"
 msgstr "Loading Pi's providers…"
 
+#: src/bundled/channels/pins-panel.tsx
+msgid "Loading pinned messages…"
+msgstr "Loading pinned messages…"
+
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Loading profile…"
 msgstr "Loading profile…"
@@ -12712,6 +12720,10 @@ msgstr "No people or channels match \"{0}\"."
 msgid "No people or channels match your search."
 msgstr "No people or channels match your search."
 
+#: src/bundled/channels/pins-panel.tsx
+msgid "No pinned messages"
+msgstr "No pinned messages"
+
 #: src/app/ManagedPlugins.tsx
 msgid "No plugin found at this URL."
 msgstr "No plugin found at this URL."
@@ -14202,6 +14214,14 @@ msgstr "Pictures, attention, saved memories and conversations stay separate in e
 #: src/features/messages/MessageManagement.tsx
 msgid "Pin"
 msgstr "Pin"
+
+#: src/bundled/channels/pins-panel.tsx
+msgid "Pin a message from its More menu to keep it here."
+msgstr "Pin a message from its More menu to keep it here."
+
+#: src/bundled/channels/pins-panel.tsx
+msgid "Pinned messages"
+msgstr "Pinned messages"
 
 #. placeholder {0}: shortCommit(constraint.commit)
 #. placeholder {1}: constraint.reference
@@ -20756,6 +20776,7 @@ msgstr "Try a URL"
 #: src/bundled/builderlab/agents/RemoteAgents.tsx
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 #: src/bundled/channels/ChannelsPage.tsx
+#: src/bundled/channels/pins-panel.tsx
 #: src/bundled/emoji/GifPicker.tsx
 #: src/bundled/goose/tabs.tsx
 #: src/bundled/pairing/PairingSettings.tsx
