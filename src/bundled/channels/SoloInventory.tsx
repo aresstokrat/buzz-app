@@ -350,9 +350,11 @@ export function SoloInventory({
               ref={trigger}
               size="compact"
               aria-label={
-                composing ? "Workspace actions" : t`New chat or workspace`
+                composing ? t`Workspace actions` : t`New chat or workspace`
               }
-              title={composing ? "Workspace actions" : t`New chat or workspace`}
+              title={
+                composing ? t`Workspace actions` : t`New chat or workspace`
+              }
               icon={
                 composing ? (
                   <DotsThreeIcon size={15} strokeWidth={2.5} />
@@ -442,7 +444,7 @@ export function SoloInventory({
               content: (
                 <SpringLoadedNavigationItem
                   label={t`New chat`}
-                  aria-description="Unsent draft"
+                  aria-description={t`Unsent draft`}
                   selected={selected}
                   onSpring={() => void navigator.open(destination)}
                   icon={

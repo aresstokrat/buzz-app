@@ -139,13 +139,13 @@ export function BestieChooser({
       <EmptyState
         icon={firstAgent ? <EmptyBestieAvatar /> : <BestieIcon />}
         title={
-          title ?? (firstAgent ? "Create your first agent" : t(CHOOSE_TITLE))
+          title ?? (firstAgent ? t`Create your first agent` : t(CHOOSE_TITLE))
         }
         description={
           description ??
           (firstAgent
-            ? "Buzz is better with your agents. Create one to get started."
-            : "Choose the agent you want close at hand. Your Bestie gets a pinned DM and is selected for new Solo chats.")
+            ? t`Buzz is better with your agents. Create one to get started.`
+            : t`Choose the agent you want close at hand. Your Bestie gets a pinned DM and is selected for new Solo chats.`)
         }
         action={
           <div className="flex w-full max-w-sm flex-col items-center gap-3">
@@ -249,7 +249,7 @@ export function BestieChooser({
                   setCreating(true);
                 }}
               >
-                {firstAgent ? "Create an agent" : t`Create agent`}
+                {firstAgent ? t`Create an agent` : t`Create agent`}
               </Button>
               {(choices.error || choices.archives.error || created) && (
                 <Button

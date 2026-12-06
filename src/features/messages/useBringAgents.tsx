@@ -1,3 +1,4 @@
+import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { useRef, useState } from "react";
 import type { ComposerSession } from "./composer-session";
@@ -58,7 +59,9 @@ export function useBringAgents(
     const check = () => {
       request.signal.throwIfAborted();
       if (!request.current())
-        throw new Error(t`The draft changed. Close this dialog and send again.`);
+        throw new Error(
+          t`The draft changed. Close this dialog and send again.`,
+        );
     };
     setPending({ ...request, busy: true });
     try {
@@ -150,8 +153,7 @@ export function useBringAgents(
             : t`Bring ${agentNames} into ${here}?`)
         }
         description={
-          pending &&
-          describe(pending.agents, canAdd, !!pending.reviewed, t)
+          pending && describe(pending.agents, canAdd, !!pending.reviewed, t)
         }
         preventClose={!!pending?.busy}
         // Bringing an agent changes who is in the channel, so Enter starts on
@@ -196,8 +198,7 @@ export function useBringAgents(
         ) : null}
         {pending?.error ? (
           <p role="alert">
-            {pending.error}{" "}
-            {t`Your draft is kept.`}
+            {pending.error} {t`Your draft is kept.`}
             {brought.length
               ? brought.length > 1
                 ? " " + t`${broughtNames} are now in ${here}.`
@@ -212,6 +213,9 @@ export function useBringAgents(
 
 type Translator = ReturnType<typeof useLingui>["t"];
 
+/** The `t` passed in is a parameter, so the macro cannot rewrite `t`…`
+ * templates here: descriptors stay real values and `t(descriptor)` reads
+ * them, as `sameAgent` does. */
 function describe(
   agents: readonly Agent[],
   canAdd: boolean,
@@ -221,26 +225,36 @@ function describe(
   const many = agents.length > 1;
   if (reviewed)
     return many
-      ? t`They are now in this community. Send your message, or keep your draft.`
-      : t`It is now in this community. Send your message, or keep your draft.`;
+      ? t(
+          msg`They are now in this community. Send your message, or keep your draft.`,
+        )
+      : t(
+          msg`It is now in this community. Send your message, or keep your draft.`,
+        );
   const other = [
     ...new Set(
       agents.map(
-        (agent) => communityHost(agent.relay) ?? t`its other community`,
+        (agent) => communityHost(agent.relay) ?? t(msg`its other community`),
       ),
     ),
   ].join(", ");
   const name = agents[0]?.name ?? "";
   return (
     (many
-      ? t`They are in ${other}. Bringing them here adds the same agents.`
-      : t`${name} is in ${other}. Bringing it here adds the same agent.`) +
+      ? t(msg`They are in ${other}. Bringing them here adds the same agents.`)
+      : t(msg`${name} is in ${other}. Bringing it here adds the same agent.`)) +
     " " +
     sameAgent(t, many) +
     (canAdd
       ? ""
       : many
-        ? " " + t`You cannot add people to this channel, so they will not be added to it.`
-        : " " + t`You cannot add people to this channel, so it will not be added to it.`)
+        ? " " +
+          t(
+            msg`You cannot add people to this channel, so they will not be added to it.`,
+          )
+        : " " +
+          t(
+            msg`You cannot add people to this channel, so it will not be added to it.`,
+          ))
   );
 }

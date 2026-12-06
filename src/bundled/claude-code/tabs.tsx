@@ -106,7 +106,7 @@ const message = (error: unknown) =>
 
 const label = ({ channelId, name, root, community }: SavedConversation) =>
   community
-    ? "Community session"
+    ? i18n._(msg`Community session`)
     : `${name || channelId.slice(0, 8)} · ${
         root
           ? i18n._({
@@ -234,7 +234,7 @@ const scopes = () =>
   options([
     ["thread", i18n._(msg`One session per thread`)],
     ["channel", i18n._(msg`One session per channel`)],
-    ["community", "One session per community"],
+    ["community", i18n._(msg`One session per community`)],
   ]);
 
 /** A model field's stand-in while Claude cannot run. `inline` asks for
@@ -654,7 +654,9 @@ export function createTabs({
     return (
       <Select
         label={t`Thinking`}
-        valueLabel={routed ? "Auto" : current.effort ? undefined : t`Automatic`}
+        valueLabel={
+          routed ? t`Auto` : current.effort ? undefined : t`Automatic`
+        }
         valueSuffix={current.effort || routed ? undefined : ` · ${defaultCopy}`}
         variant="compact"
         value={current.effort}
@@ -718,7 +720,7 @@ export function createTabs({
         "success",
         openSetup && { label: t`Manage in Settings`, onClick: openSetup },
       );
-    }, [signedOut]);
+    }, [signedOut, t]);
     const signingIn = state.running === "sign-in";
     return (
       <>
@@ -1515,7 +1517,7 @@ export function createTabs({
       }
       if (group === "scope")
         return config.scope === "community"
-          ? "One session per community"
+          ? t`One session per community`
           : config.scope === "channel"
             ? t`One session per channel`
             : t`One session per thread`;
@@ -1622,7 +1624,7 @@ export function createTabs({
           label={t`Thinking`}
           valueLabel={
             routeOf(draft.model)
-              ? "Auto"
+              ? t`Auto`
               : draft.effort
                 ? undefined
                 : t`Automatic`
@@ -1636,7 +1638,7 @@ export function createTabs({
           value={draft.effort}
           disabled={Boolean(routeOf(draft.model))}
           {...(routeOf(draft.model) && {
-            description: "Chosen for each conversation's turns",
+            description: t`Chosen for each conversation's turns`,
           })}
           groups={[{ label: "", options: effortOptions }]}
           onValueChange={(effort) =>
@@ -1731,7 +1733,7 @@ export function createTabs({
               <CompactionField
                 value={agent.protection ? "" : draft.compactAt}
                 {...(agent.protection && {
-                  description: "Protected agents never compact automatically.",
+                  description: t`Protected agents never compact automatically.`,
                 })}
                 disabled={saving || !!agent.protection}
                 onChange={(value) => setDraft(withCompactAt(draft, value))}
@@ -1774,8 +1776,8 @@ export function createTabs({
             <div className="grid gap-2">
               {conflict("scope")}
               <Select
-                label="Session scope"
-                description="Choose how your agent uses sessions to keep context."
+                label={t`Session scope`}
+                description={t`Choose how your agent uses sessions to keep context.`}
                 variant="preference"
                 value={draft.scope}
                 groups={scopes()}

@@ -277,6 +277,7 @@ function PierreFile({
   viewType: "unified" | "split";
   visible: boolean;
 }) {
+  const { t } = useLingui();
   // A long diff draws only the files near view; the rest hold their place
   // until the first render completes so WebKit never clamps scrollTop on a
   // transient 0-px collapse between placeholder unmount and hydration.
@@ -298,7 +299,7 @@ function PierreFile({
         code.setAttribute("role", "region");
         code.setAttribute(
           "aria-label",
-          `${file.name} ${viewType === "split" ? (index === 0 ? "old code" : "new code") : "code"}`,
+          `${file.name} ${viewType === "split" ? (index === 0 ? t`old code` : t`new code`) : t`code`}`,
         );
       }
       if (
@@ -312,7 +313,7 @@ function PierreFile({
         });
       }
     },
-    [file.lang, file.name, viewType],
+    [file.lang, file.name, viewType, t],
   );
   return (
     <section

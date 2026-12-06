@@ -420,7 +420,7 @@ export function ModelSettings({
             >
               <Field
                 label={t`Instructions`}
-                description={`Up to ${MAX_INSTRUCTIONS_LENGTH.toLocaleString("en-US")} characters.`}
+                description={t`Up to ${MAX_INSTRUCTIONS_LENGTH.toLocaleString("en-US")} characters.`}
                 error={
                   hasAccess && !validInstructions(instructions)
                     ? t`Use text or leave this empty.`

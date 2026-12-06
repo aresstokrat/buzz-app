@@ -71,11 +71,10 @@ export function MeshHelpers({ agents }: { agents: Agents }) {
     <section aria-labelledby={title} className="grid gap-3">
       <InlineHeader
         id={title}
-        title="Tools"
+        title={t`Tools`}
         subtitle={
           <span id={disclosure}>
-            Members serving a tool’s model can read its prompts and conversation
-            history.
+            {t`Members serving a tool’s model can read its prompts and conversation history.`}
           </span>
         }
       />

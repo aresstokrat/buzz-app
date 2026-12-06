@@ -48,7 +48,7 @@ export function outsideMentionDetail(
   return channel?.channelType === "dm"
     ? i18n._(msg`Not in DM · Will not be notified`)
     : channel?.channelType === "solo"
-      ? "Not in chat · Will not be notified"
+      ? i18n._(msg`Not in chat · Will not be notified`)
       : i18n._(msg`Not in channel`);
 }
 

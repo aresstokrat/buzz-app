@@ -12,7 +12,7 @@ import type { KeyState, TypeSafeKey } from "./key";
 
 const KEY_STATUS: Record<KeyState, string | undefined> = {
   checking: i18n._(msg`Checking for a saved key…`),
-  saved: "Saved securely on this computer.",
+  saved: i18n._(msg`Saved securely on this computer.`),
   missing: undefined,
   unreadable: i18n._(
     msg`Buzz could not read your saved key. Unlock your keychain, or replace or remove the key.`,
@@ -52,9 +52,6 @@ export function TypeSafeSettings({
   const writing = useRef(false);
   const actionsButton = useRef<HTMLButtonElement>(null);
   const container = useRef<HTMLDivElement>(null);
-  const storage = apple
-    ? "this Mac’s Keychain"
-    : "this device’s secure storage";
   // A key may be saved in each state but these two.
   const saved = keyState !== "missing" && keyState !== "checking";
   const run = async (action: () => Promise<void>) => {
@@ -83,7 +80,7 @@ export function TypeSafeSettings({
   const description = (
     <span role="status">
       {keyState === "missing"
-        ? "Your key will be stored securely on this computer."
+        ? t`Your key will be stored securely on this computer.`
         : KEY_STATUS[keyState]}
     </span>
   );
@@ -137,8 +134,12 @@ export function TypeSafeSettings({
       </Group>
       {confirm && (
         <AlertDialog
-          title="Remove TypeSafe API key?"
-          description={`This removes the key from ${storage}. Add a key again to keep using TypeSafe.`}
+          title={t`Remove TypeSafe API key?`}
+          description={
+            apple
+              ? t`This removes the key from this Mac’s Keychain. Add a key again to keep using TypeSafe.`
+              : t`This removes the key from this device’s secure storage. Add a key again to keep using TypeSafe.`
+          }
           pending={busy}
           onClose={() => setConfirm(false)}
           finalFocus={() =>
@@ -148,7 +149,7 @@ export function TypeSafeSettings({
           actions={
             <>
               <Button disabled={busy} onClick={() => setConfirm(false)}>
-                Cancel
+                {t`Cancel`}
               </Button>
               <Button
                 variant="destructive"

@@ -213,8 +213,8 @@ export function NewWorkspace({
       preventClose={busy}
       // A partly created workspace keeps its retry state; never drop it on a stray click.
       dismissOnOutsideClick={false}
-      title={moveConversation ? "Move to new workspace" : t`New workspace`}
-      description="Set defaults for new conversations."
+      title={moveConversation ? t`Move to new workspace` : t`New workspace`}
+      description={t`Set defaults for new conversations.`}
       height="stable-tall"
       initialFocus={input}
       finalFocus={finalFocus}
@@ -276,7 +276,7 @@ export function NewWorkspace({
         {templates.length > 0 && (
           <>
             <Select
-              label="Start from a template"
+              label={t`Start from a template`}
               variant="field"
               value={selectedTemplate}
               disabled={busy || submitted}
@@ -284,7 +284,7 @@ export function NewWorkspace({
                 {
                   label: "",
                   options: [
-                    { value: "", label: "Custom settings" },
+                    { value: "", label: t`Custom settings` },
                     ...templates.map((template) => ({
                       value: template.id,
                       label: template.name,
@@ -326,9 +326,11 @@ export function NewWorkspace({
         {shown && <p role="alert">{shown}</p>}
         {!writable && !busy && (
           <>
-            <p role="status">Saved workspace preferences are unavailable.</p>
+            <p role="status">
+              {t`Saved workspace preferences are unavailable.`}
+            </p>
             <Button onClick={() => void preferences.refresh()}>
-              Retry preferences
+              {t`Retry preferences`}
             </Button>
           </>
         )}

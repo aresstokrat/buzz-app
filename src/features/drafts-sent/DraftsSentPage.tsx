@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { plural } from "@lingui/core/macro";
+import { msg, plural } from "@lingui/core/macro";
+import { i18n } from "../localization/service";
 import { DraftPreview } from "./DraftPreview";
 import type { ConversationHostServices } from "../conversation/ConversationHost";
 import type { ConversationExtensions } from "../conversation/contracts";
@@ -106,7 +107,7 @@ const lines = new WeakMap<Entry, string>();
 function lineOf(entry: Entry) {
   let line = lines.get(entry);
   if (line === undefined) {
-    line = preview(entry.text, "Attachment");
+    line = preview(entry.text, i18n._(msg`Attachment`));
     lines.set(entry, line);
   }
   return line;
@@ -162,9 +163,7 @@ export function DraftsSentPage({
               <EmptyState
                 icon={<SendIcon size={24} />}
                 title={t`Choose a community`}
-                description={
-                  t`Your drafts and sent messages appear once a community is selected.`
-                }
+                description={t`Your drafts and sent messages appear once a community is selected.`}
               />
             </div>
           </div>
@@ -405,9 +404,7 @@ function ScopedPage({
     const latestTime = latest
       ? relativeTimestamp(latest.created_at, now / 1000)
       : "";
-    const from = latest
-      ? t`latest from ${latestAuthor}, ${latestTime}`
-      : "";
+    const from = latest ? t`latest from ${latestAuthor}, ${latestTime}` : "";
     if (shape === "post") {
       if (!activity.replies) return undefined;
       const replies = activity.replies;
@@ -831,9 +828,7 @@ function ScopedPage({
                 <EmptyState
                   icon={<SendIcon size={24} />}
                   title={
-                    search
-                      ? t`No drafts match “${searchQuery}”.`
-                      : t`No drafts`
+                    search ? t`No drafts match “${searchQuery}”.` : t`No drafts`
                   }
                   description={
                     search

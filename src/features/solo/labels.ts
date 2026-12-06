@@ -47,7 +47,9 @@ export function soloRetainedAccessWarning(
       SOLO_RETAINED_MEMBERS_UNPLACED,
       removalLocation,
       (place) =>
-        `People who already joined remain members and keep their access until you remove them in ${place}.`,
+        i18n._(
+          msg`People who already joined remain members and keep their access until you remove them in ${place}.`,
+        ),
     );
   return mayHaveGuestMembers
     ? retainedAccessWarning(
@@ -55,7 +57,9 @@ export function soloRetainedAccessWarning(
         SOLO_RETAINED_GUESTS_UNPLACED,
         removalLocation,
         (place) =>
-          `People who joined while it was View only are members and keep reading until you remove them in ${place}.`,
+          i18n._(
+            msg`People who joined while it was View only are members and keep reading until you remove them in ${place}.`,
+          ),
       )
     : "";
 }

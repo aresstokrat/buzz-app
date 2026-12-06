@@ -1,3 +1,4 @@
+import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import {
   useRef,
@@ -5,6 +6,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { i18n } from "../localization/service";
 import { createPortal } from "react-dom";
 import {
   PanelHeader,
@@ -154,8 +156,8 @@ function mediaKeyDown(
   isVideo: boolean,
   video: RefObject<HTMLVideoElement | null>,
   navigate?: (direction: -1 | 1) => void,
-  commentsLabel = "Media comments",
-  speedLabel = "Playback speed",
+  commentsLabel = i18n._(msg`Media comments`),
+  speedLabel = i18n._(msg`Playback speed`),
 ) {
   if (
     event.currentTarget.hasAttribute("data-review-closing") ||

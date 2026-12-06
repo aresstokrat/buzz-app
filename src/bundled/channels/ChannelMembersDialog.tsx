@@ -931,7 +931,7 @@ export function ChannelMembersDialog({
     !!channel?.members?.includes(session.relayAuthor);
   const nonMemberHeading =
     nonMemberLabel?.trim() ||
-    (memberActions ? "Not yet added" : `Not in this ${place}`);
+    (memberActions ? t`Not yet added` : t`Not in this ${place}`);
   const readOnlyAccess =
     channel?.viewerRole === "guest" ||
     (channel?.readOnly && channel.joinRole === "guest");
@@ -1994,7 +1994,7 @@ export function ChannelMembersDialog({
                 error instanceof Error
                   ? error.message
                   : dm
-                    ? "Could not add them. Try again."
+                    ? t`Could not add them. Try again.`
                     : t`Could not add this agent. Try again.`,
             },
           }));
@@ -2339,8 +2339,8 @@ export function ChannelMembersDialog({
               <MenuTrigger
                 render={
                   <IconButton
-                    aria-label={`Filter members: ${filterSummary}`}
-                    title={`Filter members: ${filterSummary}`}
+                    aria-label={t`Filter members: ${filterSummary}`}
+                    title={t`Filter members: ${filterSummary}`}
                     variant={filterSummary === "All" ? "ghost" : "prominent"}
                     icon={<Filter2Icon size={16} aria-hidden="true" />}
                   />
@@ -2455,10 +2455,10 @@ export function ChannelMembersDialog({
           ? selection.role === "remove"
             ? t`Remove ${removalTarget} from ${place}`
             : selection.role === "owner"
-              ? `Transfer ownership to ${selectedName}?`
+              ? t`Transfer ownership to ${selectedName}?`
               : selection.expectedRole === "absent"
                 ? t`Add member?`
-                : `Change access to ${memberAccessLabel(selection.role)}?`
+                : t`Change access to ${memberAccessLabel(selection.role)}?`
           : (title ?? memberAccess(channel).title)
       }
       height={selection ? "content" : accessControl ? "stable-tall" : "stable"}
@@ -2514,12 +2514,12 @@ export function ChannelMembersDialog({
               {selection.role === "remove"
                 ? t`Remove ${removalTarget}`
                 : selection.role === "owner"
-                  ? "Transfer ownership"
+                  ? t`Transfer ownership`
                   : selectedAddition
                     ? t(selectedAddition.action)
                     : selection.role === "admin"
                       ? t`Set as admin`
-                      : `Set to ${memberAccessLabel(selection.role).toLowerCase()}`}
+                      : t`Set to ${memberAccessLabel(selection.role).toLowerCase()}`}
             </Button>
           </>
         ) : (
@@ -2542,7 +2542,9 @@ export function ChannelMembersDialog({
               ? `${selectedName} becomes the owner of this ${place} and you'll become an admin. They can change your role, remove you or delete the ${place}. Only an owner can make you an owner again.`
               : selectedAddition
                 ? t(selectedAddition.description)
-                : `Change access from ${memberAccessLabel(selection.expectedRole)} to ${memberAccessLabel(selection.role)}. ${selection.role === "admin" ? `Admins can manage this ${place} and its members.` : `This changes what they can do in this ${place}.`}`}
+                : selection.role === "admin"
+                  ? t`Change access from ${memberAccessLabel(selection.expectedRole)} to ${memberAccessLabel(selection.role)}. Admins can manage this ${place} and its members.`
+                  : t`Change access from ${memberAccessLabel(selection.expectedRole)} to ${memberAccessLabel(selection.role)}. This changes what they can do in this ${place}.`}
           </p>
         )
       ) : (
@@ -2638,9 +2640,9 @@ export function ChannelMembersDialog({
               !(solo && rosterBusy) && (
                 <p className="px-control-inset text-body-sm text-subtle">
                   {moderationDm
-                    ? "People can’t be added to this DM."
+                    ? t`People can’t be added to this DM.`
                     : dm && !channel?.archived
-                      ? "Adding people to this DM is unavailable in this connection."
+                      ? t`Adding people to this DM is unavailable in this connection.`
                       : channel?.archived
                         ? t`Archived ${place}s cannot add members.`
                         : !session.outbox?.supports(9000)
@@ -2760,7 +2762,7 @@ export function ChannelMembersDialog({
                       {query
                         ? t`No members match your search.`
                         : accessFilter !== "All"
-                          ? "No members match this filter."
+                          ? t`No members match this filter.`
                           : t`No members to show.`}
                     </p>
                   )}

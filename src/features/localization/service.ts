@@ -94,6 +94,7 @@ export function useLingui() {
   const locale = useSyncExternalStore(
     (change) => i18n.on("change", change),
     () => i18n.locale,
+    () => i18n.locale,
   );
   // A new `_` per locale lets memoized translations depend on it.
   return useMemo(() => ({ i18n, _: i18n._.bind(i18n), locale }), [locale]);

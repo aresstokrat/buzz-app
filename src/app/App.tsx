@@ -629,11 +629,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
   // Keep the parser launch surface through local bootstrap, not network refresh.
   if (!settings && restoring)
     return document.getElementById("buzz-launch") ? null : (
-      <div
-        className="buzz-launch"
-        role="status"
-        aria-label={t`Opening Buzz`}
-      >
+      <div className="buzz-launch" role="status" aria-label={t`Opening Buzz`}>
         <LoadingWindowHeader />
         <picture>
           <source
@@ -828,7 +824,11 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         <EmptyState
           icon={<WarningCircleIcon />}
           title={t`${route.turnedOff.name} is turned off`}
-          description={`Turn it on in Manage plugins to open this ${settings ? "section" : "page"}.`}
+          description={
+            settings
+              ? t`Turn it on in Manage plugins to open this section.`
+              : t`Turn it on in Manage plugins to open this page.`
+          }
           action={
             <>
               <Button

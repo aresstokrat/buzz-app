@@ -2369,9 +2369,12 @@ function ThreadMessages({
               className={styles.newMessages}
               data-new-messages-boundary
             >
-              <hr className="sr-only select-none" aria-label="New messages" />
+              <hr
+                className="sr-only select-none"
+                aria-label={t`New messages`}
+              />
               <span className="select-none" aria-hidden="true">
-                New messages
+                {t`New messages`}
               </span>
             </div>
           )}

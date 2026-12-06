@@ -856,7 +856,7 @@ function WorkflowCard({
         </p>
         <p className="text-caption text-subtle">
           #{channel.name}
-          {channel.archived && " · Archived"}
+          {channel.archived && t` · Archived`}
         </p>
         <p className="workflow-detail-owner text-caption text-subtle">
           {ownership("panel")}

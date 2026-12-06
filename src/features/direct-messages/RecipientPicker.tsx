@@ -541,7 +541,7 @@ export function RecipientPicker({
               <Button
                 size="inline"
                 disabled={disabled}
-                aria-label={`Remove ${selectedChannel.name}`}
+                aria-label={t`Remove ${selectedChannel.name}`}
                 onClick={() => {
                   onChannelChange?.(undefined);
                   focus();
@@ -557,7 +557,7 @@ export function RecipientPicker({
               <button
                 type="button"
                 className={styles.remove}
-                aria-label={`Remove ${label(person)}`}
+                aria-label={t`Remove ${label(person)}`}
                 disabled={disabled}
                 ref={(element) => {
                   if (element) controls.current.set(person.pubkey, element);
@@ -589,7 +589,7 @@ export function RecipientPicker({
                 <span className={styles.agent}>{t`Agent`}</span>
               )}
               {agentUnavailable(session, person.pubkey) && (
-                <span className={styles.agent}>Unavailable</span>
+                <span className={styles.agent}>{t`Unavailable`}</span>
               )}
             </span>
           ))}
@@ -607,10 +607,12 @@ export function RecipientPicker({
             placeholder={
               selected.length
                 ? atLimit
-                  ? `${maxRecipients} ${maxRecipients === 1 ? "person" : "people"} selected`
+                  ? maxRecipients === 1
+                    ? t`${maxRecipients} person selected`
+                    : t`${maxRecipients} people selected`
                   : t`Add another person…`
                 : channelOptions.length
-                  ? "Find a person or channel…"
+                  ? t`Find a person or channel…`
                   : t`Find a person…`
             }
             value={query}
@@ -726,10 +728,10 @@ export function RecipientPicker({
               {atLimit ? (
                 <p role="status">
                   {selectedChannel
-                    ? "Remove this channel to choose another destination."
+                    ? t`Remove this channel to choose another destination.`
                     : maxRecipients === 1
                       ? t`One person at a time. Remove them to choose someone else.`
-                      : `You can message up to ${maxRecipients} people at once.`}
+                      : t`You can message up to ${maxRecipients} people at once.`}
                 </p>
               ) : (
                 <div
@@ -737,7 +739,7 @@ export function RecipientPicker({
                   id={highlight.listId}
                   role="listbox"
                   aria-label={
-                    channelOptions.length ? "People and channels" : t`People`
+                    channelOptions.length ? t`People and channels` : t`People`
                   }
                   onPointerMove={(event) => {
                     const key = optionKey(event.target);
@@ -796,10 +798,14 @@ export function RecipientPicker({
                           selected={highlight.active === key}
                           aria-selected={highlight.active === key}
                           aria-current={false}
-                          aria-label={`${channel.name}, ${channel.private ? "private channel" : "channel"}`}
+                          aria-label={
+                            channel.private
+                              ? t`${channel.name}, private channel`
+                              : t`${channel.name}, channel`
+                          }
                           label={`#${channel.name}`}
                           trailing={
-                            channel.private ? "Private channel" : "Channel"
+                            channel.private ? t`Private channel` : t`Channel`
                           }
                           onMouseDown={(event) => event.preventDefault()}
                         />
@@ -812,7 +818,7 @@ export function RecipientPicker({
                       <p>
                         {channelOptions.length &&
                         (channelsOnly || !directory.tooShort)
-                          ? `No people or channels match "${query.trim()}".`
+                          ? t`No people or channels match "${query.trim()}".`
                           : directory.tooShort
                             ? t`Type at least ${SEARCH_MIN_CHARS} characters to search people.`
                             : t`No matching people.`}

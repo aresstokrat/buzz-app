@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import {
   timerSpent,
   timerState,
@@ -54,7 +56,9 @@ export function describe(
           ? `${watch.interval_secs / 60}m`
           : `${watch.interval_secs}s`;
     const runs =
-      watch.max_occurrences === null ? "" : ` · ${watch.max_occurrences} runs`;
+      watch.max_occurrences === null
+        ? ""
+        : i18n._(msg` · ${watch.max_occurrences} runs`);
     // `watch_rearm` accepts times past what Date can hold, which cannot be
     // formatted; such a run never comes.
     const when = (at: number) =>
@@ -68,20 +72,24 @@ export function describe(
     // its channel is not joined, so a past deadline reads as overdue.
     const nextAt = when(state.nextDue);
     const overdue = runnable && state.nextDue <= now;
-    const next = nextAt && (overdue ? `overdue since ${nextAt}` : nextAt);
+    const next =
+      nextAt && (overdue ? i18n._(msg`overdue since ${nextAt}`) : nextAt);
     // A one-shot shows the runner's deadline until it runs, since an interval
     // edit keeps that deadline, then its configured time as a record.
     const once = spent
       ? when(watch.armed_at + watch.interval_secs)
       : fires
         ? next
-        : "expires before it runs";
+        : i18n._(msg`expires before it runs`);
+    const onceText = once ?? i18n._(msg`date out of range`);
+    const tail =
+      runnable && next
+        ? ` · ${overdue ? next : i18n._(msg`next ${next}`)}`
+        : "";
     const schedule =
       watch.max_occurrences === 1
-        ? `Once · ${once ?? "date out of range"}`
-        : `Every ${interval}${runs}${
-            runnable && next ? ` · ${overdue ? next : `next ${next}`}` : ""
-          }`;
+        ? i18n._(msg`Once · ${onceText}`)
+        : i18n._(msg`Every ${interval}${runs}${tail}`);
     return { title: schedule, spent };
   }
   if (watch.type === "source")
@@ -89,7 +97,7 @@ export function describe(
       title: watch.name || watch.provider,
     };
   return {
-    title: watch.name || "Messages",
+    title: watch.name || i18n._(msg`Messages`),
   };
 }
 export type Channel = {

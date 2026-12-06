@@ -85,7 +85,7 @@ export function ManagedPlugins({
     reviewingEntry && installOnly(source, reviewingEntry);
   const installedReason = (current: Catalog) =>
     current.plugins.some((plugin) => plugin.manifest.id === reviewingId)
-      ? "This plugin is already installed. Use its own update controls."
+      ? t`This plugin is already installed. Use its own update controls.`
       : undefined;
   // Rendered outside the group: installing the last pending row empties the group.
   const review = reviewingId ? (
@@ -102,7 +102,7 @@ export function ManagedPlugins({
               const { configuration } = plugins.snapshot();
               return configuration.status === "ready"
                 ? installedReason(configuration.catalog)
-                : "The plugin list is unavailable. Try again once it has loaded.";
+                : t`The plugin list is unavailable. Try again once it has loaded.`;
             }
           : undefined
       }
@@ -122,9 +122,12 @@ export function ManagedPlugins({
         aria-labelledby="managed-plugins-title"
         className={styles.pluginCoreSection}
       >
-        <InlineHeader id="managed-plugins-title" title="Recommended plugins" />
+        <InlineHeader
+          id="managed-plugins-title"
+          title={t`Recommended plugins`}
+        />
         <p role="status" className="m-0 text-body-sm text-muted break-words">
-          Loading the recommended plugin list…
+          {t`Loading the recommended plugin list…`}
         </p>
       </section>
     ) : managed.status === "unavailable" ? (
@@ -134,7 +137,7 @@ export function ManagedPlugins({
       >
         <InlineHeader
           id="managed-plugins-title"
-          title="Recommended plugins unavailable"
+          title={t`Recommended plugins unavailable`}
           actions={
             <Button
               size="sm"
@@ -142,13 +145,12 @@ export function ManagedPlugins({
               disabled={busy}
               onClick={() => void plugins.refreshManaged()}
             >
-              Retry
+              {t`Retry`}
             </Button>
           }
         />
         <p role="status" className="m-0 text-body-sm text-muted break-words">
-          Buzz couldn’t load the recommended plugin list from {managed.url}.{" "}
-          {managed.reason}
+          {t`Buzz couldn’t load the recommended plugin list from ${managed.url}. ${managed.reason}`}
         </p>
       </section>
     ) : managed.status === "invalid" ? (
@@ -173,9 +175,7 @@ export function ManagedPlugins({
         <InlineHeader
           id="managed-plugins-title"
           title={
-            rows.length
-              ? t`Recommended by ${source}`
-              : t`Recommended plugins`
+            rows.length ? t`Recommended by ${source}` : t`Recommended plugins`
           }
         />
         {rows.length > 0 && (
@@ -463,7 +463,7 @@ export function ManagedPluginReview({
             ? t`The plugin at ${wantedPath} is ${candidateId}, not ${wantedId}.`
             : (preview.warnings.find((warning) => warning.startsWith(prefix)) ??
                 (folder
-                  ? `This folder has no plugin at ${wanted.path}.`
+                  ? t`This folder has no plugin at ${wanted.path}.`
                   : t`This commit has no plugin at ${wanted.path}.`)),
         );
       } catch (reason) {
@@ -575,7 +575,7 @@ export function ManagedPluginReview({
           if (!open && opened) onClose();
         }}
         initialFocus={cancel}
-        title="Already installed"
+        title={t`Already installed`}
         description={refusal}
         size="compact"
         dismissOnOutsideClick
@@ -583,7 +583,7 @@ export function ManagedPluginReview({
         actions={
           <>
             <Button ref={cancel} onClick={onClose}>
-              Close
+              {t`Close`}
             </Button>
             {onOpen && (
               <Button
@@ -593,7 +593,7 @@ export function ManagedPluginReview({
                   onOpen();
                 }}
               >
-                Open plugin
+                {t`Open plugin`}
               </Button>
             )}
           </>
@@ -677,7 +677,7 @@ export function ManagedPluginReview({
           {entry && "url" in entry
             ? t`Downloading the plugin…`
             : entry && "folder" in entry
-              ? "Reading the plugin folder…"
+              ? t`Reading the plugin folder…`
               : t`Reading the plugin at the pinned commit… Git imports may take up to a minute.`}
         </p>
       )}
@@ -699,8 +699,7 @@ export function ManagedPluginReview({
             existing.updateSource &&
             "repository" in existing.updateSource && (
               <p className="mb-4 mt-0 break-words">
-                This update switches this plugin from Git to a packaged
-                download. The URL below replaces its saved Git source.
+                {t`This update switches this plugin from Git to a packaged download. The URL below replaces its saved Git source.`}
               </p>
             )}
           <code className={`${importStyles.sourcePath} break-all`}>
@@ -716,7 +715,7 @@ export function ManagedPluginReview({
             {"url" in entry
               ? `SHA-256: ${entry.sha256}`
               : "folder" in entry
-                ? "Edits to the plugin in this folder update live."
+                ? t`Edits to the plugin in this folder update live.`
                 : `Commit: ${review.preview.commit}`}
           </p>
           {existing?.source === "bundled" ? (
@@ -805,12 +804,15 @@ export function UrlPluginInstallReview({
     (plugin) => plugin.manifest.id === source.id,
   );
   const saved = current?.updateSource;
+  // Resolved apart from the message: a nested t`` inside the template's
+  // interpolation renders empty when the fallback branch is taken.
+  const unknownSource = t`an unknown source`;
   const conflict =
     current?.source !== "external" ||
     (saved && ("url" in saved || "repository" in saved))
       ? undefined
       : t`${current.manifest.name} is already installed from ${
-          saved ? saved.root : t`an unknown source`
+          saved ? saved.root : unknownSource
         }; remove it first to install it from ${source.url}.`;
   const close = () => {
     setClosed(true);
@@ -829,7 +831,7 @@ export function UrlPluginInstallReview({
       // A link's refusal stands alone; a plugin's request says who asked.
       refusal={
         conflict && request
-          ? `Requested by ${requester}. ${conflict}`
+          ? t`Requested by ${requester}. ${conflict}`
           : conflict
       }
       confirm={request && (() => request.confirm(request.id))}

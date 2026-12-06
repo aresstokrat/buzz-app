@@ -471,8 +471,8 @@ function FeatureSwitch({
           away. */}
       {part && !checked && (
         <PreferenceRow
-          title={`${feature.title} is partly saved`}
-          subtitle="Part of it is missing, so it reads as off. Remove clears the rest."
+          title={t`${feature.title} is partly saved`}
+          subtitle={t`Part of it is missing, so it reads as off. Remove clears the rest.`}
           trailing={(label) => (
             <Button
               variant="outline"

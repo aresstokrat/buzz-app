@@ -162,7 +162,7 @@ export function IdentitySettings({
   landing?: string | undefined;
 }) {
   const land = useLanding(landing, "#community-sign-ins-title");
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const [signingOut, setSigningOut] = useState(false);
   const [offered, setOffered] = useState(false);
   useEffect(() => {
@@ -200,9 +200,10 @@ export function IdentitySettings({
     : "Builderlab";
   // The receipt counts for any account: only a finished pass for this account,
   // or this account's read of this key, makes the backup this account's.
-  const backupAccount = `${
-    status?.status === "complete" || accountBackup.key === viewer ? "your" : "a"
-  } ${backupLocation} account`;
+  const backupAccount =
+    status?.status === "complete" || accountBackup.key === viewer
+      ? t`your ${backupLocation} account`
+      : t`a ${backupLocation} account`;
   useEffect(() => {
     if (keyScope.current !== viewer) setSigningOut(false);
     keyScope.current = viewer;
@@ -333,8 +334,8 @@ export function IdentitySettings({
                 offered &&
                 status?.status === "waiting" &&
                 status.reason === "no_consent"
-                  ? "Back up"
-                  : "Save a copy"
+                  ? t`Back up`
+                  : t`Save a copy`
               }
               onCopy={copyBuzzId}
             >
@@ -357,9 +358,9 @@ export function IdentitySettings({
                             <p className="text-label-sm">{t`Your private key`}</p>
                             <p className="text-body-sm text-secondary">
                               {t`This key is stored securely on this device.`}
-                              {status?.builderlab && backupConfirmed && (
-                                <> A backup is saved with {backupAccount}.</>
-                              )}
+                              {status?.builderlab &&
+                                backupConfirmed &&
+                                t` A backup is saved with ${backupAccount}.`}
                             </p>
                             <p className="text-body-sm text-secondary">
                               {t`Save a copy from the private key menu to use this ID on another device. Lose every copy and you lose this ID.`}
@@ -474,9 +475,10 @@ export function IdentitySettings({
           {copyFailed && (
             <ToastNotice
               title={t`Identity wasn’t copied`}
-              description="Couldn’t copy buzz id. Select it and copy manually."
+              description={t`Couldn’t copy buzz id. Select it and copy manually.`}
               tone="error"
               timeout={0}
+              lang={i18n.locale}
               onDismiss={() => setCopyFailed(false)}
             />
           )}
@@ -841,7 +843,7 @@ function OrganizationSignIn({
   memberships?: readonly Membership[];
   onSignOut?: () => void;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const state = useSyncExternalStore(
     identity.subscribe,
     identity.snapshot,
@@ -894,7 +896,7 @@ function OrganizationSignIn({
     (state.status === "unavailable" &&
     identity.recheck &&
     /^network-(unavailable|timeout)$/.test(problem)
-      ? "Buzz couldn’t check your saved sign-in. Check your connection, then choose Check again."
+      ? t`Buzz couldn’t check your saved sign-in. Check your connection, then choose Check again.`
       : recoveryMessage(problem));
   const recheck = state.status === "unavailable" && identity.recheck && (
     <Button
@@ -902,14 +904,18 @@ function OrganizationSignIn({
       type="button"
       onClick={() => run(() => identity.recheck?.())}
     >
-      Check again
+      {t`Check again`}
     </Button>
   );
   if (state.status === "unavailable" && !listed)
     return (
       <>
         {problem && (
-          <p role="alert" className="mt-6 text-body-sm text-danger">
+          <p
+            role="alert"
+            className="mt-6 text-body-sm text-danger"
+            lang={i18n.locale}
+          >
             {explanation}
           </p>
         )}
@@ -989,7 +995,7 @@ function OrganizationSignIn({
           {signedIn && (state.renewing || renewal === state.revision) ? (
             <span className="flex items-center gap-3">
               <span className="text-body-sm text-subtle" role="status">
-                Finish in your browser
+                {t`Finish in your browser`}
               </span>
               <Button
                 variant="subtle"
@@ -1000,7 +1006,7 @@ function OrganizationSignIn({
                   else setCancelPending(state.revision);
                 }}
               >
-                Cancel
+                {t`Cancel`}
               </Button>
             </span>
           ) : renewing ? (
@@ -1048,7 +1054,11 @@ function OrganizationSignIn({
             />
           )}
           {listed && problem && (
-            <p role="alert" className="text-body-sm text-danger">
+            <p
+              role="alert"
+              className="text-body-sm text-danger"
+              lang={i18n.locale}
+            >
               {explanation}
             </p>
           )}
@@ -1061,7 +1071,7 @@ function OrganizationSignIn({
           finalFocus={trigger}
           aria-label={t`Account sign-in error`}
         >
-          <p role="alert" className="m-0 text-body-sm">
+          <p role="alert" className="m-0 text-body-sm" lang={i18n.locale}>
             {explanation}
           </p>
         </PopoverPopup>
@@ -1189,9 +1199,9 @@ function BackupRecovery({
       : status?.status === "waiting"
         ? status.reason === "no_session"
           ? t`Sign in to Builderlab to back up your key`
-          : BACKUP_FAILURES.not_linked.message.replace(/\.$/, "")
+          : t(BACKUP_FAILURES.not_linked.message).replace(/\.$/, "")
         : problem &&
-          ("cause" in problem ? problem.cause : problem.message).replace(
+          t("cause" in problem ? problem.cause : problem.message).replace(
             /\.$/,
             "",
           );

@@ -83,7 +83,9 @@ export function QueuedFollowUps({
               <QueuePreview
                 text={
                   entry.text ||
-                  (entry.message?.forward ? "Forwarded message" : t`Attachment`)
+                  (entry.message?.forward
+                    ? t`Forwarded message`
+                    : t`Attachment`)
                 }
                 onFocus={() => {
                   focused.current = { id: entry.id, action: "preview" };

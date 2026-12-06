@@ -874,7 +874,7 @@ function Dashboard({
                     // A watch's or timer's turn has no conversation to open.
                     const name =
                       session.title ??
-                      (channelId ? t`Untitled session` : "No conversation");
+                      (channelId ? t`Untitled session` : t`No conversation`);
                     const agentName = agent.name;
                     const label = (
                       <span className={styles.sessionText}>
@@ -899,7 +899,7 @@ function Dashboard({
                           <NavigationItem
                             label={label}
                             trailing={<Amount total={total} />}
-                            aria-label={`${name}, ${agent.name}, ${costLabel(total)}. Open conversation`}
+                            aria-label={t`${name}, ${agent.name}, ${costLabel(total)}. Open conversation`}
                             onClick={() =>
                               void open({
                                 version: 1,
@@ -929,8 +929,8 @@ function Dashboard({
             </section>
           </div>
           {!progress && result.routines.length > 0 && (
-            <section className={styles.section} aria-label="By routine">
-              <InlineHeader title="By routine" />
+            <section className={styles.section} aria-label={t`By routine`}>
+              <InlineHeader title={t`By routine`} />
               <ul className={styles.list}>
                 {result.routines.map(
                   ({ agent, wake, cost: total, sessions }) => (

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
 import { i18n } from "../../features/localization/service";
 import { usePanelTabHost } from "../../features/panels/PanelWorkspace";
 import {
@@ -93,12 +94,12 @@ function channelSubtitle(channel: ChannelSummary) {
         ].label,
       ),
     );
-  if (channel.archived) parts.push("Archived");
+  if (channel.archived) parts.push(i18n._(msg`Archived`));
   const created =
     typeof channel.createdAt === "number"
       ? formatCreatedDate(channel.createdAt)
       : undefined;
-  if (created) parts.push(`Created ${created}`);
+  if (created) parts.push(i18n._(msg`Created ${created}`));
   return parts.length > 0 ? parts.join(" · ") : undefined;
 }
 
@@ -188,7 +189,7 @@ export function ChannelSettingsPanel({
     const durationValue =
       channel?.ttlSeconds !== undefined
         ? channelDurationLabel(channel.ttlSeconds)
-        : "Ongoing";
+        : t`Ongoing`;
     return (
       <Panel
         as="aside"
@@ -333,8 +334,8 @@ export function ChannelSettingsPanel({
                       {edit && (
                         <IconButton
                           ref={descriptionEditButton}
-                          aria-label="Edit description"
-                          title="Edit description"
+                          aria-label={t`Edit description`}
+                          title={t`Edit description`}
                           variant="ghost"
                           size="sm"
                           hint="familiar"
@@ -377,9 +378,9 @@ export function ChannelSettingsPanel({
                     )}
                     {showDuration && (
                       <SettingsRow
-                        label="Duration"
+                        label={t`Duration`}
                         value={durationValue}
-                        actionLabel="Edit"
+                        actionLabel={t`Edit`}
                         loading={edit?.pending}
                         onOpen={
                           edit
@@ -498,7 +499,7 @@ function AutoJoinSetting({
   return (
     <SwitchPreferenceRow
       icon={<SparklesIcon size={16} />}
-      label="Starter channel"
+      label={t`Starter channel`}
       description={t`New community members are added to this channel automatically.`}
       aria-label={t`Starter channel for new members`}
       aria-describedby={error ? alert : undefined}
@@ -573,14 +574,14 @@ function AccessRow({
   const { label } = generalAccessOptions[access];
   return (
     <SettingsRow
-      label="Access"
+      label={t`Access`}
       value={t(label)}
       valueIcon={
         access === "private" ? (
           <LockIcon size={14} aria-hidden="true" />
         ) : undefined
       }
-      actionLabel="Change"
+      actionLabel={t`Change`}
       onOpen={canChange ? onOpen : undefined}
     />
   );
@@ -602,6 +603,8 @@ function SettingsRow({
   loading?: boolean | undefined;
   onOpen?: ((trigger: HTMLButtonElement) => void) | undefined;
 }) {
+  const { t } = useLingui();
+  const lowerLabel = label.toLowerCase();
   const trailing = (
     <span className={styles.settingsRowValue}>
       {valueIcon}
@@ -625,9 +628,7 @@ function SettingsRow({
       title={label}
       loading={loading}
       aria-label={
-        actionLabel
-          ? `${actionLabel} ${label.toLowerCase()}`
-          : `View ${label.toLowerCase()}`
+        actionLabel ? t`${actionLabel} ${lowerLabel}` : t`View ${lowerLabel}`
       }
       aria-description={value}
       aria-haspopup="dialog"
@@ -653,7 +654,7 @@ function ChannelIdFooter({ id }: { id: string }) {
         variant="ghost"
         size="row"
         shape="control"
-        aria-label="Copy channel id"
+        aria-label={t`Copy channel id`}
         aria-description={id}
         aria-haspopup="false"
         disabled={pending}
@@ -674,7 +675,7 @@ function ChannelIdFooter({ id }: { id: string }) {
       {failed && (
         <div className={styles.settingsFooterError}>
           <p role="alert" className="text-danger">
-            Couldn’t copy channel ID. Copy it below or try again.
+            {t`Couldn’t copy channel ID. Copy it below or try again.`}
           </p>
           <code className={styles.settingsFooterFallback}>{id}</code>
         </div>

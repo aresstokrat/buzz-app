@@ -247,7 +247,7 @@ export function ModelPicker({
   )?.efforts;
   const fallback: ModelChoice = {
     id: "",
-    label: defaultModel ? (defaultChoice?.label ?? defaultLabel) : "Default",
+    label: defaultModel ? (defaultChoice?.label ?? defaultLabel) : t`Default`,
   };
   // A named model is always a pin, even when it currently matches Default.
   const listed: ModelChoice[] = [...models];
@@ -256,8 +256,8 @@ export function ModelPicker({
       routeOf(value)
         ? {
             id: value,
-            label: "Unavailable route",
-            description: "Runs on the default model",
+            label: t`Unavailable route`,
+            description: t`Runs on the default model`,
             unlisted: true,
             route: true,
           }
@@ -279,7 +279,7 @@ export function ModelPicker({
     ...formattedDefault,
     description:
       defaultDescription ??
-      (defaultModel ? `Currently ${formattedDefault.label}` : undefined),
+      (defaultModel ? t`Currently ${formattedDefault.label}` : undefined),
   };
   const shown = includeDefault ? [shownDefault, ...shownListed] : shownListed;
   const selected = shown.find((model) => model.id === value) ?? shownDefault;
@@ -350,11 +350,18 @@ export function ModelPicker({
                 options: choices.map((model, index) => ({
                   value: model.id,
                   label:
-                    includeDefault && model.id === "" ? "Default" : model.label,
-                  description: model.description,
-                  // The empty fragment reserves Select's icon column only in mixed lists.
+                    model.id === CUSTOM_MODEL_ACTION.id
+                      ? t`Custom model`
+                      : includeDefault && model.id === ""
+                        ? t`Default`
+                        : model.label,
+                  description:
+                    model.id === CUSTOM_MODEL_ACTION.id
+                      ? t`Enter a model ID`
+                      : model.description,
                   leading: hasOptionLogos
-                    ? (optionLogos[index] ?? <></>)
+                    ? // biome-ignore lint/complexity/noUselessFragments: The empty fragment reserves Select's icon column only in mixed lists.
+                      (optionLogos[index] ?? <></>)
                     : undefined,
                 })),
               },

@@ -282,9 +282,7 @@ export function ComposerCompletions({
         ]),
       ])}
       fallback={
-        <span role="status">
-          {t`${providerTitle} suggestions unavailable`}
-        </span>
+        <span role="status">{t`${providerTitle} suggestions unavailable`}</span>
       }
     >
       <OwnedCompletion
@@ -831,7 +829,7 @@ function OwnedCompletion({
                   {!item &&
                     (source.provider === provider
                       ? t`Retry suggestions`
-                      : `Retry ${source.provider.title} suggestions`)}
+                      : t`Retry ${source.provider.title} suggestions`)}
                 </div>,
               ])}
             </div>

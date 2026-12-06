@@ -211,7 +211,7 @@ export function useMessageKeyActions(session: RelaySession) {
           );
       },
     };
-  }, [management, editor, session]);
+  }, [management, editor, session, t]);
 }
 
 /** Your own messages and coordination between agents are never unread, so
@@ -436,7 +436,7 @@ export function MessageManagement({
       active = false;
       presence?.leave();
     };
-  }, [visit]);
+  }, [visit, t]);
   return (
     <Management.Provider value={management}>
       <MessageVisitContext.Provider value={messageVisit}>
@@ -522,7 +522,7 @@ export function MessageReadStateItem({
       }}
     >
       <MenuIcon>{unread ? <EnvelopeOpenIcon /> : <EnvelopeIcon />}</MenuIcon>
-      {unread ? "Mark as read" : "Mark as unread"}
+      {unread ? t`Mark as read` : t`Mark as unread`}
     </MenuItem>
   );
 }
@@ -576,7 +576,7 @@ function UnsentMessageItems({
         <TrashIcon size={14} />
       </MenuIcon>
       {row.delivery === "unknown"
-        ? "Remove from this device"
+        ? t`Remove from this device`
         : t`Delete message`}
     </MenuItem>
   );
@@ -676,7 +676,7 @@ function ManagedMessageItems({
               management.report(
                 cause instanceof Error
                   ? cause.message
-                  : "Could not update the pin. Try again.",
+                  : t`Could not update the pin. Try again.`,
               );
             }
           }}
@@ -849,12 +849,12 @@ function DeleteMessageDialog({
   return (
     <AlertDialog
       title={
-        unconfirmed ? "Remove message from this device?" : t`Delete message?`
+        unconfirmed ? t`Remove message from this device?` : t`Delete message?`
       }
       initialFocus={cancelAction}
       description={
         unconfirmed
-          ? "Buzz couldn’t confirm whether this message was delivered. Removing it stops this device from sending it. If it was delivered, it stays in the conversation. This cannot be undone."
+          ? t`Buzz couldn’t confirm whether this message was delivered. Removing it stops this device from sending it. If it was delivered, it stays in the conversation. This cannot be undone.`
           : local
             ? t`This message wasn’t sent. Deleting it removes it from this device. This cannot be undone.`
             : t`This requests removal of this message from Buzz’s relay. People may still have copies. This cannot be undone.`
@@ -872,12 +872,12 @@ function DeleteMessageDialog({
           <Button variant="destructive" disabled={pending} onClick={run}>
             {pending
               ? unconfirmed
-                ? "Removing…"
+                ? t`Removing…`
                 : t`Deleting…`
               : retryable
                 ? t`Retry`
                 : unconfirmed
-                  ? "Remove"
+                  ? t`Remove`
                   : t`Delete`}
           </Button>
         </>
@@ -926,9 +926,9 @@ export function MessageManagementStatus() {
             {item.event.kind === 40003
               ? t`Message edit`
               : item.event.kind === PIN_KIND
-                ? "Pin"
+                ? t`Pin`
                 : item.event.kind === UNPIN_KIND
-                  ? "Unpin"
+                  ? t`Unpin`
                   : t`Message deletion`}
             : {item.error ?? t`Delivery could not be confirmed.`}
           </p>
@@ -941,8 +941,7 @@ export function MessageManagementStatus() {
             <>
               {item.delivery === "unknown" && (
                 <p>
-                  This may already have reached the conversation. Retry sends
-                  the same operation; dismissing does not undo it.
+                  {t`This may already have reached the conversation. Retry sends the same operation; dismissing does not undo it.`}
                 </p>
               )}
               <RetryMessageUpdate session={session} event={item.event} />

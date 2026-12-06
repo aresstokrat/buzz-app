@@ -109,11 +109,11 @@ export function ComposerLinkDialog({
             }}
           >
             <Combobox.Control
-              label="Link destination"
-              triggerLabel="Browse destinations"
-              placeholder="Search destinations…"
+              label={t`Link destination`}
+              triggerLabel={t`Browse destinations`}
+              placeholder={t`Search destinations…`}
             />
-            <Combobox.Popup empty="No destinations match.">
+            <Combobox.Popup empty={t`No destinations match.`}>
               <Combobox.List>
                 {(item) => (
                   <Combobox.Item key={item.href} value={item}>

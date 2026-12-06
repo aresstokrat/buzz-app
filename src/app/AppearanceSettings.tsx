@@ -190,7 +190,8 @@ export function AppearanceSettings({
                   aria-label={t`Interface size`}
                   className="text-body-sm tabular-nums"
                 >
-                  {Math.round(fontScale * 100)}{t`%`}
+                  {Math.round(fontScale * 100)}
+                  {t`%`}
                 </output>
                 <Button
                   type="button"
@@ -331,8 +332,8 @@ export function AppearanceSettings({
             onCheckedChange={(seconds) => setClockPreference({ seconds })}
           />
           <SwitchPreferenceRow
-            label="Show time zone details on profiles"
-            description="With someone’s local time, shows how far ahead or behind you they are and their time zone."
+            label={t`Show time zone details on profiles`}
+            description={t`With someone’s local time, shows how far ahead or behind you they are and their time zone.`}
             checked={clock.localTimeDetails}
             onCheckedChange={(localTimeDetails) =>
               setClockPreference({ localTimeDetails })
@@ -456,19 +457,19 @@ export function AppearanceSettings({
               />
             )}
             <PreferenceRow
-              title="Your agent’s latest message"
-              subtitle="When your agent’s latest message in a channel or thread is a longer one, open it in full or show its opening summary with Show more, like earlier ones."
+              title={t`Your agent’s latest message`}
+              subtitle={t`When your agent’s latest message in a channel or thread is a longer one, open it in full or show its opening summary with Show more, like earlier ones.`}
               trailing={
                 <Select
                   variant="compact"
-                  label="Your agent’s latest message"
+                  label={t`Your agent’s latest message`}
                   value={details.display}
                   groups={[
                     {
-                      label: "Show",
+                      label: t`Show`,
                       options: [
-                        { value: "open", label: "Open" },
-                        { value: "collapsed", label: "Collapsed" },
+                        { value: "open", label: t`Open` },
+                        { value: "collapsed", label: t`Collapsed` },
                       ],
                     },
                   ]}
@@ -506,7 +507,7 @@ export function AppearanceSettings({
 
             <PreferenceRow
               title={t`Open threads in`}
-              subtitle="New threads open here. Inline opens threads, profiles and links over the conversation instead of in tabs; calls, canvases and apps still open as tabs. Already-open threads stay where you placed them."
+              subtitle={t`New threads open here. Inline opens threads, profiles and links over the conversation instead of in tabs; calls, canvases and apps still open as tabs. Already-open threads stay where you placed them.`}
               trailing={
                 <Select
                   variant="compact"
@@ -514,9 +515,9 @@ export function AppearanceSettings({
                   value={placement}
                   groups={[
                     {
-                      label: "Open in",
+                      label: t`Open in`,
                       options: [
-                        { value: "inline", label: "Inline" },
+                        { value: "inline", label: t`Inline` },
                         { value: "side", label: t`Side pane` },
                         { value: "main", label: t`Main pane` },
                       ],
@@ -542,8 +543,8 @@ export function AppearanceSettings({
               />
             )}
             <SwitchPreferenceRow
-              label="Disable formatting while typing"
-              description="Bold, code, lists and other Markdown stay as plain characters until you send, and the formatting toolbar and shortcuts are turned off."
+              label={t`Disable formatting while typing`}
+              description={t`Bold, code, lists and other Markdown stay as plain characters until you send, and the formatting toolbar and shortcuts are turned off.`}
               checked={markdownAsTyped.enabled}
               onCheckedChange={setMarkdownAsTypedPreference}
             />
@@ -554,25 +555,25 @@ export function AppearanceSettings({
               onCheckedChange={setUnreadFirstPreference}
             />
             <SwitchPreferenceRow
-              label="Search this device as you type"
-              description="Search shows matching messages this device already received as you type, before the community’s results arrive."
+              label={t`Search this device as you type`}
+              description={t`Search shows matching messages this device already received as you type, before the community’s results arrive.`}
               checked={deviceSearch.enabled}
               onCheckedChange={setDeviceSearchPreference}
             />
             <PreferenceRow
-              title="Sort messages by"
-              subtitle="Where the relay supports sorting, new searches of one conversation start in this order. Sort messages in the search field changes only that search."
+              title={t`Sort messages by`}
+              subtitle={t`Where the relay supports sorting, new searches of one conversation start in this order. Sort messages in the search field changes only that search.`}
               trailing={
                 <Select
                   variant="compact"
-                  label="Sort messages by"
+                  label={t`Sort messages by`}
                   value={messageSort.sort}
                   groups={[
                     {
-                      label: "Order",
+                      label: t`Order`,
                       options: [
-                        { value: "relevance", label: "Most relevant" },
-                        { value: "newest", label: "Most recent" },
+                        { value: "relevance", label: t`Most relevant` },
+                        { value: "newest", label: t`Most recent` },
                       ],
                     },
                   ]}
@@ -602,14 +603,15 @@ export function AppearanceSettings({
         )}
         {active && details.unsaved && (
           <ToastNotice
-            title="Latest message preference wasn’t saved"
-            description="This choice is active, but could not be saved on this device."
+            title={t`Latest message preference wasn’t saved`}
+            description={t`This choice is active, but could not be saved on this device.`}
+            lang={i18n.locale}
           >
             <Button
               size="sm"
               onClick={() => setDetailsDisplayPreference(details.display)}
             >
-              Retry saving latest message preference
+              {t`Retry saving latest message preference`}
             </Button>
           </ToastNotice>
         )}
@@ -661,8 +663,9 @@ export function AppearanceSettings({
         )}
         {active && markdownAsTyped.unsaved && (
           <ToastNotice
-            title="Formatting preference wasn’t saved"
-            description="This choice is active, but could not be saved on this device. Try again."
+            title={t`Formatting preference wasn’t saved`}
+            description={t`This choice is active, but could not be saved on this device. Try again.`}
+            lang={i18n.locale}
           >
             <Button
               type="button"
@@ -671,7 +674,7 @@ export function AppearanceSettings({
                 setMarkdownAsTypedPreference(markdownAsTyped.enabled)
               }
             >
-              Retry saving formatting preference
+              {t`Retry saving formatting preference`}
             </Button>
           </ToastNotice>
         )}
@@ -692,29 +695,31 @@ export function AppearanceSettings({
         )}
         {active && deviceSearch.unsaved && (
           <ToastNotice
-            title="Device search preference wasn’t saved"
-            description="This choice is active, but could not be saved on this device. Try again."
+            title={t`Device search preference wasn’t saved`}
+            description={t`This choice is active, but could not be saved on this device. Try again.`}
+            lang={i18n.locale}
           >
             <Button
               type="button"
               size="sm"
               onClick={() => setDeviceSearchPreference(deviceSearch.enabled)}
             >
-              Retry saving device search
+              {t`Retry saving device search`}
             </Button>
           </ToastNotice>
         )}
         {active && messageSort.unsaved && (
           <ToastNotice
-            title="Message sort preference wasn’t saved"
-            description="This choice is active, but could not be saved on this device. Try again."
+            title={t`Message sort preference wasn’t saved`}
+            description={t`This choice is active, but could not be saved on this device. Try again.`}
+            lang={i18n.locale}
           >
             <Button
               type="button"
               size="sm"
               onClick={() => setMessageSortPreference(messageSort.sort)}
             >
-              Retry saving message sort
+              {t`Retry saving message sort`}
             </Button>
           </ToastNotice>
         )}
@@ -787,7 +792,12 @@ export function AppearanceSettings({
           </ToastNotice>
         )}
         {active && error && (
-          <ToastNotice title={t`Appearance wasn’t saved`} description={error} lang={i18n.locale} descriptionLang="en">
+          <ToastNotice
+            title={t`Appearance wasn’t saved`}
+            description={error}
+            lang={i18n.locale}
+            descriptionLang="en"
+          >
             <Button
               type="button"
               size="sm"

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { msg, plural } from "@lingui/core/macro";
 import {
   createContext,
   useCallback,
@@ -42,6 +43,11 @@ import { PluginImport } from "./PluginImport";
 import { pluginAccessIncreases } from "./PluginAccessReview";
 import { PluginMenu } from "./PluginMenu";
 
+const CHECK_RUNNING = msg`Checking for updates. Try again when the check finishes.`;
+const CANDIDATE_CHANGED = msg`The update candidate changed after it was checked. Check for updates again before reviewing it.`;
+const REVIEW_OPENED = msg`Another plugin review opened. Close it before confirming this update.`;
+const INSTALLED_CHANGED = msg`The installed plugin changed after this update was checked.`;
+
 const Context = createContext<{
   updates: readonly PluginUpdate[];
   recommended: readonly string[];
@@ -75,7 +81,7 @@ export function PluginUpdates({
   navigation: Pick<AppServices["navigation"], "open">;
   children: ReactNode;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const [store, setStore] = useState<Updates>();
   const [action, setAction] = useState<PluginUpdate>();
   const [actionQueueId, setActionQueueId] = useState<string>();
@@ -351,14 +357,13 @@ export function PluginUpdates({
             reviewLeaseRevision.current === installRequests.reviewRevision()
               ? store?.capability.getSnapshot().status === "checking"
                 ? {
-                    message:
-                      "Checking for updates. Try again when the check finishes.",
+                    message: i18n._(CHECK_RUNNING),
                     transient: true as const,
                   }
                 : store?.isCurrentToken(reviewToken)
                   ? undefined
-                  : "The update candidate changed after it was checked. Check for updates again before reviewing it."
-              : "Another plugin review opened. Close it before confirming this update.",
+                  : i18n._(CANDIDATE_CHANGED)
+              : i18n._(REVIEW_OPENED),
           confirmed: () => store?.beginOperation(review.queueId, reviewToken),
           settled: (
             outcome: "installed" | "updated" | "cancelled" | "unavailable",
@@ -377,8 +382,8 @@ export function PluginUpdates({
         endReview(
           review,
           reviewLeaseRevision.current === installRequests.reviewRevision()
-            ? "The installed plugin changed after this update was checked."
-            : "Another plugin review opened. Close it before confirming this update.",
+            ? i18n._(INSTALLED_CHANGED)
+            : i18n._(REVIEW_OPENED),
         );
       setAction(undefined);
       setActionQueueId(undefined);
@@ -391,6 +396,7 @@ export function PluginUpdates({
     store,
     endReview,
     installRequests,
+    i18n._,
   ]);
   useEffect(() => {
     if (
@@ -422,6 +428,22 @@ export function PluginUpdates({
           (change) => !seenAutomatic.has(automaticKey(change)),
         )
       : [];
+  const automaticActions = new Set(automatic.map((item) => item.action));
+  const automaticVerb =
+    automaticActions.size > 1
+      ? t`installed or updated`
+      : automatic[0]?.action === "updated"
+        ? t`updated`
+        : t`installed`;
+  const automaticTitle =
+    managed?.status === "ready" && automatic.length > 0
+      ? automatic.length === 1 && automatic[0]
+        ? t`${managed.source} ${automaticVerb} ${automatic[0].name}`
+        : t`${managed.source} ${automaticVerb} ${plural(automatic.length, {
+            one: "# plugin",
+            other: "# plugins",
+          })}`
+      : "";
   const [recovering, setRecovering] = useState<readonly string[]>([]);
   const [checking, setChecking] = useState<readonly string[]>([]);
   const checkAgain = async (id: string) => {
@@ -461,24 +483,25 @@ export function PluginUpdates({
       {managed?.status === "ready" && automatic.length > 0 && (
         <ToastNotice
           key={automatic.map(automaticKey).join(" ")}
-          title={automaticTitle(managed.source, automatic)}
+          title={automaticTitle}
           description={
             automatic.length > 1
               ? automatic.map((change) => change.name).join(", ")
               : automatic[0]?.action === "installed"
-                ? "It’s on now. You can turn it off or remove it in Manage plugins."
-                : `It now runs the version ${managed.source} recommends.`
+                ? t`It’s on now. You can turn it off or remove it in Manage plugins.`
+                : t`It now runs the version ${managed.source} recommends.`
           }
           tone="info"
           timeout={8000}
+          lang={i18n.locale}
           onDismiss={() =>
             setSeenAutomatic(
               (seen) => new Set([...seen, ...automatic.map(automaticKey)]),
             )
           }
-          closeLabel="Dismiss automatic plugin changes"
+          closeLabel={t`Dismiss automatic plugin changes`}
           navigation={{
-            label: "Manage plugins",
+            label: t`Manage plugins`,
             open: () =>
               void navigation.open({
                 version: 1,
@@ -515,7 +538,7 @@ export function PluginUpdates({
               onClick={() => open(update)}
             >
               {pendingUpdate?.id === update.id
-                ? "Preparing update…"
+                ? t`Preparing update…`
                 : review
                   ? t`Review permissions`
                   : t`Update and reload`}
@@ -600,15 +623,6 @@ export function PluginUpdates({
 const automaticKey = (change: ManagedChange) =>
   `${change.id}:${change.revision}`;
 
-function automaticTitle(source: string, changes: readonly ManagedChange[]) {
-  const [change] = changes;
-  if (changes.length === 1 && change)
-    return `${source} ${change.action} ${change.name}`;
-  const actions = new Set(changes.map((item) => item.action));
-  const verb = actions.size > 1 ? "installed or updated" : change?.action;
-  return `${source} ${verb} ${changes.length} plugins`;
-}
-
 export function PluginUpdatesMenu({
   onManage,
   recommendations,
@@ -652,7 +666,7 @@ export function PluginUpdatesMenu({
             disabled={context?.busy}
             onClick={() => context?.open(update, returnFocus)}
           >
-            Update {update.candidate?.manifest.name ?? update.id}
+            {t`Update ${update.candidate?.manifest.name ?? update.id}`}
           </MenuItem>
         ))}
         <MenuSeparator />

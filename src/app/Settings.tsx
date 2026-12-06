@@ -75,7 +75,7 @@ import {
   UrlPluginInstallReview,
   UrlPluginDetails,
 } from "./ManagedPlugins";
-import { managedBy, managedLabel, pendingManaged } from "../plugins/managed";
+import { managedBy, pendingManaged } from "../plugins/managed";
 import { RecommendationCount } from "./RecommendationCount";
 import {
   isUrlInstallSource,
@@ -271,11 +271,14 @@ function PluginProvenance({
   source,
   publisher,
   managedBy,
+  managedAutomatic = false,
   className,
 }: {
   source: "bundled" | "external";
   publisher?: string | null | undefined;
   managedBy?: string | undefined;
+  /** The policy keeps this plugin's updates current. */
+  managedAutomatic?: boolean | undefined;
   className?: string | undefined;
 }) {
   const { t } = useLingui();
@@ -288,7 +291,10 @@ function PluginProvenance({
   if (!label) return null;
   return (
     <span className={`${styles.pluginProvenance} ${className ?? ""}`}>
-      <span>{label}</span>
+      <span>
+        {label}
+        {managedBy && managedAutomatic && t` · updates automatically`}
+      </span>
     </span>
   );
 }
@@ -525,7 +531,9 @@ function PluginDetails({
           </span>
           {managed && (
             <span className={styles.pluginInstallBadge}>
-              Managed by {managedLabel(managed)}
+              {t`Managed by ${managed.source}`}
+              {managed.entry.update === "automatic" &&
+                t` · updates automatically`}
             </span>
           )}
           <span
@@ -1061,6 +1069,7 @@ export function Settings({
     layout: listMotion.layout,
     transition: listMotion.transition,
   };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: lang re-resolves the group labels when the language changes; groupPlugins translates through i18n.
   const coreGroup = useMemo(
     () =>
       groupPlugins(i18n, catalog?.plugins ?? []).find(
@@ -1068,6 +1077,7 @@ export function Settings({
       ),
     [catalog?.plugins, i18n, lang],
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: lang re-resolves the group labels when the language changes; groupPlugins translates through i18n.
   const pluginGroups = useMemo(() => {
     const query = pluginQuery.trim().toLowerCase();
     return groupPlugins(
@@ -1446,7 +1456,11 @@ export function Settings({
                           <PluginProvenance
                             source={plugin.source}
                             publisher={plugin.publisher}
-                            managedBy={managedLabel(managedBy(managed, id))}
+                            managedBy={managedBy(managed, id)?.source}
+                            managedAutomatic={
+                              managedBy(managed, id)?.entry.update ===
+                              "automatic"
+                            }
                             className={styles.pluginRowAuthor}
                           />
                         </span>
@@ -1470,7 +1484,7 @@ export function Settings({
                             size="sm"
                             variant="prominent"
                             disabled={busy}
-                            aria-label={`Update ${plugin.manifest.name}`}
+                            aria-label={t`Update ${plugin.manifest.name}`}
                             onClick={(event) => {
                               holdPluginRow(event.currentTarget);
                               setActivationAttempt(undefined);

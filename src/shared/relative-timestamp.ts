@@ -1,4 +1,4 @@
-import { msg } from "@lingui/core/macro";
+import { msg, plural } from "@lingui/core/macro";
 import { i18n } from "../features/localization/service";
 
 /** A date a week old or older; one outside the current year shows its year. */
@@ -20,12 +20,29 @@ export function relativeTimestamp(
   nowSeconds = Date.now() / 1000,
 ) {
   const age = Math.max(0, nowSeconds - unixSeconds);
-  const ago = (value: number, unit: string) =>
-    `${value} ${unit}${value === 1 ? "" : "s"} ago`;
   if (age < 60) return i18n._(msg`just now`);
-  if (age < 3600) return ago(Math.floor(age / 60), "minute");
-  if (age < 86400) return ago(Math.floor(age / 3600), "hour");
-  if (age < 604800) return ago(Math.floor(age / 86400), "day");
+  // Plural-aware so ru-RU can fill its one/few/many/other forms in the catalog.
+  if (age < 3600) {
+    const minutes = Math.floor(age / 60);
+    return plural(minutes, {
+      one: "# minute ago",
+      other: "# minutes ago",
+    });
+  }
+  if (age < 86400) {
+    const hours = Math.floor(age / 3600);
+    return plural(hours, {
+      one: "# hour ago",
+      other: "# hours ago",
+    });
+  }
+  if (age < 604800) {
+    const days = Math.floor(age / 86400);
+    return plural(days, {
+      one: "# day ago",
+      other: "# days ago",
+    });
+  }
   return i18n._(msg`on ${calendarDate(unixSeconds, nowSeconds)}`);
 }
 

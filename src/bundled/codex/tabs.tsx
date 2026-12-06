@@ -109,7 +109,7 @@ import {
 
 const label = ({ channelId, name, root, community }: SavedConversation) =>
   community
-    ? "Community session"
+    ? i18n._(msg`Community session`)
     : `${name || channelId.slice(0, 8)} · ${root ? `thread ${root.slice(0, 8)}` : "channel"}`;
 
 type Catalog = {
@@ -574,9 +574,9 @@ const SCOPES = [
   {
     label: "",
     options: [
-      { value: "thread", label: "One session per thread" },
-      { value: "channel", label: "One session per channel" },
-      { value: "community", label: "One session per community" },
+      { value: "thread", label: i18n._(msg`One session per thread`) },
+      { value: "channel", label: i18n._(msg`One session per channel`) },
+      { value: "community", label: i18n._(msg`One session per community`) },
     ],
   },
 ];
@@ -1039,7 +1039,7 @@ export function createTabs(
         label={t`Thinking`}
         valueLabel={
           routed
-            ? "Auto"
+            ? t`Auto`
             : current.effort
               ? undefined
               : codexDefaultEffortLabel(effective.effort, selected)
@@ -1736,7 +1736,7 @@ export function createTabs(
               : providerDefaultLabel(providerDefaults.model, data)
           }
           {...(bound && {
-            defaultDescription: "Follows the target computer's settings",
+            defaultDescription: t`Follows the target computer's settings`,
           })}
           loading={checking}
           disabled={saving}
@@ -1749,7 +1749,7 @@ export function createTabs(
           label={t`Thinking`}
           valueLabel={
             routeOf(draft.model)
-              ? "Auto"
+              ? t`Auto`
               : draft.effort
                 ? undefined
                 : codexDefaultEffortLabel(effective.effort, selected)
@@ -1764,7 +1764,7 @@ export function createTabs(
             Boolean(routeOf(draft.model)) || checking || saving || !selected
           }
           {...(routeOf(draft.model) && {
-            description: "Chosen for each conversation's turns",
+            description: t`Chosen for each conversation's turns`,
           })}
           onValueChange={(effort) =>
             setDraft(offRecommended({ ...draft, effort }))
@@ -1851,7 +1851,7 @@ export function createTabs(
               description={
                 bound
                   ? t`The adapter selects a workspace for each conversation session.`
-                  : "Codex starts here with full access to your files and network. Buzz tools run inside the app. Inherited MCP tools are disabled."
+                  : t`Codex starts here with full access to your files and network. Buzz tools run inside the app. Inherited MCP tools are disabled.`
               }
             >
               <Input
@@ -1865,8 +1865,8 @@ export function createTabs(
               />
             </Field>
             <Select
-              label="Session scope"
-              description="Choose how your agent uses sessions to keep context."
+              label={t`Session scope`}
+              description={t`Choose how your agent uses sessions to keep context.`}
               variant="preference"
               value={draft.scope}
               groups={SCOPES}
@@ -1939,11 +1939,11 @@ export function createTabs(
               )}
             {!bound && (
               <SwitchPreferenceRow
-                label="Codex apps and plugins"
+                label={t`Codex apps and plugins`}
                 description={
                   agent.protection
-                    ? "Protected agents never use Codex apps or plugins."
-                    : "The agent may use apps and plugins that are installed in Codex."
+                    ? t`Protected agents never use Codex apps or plugins.`
+                    : t`The agent may use apps and plugins that are installed in Codex.`
                 }
                 checked={!!draft.apps && !agent.protection}
                 disabled={saving || !!agent.protection}

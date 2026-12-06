@@ -221,6 +221,7 @@ export function ConversationName({
   title?: string;
   className?: string;
 }) {
+  const { t } = useLingui();
   const Icon =
     session.community || session.name === undefined
       ? undefined
@@ -233,7 +234,7 @@ export function ConversationName({
       {Icon && <Icon size={16} className="shrink-0" aria-hidden="true" />}
       <span className="truncate">
         {session.community
-          ? "Community session"
+          ? t`Community session`
           : session.name || session.channelId.slice(0, 8)}
       </span>
     </span>

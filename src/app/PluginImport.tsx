@@ -1,4 +1,5 @@
 import { msg } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { Field } from "../shared/design-system/ui/Field";
@@ -55,29 +56,28 @@ const folderText = (path: string | undefined) =>
   !path || path === "." ? "" : path;
 const requester = ({ id, name }: PluginInstallRequest["origin"]) =>
   name === id ? id : `${name} (${id})`;
-const gitReferenceDescription =
-  "Copy a plugin listing’s Ref into this field. Leave blank to scan the repository’s default branch.";
+const gitReferenceDescription = msg`Copy a plugin listing’s Ref into this field. Leave blank to scan the repository’s default branch.`;
 // These exact refusal strings are produced by crates/plugin-manager/src/imports.rs.
-const gitSizeRecoveryHints = new Map([
+const gitSizeRecoveryHints = new Map<string, MessageDescriptor>([
   [
     "Git output exceeds the import size limit",
-    "Try another branch or tag. If the same output limit persists, ask the publisher for a ref or repository that Buzz can read.",
+    msg`Try another branch or tag. If the same output limit persists, ask the publisher for a ref or repository that Buzz can read.`,
   ],
   [
     "Repository exceeds the 256 MiB import limit",
-    "Try another branch or tag with a smaller plugin source. If it still exceeds the limit, ask the publisher for a smaller plugin-focused repository.",
+    msg`Try another branch or tag with a smaller plugin source. If it still exceeds the limit, ask the publisher for a smaller plugin-focused repository.`,
   ],
   [
     "Repository has more than 20,000 files; enter the folder to import from",
-    "Choose Back, enter the plugin folder in Folder, then try again.",
+    msg`Choose Back, enter the plugin folder in Folder, then try again.`,
   ],
   [
     "Repository exceeds the import entry limit",
-    "Try another branch or tag with fewer repository entries. If it still exceeds the limit, ask the publisher for a plugin-focused repository.",
+    msg`Try another branch or tag with fewer repository entries. If it still exceeds the limit, ask the publisher for a plugin-focused repository.`,
   ],
   [
     "File exceeds its size limit",
-    "Try another branch or tag with a smaller plugin file. If it still exceeds the limit, ask the publisher to provide a smaller file.",
+    msg`Try another branch or tag with a smaller plugin file. If it still exceeds the limit, ask the publisher to provide a smaller file.`,
   ],
 ]);
 const scopedFileCountRefusalSuffix =
@@ -95,12 +95,14 @@ function gitSizeRecoveryHint(message: string) {
     "",
   );
   const exactHint = gitSizeRecoveryHints.get(hintMessage);
-  if (exactHint) return exactHint;
+  if (exactHint) return i18n._(exactHint);
   if (
     hintMessage.length > scopedFileCountRefusalSuffix.length &&
     hintMessage.endsWith(scopedFileCountRefusalSuffix)
   ) {
-    return "Choose Back, enter a smaller folder path in Folder, then try again.";
+    return i18n._(
+      msg`Choose Back, enter a smaller folder path in Folder, then try again.`,
+    );
   }
 }
 
@@ -487,12 +489,12 @@ export function PluginImport({
       updateAction.candidateRevision !== undefined &&
       reviewedCandidate.revision !== updateAction.candidateRevision
     )
-      return "The update candidate changed after it was checked. Check for updates again before reviewing it.";
+      return t`The update candidate changed after it was checked. Check for updates again before reviewing it.`;
     if (
       updateAction.candidatePublisher !== undefined &&
       (reviewedCandidate.publisher ?? null) !== updateAction.candidatePublisher
     )
-      return "The update publisher changed after it was checked. Check for updates again before reviewing it.";
+      return t`The update publisher changed after it was checked. Check for updates again before reviewing it.`;
     return null;
   };
   const updateError = pinError ?? candidateDriftError();
@@ -899,8 +901,7 @@ export function PluginImport({
     const requestId = bound?.id;
     const unconfirmQueue = queuedUpdate?.confirmed();
     if (queuedUpdate && !unconfirmQueue) {
-      const message =
-        "This update review is no longer active. Check for updates again before reviewing it.";
+      const message = t`This update review is no longer active. Check for updates again before reviewing it.`;
       showError(message, installButton.current);
       return;
     }
@@ -991,16 +992,13 @@ export function PluginImport({
   const newPublisher = candidate?.publisher ?? unsigned;
   const previousPublisher = existing?.publisher ?? unsigned;
   const followReference = requestedReference || t`the repository default`;
-  const previousFollowReference =
-    trackedReference || t`the repository default`;
+  const previousFollowReference = trackedReference || t`the repository default`;
   const boundOriginText = bound ? requester(bound.origin) : "";
   const skippedCount = preview?.warnings.length ?? 0;
-  const previewCommitText = preview?.commit
-    ? shortCommit(preview.commit)
-    : "";
+  const previewCommitText = preview?.commit ? shortCommit(preview.commit) : "";
   const savedReferenceLabel =
     savedSource && "repository" in savedSource
-      ? (savedSource.reference || t`Repository default`)
+      ? savedSource.reference || t`Repository default`
       : "";
   const addButton = (
     <Button
@@ -1091,9 +1089,8 @@ export function PluginImport({
           {(error || checkError) && !open ? (
             <p role="alert">
               {savedSource && "repository" in savedSource
-                ? "repository"
-                : "folder"}{" "}
-              unavailable. {error?.message ?? checkError}
+                ? t`repository unavailable. ${error?.message ?? checkError}`
+                : t`folder unavailable. ${error?.message ?? checkError}`}
             </p>
           ) : null}
           {(preview || checkedRelease !== undefined) &&
@@ -1102,7 +1099,10 @@ export function PluginImport({
           !checkError &&
           !updateAvailable ? (
             statusTarget ? (
-              createPortal(<span role="status">{t`Up to date`}</span>, statusTarget)
+              createPortal(
+                <span role="status">{t`Up to date`}</span>,
+                statusTarget,
+              )
             ) : (
               <p role="status">{t`Up to date`}</p>
             )
@@ -1134,7 +1134,9 @@ export function PluginImport({
             ) : (
               <>
                 {t`Review `}
-                <strong>{reviewName} {t`Plugin`}</strong>{" "}
+                <strong>
+                  {reviewName} {t`Plugin`}
+                </strong>{" "}
                 {t`access`}
               </>
             )
@@ -1344,7 +1346,9 @@ export function PluginImport({
                       const current = lifetime.current;
                       void load(async () => {
                         if (!entry?.isDirectory)
-                          throw new Error(t`Drop one folder, or choose Browse.`);
+                          throw new Error(
+                            t`Drop one folder, or choose Browse.`,
+                          );
                         const upload = await readPluginFolder(entry);
                         if (!current.active) return null;
                         const next = await imports.files(
@@ -1396,7 +1400,7 @@ export function PluginImport({
                       label={t`Branch or tag (optional)`}
                       description={
                         !bound && !linkConstrained
-                          ? gitReferenceDescription
+                          ? i18n._(gitReferenceDescription)
                           : undefined
                       }
                     >
@@ -1408,7 +1412,7 @@ export function PluginImport({
                         onChange={(event) => setReference(event.target.value)}
                       />
                     </Field>
-                    <Field label="Folder (optional)">
+                    <Field label={t`Folder (optional)`}>
                       <Input
                         value={
                           bound || linkConstrained
@@ -1417,7 +1421,7 @@ export function PluginImport({
                         }
                         disabled={blocked}
                         readOnly={!!bound || linkConstrained}
-                        placeholder="Whole repository"
+                        placeholder={t`Whole repository`}
                         onChange={(event) => setFolder(event.target.value)}
                       />
                     </Field>
@@ -1427,10 +1431,12 @@ export function PluginImport({
                           ? t`Opened from ${boundOriginText}. `
                           : t`Opened from a link. `}
                         {constraint?.commit
-                          ? `Pinned to commit ${shortCommit(constraint.commit)} on ${constraint.reference || "the repository default branch"}. Nothing is installed unless that commit is verified to be on it. `
+                          ? constraint.reference
+                            ? t`Pinned to commit ${shortCommit(constraint.commit)} on ${constraint.reference}. Nothing is installed unless that commit is verified to be on it. `
+                            : t`Pinned to commit ${shortCommit(constraint.commit)} on the repository default branch. Nothing is installed unless that commit is verified to be on it. `
                           : ""}
                         {constraint?.path && constraint.path !== "."
-                          ? `Plugin folder: ${constraint.path}. Only this folder is read. `
+                          ? t`Plugin folder: ${constraint.path}. Only this folder is read. `
                           : ""}
                         {bound
                           ? t`Review the source, then choose Find to read it. Nothing is installed until you confirm.`
@@ -1481,7 +1487,8 @@ export function PluginImport({
                       )}
                       {preview.commit && (
                         <p className="m-0 break-all text-caption text-muted">
-                          {t`Commit: `}{preview.commit}
+                          {t`Commit: `}
+                          {preview.commit}
                         </p>
                       )}
                     </div>
@@ -1554,7 +1561,10 @@ export function PluginImport({
                   </p>
                 )}
                 {reviewing && updating && (
-                  <section aria-label={t`Update source`} className="text-body-sm">
+                  <section
+                    aria-label={t`Update source`}
+                    className="text-body-sm"
+                  >
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-muted">
                         {preview.commit ? t`Source` : t`Source folder`}
@@ -1567,8 +1577,7 @@ export function PluginImport({
                 )}
                 {reviewing && (bound || queuedUpdate?.origin) && (
                   <p className="m-0 text-caption text-muted">
-                    Opened from{" "}
-                    {bound ? requester(bound.origin) : queuedUpdate?.origin}.
+                    {t`Opened from ${bound ? requester(bound.origin) : queuedUpdate?.origin}.`}
                   </p>
                 )}
                 {reviewing && updateError && error?.message !== updateError && (
@@ -1578,7 +1587,9 @@ export function PluginImport({
                   <p className="m-0 break-all text-caption text-muted">
                     {t`Commit ${previewCommitText}`}
                     {pinned && !pinError
-                      ? ` (matches the requested commit, verified on ${constraint?.reference || "the repository default branch"})`
+                      ? constraint?.reference
+                        ? t` (matches the requested commit, verified on ${constraint.reference})`
+                        : t` (matches the requested commit, verified on the repository default branch)`
                       : ""}
                   </p>
                 )}

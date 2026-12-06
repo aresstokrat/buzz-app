@@ -1169,7 +1169,9 @@ it("features bundled Core plugins once, preserving filters, colors and controls"
   const trigger = within(featured).getByRole("button", {
     name: "View Agents details",
   });
-  expect(trigger).toHaveAccessibleDescription("A Core plugin. Essential");
+  expect(trigger).toHaveAccessibleDescription(
+    "Create, configure, and manage agents. Essential",
+  );
   expect(trigger.querySelector("[data-category]")).toHaveAttribute(
     "data-category",
     "agents",

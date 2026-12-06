@@ -11,6 +11,11 @@ msgstr ""
 msgid " — recommended"
 msgstr " — recommended"
 
+#. placeholder {0}: watch.max_occurrences
+#: src/bundled/watching/presentation.ts
+msgid " · {0} runs"
+msgstr " · {0} runs"
+
 #: src/bundled/agents/AgentsPage.tsx
 msgid " · {destinationName}"
 msgstr " · {destinationName}"
@@ -30,6 +35,10 @@ msgstr " · @{handle}"
 #: src/bundled/github/PullChecklist.tsx
 msgid " · approved by {approved}"
 msgstr " · approved by {approved}"
+
+#: src/bundled/workflows/WorkflowLanding.tsx
+msgid " · Archived"
+msgstr " · Archived"
 
 #: src/bundled/agent-activity/current-activity.ts
 msgid " · Completed"
@@ -52,6 +61,10 @@ msgstr " · Deleted"
 #: src/bundled/agent-activity/current-activity.ts
 msgid " · Failed"
 msgstr " · Failed"
+
+#: src/features/agents/ModelFamilyMenu.tsx
+msgid " · Fast"
+msgstr " · Fast"
 
 #: src/features/agents/AgentConfigHistory.tsx
 msgid " · Moved"
@@ -86,6 +99,10 @@ msgstr " · Running"
 msgid " · set by {setBy}"
 msgstr " · set by {setBy}"
 
+#: src/app/Settings.tsx
+msgid " · updates automatically"
+msgstr " · updates automatically"
+
 #: src/bundled/github/PullChecklist.tsx
 msgid " · waiting on {waiting}"
 msgstr " · waiting on {waiting}"
@@ -106,6 +123,15 @@ msgstr " (changed)"
 msgid " (edited)"
 msgstr " (edited)"
 
+#. placeholder {0}: constraint.reference
+#: src/app/PluginImport.tsx
+msgid " (matches the requested commit, verified on {0})"
+msgstr " (matches the requested commit, verified on {0})"
+
+#: src/app/PluginImport.tsx
+msgid " (matches the requested commit, verified on the repository default branch)"
+msgstr " (matches the requested commit, verified on the repository default branch)"
+
 #: src/features/communities/names.ts
 msgid " (shown as {localName} on this device)"
 msgstr " (shown as {localName} on this device)"
@@ -118,6 +144,10 @@ msgstr " (you, muted)"
 #: src/bundled/huddles/HuddleAvatarCloud.tsx
 msgid " (you)"
 msgstr " (you)"
+
+#: src/app/IdentitySettings.tsx
+msgid " A backup is saved with {backupAccount}."
+msgstr " A backup is saved with {backupAccount}."
 
 #: src/app/ManagedPlugins.tsx
 msgid " access"
@@ -152,6 +182,10 @@ msgstr " Join an existing one or create your own."
 msgid " reacted "
 msgstr " reacted "
 
+#: src/features/messages/ComposerAttachments.tsx
+msgid " Remove it to send."
+msgstr " Remove it to send."
+
 #: src/bundled/builderlab/adapter-type/ModelSettings.tsx
 msgid " Saved model: {savedModel}."
 msgstr " Saved model: {savedModel}."
@@ -175,6 +209,10 @@ msgstr " The app can renew valid approval for another 30 days. Approval expires 
 #: src/features/identity/KeyImport.tsx
 msgid " unless you chose to manage it yourself"
 msgstr " unless you chose to manage it yourself"
+
+#: src/app/PluginAccessReview.tsx
+msgid " Your own choice for this part in Settings → Agent setup still applies there."
+msgstr " Your own choice for this part in Settings → Agent setup still applies there."
 
 #: src/bundled/link-lab/index.tsx
 msgid ","
@@ -273,6 +311,11 @@ msgstr "(the key on your other device)."
 msgid "{0} · {1} thinking"
 msgstr "{0} · {1} thinking"
 
+#. placeholder {0}: formatFileSize(attachment.size)
+#: src/features/messages/FileAttachment.tsx
+msgid "{0} · Downloaded"
+msgstr "{0} · Downloaded"
+
 #. placeholder {0}: tool.relay
 #. placeholder {1}: date(tool.created)
 #. placeholder {2}: date(tool.lastUsed)
@@ -290,6 +333,23 @@ msgstr "{0} (optional)"
 #: src/bundled/goose/tabs.tsx
 msgid "{0} (unavailable)"
 msgstr "{0} (unavailable)"
+
+#. placeholder {0}: managed.source
+#. placeholder {1}: automatic.length
+#: src/app/PluginUpdates.tsx
+msgid "{0} {automaticVerb} {1, plural, one {# plugin} other {# plugins}}"
+msgstr "{0} {automaticVerb} {1, plural, one {# plugin} other {# plugins}}"
+
+#. placeholder {0}: managed.source
+#. placeholder {1}: automatic[0].name
+#: src/app/PluginUpdates.tsx
+msgid "{0} {automaticVerb} {1}"
+msgstr "{0} {automaticVerb} {1}"
+
+#. placeholder {0}: snapshotAttachments(row).length
+#: src/features/messages/ForwardMessage.tsx
+msgid "{0} attachments included"
+msgstr "{0} attachments included"
 
 #. placeholder {0}: claudeTextOf(t, settingLabels[group])
 #: src/bundled/claude-code/tabs.tsx
@@ -317,7 +377,7 @@ msgid "{0} failed"
 msgstr "{0} failed"
 
 #. placeholder {0}: current.manifest.name
-#. placeholder {1}: saved ? saved.root : t`an unknown source`
+#. placeholder {1}: saved ? saved.root : unknownSource
 #. placeholder {2}: source.url
 #: src/app/ManagedPlugins.tsx
 msgid "{0} is already installed from {1}; remove it first to install it from {2}."
@@ -328,10 +388,20 @@ msgstr "{0} is already installed from {1}; remove it first to install it from {2
 msgid "{0} is empty."
 msgstr "{0} is empty."
 
+#. placeholder {0}: feature.title
+#: src/bundled/bestie/BestieTab.tsx
+msgid "{0} is partly saved"
+msgstr "{0} is partly saved"
+
 #. placeholder {0}: route.turnedOff.name
 #: src/app/App.tsx
 msgid "{0} is turned off"
 msgstr "{0} is turned off"
+
+#. placeholder {0}: pick.type.title
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "{0} isn’t ready on this computer."
+msgstr "{0} isn’t ready on this computer."
 
 #. placeholder {0}: messageCount ?? hits
 #: src/app/shell/SearchResults.tsx
@@ -374,10 +444,25 @@ msgstr "{0} signs in through goose. Run"
 msgid "{0} unavailable"
 msgstr "{0} unavailable"
 
+#. placeholder {0}: channel.name
+#: src/features/direct-messages/RecipientPicker.tsx
+msgid "{0}, channel"
+msgstr "{0}, channel"
+
+#. placeholder {0}: channel.name
+#: src/features/direct-messages/RecipientPicker.tsx
+msgid "{0}, private channel"
+msgstr "{0}, private channel"
+
 #. placeholder {0}: listed(names)
 #: src/features/messages/attachment-draft.ts
 msgid "{0}: {reason}"
 msgstr "{0}: {reason}"
+
+#. placeholder {0}: tokens / 1000
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "{0}K tokens"
+msgstr "{0}K tokens"
 
 #: src/features/communities/ProfileFields.tsx
 msgid "{aboutLength} of {aboutMax} characters"
@@ -394,6 +479,10 @@ msgstr "{accessLabel}, {ownerLabel}"
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "{action} {channelName}"
 msgstr "{action} {channelName}"
+
+#: src/bundled/channels/ChannelSettingsPanel.tsx
+msgid "{actionLabel} {lowerLabel}"
+msgstr "{actionLabel} {lowerLabel}"
 
 #: src/bundled/bestie/PrivateChannels.tsx
 msgid "{addableCount} {addableCount, plural, one {channel} other {channels}} without Bestie. Each channel's members see that you added it."
@@ -472,6 +561,7 @@ msgstr "{callerText} calling"
 msgid "{candidateName} connected"
 msgstr "{candidateName} connected"
 
+#: src/bundled/channels/ChannelsPage.tsx
 #: src/bundled/watching/WatchRow.tsx
 msgid "{channelCount, plural, one {# channel} other {# channels}}"
 msgstr "{channelCount, plural, one {# channel} other {# channels}}"
@@ -552,6 +642,10 @@ msgstr "{count, plural, one {# unread conversation} other {# unread conversation
 msgid "{count, plural, one {Add # person} other {Add # people}}"
 msgstr "{count, plural, one {Add # person} other {Add # people}}"
 
+#: src/features/agents/AgentConfigHistoryRow.tsx
+msgid "{count, plural, one {version} other {versions}}"
+msgstr "{count, plural, one {version} other {versions}}"
+
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "{count} {pluralLabel}"
 msgstr "{count} {pluralLabel}"
@@ -584,6 +678,10 @@ msgstr "{created} created. Find it in Agents and add it to a conversation."
 msgid "{currentText} / {totalText}"
 msgstr "{currentText} / {totalText}"
 
+#: src/shared/relative-timestamp.ts
+msgid "{days, plural, one {# day ago} other {# days ago}}"
+msgstr "{days, plural, one {# day ago} other {# days ago}}"
+
 #: src/bundled/channels/SidebarActiveDialog.tsx
 #: src/bundled/workflows/workflowDuration.ts
 msgid "{days, plural, one {# day} other {# days}}"
@@ -601,6 +699,7 @@ msgstr "{deliversName} thread"
 msgid "{description}: "
 msgstr "{description}: "
 
+#: src/app/PluginAccessReview.tsx
 #: src/bundled/workflows/WorkflowsPage.tsx
 msgid "{detailName} details"
 msgstr "{detailName} details"
@@ -612,6 +711,10 @@ msgstr "{displayName} ({bindingText})"
 #: src/features/messages/ComposerFormattingTools.tsx
 msgid "{displayName} (preview only)"
 msgstr "{displayName} (preview only)"
+
+#: src/features/messages/FileAttachment.tsx
+msgid "{displayName} was moved or changed. Download it again."
+msgstr "{displayName} was moved or changed. Download it again."
 
 #: src/bundled/inbox/InboxPreview.tsx
 msgid "{dms, plural, one {# DM} other {# DMs}}"
@@ -761,6 +864,10 @@ msgstr "{host} admits members by invite, and this key has none yet. Enter an inv
 msgid "{host} no longer admits this key. Ask a community administrator to restore your access."
 msgstr "{host} no longer admits this key. Ask a community administrator to restore your access."
 
+#: src/shared/relative-timestamp.ts
+msgid "{hours, plural, one {# hour ago} other {# hours ago}}"
+msgstr "{hours, plural, one {# hour ago} other {# hours ago}}"
+
 #: src/app/AgentSettings.tsx
 #: src/bundled/workflows/workflowDuration.ts
 msgid "{hours, plural, one {# hour} other {# hours}}"
@@ -789,6 +896,10 @@ msgstr "{label} contains “{atom}”, which is not a supported value."
 #: src/features/messages/MessageActionBar.tsx
 msgid "{label} copied"
 msgstr "{label} copied"
+
+#: src/app/PluginAccessReview.tsx
+msgid "{label} declarations"
+msgstr "{label} declarations"
 
 #: src/bundled/inbox/InboxRow.tsx
 msgid "{label} from {listedNames}"
@@ -862,6 +973,14 @@ msgstr "{loadedCount, plural, one {# revision loaded} other {# revisions loaded}
 msgid "{markerLabelText} · {markerAuthor}: {markerText}"
 msgstr "{markerLabelText} · {markerAuthor}: {markerText}"
 
+#: src/features/direct-messages/RecipientPicker.tsx
+msgid "{maxRecipients} people selected"
+msgstr "{maxRecipients} people selected"
+
+#: src/features/direct-messages/RecipientPicker.tsx
+msgid "{maxRecipients} person selected"
+msgstr "{maxRecipients} person selected"
+
 #: src/features/conversation/BuzzLinkPreview.tsx
 msgid "{memberCount, plural, one {# member} other {# members}}"
 msgstr "{memberCount, plural, one {# member} other {# members}}"
@@ -893,6 +1012,10 @@ msgstr "{message} Retry the same name to recover the original request."
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 msgid "{mineCount, plural, zero {My emojis} one {My emojis (1)} other {My emojis (#)}}"
 msgstr "{mineCount, plural, zero {My emojis} one {My emojis (1)} other {My emojis (#)}}"
+
+#: src/shared/relative-timestamp.ts
+msgid "{minutes, plural, one {# minute ago} other {# minutes ago}}"
+msgstr "{minutes, plural, one {# minute ago} other {# minutes ago}}"
 
 #: src/bundled/workflows/workflowDuration.ts
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
@@ -930,6 +1053,10 @@ msgstr "{name} created as {madeName}"
 #: src/bundled/agents/AgentsPage.tsx
 msgid "{name} imported"
 msgstr "{name} imported"
+
+#: src/features/messages/useBringAgents.tsx
+msgid "{name} is in {other}. Bringing it here adds the same agent."
+msgstr "{name} is in {other}. Bringing it here adds the same agent."
 
 #: src/bundled/bestie/PinnedBestie.tsx
 msgid "{name} is no longer here"
@@ -990,6 +1117,12 @@ msgstr "{name} wasn't imported."
 #: src/bundled/agents/AgentsPage.tsx
 msgid "{name} wasn't imported. {detail}"
 msgstr "{name} wasn't imported. {detail}"
+
+#. placeholder {0}: agent.name
+#. placeholder {1}: costLabel(total)
+#: src/bundled/usage/UsagePage.tsx
+msgid "{name}, {0}, {1}. Open conversation"
+msgstr "{name}, {0}, {1}. Open conversation"
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "{name}, {status}"
@@ -1456,6 +1589,10 @@ msgstr "⋯ {count, plural, one {# unchanged line} other {# unchanged lines}}"
 msgid "0 seconds"
 msgstr "0 seconds"
 
+#: src/features/messages/ForwardMessage.tsx
+msgid "1 attachment included"
+msgstr "1 attachment included"
+
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "1 day"
 msgstr "1 day"
@@ -1497,6 +1634,10 @@ msgstr "30 minutes"
 msgid "8 hours"
 msgstr "8 hours"
 
+#: src/app/IdentitySettings.tsx
+msgid "a {backupLocation} account"
+msgstr "a {backupLocation} account"
+
 #: src/features/agents/AgentManage.tsx
 msgid "A change to them applies in every community. Its picture and what it pays attention to are its own in each. Memory is kept per community, so anything it saved here before comes back, and so do its conversations here."
 msgstr "A change to them applies in every community. Its picture and what it pays attention to are its own in each. Memory is kept per community, so anything it saved here before comes back, and so do its conversations here."
@@ -1508,6 +1649,10 @@ msgstr "A change to them applies in every community. Their pictures and what the
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "A deletion request from {blockedNpub} is still pending on this device. Switch to that Buzz identity and use Check deletion status before starting another deletion here. If you no longer have that identity, contact support."
 msgstr "A deletion request from {blockedNpub} is still pending on this device. Switch to that Buzz identity and use Check deletion status before starting another deletion here. If you no longer have that identity, contact support."
+
+#: src/features/direct-messages/NewMessage.tsx
+msgid "A file couldn’t upload. Follow the guidance on each file that shows an error, then send again."
+msgstr "A file couldn’t upload. Follow the guidance on each file that shows an error, then send again."
 
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "a JSON file"
@@ -1549,9 +1694,17 @@ msgstr "A saved queued message could not be read. Its saved copy has been kept."
 msgid "A selected agent is no longer available. Remove it or refresh its details and try again."
 msgstr "A selected agent is no longer available. Remove it or refresh its details and try again."
 
+#: src/features/messages/MessageComposer.tsx
+msgid "A selected recipient is archived or being deleted. Remove it before sending."
+msgstr "A selected recipient is archived or being deleted. Remove it before sending."
+
 #: src/app/ClientMetricsPanel.tsx
 msgid "A subscription is live after stored events arrive (EOSE), and settled when live or failed."
 msgstr "A subscription is live after stored events arrive (EOSE), and settled when live or failed."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "A team member is no longer available. Refresh choices before trying again."
+msgstr "A team member is no longer available. Refresh choices before trying again."
 
 #: src/bundled/mentions/use-team-mentions.ts
 msgid "A team member is unavailable. Edit the team or refresh choices."
@@ -1590,6 +1743,7 @@ msgid "access"
 msgstr "access"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
+#: src/bundled/channels/ChannelSettingsPanel.tsx
 msgid "Access"
 msgstr "Access"
 
@@ -2013,6 +2167,10 @@ msgstr "Add with view-only access"
 msgid "Add workspace"
 msgstr "Add workspace"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Added"
+msgstr "Added"
+
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 msgid "Added :{added}:"
 msgstr "Added :{added}:"
@@ -2028,6 +2186,10 @@ msgstr "Added: "
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Adding members is unavailable in this connection."
 msgstr "Adding members is unavailable in this connection."
+
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Adding people to this DM is unavailable in this connection."
+msgstr "Adding people to this DM is unavailable in this connection."
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Adding…"
@@ -2173,6 +2335,14 @@ msgstr "Agent details"
 msgid "Agent details are still loading. Try again."
 msgstr "Agent details are still loading. Try again."
 
+#: src/app/PluginAccessReview.tsx
+msgid "Agent execution:"
+msgstr "Agent execution:"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Agent hooks:"
+msgstr "Agent hooks:"
+
 #: src/bundled/builderlab/agents/client.ts
 msgid "Agent ID is unavailable."
 msgstr "Agent ID is unavailable."
@@ -2189,6 +2359,14 @@ msgstr "Agent import"
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Agent instructions"
 msgstr "Agent instructions"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Agent instructions {title}"
+msgstr "Agent instructions {title}"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Agent instructions:"
+msgstr "Agent instructions:"
 
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Agent keys stay in the desktop app's native custody."
@@ -2432,6 +2610,10 @@ msgstr "Allow notifications to receive alerts."
 msgid "allow or deny, then any of author:login, author:/pattern/, org:organization, body:/pattern/ and prefix:text, which runs to the end of the line. A bare allow or deny matches everyone."
 msgstr "allow or deny, then any of author:login, author:/pattern/, org:organization, body:/pattern/ and prefix:text, which runs to the end of the line. A bare allow or deny matches everyone."
 
+#: src/app/PluginAccessReview.tsx
+msgid "Allows further arguments and standard input, with your account’s full access."
+msgstr "Allows further arguments and standard input, with your account’s full access."
+
 #: src/app/CommunityRepositoriesSettings.tsx
 msgid "Allows your agents to work in existing code checkouts instead of cloning separate copies. Leave blank to use the default location."
 msgstr "Allows your agents to work in existing code checkouts instead of cloning separate copies. Leave blank to use the default location."
@@ -2444,6 +2626,7 @@ msgstr "Already added."
 msgid "Already deleted {deletedAt}."
 msgstr "Already deleted {deletedAt}."
 
+#: src/app/ManagedPlugins.tsx
 #: src/app/PluginImport.tsx
 msgid "Already installed"
 msgstr "Already installed"
@@ -2474,6 +2657,10 @@ msgstr "an agent card"
 msgid "An agent card is an image that holds the agent’s setup, so anyone can add it to Buzz."
 msgstr "An agent card is an image that holds the agent’s setup, so anyone can add it to Buzz."
 
+#: src/features/messages/MessageComposer.tsx
+msgid "An agent you're sending to is archived or being deleted. Choose another agent to send."
+msgstr "An agent you're sending to is archived or being deleted. Choose another agent to send."
+
 #: src/bundled/workflows/WorkflowForm.tsx
 msgid "An evalexpr expression evaluated before this step."
 msgstr "An evalexpr expression evaluated before this step."
@@ -2498,6 +2685,18 @@ msgstr "Animated images with an ICC profile cannot be cleaned without changing t
 #: src/features/messages/image-metadata.ts
 msgid "Animated images with EXIF orientation cannot be cleaned without changing their appearance."
 msgstr "Animated images with EXIF orientation cannot be cleaned without changing their appearance."
+
+#: src/features/identity/backup-failure.ts
+msgid "Another backup of this key is in progress."
+msgstr "Another backup of this key is in progress."
+
+#: src/features/identity/backup-failure.ts
+msgid "Another backup of this key is in progress. Try again in a moment."
+msgstr "Another backup of this key is in progress. Try again in a moment."
+
+#: src/app/PluginUpdates.tsx
+msgid "Another plugin review opened. Close it before confirming this update."
+msgstr "Another plugin review opened. Close it before confirming this update."
 
 #: src/features/messages/follow-up-queue.ts
 msgid "Another window may be handling an earlier queued message. Check the conversation, then Send when ready."
@@ -2655,6 +2854,7 @@ msgid "Archive this chat for everyone in it and remove it from the sidebar. Mess
 msgstr "Archive this chat for everyone in it and remove it from the sidebar. Messages are kept. Find it in search to unarchive it later."
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
+#: src/bundled/channels/ChannelSettingsPanel.tsx
 #: src/bundled/channels/SoloHeading.tsx
 #: src/bundled/mentions/use-mention-choices.ts
 #: src/bundled/workflows/WorkflowLanding.tsx
@@ -2765,6 +2965,10 @@ msgstr "At least {count} {words} after yours, {from}"
 msgid "Attach at most {MAX_ATTACHMENT_FILES} files per message."
 msgstr "Attach at most {MAX_ATTACHMENT_FILES} files per message."
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Attach at most {MAX_DRAFT_GIFS} GIFs per message."
+msgstr "Attach at most {MAX_DRAFT_GIFS} GIFs per message."
+
 #: src/bundled/feedback/FeedbackDialog.tsx
 msgid "Attach diagnostics"
 msgstr "Attach diagnostics"
@@ -2779,6 +2983,7 @@ msgstr "Attach image (optional)"
 
 #: src/app/shell/SearchResults.tsx
 #: src/features/conversation/BuzzLinkPreview.tsx
+#: src/features/drafts-sent/DraftsSentPage.tsx
 #: src/features/messages/QueuedFollowUps.tsx
 msgid "Attachment"
 msgstr "Attachment"
@@ -2790,6 +2995,7 @@ msgstr "Attachment drafts are full (1,000 MiB). Send or remove some files first.
 #: src/features/messages/AttachmentImage.tsx
 #: src/features/messages/ComposerAttachmentViewer.tsx
 #: src/features/messages/ImageReviewStage.tsx
+#: src/features/messages/MediaAttachment.tsx
 msgid "Attachment preview"
 msgstr "Attachment preview"
 
@@ -2884,6 +3090,9 @@ msgstr "Authorized. Waiting for the app to connect."
 msgid "Authorizing…"
 msgstr "Authorizing…"
 
+#: src/bundled/claude-code/tabs.tsx
+#: src/bundled/codex/tabs.tsx
+#: src/bundled/goose/tabs.tsx
 #: src/bundled/mesh-compute/ShareModelPicker.tsx
 msgid "Auto"
 msgstr "Auto"
@@ -2895,6 +3104,10 @@ msgstr "Auto picks and downloads a model in the background. Create your agent wh
 #: src/bundled/mesh-compute/ShareModelPicker.tsx
 msgid "Auto selection applies next time sharing starts."
 msgstr "Auto selection applies next time sharing starts."
+
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "Auto-compact at"
+msgstr "Auto-compact at"
 
 #: src/bundled/claude-code/tabs.tsx
 #: src/bundled/codex/tabs.tsx
@@ -3041,6 +3254,10 @@ msgstr "Back to sent"
 msgid "Back to template"
 msgstr "Back to template"
 
+#: src/app/IdentitySettings.tsx
+msgid "Back up"
+msgstr "Back up"
+
 #: src/app/RecoveryScreen.tsx
 msgid "Back up & reset settings"
 msgstr "Back up & reset settings"
@@ -3073,6 +3290,10 @@ msgstr "Background"
 #: src/app/IdentityBadge.tsx
 msgid "Backing up your key"
 msgstr "Backing up your key"
+
+#: src/app/IdentityBadge.tsx
+msgid "Backup not confirmed"
+msgstr "Backup not confirmed"
 
 #: src/features/identity/KeyRestore.tsx
 msgid "Backup restoration isn’t available for this account. Enter your private key to continue."
@@ -3168,6 +3389,10 @@ msgstr "body: sees a comment’s first 1,000 characters, the most a wake quotes.
 msgid "Bold"
 msgstr "Bold"
 
+#: src/app/AppearanceSettings.tsx
+msgid "Bold, code, lists and other Markdown stay as plain characters until you send, and the formatting toolbar and shortcuts are turned off."
+msgstr "Bold, code, lists and other Markdown stay as plain characters until you send, and the formatting toolbar and shortcuts are turned off."
+
 #: src/bundled/mesh-compute/index.tsx
 msgid "Bound compute community"
 msgstr "Bound compute community"
@@ -3209,6 +3434,10 @@ msgstr "Browse"
 msgid "Browse channels"
 msgstr "Browse channels"
 
+#: src/features/messages/ComposerLinkDialog.tsx
+msgid "Browse destinations"
+msgstr "Browse destinations"
+
 #: src/app/PluginImport.tsx
 msgid "Browse plugin folder"
 msgstr "Browse plugin folder"
@@ -3225,9 +3454,21 @@ msgstr "Browser controls"
 msgid "Bug"
 msgstr "Bug"
 
+#: src/features/updates/UpdateSettings.tsx
+msgid "Build details"
+msgstr "Build details"
+
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Builderlab account"
 msgstr "Builderlab account"
+
+#: src/features/identity/backup-failure.ts
+msgid "Builderlab couldn’t confirm your backup."
+msgstr "Builderlab couldn’t confirm your backup."
+
+#: src/features/identity/backup-failure.ts
+msgid "Builderlab couldn’t confirm your backup. Try again."
+msgstr "Builderlab couldn’t confirm your backup. Try again."
 
 #: src/bundled/builderlab/decisions.tsx
 msgid "Builderlab decisions are unavailable for this account."
@@ -3244,6 +3485,22 @@ msgstr "Builderlab did not return an agent list."
 #: src/bundled/builderlab/agents/client.ts
 msgid "Builderlab did not stop the agent. Try again."
 msgstr "Builderlab did not stop the agent. Try again."
+
+#: src/features/identity/backup-failure.ts
+msgid "Builderlab doesn’t offer key backup for this account yet."
+msgstr "Builderlab doesn’t offer key backup for this account yet."
+
+#: src/features/identity/backup-failure.ts
+msgid "Builderlab is taking too long to confirm your backup."
+msgstr "Builderlab is taking too long to confirm your backup."
+
+#: src/features/identity/backup-failure.ts
+msgid "Builderlab is taking too long to confirm your backup. Try again."
+msgstr "Builderlab is taking too long to confirm your backup. Try again."
+
+#: src/features/identity/backup-failure.ts
+msgid "Builderlab refused this backup."
+msgstr "Builderlab refused this backup."
 
 #: src/bundled/builderlab/agents/client.ts
 #: src/bundled/builderlab/index.tsx
@@ -3334,6 +3591,10 @@ msgstr "Built into the message editor. These work while you type and can't be ch
 msgid "Bullet list"
 msgstr "Bullet list"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Bundled with Buzz."
+msgstr "Bundled with Buzz."
+
 #: src/app/settings-sections.ts
 msgid "Buzz"
 msgstr "Buzz"
@@ -3358,6 +3619,14 @@ msgstr "Buzz can make HTTPS requests to this address for the plugin."
 msgid "Buzz can show Dock badges."
 msgstr "Buzz can show Dock badges."
 
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Buzz can’t read its saved sign-in for this server, and signing in again may not replace it. If this keeps happening, contact support."
+msgstr "Buzz can’t read its saved sign-in for this server, and signing in again may not replace it. If this keeps happening, contact support."
+
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Buzz can’t read this computer’s clock. Check its date and time settings."
+msgstr "Buzz can’t read this computer’s clock. Check its date and time settings."
+
 #: src/bundled/link-lab/index.tsx
 msgid "Buzz channels, messages and threads"
 msgstr "Buzz channels, messages and threads"
@@ -3366,9 +3635,31 @@ msgstr "Buzz channels, messages and threads"
 msgid "Buzz could not read your saved key. Unlock your keychain, or replace or remove the key."
 msgstr "Buzz could not read your saved key. Unlock your keychain, or replace or remove the key."
 
+#: src/app/IdentitySettings.tsx
+msgid "Buzz couldn’t check your saved sign-in. Check your connection, then choose Check again."
+msgstr "Buzz couldn’t check your saved sign-in. Check your connection, then choose Check again."
+
+#: src/features/messages/MessageManagement.tsx
+msgid "Buzz couldn’t confirm whether this message was delivered. Removing it stops this device from sending it. If it was delivered, it stays in the conversation. This cannot be undone."
+msgstr "Buzz couldn’t confirm whether this message was delivered. Removing it stops this device from sending it. If it was delivered, it stays in the conversation. This cannot be undone."
+
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Buzz couldn’t confirm your organization sign-in for this community. Restart Buzz to try again. If it keeps happening, contact your administrator."
+msgstr "Buzz couldn’t confirm your organization sign-in for this community. Restart Buzz to try again. If it keeps happening, contact your administrator."
+
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Buzz couldn’t confirm your organization sign-in for this community. Try again. If it keeps happening, contact your administrator."
+msgstr "Buzz couldn’t confirm your organization sign-in for this community. Try again. If it keeps happening, contact your administrator."
+
 #: src/bundled/bestie/PinnedBestie.tsx
 msgid "Buzz couldn’t finish reading your agents."
 msgstr "Buzz couldn’t finish reading your agents."
+
+#. placeholder {0}: managed.url
+#. placeholder {1}: managed.reason
+#: src/app/ManagedPlugins.tsx
+msgid "Buzz couldn’t load the recommended plugin list from {0}. {1}"
+msgstr "Buzz couldn’t load the recommended plugin list from {0}. {1}"
 
 #: src/features/browser/BrowserHostView.tsx
 msgid "Buzz couldn’t load this app"
@@ -3386,6 +3677,14 @@ msgstr "Buzz couldn’t read its plugin configuration."
 msgid "Buzz couldn’t read your chats, so this one can’t be opened."
 msgstr "Buzz couldn’t read your chats, so this one can’t be opened."
 
+#: src/features/identity/backup-failure.ts
+msgid "Buzz couldn’t save backup progress on this device."
+msgstr "Buzz couldn’t save backup progress on this device."
+
+#: src/features/identity/backup-failure.ts
+msgid "Buzz couldn’t save backup progress on this device. Try again."
+msgstr "Buzz couldn’t save backup progress on this device. Try again."
+
 #: src/app/NotificationSettings.tsx
 msgid "Buzz couldn’t send the notification"
 msgstr "Buzz couldn’t send the notification"
@@ -3393,6 +3692,10 @@ msgstr "Buzz couldn’t send the notification"
 #: src/app/ManagedPlugins.tsx
 msgid "Buzz couldn’t use the managed plugin file {path}. "
 msgstr "Buzz couldn’t use the managed plugin file {path}. "
+
+#: src/features/identity/backup-failure.ts
+msgid "Buzz couldn’t verify Builderlab’s backup service, so your key wasn’t sent."
+msgstr "Buzz couldn’t verify Builderlab’s backup service, so your key wasn’t sent."
 
 #: src/features/identity/Welcome.tsx
 msgid "Buzz didn’t restart. Quit and reopen Buzz to finish."
@@ -3418,6 +3721,10 @@ msgstr "Buzz identity"
 msgid "Buzz identity connected"
 msgstr "Buzz identity connected"
 
+#: src/bundled/bestie/BestieChooser.tsx
+msgid "Buzz is better with your agents. Create one to get started."
+msgstr "Buzz is better with your agents. Create one to get started."
+
 #: src/bundled/builderlab/login/Login.tsx
 msgid "Buzz keeps your sign-in in your system keychain until you sign out."
 msgstr "Buzz keeps your sign-in in your system keychain until you sign out."
@@ -3433,6 +3740,10 @@ msgstr "Buzz will automatically sync this key with your Builderlab account"
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Buzz will not check automatically. Use Check deletion status when deletion is available. This resends the same request UUID, which may admit the original intent; a failed check does not prove the earlier request was never accepted."
 msgstr "Buzz will not check automatically. Use Check deletion status when deletion is available. This resends the same request UUID, which may admit the original intent; a failed check does not prove the earlier request was never accepted."
+
+#: src/features/identity/BackupConsent.tsx
+msgid "Buzz will save an encrypted copy of your identity key with your Builderlab account. That copy can restore your identity, including in other apps where you use the same key. If you manage your own key, keep a copy of your private key: you need it to use this account on another device or if you lose access to this one."
+msgstr "Buzz will save an encrypted copy of your identity key with your Builderlab account. That copy can restore your identity, including in other apps where you use the same key. If you manage your own key, keep a copy of your private key: you need it to use this account on another device or if you lose access to this one."
 
 #: src/app/AppearanceSettings.tsx
 msgid "Buzzin’"
@@ -3453,6 +3764,10 @@ msgstr "By agent"
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "By channel"
 msgstr "By channel"
+
+#: src/bundled/usage/UsagePage.tsx
+msgid "By routine"
+msgstr "By routine"
 
 #: src/bundled/usage/UsagePage.tsx
 msgid "Cache hit rate"
@@ -3497,6 +3812,10 @@ msgstr "Can read any file your account can, and create folders it resolves."
 #: src/app/PluginAccessReview.tsx
 msgid "Can read hook events and change or block agent actions."
 msgstr "Can read hook events and change or block agent actions."
+
+#: src/app/PluginAccessReview.tsx
+msgid "Can replace this part of the base instructions in chats it manages."
+msgstr "Can replace this part of the base instructions in chats it manages."
 
 #: src/app/PluginAccessReview.tsx
 msgid "Can run native agent code and read files on that host. Buzz keeps the agent's identity."
@@ -3553,6 +3872,7 @@ msgstr "Can’t connect"
 #: src/bundled/relay-staff/Operators.tsx
 #: src/bundled/relay-staff/Restrictions.tsx
 #: src/bundled/reminders/RemindDialog.tsx
+#: src/bundled/typesafe/TypeSafeSettings.tsx
 #: src/bundled/watching/Tab.tsx
 #: src/bundled/watching/WatchRow.tsx
 #: src/bundled/workflows/WorkflowChannel.tsx
@@ -3689,6 +4009,7 @@ msgid "Centered"
 msgstr "Centered"
 
 #: src/bundled/bestie/BestieTab.tsx
+#: src/bundled/channels/ChannelSettingsPanel.tsx
 #: src/bundled/mesh-compute/MeshCreateSetup.tsx
 #: src/bundled/relay-staff/DirectActions.tsx
 msgid "Change"
@@ -3701,6 +4022,23 @@ msgstr "Change accepted by the relay."
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 msgid "Change access"
 msgstr "Change access"
+
+#. placeholder {0}: memberAccessLabel(selection.expectedRole)
+#. placeholder {1}: memberAccessLabel(selection.role)
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Change access from {0} to {1}. Admins can manage this {place} and its members."
+msgstr "Change access from {0} to {1}. Admins can manage this {place} and its members."
+
+#. placeholder {0}: memberAccessLabel(selection.expectedRole)
+#. placeholder {1}: memberAccessLabel(selection.role)
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Change access from {0} to {1}. This changes what they can do in this {place}."
+msgstr "Change access from {0} to {1}. This changes what they can do in this {place}."
+
+#. placeholder {0}: memberAccessLabel(selection.role)
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Change access to {0}?"
+msgstr "Change access to {0}?"
 
 #: src/bundled/mentions/MentionPicker.tsx
 msgid "Change agents"
@@ -3736,6 +4074,7 @@ msgstr "Change shortcut for {0}"
 msgid "Change this chat to a channel. It keeps its workspace, history, Canvas, members and lifetime."
 msgstr "Change this chat to a channel. It keeps its workspace, history, Canvas, members and lifetime."
 
+#: src/app/PluginAccessReview.tsx
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Changed"
 msgstr "Changed"
@@ -3757,6 +4096,10 @@ msgstr "Changes from current version"
 msgid "Changes requested by {requested}"
 msgstr "Changes requested by {requested}"
 
+#: src/features/updates/UpdateSettings.tsx
+msgid "Changing channel does not install an update. Buzz keeps this version until your channel has a newer one."
+msgstr "Changing channel does not install an update. Buzz keeps this version until your channel has a newer one."
+
 #: src/bundled/claude-code/tabs.tsx
 #: src/features/agents/OpenedConversation.tsx
 #: src/features/messages/ChannelJoinNotice.tsx
@@ -3771,6 +4114,7 @@ msgstr "channel"
 #: src/bundled/relay-staff/Reports.tsx
 #: src/bundled/workflows/WorkflowEditor.tsx
 #: src/features/agents/ActivityTranscript.tsx
+#: src/features/direct-messages/RecipientPicker.tsx
 msgid "Channel"
 msgstr "Channel"
 
@@ -3803,6 +4147,10 @@ msgstr "Channel actions"
 msgid "Channel actions unavailable on this connection"
 msgstr "Channel actions unavailable on this connection"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Channel archived: {channelName}"
+msgstr "Channel archived: {channelName}"
+
 #: src/bundled/channels/CanvasEditor.tsx
 msgid "Channel Canvas"
 msgstr "Channel Canvas"
@@ -3810,6 +4158,10 @@ msgstr "Channel Canvas"
 #: src/features/messages/TypingIndicator.tsx
 msgid "Channel conversation"
 msgstr "Channel conversation"
+
+#: src/features/solo/ConvertToChannel.tsx
+msgid "Channel converted. Finish to return to the conversation."
+msgstr "Channel converted. Finish to return to the conversation."
 
 #: src/bundled/channels/SidebarSection.tsx
 msgid "Channel creation unavailable"
@@ -3953,6 +4305,10 @@ msgstr "Chat actions"
 msgid "Chat agents"
 msgstr "Chat agents"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Chat archived: {channelName}"
+msgstr "Chat archived: {channelName}"
+
 #: src/bundled/channels/useSoloShare.ts
 msgid "Chat changed to View only. {sharedNote}"
 msgstr "Chat changed to View only. {sharedNote}"
@@ -4017,6 +4373,7 @@ msgstr "Check access again"
 msgid "Check access and share"
 msgstr "Check access and share"
 
+#: src/app/IdentitySettings.tsx
 #: src/app/PluginUpdates.tsx
 #: src/bundled/builderlab/communities/CommunityAddress.tsx
 #: src/bundled/claude-code/tabs.tsx
@@ -4160,10 +4517,22 @@ msgstr "Checking current access…"
 msgid "Checking deletion…"
 msgstr "Checking deletion…"
 
+#: src/features/messages/FileAttachment.tsx
+msgid "Checking for a saved copy of {displayName}"
+msgstr "Checking for a saved copy of {displayName}"
+
 #: src/bundled/claude-code/ClaudeSettings.tsx
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "Checking for a saved key…"
 msgstr "Checking for a saved key…"
+
+#: src/app/PluginUpdates.tsx
+msgid "Checking for updates. Try again when the check finishes."
+msgstr "Checking for updates. Try again when the check finishes."
+
+#: src/features/updates/UpdateNotice.tsx
+msgid "Checking for updates..."
+msgstr "Checking for updates..."
 
 #: src/app/PluginImport.tsx
 #: src/app/PluginUpdates.tsx
@@ -4240,6 +4609,7 @@ msgstr "Checking your Builderlab sign-in…"
 msgid "Checking your current status…"
 msgstr "Checking your current status…"
 
+#: src/features/federated-identity/CommunitySignIn.tsx
 #: src/features/federated-identity/LaunchSignIn.tsx
 msgid "Checking your sign-in…"
 msgstr "Checking your sign-in…"
@@ -4247,6 +4617,7 @@ msgstr "Checking your sign-in…"
 #: src/app/Settings.tsx
 #: src/bundled/agents/AgentDefaults.tsx
 #: src/bundled/repos/ResourcePicker.tsx
+#: src/features/messages/FileAttachment.tsx
 msgid "Checking…"
 msgstr "Checking…"
 
@@ -4275,6 +4646,7 @@ msgid "Choose {title}"
 msgstr "Choose {title}"
 
 #: src/bundled/workflows/WorkflowChannelPicker.tsx
+#: src/features/updates/UpdateSettings.tsx
 msgid "Choose a channel"
 msgstr "Choose a channel"
 
@@ -4413,6 +4785,10 @@ msgstr "Choose a worktree location"
 msgid "Choose agent"
 msgstr "Choose agent"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Choose an agent to send"
+msgstr "Choose an agent to send"
+
 #: src/bundled/github/ResolvePull.tsx
 msgid "Choose an available agent in this chat"
 msgstr "Choose an available agent in this chat"
@@ -4446,12 +4822,24 @@ msgid "Choose an image with at most 25 million pixels."
 msgstr "Choose an image with at most 25 million pixels."
 
 #: src/features/messages/MessageComposer.tsx
+msgid "Choose at most 32 recipients"
+msgstr "Choose at most 32 recipients"
+
+#: src/features/messages/MessageComposer.tsx
 msgid "Choose attachments"
 msgstr "Choose attachments"
 
 #: src/bundled/agents/AgentCreateHeader.tsx
 msgid "Choose avatar"
 msgstr "Choose avatar"
+
+#: src/app/PluginImport.tsx
+msgid "Choose Back, enter a smaller folder path in Folder, then try again."
+msgstr "Choose Back, enter a smaller folder path in Folder, then try again."
+
+#: src/app/PluginImport.tsx
+msgid "Choose Back, enter the plugin folder in Folder, then try again."
+msgstr "Choose Back, enter the plugin folder in Folder, then try again."
 
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 msgid "Choose different image"
@@ -4476,6 +4864,13 @@ msgstr "Choose folder…"
 #: src/features/agents/AgentConnectionSetup.tsx
 msgid "Choose harness"
 msgstr "Choose harness"
+
+#: src/bundled/claude-code/tabs.tsx
+#: src/bundled/codex/tabs.tsx
+#: src/bundled/goose/tabs.tsx
+#: src/bundled/mesh-compute/MeshAgentTab.tsx
+msgid "Choose how your agent uses sessions to keep context."
+msgstr "Choose how your agent uses sessions to keep context."
 
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Choose invite expiry"
@@ -4509,6 +4904,10 @@ msgstr "Choose skin tone"
 msgid "Choose the address your team will use to connect."
 msgstr "Choose the address your team will use to connect."
 
+#: src/bundled/bestie/BestieChooser.tsx
+msgid "Choose the agent you want close at hand. Your Bestie gets a pinned DM and is selected for new Solo chats."
+msgstr "Choose the agent you want close at hand. Your Bestie gets a pinned DM and is selected for new Solo chats."
+
 #: src/features/identity/RestoreIdentity.tsx
 msgid "Choose the Buzz identity to restore on this device."
 msgstr "Choose the Buzz identity to restore on this device."
@@ -4541,6 +4940,12 @@ msgstr "Choose your community’s address."
 #: src/bundled/bestie/PrivateChannels.tsx
 msgid "Choose…"
 msgstr "Choose…"
+
+#: src/bundled/claude-code/tabs.tsx
+#: src/bundled/codex/tabs.tsx
+#: src/bundled/goose/tabs.tsx
+msgid "Chosen for each conversation's turns"
+msgstr "Chosen for each conversation's turns"
 
 #: src/app/AppearanceSettings.tsx
 msgid "Citrus"
@@ -4659,6 +5064,10 @@ msgstr "Clear timeout"
 msgid "Clear timeout?"
 msgstr "Clear timeout?"
 
+#: src/features/messages/ImageReviewStage.tsx
+msgid "Click the image to zoom."
+msgstr "Click the image to zoom."
+
 #: src/app/ClientMetricsPanel.tsx
 msgid "Client performance"
 msgstr "Client performance"
@@ -4738,6 +5147,7 @@ msgstr "Close Focus"
 msgid "Close formatting"
 msgstr "Close formatting"
 
+#: src/features/messages/MediaAttachment.tsx
 #: src/features/messages/MediaReviewFrame.tsx
 msgid "Close fullscreen viewer"
 msgstr "Close fullscreen viewer"
@@ -4800,6 +5210,10 @@ msgstr "Closed"
 msgid "Cobalt"
 msgstr "Cobalt"
 
+#: src/bundled/diffs/DiffViewer.tsx
+msgid "code"
+msgstr "code"
+
 #: src/app/ShortcutSettings.tsx
 #: src/features/messages/ComposerFormattingTools.tsx
 msgid "Code"
@@ -4813,6 +5227,11 @@ msgstr "Code block"
 #: src/bundled/pairing/PairingSettings.tsx
 msgid "Codes match"
 msgstr "Codes match"
+
+#: src/bundled/agents/AgentCreateDialog.tsx
+#: src/bundled/codex/tabs.tsx
+msgid "Codex apps and plugins"
+msgstr "Codex apps and plugins"
 
 #: src/bundled/codex/tabs.tsx
 msgid "Codex default"
@@ -4830,6 +5249,10 @@ msgstr "Codex has no history for this conversation on this computer. Its session
 msgid "Codex integration"
 msgstr "Codex integration"
 
+#: src/bundled/codex/tabs.tsx
+msgid "Codex starts here with full access to your files and network. Buzz tools run inside the app. Inherited MCP tools are disabled."
+msgstr "Codex starts here with full access to your files and network. Buzz tools run inside the app. Inherited MCP tools are disabled."
+
 #: src/features/messages/ActivityDisclosure.tsx
 #: src/features/messages/MessageRow.tsx
 msgid "Collapse"
@@ -4842,6 +5265,10 @@ msgstr "Collapse {branchCount} {branchCountLabel}"
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "Collapse activity history: {history}"
 msgstr "Collapse activity history: {history}"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Collapsed"
+msgstr "Collapsed"
 
 #: src/features/profiles/AvatarCustomColor.tsx
 msgid "Color hue"
@@ -4864,6 +5291,11 @@ msgstr "Combined panels"
 msgid "Command"
 msgstr "Command"
 
+#. placeholder {0}: command.id
+#: src/app/PluginAccessReview.tsx
+msgid "Command {0}:"
+msgstr "Command {0}:"
+
 #: src/bundled/agent-activity/activity-presentation.ts
 msgid "Command timed out"
 msgstr "Command timed out"
@@ -4879,6 +5311,11 @@ msgstr "Comment at current frame"
 #: src/bundled/github/AuthorSettings.tsx
 msgid "Comment authors"
 msgstr "Comment authors"
+
+#. placeholder {0}: formatMediaTime(mediaTimeSeconds)
+#: src/features/messages/MessageComposer.tsx
+msgid "Commenting at {0}"
+msgstr "Commenting at {0}"
 
 #: src/bundled/github/index.tsx
 #: src/features/messages/MediaReviewViewer.tsx
@@ -5001,6 +5438,14 @@ msgstr "community removed"
 msgid "Community sections"
 msgstr "Community sections"
 
+#: src/bundled/claude-code/tabs.tsx
+#: src/bundled/codex/tabs.tsx
+#: src/bundled/goose/tabs.tsx
+#: src/bundled/pi/tabs.tsx
+#: src/features/agents/OpenedConversation.tsx
+msgid "Community session"
+msgstr "Community session"
+
 #: src/app/IdentitySettings.tsx
 msgid "Community sign-ins"
 msgstr "Community sign-ins"
@@ -5033,6 +5478,10 @@ msgstr "Compact"
 #: src/app/AppearanceSettings.tsx
 msgid "Compact shows conversations as a flat list that fits more messages on screen."
 msgstr "Compact shows conversations as a flat list that fits more messages on screen."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Compacting session…"
+msgstr "Compacting session…"
 
 #: src/bundled/channels/CanvasDiff.tsx
 msgid "Comparison too large; showing full content."
@@ -5277,6 +5726,10 @@ msgstr "Connections"
 msgid "Contact any public website for images"
 msgstr "Contact any public website for images"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Contact any public website for link previews"
+msgstr "Contact any public website for link previews"
+
 #: src/bundled/workflows/WorkflowConditions.tsx
 msgid "Contains"
 msgstr "Contains"
@@ -5417,20 +5870,34 @@ msgstr "Converted to channel."
 #: src/bundled/diffs/parse.ts
 #: src/bundled/moderation/CommunityAdmin.tsx
 #: src/bundled/pairing/PairingSettings.tsx
+#: src/shared/CopyFeedback.tsx
 msgid "Copied"
 msgstr "Copied"
 
 #: src/app/CommunityAddress.tsx
+#: src/bundled/profiles/ProfilePublicMetadata.tsx
 msgid "Copy"
 msgstr "Copy"
+
+#: src/app/PluginImport.tsx
+msgid "Copy a plugin listing’s Ref into this field. Leave blank to scan the repository’s default branch."
+msgstr "Copy a plugin listing’s Ref into this field. Leave blank to scan the repository’s default branch."
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Copy address"
 msgstr "Copy address"
 
+#: src/features/messages/ForwardMessage.tsx
+msgid "Copy as forward"
+msgstr "Copy as forward"
+
 #: src/app/IdentityBadge.tsx
 msgid "Copy Buzz ID"
 msgstr "Copy Buzz ID"
+
+#: src/bundled/channels/ChannelSettingsPanel.tsx
+msgid "Copy channel id"
+msgstr "Copy channel id"
 
 #: src/bundled/mermaid/MermaidExpand.tsx
 msgid "Copy code"
@@ -5452,9 +5919,18 @@ msgstr "Copy community URL, {host}"
 msgid "Copy full body"
 msgstr "Copy full body"
 
+#: src/app/IdentityBadge.tsx
+msgid "Copy full Buzz ID"
+msgstr "Copy full Buzz ID"
+
 #: src/features/messages/ImageReviewStage.tsx
+#: src/features/messages/MediaContextMenu.tsx
 msgid "Copy image"
 msgstr "Copy image"
+
+#: src/features/messages/MediaContextMenu.tsx
+msgid "Copy image URL"
+msgstr "Copy image URL"
 
 #: src/bundled/builderlab/agents/RemoteAgents.tsx
 msgid "Copy key"
@@ -5465,6 +5941,7 @@ msgstr "Copy key"
 #: src/bundled/huddles/HuddleLauncher.tsx
 #: src/bundled/moderation/CommunityAdmin.tsx
 #: src/features/conversation/MessageLink.tsx
+#: src/features/messages/ForwardMessage.tsx
 #: src/features/messages/MessageActionBar.tsx
 msgid "Copy link"
 msgstr "Copy link"
@@ -5473,9 +5950,21 @@ msgstr "Copy link"
 msgid "Copy message"
 msgstr "Copy message"
 
+#: src/features/messages/MessageActionBar.tsx
+msgid "Copy message link"
+msgstr "Copy message link"
+
 #: src/features/agents/MemoryPanel.tsx
 msgid "Copy name"
 msgstr "Copy name"
+
+#: src/bundled/profiles/ProfilePublicMetadata.tsx
+msgid "Copy NIP-05"
+msgstr "Copy NIP-05"
+
+#: src/bundled/profiles/ProfilePublicMetadata.tsx
+msgid "Copy NIP-05: {nip05}"
+msgstr "Copy NIP-05: {nip05}"
 
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Copy npub"
@@ -5499,6 +5988,7 @@ msgid "Copy secret"
 msgstr "Copy secret"
 
 #: src/features/drafts-sent/DraftPreview.tsx
+#: src/features/messages/MessageComposer.tsx
 msgid "Copy text"
 msgstr "Copy text"
 
@@ -5510,6 +6000,10 @@ msgstr "Copy this public key from the application’s identity settings."
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
 msgid "Copy URL"
 msgstr "Copy URL"
+
+#: src/features/messages/MediaContextMenu.tsx
+msgid "Copy video URL"
+msgstr "Copy video URL"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Copying a link does not grant access."
@@ -5560,12 +6054,42 @@ msgid "Could not add reaction. Try again."
 msgstr "Could not add reaction. Try again."
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Could not add them. Try again."
+msgstr "Could not add them. Try again."
+
+#: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Could not add this agent. Try again."
 msgstr "Could not add this agent. Try again."
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Could not archive the community."
 msgstr "Could not archive the community."
+
+#. placeholder {0}: unsupported.length
+#: src/features/messages/MessageComposer.tsx
+msgid "Could not attach {0} files"
+msgstr "Could not attach {0} files"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Could not attach {kind}"
+msgstr "Could not attach {kind}"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Could not attach {refused} {kind}s"
+msgstr "Could not attach {refused} {kind}s"
+
+#. placeholder {0}: files.length
+#: src/features/messages/MessageComposer.tsx
+msgid "Could not attach {refused} of {0} {kind}s"
+msgstr "Could not attach {refused} of {0} {kind}s"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Could not attach file"
+msgstr "Could not attach file"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Could not attach files."
+msgstr "Could not attach files."
 
 #: src/bundled/voice-notes/VoiceCapture.tsx
 msgid "Could not attach this voice note. Close and try again."
@@ -5598,6 +6122,10 @@ msgstr "Could not clear feedback."
 #: src/features/solo/SoloDraft.tsx
 msgid "Could not clear model and effort from New chat. Reset them before starting another chat."
 msgstr "Could not clear model and effort from New chat. Reset them before starting another chat."
+
+#: src/bundled/profiles/ProfilePanel.tsx
+msgid "Could not confirm who manages this agent."
+msgstr "Could not confirm who manages this agent."
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Could not connect the Buzz identity."
@@ -5717,6 +6245,10 @@ msgstr "Could not load this channel’s repositories."
 msgid "Could not load this profile."
 msgstr "Could not load this profile."
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Could not load your agents. Retry."
+msgstr "Could not load your agents. Retry."
+
 #: src/bundled/builderlab/session.ts
 msgid "Could not load your Builderlab account. Try again."
 msgstr "Could not load your Builderlab account. Try again."
@@ -5728,6 +6260,10 @@ msgstr "Could not look for a {harness} session: {error}"
 #: src/bundled/channels/ChannelActivityPopover.tsx
 msgid "Could not mark this {noun} as read. Try again."
 msgstr "Could not mark this {noun} as read. Try again."
+
+#: src/bundled/moderation/CommunityAdmin.tsx
+msgid "Could not open sharing. Try again or copy the link."
+msgstr "Could not open sharing. Try again or copy the link."
 
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/agents/AgentMessageButton.tsx
@@ -5762,6 +6298,10 @@ msgstr "Could not reach the relay. Check your connection and try again."
 #: src/bundled/goose/tabs.tsx
 msgid "Could not read goose's levels: {0}"
 msgstr "Could not read goose's levels: {0}"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Could not read saved model and effort for this chat on this device. Retry before sending."
+msgstr "Could not read saved model and effort for this chat on this device. Retry before sending."
 
 #: src/bundled/claude-code/tabs.tsx
 msgid "Could not read the Claude session"
@@ -5824,6 +6364,10 @@ msgstr "Could not retry feedback."
 msgid "Could not save dismissal. Try again."
 msgstr "Could not save dismissal. Try again."
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Could not save model and effort for this chat on this device. The current choices remain until this composer closes."
+msgstr "Could not save model and effort for this chat on this device. The current choices remain until this composer closes."
+
 #: src/features/solo/SoloDraft.tsx
 msgid "Could not save model and effort for this chat. Choose them again before your next message."
 msgstr "Could not save model and effort for this chat. Choose them again before your next message."
@@ -5851,6 +6395,10 @@ msgstr "Could not save the queued message. Your draft has been kept."
 #: src/bundled/inbox/archive.ts
 msgid "Could not save the reopened Inbox conversation on this device. Try again."
 msgstr "Could not save the reopened Inbox conversation on this device. Try again."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Could not save this draft on this device. Your edits are kept here."
+msgstr "Could not save this draft on this device. Your edits are kept here."
 
 #: src/features/messages/MessageManagement.tsx
 msgid "Could not save thread follow. Try again."
@@ -5893,6 +6441,10 @@ msgid "Could not update reaction. Try again."
 msgstr "Could not update reaction. Try again."
 
 #: src/features/messages/MessageManagement.tsx
+msgid "Could not update the pin. Try again."
+msgstr "Could not update the pin. Try again."
+
+#: src/features/messages/MessageManagement.tsx
 msgid "Could not update unread state. Try again."
 msgstr "Could not update unread state. Try again."
 
@@ -5911,6 +6463,16 @@ msgstr "Couldn’t check for updates."
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Couldn’t check the Marketplace."
 msgstr "Couldn’t check the Marketplace."
+
+#. placeholder {0}: type.title
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "Couldn’t check whether {0} can make this agent."
+msgstr "Couldn’t check whether {0} can make this agent."
+
+#. placeholder {0}: type.title
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "Couldn’t check whether {0} can make this agent. Try again."
+msgstr "Couldn’t check whether {0} can make this agent. Try again."
 
 #: src/features/agents/AgentManage.tsx
 msgid "Couldn't check whether it's archived: {reasonMessage}"
@@ -5936,9 +6498,29 @@ msgstr "Couldn't confirm deletion. Check saved configuration before deleting aga
 msgid "Couldn’t connect to Huddle"
 msgstr "Couldn’t connect to Huddle"
 
+#: src/shared/CopyFeedback.tsx
+msgid "Couldn’t copy"
+msgstr "Couldn’t copy"
+
+#: src/app/IdentitySettings.tsx
+msgid "Couldn’t copy buzz id. Select it and copy manually."
+msgstr "Couldn’t copy buzz id. Select it and copy manually."
+
+#: src/bundled/channels/ChannelSettingsPanel.tsx
+msgid "Couldn’t copy channel ID. Copy it below or try again."
+msgstr "Couldn’t copy channel ID. Copy it below or try again."
+
 #: src/features/messages/ImageReviewStage.tsx
 msgid "Couldn’t copy image"
 msgstr "Couldn’t copy image"
+
+#: src/features/messages/MediaContextMenu.tsx
+msgid "Couldn’t copy image. Try again."
+msgstr "Couldn’t copy image. Try again."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Couldn’t copy text"
+msgstr "Couldn’t copy text"
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Couldn’t copy the address. Copy it manually, then open the community picker and choose Join a community:"
@@ -5962,6 +6544,10 @@ msgstr "Couldn’t copy the link."
 msgid "Couldn’t copy the link. Try again from the link menu."
 msgstr "Couldn’t copy the link. Try again from the link menu."
 
+#: src/features/messages/ForwardMessage.tsx
+msgid "Couldn’t copy the link. Try again."
+msgstr "Couldn’t copy the link. Try again."
+
 #: src/features/agents/MemoryPanel.tsx
 msgid "Couldn’t copy the memory body."
 msgstr "Couldn’t copy the memory body."
@@ -5978,6 +6564,10 @@ msgstr "Couldn’t copy the pairing code."
 msgid "Couldn’t copy the secret. Reveal it and copy it manually."
 msgstr "Couldn’t copy the secret. Reveal it and copy it manually."
 
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Couldn’t copy the sign-in link. Try again."
+msgstr "Couldn’t copy the sign-in link. Try again."
+
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
 msgid "Couldn’t copy the URL. Select it and copy it manually."
 msgstr "Couldn’t copy the URL. Select it and copy it manually."
@@ -5985,6 +6575,10 @@ msgstr "Couldn’t copy the URL. Select it and copy it manually."
 #: src/app/CommunityLocalSettings.tsx
 msgid "Couldn’t copy the URL. Select it and copy manually."
 msgstr "Couldn’t copy the URL. Select it and copy manually."
+
+#: src/features/messages/MediaContextMenu.tsx
+msgid "Couldn’t copy URL. Try again."
+msgstr "Couldn’t copy URL. Try again."
 
 #: src/app/ExternalIdentityAuthorization.tsx
 msgid "Couldn’t copy. Select the ownership proof and copy it manually."
@@ -5997,6 +6591,10 @@ msgstr "Couldn’t copy. Try again"
 #: src/features/messages/MessageActionBar.tsx
 msgid "Couldn’t copy. Try again from the message menu."
 msgstr "Couldn’t copy. Try again from the message menu."
+
+#: src/features/messages/ForwardMessage.tsx
+msgid "Couldn't copy. Try again, or use Forward."
+msgstr "Couldn't copy. Try again, or use Forward."
 
 #: src/bundled/huddles/HuddleLauncher.tsx
 msgid "Couldn’t copy. You can copy this link manually: {link}"
@@ -6027,6 +6625,7 @@ msgstr "Couldn’t download · Retry"
 msgid "Couldn’t download {displayName}. Try again."
 msgstr "Couldn’t download {displayName}. Try again."
 
+#: src/features/messages/MediaContextMenu.tsx
 #: src/features/messages/MediaDownloadAction.tsx
 msgid "Couldn’t download. Try again."
 msgstr "Couldn’t download. Try again."
@@ -6123,6 +6722,18 @@ msgstr "Couldn’t load settings"
 msgid "Couldn’t load shared agents."
 msgstr "Couldn’t load shared agents."
 
+#: src/features/messages/ForwardMessage.tsx
+msgid "Couldn’t load this message. It may have been deleted, or you no longer have access."
+msgstr "Couldn’t load this message. It may have been deleted, or you no longer have access."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Couldn't load this message. Remove it or try pasting again."
+msgstr "Couldn't load this message. Remove it or try pasting again."
+
+#: src/features/messages/ForwardMessage.tsx
+msgid "Couldn’t load this message. Try again."
+msgstr "Couldn’t load this message. Try again."
+
 #: src/features/conversation/BuzzLinkPreview.tsx
 msgid "Couldn’t load this preview."
 msgstr "Couldn’t load this preview."
@@ -6154,6 +6765,14 @@ msgstr "Couldn't mark unread"
 #: src/features/channel-navigation/ChannelNavigationState.tsx
 msgid "Couldn’t mute {channel}"
 msgstr "Couldn’t mute {channel}"
+
+#: src/features/messages/FileAttachment.tsx
+msgid "Couldn’t open · Try again"
+msgstr "Couldn’t open · Try again"
+
+#: src/features/messages/FileAttachment.tsx
+msgid "Couldn’t open {displayName}. Try again."
+msgstr "Couldn’t open {displayName}. Try again."
 
 #: src/bundled/mesh-compute/index.tsx
 msgid "Couldn’t open activity widget: {reason}"
@@ -6198,6 +6817,14 @@ msgstr "Couldn’t reach {hostName}. Check the address, or try again."
 #: src/features/federated-identity/LaunchSignIn.tsx
 msgid "Couldn’t reach {name} sign-in"
 msgstr "Couldn’t reach {name} sign-in"
+
+#: src/features/identity/backup-failure.ts
+msgid "Couldn’t reach Builderlab to back up your key."
+msgstr "Couldn’t reach Builderlab to back up your key."
+
+#: src/features/identity/backup-failure.ts
+msgid "Couldn’t reach Builderlab to back up your key. Check your connection and try again."
+msgstr "Couldn’t reach Builderlab to back up your key. Check your connection and try again."
 
 #: src/bundled/builderlab/known-communities/client.ts
 msgid "Couldn’t reach Builderlab."
@@ -6375,6 +7002,10 @@ msgstr "Create a community"
 msgid "Create a key at console.anthropic.com. Buzz keeps it securely on this computer and gives it only to Claude, so commands your Claude agents run can read it."
 msgstr "Create a key at console.anthropic.com. Buzz keeps it securely on this computer and gives it only to Claude, so commands your Claude agents run can read it."
 
+#: src/bundled/moderation/CommunityAdmin.tsx
+msgid "Create a link that never expires"
+msgstr "Create a link that never expires"
+
 #: src/bundled/github/PullChecklist.tsx
 msgid "Create a merge commit"
 msgstr "Create a merge commit"
@@ -6386,6 +7017,10 @@ msgstr "Create a new agent"
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Create a new team"
 msgstr "Create a new team"
+
+#: src/bundled/moderation/CommunityAdmin.tsx
+msgid "Create a permanent link?"
+msgstr "Create a permanent link?"
 
 #: src/features/identity/Welcome.tsx
 msgid "Create account"
@@ -6399,6 +7034,10 @@ msgstr "Create agent"
 #: src/bundled/builderlab/agents/RemoteAgents.tsx
 msgid "Create agents in the Agents tab. They’ll show up here."
 msgstr "Create agents in the Agents tab. They’ll show up here."
+
+#: src/bundled/bestie/BestieChooser.tsx
+msgid "Create an agent"
+msgstr "Create an agent"
 
 #: src/features/solo/NewWorkspace.tsx
 msgid "Create and move"
@@ -6415,9 +7054,21 @@ msgstr "Create channel"
 msgid "Create community"
 msgstr "Create community"
 
+#: src/bundled/moderation/CommunityAdmin.tsx
+msgid "Create link"
+msgstr "Create link"
+
+#: src/bundled/moderation/CommunityAdmin.tsx
+msgid "Create permanent link"
+msgstr "Create permanent link"
+
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Create team"
 msgstr "Create team"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Create this conversation before attaching files."
+msgstr "Create this conversation before attaching files."
 
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Create workflow"
@@ -6428,6 +7079,7 @@ msgid "Create workspace"
 msgstr "Create workspace"
 
 #: src/bundled/agents/AgentsPage.tsx
+#: src/bundled/bestie/BestieChooser.tsx
 msgid "Create your first agent"
 msgstr "Create your first agent"
 
@@ -6439,6 +7091,10 @@ msgstr "Create, configure, and manage agents."
 #: src/bundled/relay-staff/Reports.tsx
 msgid "Created"
 msgstr "Created"
+
+#: src/bundled/channels/ChannelSettingsPanel.tsx
+msgid "Created {created}"
+msgstr "Created {created}"
 
 #: src/bundled/workflows/WorkflowChannel.tsx
 msgid "Creating and saving workflows is unavailable from this host. You can browse saved configurations, but cannot save changes here yet."
@@ -6489,6 +7145,11 @@ msgstr "Current step: {currentStep}"
 msgid "Current version"
 msgstr "Current version"
 
+#. placeholder {0}: formattedDefault.label
+#: src/features/agents/ModelPicker.tsx
+msgid "Currently {0}"
+msgstr "Currently {0}"
+
 #: src/bundled/relay-staff/DirectActions.tsx
 msgid "Currently banned"
 msgstr "Currently banned"
@@ -6530,6 +7191,7 @@ msgstr "Custom model"
 msgid "Custom model or local GGUF"
 msgstr "Custom model or local GGUF"
 
+#: src/features/solo/NewWorkspace.tsx
 #: src/features/solo/WorkspaceSettings.tsx
 msgid "Custom settings"
 msgstr "Custom settings"
@@ -6553,6 +7215,10 @@ msgstr "Daily cost"
 #: src/shared/design-system/ui/ThemePicker.tsx
 msgid "Dark"
 msgstr "Dark"
+
+#: src/bundled/watching/presentation.ts
+msgid "date out of range"
+msgstr "date out of range"
 
 #: src/app/shell/SearchResults.tsx
 msgid "Dates"
@@ -6611,9 +7277,12 @@ msgid "Decrease interface size"
 msgstr "Decrease interface size"
 
 #: src/app/AppearanceSettings.tsx
+#: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/claude-code/tabs.tsx
+#: src/bundled/goose/tabs.tsx
 #: src/bundled/workflows/WorkflowForm.tsx
 #: src/features/agents/ModelFamilyMenu.tsx
+#: src/features/agents/ModelPicker.tsx
 msgid "Default"
 msgstr "Default"
 
@@ -6664,6 +7333,11 @@ msgstr "Delay duration"
 msgid "Delete"
 msgstr "Delete"
 
+#. placeholder {0}: agent.name
+#: src/features/agents/AgentManage.tsx
+msgid "Delete {0}?"
+msgstr "Delete {0}?"
+
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
 msgid "Delete {channelName}?"
 msgstr "Delete {channelName}?"
@@ -6686,6 +7360,10 @@ msgstr "Delete {name}?"
 #: src/bundled/channels/ChannelLifecycleMenu.tsx
 msgid "Delete {noun}"
 msgstr "Delete {noun}"
+
+#: src/bundled/watching/WatchRow.tsx
+msgid "Delete {rowName}"
+msgstr "Delete {rowName}"
 
 #: src/bundled/watching/Tab.tsx
 msgid "Delete {slug}"
@@ -6885,6 +7563,10 @@ msgstr "Destination membership could not be confirmed. Retry to share."
 msgid "Details"
 msgstr "Details"
 
+#: src/bundled/watching/WatchRow.tsx
+msgid "Details for {rowName}"
+msgstr "Details for {rowName}"
+
 #: src/features/agents/MemoryPanel.tsx
 msgid "Details the agent can look up as needed."
 msgstr "Details the agent can look up as needed."
@@ -6897,6 +7579,10 @@ msgstr "Developer"
 #: src/app/plugin-categories.ts
 msgid "Developer tools & integrations"
 msgstr "Developer tools & integrations"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Device search preference wasn’t saved"
+msgstr "Device search preference wasn’t saved"
 
 #: src/bundled/mesh-compute/CommunityMesh.tsx
 msgid "Devices"
@@ -6972,6 +7658,10 @@ msgstr "Direct messages aren’t available here."
 msgid "Disable"
 msgstr "Disable"
 
+#: src/app/AppearanceSettings.tsx
+msgid "Disable formatting while typing"
+msgstr "Disable formatting while typing"
+
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Disabled"
 msgstr "Disabled"
@@ -7045,6 +7735,10 @@ msgstr "Dismiss"
 #: src/bundled/huddles/HuddleCapsule.tsx
 msgid "Dismiss agent voice error"
 msgstr "Dismiss agent voice error"
+
+#: src/app/PluginUpdates.tsx
+msgid "Dismiss automatic plugin changes"
+msgstr "Dismiss automatic plugin changes"
 
 #: src/features/agents/AgentConnectionSetup.tsx
 msgid "Dismiss connection setup for {candidateName}"
@@ -7212,6 +7906,10 @@ msgstr "Download {downloadSize}"
 msgid "Download {kindWord}"
 msgstr "Download {kindWord}"
 
+#: src/features/messages/FileAttachment.tsx
+msgid "Download again"
+msgstr "Download again"
+
 #: src/features/messages/MediaDownloadAction.tsx
 msgid "Download failed"
 msgstr "Download failed"
@@ -7221,9 +7919,15 @@ msgid "Download file"
 msgstr "Download file"
 
 #: src/features/messages/ImageReviewStage.tsx
+#: src/features/messages/MediaContextMenu.tsx
 msgid "Download image"
 msgstr "Download image"
 
+#: src/features/messages/MediaContextMenu.tsx
+msgid "Download video"
+msgstr "Download video"
+
+#: src/features/messages/FileAttachment.tsx
 #: src/features/messages/MediaDownloadAction.tsx
 msgid "Downloaded"
 msgstr "Downloaded"
@@ -7239,6 +7943,10 @@ msgstr "Downloading {file}"
 #: src/app/ManagedPlugins.tsx
 msgid "Downloading the plugin…"
 msgstr "Downloading the plugin…"
+
+#: src/features/updates/UpdateNotice.tsx
+msgid "Downloading update..."
+msgstr "Downloading update..."
 
 #: src/features/updates/UpdateSettings.tsx
 msgid "Downloading update…"
@@ -7306,6 +8014,10 @@ msgstr "Drag empty header space to rearrange. Drag the title onto the other pane
 msgid "Drag header space across equal-size panes to swap live. Drop near a pane’s edge to split that area, leaving other areas intact. Sizes change only on release. Drag a title into another header to combine; drag a grouped tab to a pane edge to separate. Up to four visible panes."
 msgstr "Drag header space across equal-size panes to swap live. Drop near a pane’s edge to split that area, leaving other areas intact. Sizes change only on release. Drag a title into another header to combine; drag a grouped tab to a pane edge to separate. Up to four visible panes."
 
+#: src/bundled/agents/AgentAvatarPicker.tsx
+msgid "Drag or use the arrow keys to move the emoji"
+msgstr "Drag or use the arrow keys to move the emoji"
+
 #: src/features/panels/ResizeHandle.tsx
 msgid "Drag to resize · Double-click to reset"
 msgstr "Drag to resize · Double-click to reset"
@@ -7344,6 +8056,7 @@ msgid "Due {0}"
 msgstr "Due {0}"
 
 #: src/bundled/channels/ChannelDurationField.tsx
+#: src/bundled/channels/ChannelSettingsPanel.tsx
 #: src/bundled/focus/FocusDialog.tsx
 #: src/features/user-status/StatusEditor.tsx
 msgid "Duration"
@@ -7374,6 +8087,14 @@ msgstr "e.g. 3600"
 msgid "Each Delay step needs a duration."
 msgstr "Each Delay step needs a duration."
 
+#: src/app/PluginAccessReview.tsx
+msgid "Each request goes to port 443 on a public address and follows no redirect: the plugin sees where a redirect points and decides whether to ask again. Buzz reads at most the page's head and returns only its preview fields, never the page itself. The address check can't recognize internal sites that resolve to public addresses, such as those reached through a company VPN, so the plugin has to refuse those itself. Sites see your IP address."
+msgstr "Each request goes to port 443 on a public address and follows no redirect: the plugin sees where a redirect points and decides whether to ask again. Buzz reads at most the page's head and returns only its preview fields, never the page itself. The address check can't recognize internal sites that resolve to public addresses, such as those reached through a company VPN, so the plugin has to refuse those itself. Sites see your IP address."
+
+#: src/app/PluginAccessReview.tsx
+msgid "Each request goes to port 443 on a public address and follows no redirect: the plugin sees where a redirect points and decides whether to ask again. Only PNG, JPEG, GIF, WebP and AVIF images are returned. The address check can't recognize internal sites that resolve to public addresses, such as those reached through a company VPN, so the plugin has to refuse those itself. Sites see your IP address."
+msgstr "Each request goes to port 443 on a public address and follows no redirect: the plugin sees where a redirect points and decides whether to ask again. Only PNG, JPEG, GIF, WebP and AVIF images are returned. The address check can't recognize internal sites that resolve to public addresses, such as those reached through a company VPN, so the plugin has to refuse those itself. Sites see your IP address."
+
 #: src/bundled/workflows/editor-model.ts
 msgid "Each Send Message step needs message text."
 msgstr "Each Send Message step needs message text."
@@ -7391,6 +8112,7 @@ msgid "Earlier reply unavailable in loaded history."
 msgstr "Earlier reply unavailable in loaded history."
 
 #: src/bundled/channels/CanvasEditor.tsx
+#: src/bundled/channels/ChannelSettingsPanel.tsx
 #: src/bundled/channels/ChannelTemplateSettings.tsx
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Edit"
@@ -7443,6 +8165,10 @@ msgstr "Edit configuration"
 #: src/features/communities/CommunityDialog.tsx
 msgid "Edit connection"
 msgstr "Edit connection"
+
+#: src/bundled/channels/ChannelSettingsPanel.tsx
+msgid "Edit description"
+msgstr "Edit description"
 
 #: src/bundled/channels/ChannelDetailsEditor.tsx
 msgid "Edit details"
@@ -7516,6 +8242,10 @@ msgstr "Editing messages"
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Editor mode"
 msgstr "Editor mode"
+
+#: src/app/ManagedPlugins.tsx
+msgid "Edits to the plugin in this folder update live."
+msgstr "Edits to the plugin in this folder update live."
 
 #: src/bundled/builderlab/login/Login.tsx
 msgid "Email"
@@ -7809,6 +8539,10 @@ msgstr "Event ID"
 msgid "Event ID:"
 msgstr "Event ID:"
 
+#: src/bundled/watching/presentation.ts
+msgid "Every {interval}{runs}{tail}"
+msgstr "Every {interval}{runs}{tail}"
+
 #: src/bundled/workflows/workflowSchedule.ts
 msgid "Every 15 minutes"
 msgstr "Every 15 minutes"
@@ -7849,6 +8583,11 @@ msgstr "Everyone in this community will be able to read this chat’s full histo
 msgid "Everyone in this community will be able to view this channel’s full history."
 msgstr "Everyone in this community will be able to view this channel’s full history."
 
+#: src/bundled/huddles/HuddleComposer.tsx
+#: src/bundled/huddles/HuddlePanel.tsx
+msgid "Everyone in this Huddle"
+msgstr "Everyone in this Huddle"
+
 #: src/features/messages/MessageReactions.tsx
 msgid "Everyone who reacted"
 msgstr "Everyone who reacted"
@@ -7860,6 +8599,10 @@ msgstr "Exact name"
 #: src/bundled/composer/lab/ComposerStateGallery.tsx
 msgid "Example delivery failed. Your message is still here."
 msgstr "Example delivery failed. Your message is still here."
+
+#: src/app/PluginAccessReview.tsx
+msgid "Executable artifact:"
+msgstr "Executable artifact:"
 
 #: src/bundled/workflows/WorkflowScheduleFields.tsx
 msgid "Existing interval"
@@ -7897,9 +8640,17 @@ msgstr "Expires after"
 msgid "Expires at "
 msgstr "Expires at "
 
+#: src/bundled/watching/presentation.ts
+msgid "expires before it runs"
+msgstr "expires before it runs"
+
 #: src/features/credential-pairing/PairingPrompt.tsx
 msgid "Expires in {left} s"
 msgstr "Expires in {left} s"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Explicit mentions"
+msgstr "Explicit mentions"
 
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Explore the marketplace"
@@ -8012,6 +8763,10 @@ msgstr "Failed to upload emoji image."
 msgid "Fast"
 msgstr "Fast"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Federated authority {federatedAuthority}:"
+msgstr "Federated authority {federatedAuthority}:"
+
 #: src/bundled/relay-staff/Feedback.tsx
 msgid "Feedback attachment"
 msgstr "Feedback attachment"
@@ -8060,6 +8815,10 @@ msgstr "Files changed"
 msgid "Files live in"
 msgstr "Files live in"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Files:"
+msgstr "Files:"
+
 #: src/bundled/usage/UsagePage.tsx
 msgid "Filling in as agents finish: {progressDone} of {progressTotal}"
 msgstr "Filling in as agents finish: {progressDone} of {progressTotal}"
@@ -8071,6 +8830,10 @@ msgstr "Filter"
 #: src/bundled/channels/SidebarSection.tsx
 msgid "Filter {title}"
 msgstr "Filter {title}"
+
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Filter members: {filterSummary}"
+msgstr "Filter members: {filterSummary}"
 
 #: src/bundled/watching/WatchRow.tsx
 msgid "Filtered messages"
@@ -8095,6 +8858,10 @@ msgid "Find"
 msgstr "Find"
 
 #: src/features/direct-messages/RecipientPicker.tsx
+msgid "Find a person or channel…"
+msgstr "Find a person or channel…"
+
+#: src/features/direct-messages/RecipientPicker.tsx
 msgid "Find a person…"
 msgstr "Find a person…"
 
@@ -8114,15 +8881,28 @@ msgstr "Finding community"
 msgid "Finding your community…"
 msgstr "Finding your community…"
 
+#: src/features/identity/KeyImport.tsx
+msgid "Finding your identity…"
+msgstr "Finding your identity…"
+
 #: src/bundled/channels/ChannelHeaderMenu.tsx
 #: src/features/solo/conversion.ts
 #: src/features/solo/ConvertToChannel.tsx
 msgid "Finish conversion"
 msgstr "Finish conversion"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Finish editing before attaching new files."
+msgstr "Finish editing before attaching new files."
+
+#: src/app/IdentitySettings.tsx
 #: src/features/identity/Welcome.tsx
 msgid "Finish in your browser"
 msgstr "Finish in your browser"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Finish or cancel your current edit first."
+msgstr "Finish or cancel your current edit first."
 
 #: src/bundled/relay-staff/DirectActions.tsx
 msgid "Finish or discard the pending action in "
@@ -8171,6 +8951,10 @@ msgstr "Finish the existing General access change before sharing."
 #: src/bundled/channels/SoloChatName.tsx
 msgid "Finish the pending change in Chat settings first."
 msgstr "Finish the pending change in Chat settings first."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Finish this edit before pasting a forwarded message."
+msgstr "Finish this edit before pasting a forwarded message."
 
 #: src/features/agents/local-activity.ts
 msgid "Finished"
@@ -8228,9 +9012,18 @@ msgstr "Focus side pane"
 msgid "Focusing until {untilLabel}"
 msgstr "Focusing until {untilLabel}"
 
+#: src/app/PluginImport.tsx
+msgid "Folder (optional)"
+msgstr "Folder (optional)"
+
 #: src/features/solo/WorkspaceFields.tsx
 msgid "Folder path"
 msgstr "Folder path"
+
+#. placeholder {0}: error?.message ?? checkError
+#: src/app/PluginImport.tsx
+msgid "folder unavailable. {0}"
+msgstr "folder unavailable. {0}"
 
 #: src/features/solo/WorkspaceFields.tsx
 msgid "Folders"
@@ -8256,6 +9049,10 @@ msgstr "Follow-up preference wasn’t saved"
 msgid "Follow-up queued"
 msgstr "Follow-up queued"
 
+#: src/bundled/codex/tabs.tsx
+msgid "Follows the target computer's settings"
+msgstr "Follows the target computer's settings"
+
 #: src/bundled/terminal/TerminalSettings.tsx
 msgid "Font"
 msgstr "Font"
@@ -8276,6 +9073,15 @@ msgstr "Forget"
 msgid "Forget it"
 msgstr "Forget it"
 
+#. placeholder {0}: hostOf(membership.origin)
+#: src/features/agents/AgentManage.tsx
+msgid "Forget it in {0}"
+msgstr "Forget it in {0}"
+
+#: src/features/agents/AgentManage.tsx
+msgid "Forget removes it from this device without updating that community, so it may still appear in channels there."
+msgstr "Forget removes it from this device without updating that community, so it may still appear in channels there."
+
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Form"
 msgstr "Form"
@@ -8288,6 +9094,10 @@ msgstr "Formatting"
 msgid "Formatting options"
 msgstr "Formatting options"
 
+#: src/app/AppearanceSettings.tsx
+msgid "Formatting preference wasn’t saved"
+msgstr "Formatting preference wasn’t saved"
+
 #: src/features/browser/BrowserHostView.tsx
 #: src/features/messages/ForwardMessage.tsx
 msgid "Forward"
@@ -8297,6 +9107,14 @@ msgstr "Forward"
 #: src/features/messages/MessageActionBar.tsx
 msgid "Forward message"
 msgstr "Forward message"
+
+#: src/features/messages/ForwardMessage.tsx
+msgid "Forward to {destinationName}"
+msgstr "Forward to {destinationName}"
+
+#: src/features/messages/QueuedFollowUps.tsx
+msgid "Forwarded message"
+msgstr "Forwarded message"
 
 #: src/bundled/workflows/WorkflowScheduleFields.tsx
 msgid "Friday"
@@ -8342,6 +9160,10 @@ msgstr "From Pi settings"
 #: src/bundled/agents/AgentsPage.tsx
 msgid "From: {name}"
 msgstr "From: {name}"
+
+#: src/features/agents/ExternalAuthorizationDialog.tsx
+msgid "Full access as the selected agent: the app can use every Buzz tool the agent has, including tools plugins add later. It reads, posts and manages channels where the agent can, uses its memory, attention and Git access to its community's repositories, wakes the agent in its conversations, runs worker tasks the agent has access to, and can change Buzz settings on this device. It can post any file the agent can read on this device, including outside its workspace. It can disable plugins; installing, updating, enabling or removing one needs your confirmation. Keys stay in Buzz."
+msgstr "Full access as the selected agent: the app can use every Buzz tool the agent has, including tools plugins add later. It reads, posts and manages channels where the agent can, uses its memory, attention and Git access to its community's repositories, wakes the agent in its conversations, runs worker tasks the agent has access to, and can change Buzz settings on this device. It can post any file the agent can read on this device, including outside its workspace. It can disable plugins; installing, updating, enabling or removing one needs your confirmation. Keys stay in Buzz."
 
 #: src/app/IdentitySettings.tsx
 msgid "Full Buzz ID:"
@@ -8402,6 +9224,7 @@ msgstr "gh couldn’t read your GitHub account: {errorMessage}"
 
 #: src/bundled/emoji/EmojiPicker.tsx
 #: src/bundled/emoji/GifDraftPreview.tsx
+#: src/features/messages/ComposerAttachments.tsx
 msgid "GIF"
 msgstr "GIF"
 
@@ -8506,6 +9329,10 @@ msgstr "Harness"
 #: src/bundled/agents/AgentSettingsHost.tsx
 msgid "Harness availability"
 msgstr "Harness availability"
+
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "Harness default"
+msgstr "Harness default"
 
 #: src/bundled/agents/AgentDefaults.tsx
 msgid "Harness defaults"
@@ -8678,6 +9505,14 @@ msgstr "HTTP method"
 msgid "HTTPS or SSH; GitHub owner/repository also works. SSH uses your agent and known hosts. Password prompts and credential helpers are not used. Buzz git repositories in this community sign in with your account."
 msgstr "HTTPS or SSH; GitHub owner/repository also works. SSH uses your agent and known hosts. Password prompts and credential helpers are not used. Buzz git repositories in this community sign in with your account."
 
+#: src/app/PluginAccessReview.tsx
+msgid "HTTPS origin {origin}"
+msgstr "HTTPS origin {origin}"
+
+#: src/app/PluginAccessReview.tsx
+msgid "HTTPS origin:"
+msgstr "HTTPS origin:"
+
 #: src/bundled/huddles/HuddleCapsule.tsx
 msgid "Huddle audio isn’t available on this server. A relay administrator needs to check its configuration."
 msgstr "Huddle audio isn’t available on this server. A relay administrator needs to check its configuration."
@@ -8726,6 +9561,10 @@ msgstr "Huddle participants"
 msgid "Huddle request"
 msgstr "Huddle request"
 
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "Huddle voice"
+msgstr "Huddle voice"
+
 #: src/app/Settings.tsx
 msgid "Huddles"
 msgstr "Huddles"
@@ -8743,6 +9582,10 @@ msgstr "I agree to this community’s {policyDocuments}."
 #: src/features/communities/FindCommunity.tsx
 msgid "I confirm that I am at least 18 years old."
 msgstr "I confirm that I am at least 18 years old."
+
+#: src/features/identity/Welcome.tsx
+msgid "I have my key"
+msgstr "I have my key"
 
 #: src/bundled/agents/RemoteAgentIntroduction.tsx
 msgid "I just won’t be able to open files on this computer."
@@ -8793,6 +9636,10 @@ msgid "Identity details"
 msgstr "Identity details"
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
+msgid "Identity linked to another account"
+msgstr "Identity linked to another account"
+
+#: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Identity mismatch"
 msgstr "Identity mismatch"
 
@@ -8812,6 +9659,10 @@ msgstr "Idle"
 #: src/app/RecoveryScreen.tsx
 msgid "If retrying does not help, restart Buzz. Share the error details with the Buzz team if it still cannot open."
 msgstr "If retrying does not help, restart Buzz. Share the error details with the Buzz team if it still cannot open."
+
+#: src/bundled/builderlab/communities/HostedCommunities.tsx
+msgid "If that doesn’t work, contact support."
+msgstr "If that doesn’t work, contact support."
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "If this remains uncertain, contact support and include this Request UUID:"
@@ -8854,6 +9705,7 @@ msgstr "Image"
 #: src/bundled/huddles/HuddleDiscussionView.tsx
 #: src/bundled/relay-staff/Feedback.tsx
 #: src/features/messages/AttachmentImage.tsx
+#: src/features/messages/MediaAttachment.tsx
 msgid "Image attachment"
 msgstr "Image attachment"
 
@@ -8863,6 +9715,7 @@ msgid "Image container is malformed."
 msgstr "Image container is malformed."
 
 #: src/features/messages/ImageReviewStage.tsx
+#: src/features/messages/MediaContextMenu.tsx
 msgid "Image copied"
 msgstr "Image copied"
 
@@ -8880,6 +9733,7 @@ msgstr "Image preparation is unavailable in this browser."
 
 #: src/features/messages/AttachmentImage.tsx
 #: src/features/messages/ImageReviewStage.tsx
+#: src/features/messages/MediaAttachment.tsx
 msgid "Image unavailable"
 msgstr "Image unavailable"
 
@@ -8900,9 +9754,19 @@ msgstr "Image uploaded: {imageName}"
 msgid "Image uploads are unavailable on this connection."
 msgstr "Image uploads are unavailable on this connection."
 
+#: src/features/messages/MediaContextMenu.tsx
+msgid "Image URL copied"
+msgstr "Image URL copied"
+
 #: src/features/messages/MediaReviewViewer.tsx
 msgid "Image viewer"
 msgstr "Image viewer"
+
+#. placeholder {0}: Math.round(zoom * 100)
+#. placeholder {1}: nextZoom * 100
+#: src/features/messages/ImageReviewStage.tsx
+msgid "Image zoom: {0}%. Zoom to {1}%"
+msgstr "Image zoom: {0}%. Zoom to {1}%"
 
 #: src/features/messages/MessageAttachments.tsx
 msgid "images"
@@ -9033,6 +9897,10 @@ msgstr "In 3 hours"
 msgid "In 30 minutes"
 msgstr "In 30 minutes"
 
+#: src/app/PluginAccessReview.tsx
+msgid "In a chat this plugin manages, agents get the plugin’s text for {title} in place of the text Buzz gives them."
+msgstr "In a chat this plugin manages, agents get the plugin’s text for {title} in place of the text Buzz gives them."
+
 #: src/features/user-status/StatusEditor.tsx
 msgid "In a meeting"
 msgstr "In a meeting"
@@ -9107,9 +9975,22 @@ msgstr "Info"
 msgid "Info shows lifecycle messages; Debug shows every broker HTTP request and relay WebSocket frame; Trace adds safe protocol metadata. Message bodies and credentials are never included."
 msgstr "Info shows lifecycle messages; Debug shows every broker HTTP request and relay WebSocket frame; Trace adds safe protocol metadata. Message bodies and credentials are never included."
 
+#: src/app/AppearanceSettings.tsx
+msgid "Inline"
+msgstr "Inline"
+
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Input"
 msgstr "Input"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Input: none"
+msgstr "Input: none"
+
+#. placeholder {0}: command.maxInputBytes
+#: src/app/PluginAccessReview.tsx
+msgid "Input: up to {0} bytes"
+msgstr "Input: up to {0} bytes"
 
 #: src/app/AgentPluginRequests.tsx
 msgid "Install"
@@ -9129,18 +10010,23 @@ msgstr "Install integration"
 msgid "Install plugin"
 msgstr "Install plugin"
 
-#: src/bundled/mesh-compute/ShareModelPicker.tsx
+#: src/app/PluginUpdates.tsx
 msgid "installed"
 msgstr "installed"
 
 #: src/app/PluginRequestCard.tsx
 #: src/app/Settings.tsx
+#: src/bundled/mesh-compute/ShareModelPicker.tsx
 msgid "Installed"
 msgstr "Installed"
 
 #: src/app/ManagedPlugins.tsx
 msgid "Installed from a different source. Remove it to review the recommended version. {loc}"
 msgstr "Installed from a different source. Remove it to review the recommended version. {loc}"
+
+#: src/app/PluginUpdates.tsx
+msgid "installed or updated"
+msgstr "installed or updated"
 
 #: src/bundled/claude-code/tabs.tsx
 msgid "Installing Claude Code…"
@@ -9165,6 +10051,10 @@ msgstr "Installing update…"
 #: src/features/solo/WorkspaceFields.tsx
 msgid "Instructions"
 msgstr "Instructions"
+
+#: src/features/solo/WorkspaceFields.tsx
+msgid "Instructions and context for agents working in this {instructionScope}."
+msgstr "Instructions and context for agents working in this {instructionScope}."
 
 #: src/bundled/builderlab/agents/client.ts
 msgid "Instructions must be empty or contain up to {MAX_INSTRUCTIONS_LENGTH} characters of nonblank text."
@@ -9215,6 +10105,10 @@ msgstr "Invalid workspace folders."
 msgid "Invalid worktree settings."
 msgstr "Invalid worktree settings."
 
+#: src/bundled/moderation/CommunityAdmin.tsx
+msgid "Invite"
+msgstr "Invite"
+
 #: src/features/communities/CommunityDialog.tsx
 #: src/features/identity/InviteCodeField.tsx
 msgid "Invite code"
@@ -9243,6 +10137,10 @@ msgstr "Is empty"
 #: src/bundled/workflows/WorkflowConditions.tsx
 msgid "Is not empty"
 msgstr "Is not empty"
+
+#: src/features/identity/Welcome.tsx
+msgid "Is this your community? You might be signed in with a different identity."
+msgstr "Is this your community? You might be signed in with a different identity."
 
 #: src/bundled/github/index.tsx
 #: src/bundled/github/pull-state-view.ts
@@ -9278,6 +10176,10 @@ msgstr "It can post and read as you. It can’t change your profile, contacts or
 msgid "It didn’t load this time. Try again in a moment."
 msgstr "It didn’t load this time. Try again in a moment."
 
+#: src/features/messages/useBringAgents.tsx
+msgid "It is now in this community. Send your message, or keep your draft."
+msgstr "It is now in this community. Send your message, or keep your draft."
+
 #: src/bundled/workflows/workflowActivationWarning.ts
 msgid "It is scheduled to run every {intervalText}. Review the schedule before turning it on."
 msgstr "It is scheduled to run every {intervalText}. Review the schedule before turning it on."
@@ -9311,6 +10213,11 @@ msgstr "It may be incomplete or out of date. Ask whoever shared it for a new lin
 msgid "It may have been removed, or you may need to update Buzz."
 msgstr "It may have been removed, or you may need to update Buzz."
 
+#. placeholder {0}: managed.source
+#: src/app/PluginUpdates.tsx
+msgid "It now runs the version {0} recommends."
+msgstr "It now runs the version {0} recommends."
+
 #: src/bundled/usage/UsagePage.tsx
 msgid "It reads the sessions your agents run on your computer."
 msgstr "It reads the sessions your agents run on your computer."
@@ -9334,6 +10241,10 @@ msgstr "It’s a starter channel, so new members will be added to it again once 
 #: src/bundled/agents/AgentsPage.tsx
 msgid "It's deleted on all your devices. "
 msgstr "It's deleted on all your devices. "
+
+#: src/app/PluginUpdates.tsx
+msgid "It’s on now. You can turn it off or remove it in Manage plugins."
+msgstr "It’s on now. You can turn it off or remove it in Manage plugins."
 
 #: src/bundled/bestie/BestieTab.tsx
 msgid "It's pinned at the top of Buzz, with your DM as its home."
@@ -9367,6 +10278,10 @@ msgstr "Its Delete didn't finish, so it stays stopped. Delete it again to finish
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Its key is on another of your devices, which runs it. Open Agents there to change or delete it."
 msgstr "Its key is on another of your devices, which runs it. Open Agents there to change or delete it."
+
+#: src/features/messages/useBringAgents.tsx
+msgid "its other community"
+msgstr "its other community"
 
 #: src/features/communities/CommunityPicker.tsx
 msgid "Its relay didn’t confirm the leave, so you may still be a member. You can remove {leavingName} from this device instead, along with its saved drafts and reading positions. This doesn’t change your membership."
@@ -9447,6 +10362,10 @@ msgstr "Joining community"
 msgid "Joining…"
 msgstr "Joining…"
 
+#: src/bundled/github/PullChecklist.tsx
+msgid "Joins the merge queue when ready"
+msgstr "Joins the merge queue when ready"
+
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "JSON file"
 msgstr "JSON file"
@@ -9462,6 +10381,10 @@ msgstr "Keep {currentName}"
 #: src/features/messages/message-edit.ts
 msgid "Keep attachment links unchanged. Only message text can be edited here."
 msgstr "Keep attachment links unchanged. Only message text can be edited here."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Keep attachment links unchanged. To remove this message, use Delete message."
+msgstr "Keep attachment links unchanged. To remove this message, use Delete message."
 
 #: src/features/solo/workspace.ts
 msgid "Keep Canvas and workspace instructions below {LIVE_CANVAS_LIMIT}."
@@ -9483,6 +10406,10 @@ msgstr "Keep editing"
 #: src/bundled/claude-code/tabs.tsx
 msgid "Keep mine"
 msgstr "Keep mine"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Keep my draft"
+msgstr "Keep my draft"
 
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Keep off"
@@ -9516,6 +10443,10 @@ msgstr "Keeps working while this computer is off, and you can chat from your pho
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Kept out: {foreignNames}, which another account on this device has."
 msgstr "Kept out: {foreignNames}, which another account on this device has."
+
+#: src/features/identity/backup-failure.ts
+msgid "Key backup isn’t configured for this build. You can continue without a backup."
+msgstr "Key backup isn’t configured for this build. You can continue without a backup."
 
 #: src/bundled/builderlab/agents/RemoteAgents.tsx
 msgid "Key copied"
@@ -9587,6 +10518,10 @@ msgstr "Later"
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "latest from {latestAuthor}, {latestTime}"
 msgstr "latest from {latestAuthor}, {latestTime}"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Latest message preference wasn’t saved"
+msgstr "Latest message preference wasn’t saved"
 
 #: src/app/ClientMetricsPanel.tsx
 msgid "Latest reconnect"
@@ -9722,6 +10657,7 @@ msgid "link"
 msgstr "link"
 
 #: src/features/messages/ComposerFormattingTools.tsx
+#: src/features/messages/MessageActionBar.tsx
 msgid "Link"
 msgstr "Link"
 
@@ -9734,6 +10670,10 @@ msgstr "Link copied"
 #: src/bundled/channels/ChannelCopyLinkMenuItem.tsx
 msgid "Link copied."
 msgstr "Link copied."
+
+#: src/features/messages/ComposerLinkDialog.tsx
+msgid "Link destination"
+msgstr "Link destination"
 
 #: src/bundled/link-lab/index.tsx
 msgid "Link Lab"
@@ -9755,8 +10695,13 @@ msgstr "Link this account to your Buzz identity"
 msgid "Link to this chat"
 msgstr "Link to this chat"
 
+#: src/features/messages/MessageActionBar.tsx
+msgid "Link URL"
+msgstr "Link URL"
+
 #: src/app/Settings.tsx
 #: src/bundled/github/LinkSettings.tsx
+#: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Links"
 msgstr "Links"
 
@@ -9819,6 +10764,14 @@ msgstr "Load older"
 msgid "Load older messages"
 msgstr "Load older messages"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Load saved draft"
+msgstr "Load saved draft"
+
+#: src/features/updates/UpdateSettings.tsx
+msgid "Loaded frontend source: "
+msgstr "Loaded frontend source: "
+
 #: src/bundled/channels/SoloRegions.tsx
 msgid "Loading {title}…"
 msgstr "Loading {title}…"
@@ -9874,6 +10827,7 @@ msgstr "Loading composer…"
 
 #: src/bundled/huddles/HuddleDiscussionView.tsx
 #: src/bundled/huddles/HuddlePanel.tsx
+#: src/features/conversation/ConfirmedChannel.tsx
 #: src/features/drafts-sent/DraftPreview.tsx
 msgid "Loading conversation…"
 msgstr "Loading conversation…"
@@ -9936,6 +10890,7 @@ msgid "Loading memory…"
 msgstr "Loading memory…"
 
 #: src/features/conversation/BuzzLinkPreview.tsx
+#: src/features/messages/ForwardMessage.tsx
 msgid "Loading message…"
 msgstr "Loading message…"
 
@@ -9997,6 +10952,10 @@ msgstr "Loading reminders…"
 msgid "Loading repositories…"
 msgstr "Loading repositories…"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Loading saved model and effort…"
+msgstr "Loading saved model and effort…"
+
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "Loading sent messages…"
 msgstr "Loading sent messages…"
@@ -10011,6 +10970,10 @@ msgstr "Loading settings…"
 msgid "Loading shared agents…"
 msgstr "Loading shared agents…"
 
+#: src/app/ManagedPlugins.tsx
+msgid "Loading the recommended plugin list…"
+msgstr "Loading the recommended plugin list…"
+
 #: src/features/agents/ModelFamilyMenu.tsx
 msgid "Loading thinking levels…"
 msgstr "Loading thinking levels…"
@@ -10023,6 +10986,10 @@ msgstr "Loading thread…"
 #: src/features/agents/AgentConfigHistory.tsx
 msgid "Loading version…"
 msgstr "Loading version…"
+
+#: src/features/agents/AgentConfigHistoryRow.tsx
+msgid "Loading versions…"
+msgstr "Loading versions…"
 
 #: src/bundled/watching/Tab.tsx
 msgid "Loading watches…"
@@ -10224,6 +11191,11 @@ msgstr "Managed by"
 msgid "Managed by "
 msgstr "Managed by "
 
+#. placeholder {0}: managed.source
+#: src/app/Settings.tsx
+msgid "Managed by {0}"
+msgstr "Managed by {0}"
+
 #: src/app/Settings.tsx
 msgid "Managed by {managedBy}"
 msgstr "Managed by {managedBy}"
@@ -10231,6 +11203,10 @@ msgstr "Managed by {managedBy}"
 #: src/bundled/mentions/mention-candidates.ts
 msgid "Managed by {name}"
 msgstr "Managed by {name}"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Managed files:"
+msgstr "Managed files:"
 
 #: src/app/ManagedPlugins.tsx
 msgid "Managed plugin source"
@@ -10253,6 +11229,7 @@ msgstr "Mark all as read"
 #: src/bundled/channels/ChannelReadMenuItem.tsx
 #: src/bundled/inbox/InboxPage.tsx
 #: src/bundled/inbox/InboxPreview.tsx
+#: src/features/messages/MessageManagement.tsx
 msgid "Mark as read"
 msgstr "Mark as read"
 
@@ -10268,6 +11245,7 @@ msgstr "Mark as read through loaded messages"
 #: src/bundled/channels/ChannelReadMenuItem.tsx
 #: src/bundled/channels/UnreadBadge.tsx
 #: src/bundled/inbox/InboxPage.tsx
+#: src/features/messages/MessageManagement.tsx
 msgid "Mark as unread"
 msgstr "Mark as unread"
 
@@ -10327,9 +11305,17 @@ msgstr "May be out of date"
 msgid "may be slow on this machine"
 msgstr "may be slow on this machine"
 
+#: src/app/PluginAccessReview.tsx
+msgid "MCP servers:"
+msgstr "MCP servers:"
+
 #: src/app/DeveloperSettings.tsx
 msgid "Media"
 msgstr "Media"
+
+#: src/features/messages/MediaActionAnnouncements.tsx
+msgid "Media actions"
+msgstr "Media actions"
 
 #: src/features/messages/MediaReviewFrame.tsx
 #: src/features/messages/MediaReviewViewer.tsx
@@ -10390,6 +11376,10 @@ msgstr "Members of each channel will see that you added Bestie."
 msgid "Members of each channel will see that you removed {name}."
 msgstr "Members of each channel will see that you removed {name}."
 
+#: src/bundled/mesh-compute/MeshHelpers.tsx
+msgid "Members serving a tool’s model can read its prompts and conversation history."
+msgstr "Members serving a tool’s model can read its prompts and conversation history."
+
 #: src/bundled/mesh-compute/MeshCreateSetup.tsx
 msgid "Members serving your model can read the prompts and conversation history sent to them. In Agent mode, this includes tool output and core memory; their model directs tools on this computer."
 msgstr "Members serving your model can read the prompts and conversation history sent to them. In Agent mode, this includes tool output and core memory; their model directs tools on this computer."
@@ -10397,6 +11387,10 @@ msgstr "Members serving your model can read the prompts and conversation history
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Membership"
 msgstr "Membership"
+
+#: src/bundled/moderation/CommunityAdmin.tsx
+msgid "Membership sections"
+msgstr "Membership sections"
 
 #: src/bundled/github/AuthorSettings.tsx
 msgid "Membership your GitHub account cannot see, or of a misspelled organization, counts as none."
@@ -10532,6 +11526,7 @@ msgstr "Mesh needs recovery.{cause} Shutdown could not be confirmed. Restart Buz
 #: src/bundled/profiles/ProfilePanel.tsx
 #: src/bundled/workflows/workflowConditionExpression.ts
 #: src/bundled/workflows/WorkflowLanding.tsx
+#: src/features/messages/MessageActionBar.tsx
 #: src/features/profiles/ProfilePeek.tsx
 #: src/shared/design-system/ui/Composer.tsx
 msgid "Message"
@@ -10566,6 +11561,10 @@ msgstr "Message {title}"
 msgid "Message #{channelName}"
 msgstr "Message #{channelName}"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Message accepted. Could not update the saved draft. Retry cleanup before sending again."
+msgstr "Message accepted. Could not update the saved draft. Retry cleanup before sending again."
+
 #: src/features/messages/MessageActionBar.tsx
 msgid "Message actions"
 msgstr "Message actions"
@@ -10597,6 +11596,18 @@ msgstr "Message edit"
 #: src/app/ShortcutSettings.tsx
 msgid "Message formatting"
 msgstr "Message formatting"
+
+#: src/features/messages/ForwardMessage.tsx
+msgid "Message forwarded to {to}"
+msgstr "Message forwarded to {to}"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Message is too long to attach this GIF"
+msgstr "Message is too long to attach this GIF"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Message is too long to insert text"
+msgstr "Message is too long to insert text"
 
 #: src/features/messages/MessageActionBar.tsx
 msgid "Message link unavailable"
@@ -10630,6 +11641,10 @@ msgstr "Message search is unavailable while this community is disconnected."
 #: src/app/shell/SearchResults.tsx
 msgid "Message search is unavailable."
 msgstr "Message search is unavailable."
+
+#: src/app/AppearanceSettings.tsx
+msgid "Message sort preference wasn’t saved"
+msgstr "Message sort preference wasn’t saved"
 
 #: src/bundled/workflows/workflowConditionExpression.ts
 #: src/bundled/workflows/WorkflowForm.tsx
@@ -10672,6 +11687,7 @@ msgstr "Message your agents"
 
 #: src/app/shell/presentation.ts
 #: src/app/shell/SearchChoices.tsx
+#: src/bundled/watching/presentation.ts
 #: src/bundled/watching/WatchRow.tsx
 msgid "Messages"
 msgstr "Messages"
@@ -10728,6 +11744,10 @@ msgstr "Mode"
 #: src/features/agents/ModelPicker.tsx
 msgid "Model"
 msgstr "Model"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Model and effort choices are still saving. Try sending again shortly."
+msgstr "Model and effort choices are still saving. Try sending again shortly."
 
 #: src/bundled/claude-code/tabs.tsx
 msgid "Model and thinking"
@@ -10856,10 +11876,12 @@ msgstr "More services"
 msgid "More than one conversation is named “{operatorChannel}”. Search in that conversation instead."
 msgstr "More than one conversation is named “{operatorChannel}”. Search in that conversation instead."
 
+#: src/app/AppearanceSettings.tsx
 #: src/app/shell/SearchResults.tsx
 msgid "Most recent"
 msgstr "Most recent"
 
+#: src/app/AppearanceSettings.tsx
 #: src/app/shell/PageSearch.tsx
 #: src/app/shell/SearchResults.tsx
 msgid "Most relevant"
@@ -10893,12 +11915,17 @@ msgstr "Move conversation"
 #: src/bundled/channels/SidebarSection.tsx
 #: src/bundled/channels/SoloWorkspaces.tsx
 #: src/features/channel-navigation/WorkspaceComposition.tsx
+#: src/features/communities/CommunityPickerItem.tsx
 msgid "Move down"
 msgstr "Move down"
 
 #: src/bundled/channels/SoloChatMenu.tsx
 msgid "Move to"
 msgstr "Move to"
+
+#: src/features/solo/NewWorkspace.tsx
+msgid "Move to new workspace"
+msgstr "Move to new workspace"
 
 #: src/bundled/channels/ChannelInventory.tsx
 msgid "Move to…"
@@ -10907,8 +11934,13 @@ msgstr "Move to…"
 #: src/bundled/channels/SidebarSection.tsx
 #: src/bundled/channels/SoloWorkspaces.tsx
 #: src/features/channel-navigation/WorkspaceComposition.tsx
+#: src/features/communities/CommunityPickerItem.tsx
 msgid "Move up"
 msgstr "Move up"
+
+#: src/features/messages/FileAttachment.tsx
+msgid "Moved or changed · Download again"
+msgstr "Moved or changed · Download again"
 
 #: src/bundled/channels/useConversationTabs.tsx
 msgid "Moved to position {indexNumber} in the {pane} pane."
@@ -11020,6 +12052,10 @@ msgstr "Narrow"
 msgid "Narrow your search to see more members."
 msgstr "Narrow your search to see more members."
 
+#: src/features/updates/UpdateSettings.tsx
+msgid "Native image source: "
+msgstr "Native image source: "
+
 #: src/app/Settings.tsx
 msgid "Navigate channels and hold conversations in Buzz."
 msgstr "Navigate channels and hold conversations in Buzz."
@@ -11061,6 +12097,7 @@ msgstr "New and existing connections stop and the address stays reserved. Archiv
 msgid "New channel"
 msgstr "New channel"
 
+#: src/app/shell/NewMenu.tsx
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/channels/SoloInventory.tsx
 #: src/bundled/channels/SoloWorkspaces.tsx
@@ -11094,6 +12131,10 @@ msgstr "New chat or workspace"
 msgid "New chat with {0}"
 msgstr "New chat with {0}"
 
+#: src/bundled/diffs/DiffViewer.tsx
+msgid "new code"
+msgstr "new code"
+
 #: src/bundled/github/SubmitReview.tsx
 msgid "New commits were pushed after you started this review."
 msgstr "New commits were pushed after you started this review."
@@ -11126,6 +12167,7 @@ msgid "New message"
 msgstr "New message"
 
 #: src/features/messages/ChannelTimeline.tsx
+#: src/features/messages/ThreadPanel.tsx
 msgid "New messages"
 msgstr "New messages"
 
@@ -11152,6 +12194,11 @@ msgstr "New people can only view."
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 msgid "New people can participate."
 msgstr "New people can participate."
+
+#. placeholder {0}: policy?.subject ?? "channel"
+#: src/bundled/channels/ChannelGeneralAccess.tsx
+msgid "New people can participate. People already in the {0} keep their access."
+msgstr "New people can participate. People already in the {0} keep their access."
 
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 msgid "New people will {participation}. People already in the {place} keep their access."
@@ -11200,6 +12247,10 @@ msgstr "New team"
 msgid "New template"
 msgstr "New template"
 
+#: src/app/AppearanceSettings.tsx
+msgid "New threads open here. Inline opens threads, profiles and links over the conversation instead of in tabs; calls, canvases and apps still open as tabs. Already-open threads stay where you placed them."
+msgstr "New threads open here. Inline opens threads, profiles and links over the conversation instead of in tabs; calls, canvases and apps still open as tabs. Already-open threads stay where you placed them."
+
 #: src/bundled/workflows/WorkflowLanding.tsx
 #: src/bundled/workflows/WorkflowsPage.tsx
 msgid "New workflow"
@@ -11219,6 +12270,10 @@ msgstr "Newest runs"
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Next"
 msgstr "Next"
+
+#: src/bundled/watching/presentation.ts
+msgid "next {next}"
+msgstr "next {next}"
 
 #: src/features/messages/ComposerAttachmentViewer.tsx
 msgid "Next attachment"
@@ -11343,6 +12398,10 @@ msgstr "No channel templates yet"
 msgid "No channels are available in this community."
 msgstr "No channels are available in this community."
 
+#: src/bundled/profiles/ProfileChannels.tsx
+msgid "No channels found."
+msgstr "No channels found."
+
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "No channels with workflows yet."
 msgstr "No channels with workflows yet."
@@ -11383,6 +12442,10 @@ msgstr "No community selected"
 msgid "No connection measurements yet."
 msgstr "No connection measurements yet."
 
+#: src/bundled/usage/UsagePage.tsx
+msgid "No conversation"
+msgstr "No conversation"
+
 #: src/app/shell/SearchResults.tsx
 msgid "No conversation named “{operatorChannel}”."
 msgstr "No conversation named “{operatorChannel}”."
@@ -11403,6 +12466,10 @@ msgstr "No declared access changes"
 #: src/bundled/channels/ChannelSettingsPanel.tsx
 msgid "No description"
 msgstr "No description"
+
+#: src/features/messages/ComposerLinkDialog.tsx
+msgid "No destinations match."
+msgstr "No destinations match."
 
 #: src/bundled/diffs/DiffViewer.tsx
 #: src/features/messages/MessageRow.tsx
@@ -11460,6 +12527,10 @@ msgstr "No instructions saved."
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "No limit"
 msgstr "No limit"
+
+#: src/bundled/moderation/CommunityAdmin.tsx
+msgid "No link created"
+msgstr "No link created"
 
 #: src/bundled/huddles/HuddleDiscussionView.tsx
 msgid "No live transcript"
@@ -11539,6 +12610,10 @@ msgid "No members found."
 msgstr "No members found."
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "No members match this filter."
+msgstr "No members match this filter."
+
+#: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "No members match your search."
 msgstr "No members match your search."
 
@@ -11576,6 +12651,11 @@ msgstr "No models are available. Retry when the catalog is available."
 msgid "No more revisions."
 msgstr "No more revisions."
 
+#. placeholder {0}: selected.label
+#: src/features/updates/UpdateSettings.tsx
+msgid "No newer version is available on {0}."
+msgstr "No newer version is available on {0}."
+
 #: src/bundled/agents/AgentShareRecipients.tsx
 msgid "No one else to send to yet."
 msgstr "No one else to send to yet."
@@ -11612,6 +12692,11 @@ msgstr "No other plugins match"
 #: src/app/SecuritySettings.tsx
 msgid "No paired tools"
 msgstr "No paired tools"
+
+#. placeholder {0}: query.trim()
+#: src/features/direct-messages/RecipientPicker.tsx
+msgid "No people or channels match \"{0}\"."
+msgstr "No people or channels match \"{0}\"."
 
 #: src/bundled/agents/AgentShareRecipients.tsx
 msgid "No people or channels match your search."
@@ -11782,6 +12867,10 @@ msgstr "Not available"
 msgid "Not available for this account"
 msgstr "Not available for this account"
 
+#: src/app/IdentityBadge.tsx
+msgid "Not backed up"
+msgstr "Not backed up"
+
 #: src/features/agents/AgentManage.tsx
 msgid "Not checked since import, so it may be hidden from member lists and mentions."
 msgstr "Not checked since import, so it may be hidden from member lists and mentions."
@@ -11812,8 +12901,16 @@ msgid "Not in channel"
 msgstr "Not in channel"
 
 #: src/bundled/mentions/mention-candidates.ts
+msgid "Not in chat · Will not be notified"
+msgstr "Not in chat · Will not be notified"
+
+#: src/bundled/mentions/mention-candidates.ts
 msgid "Not in DM · Will not be notified"
 msgstr "Not in DM · Will not be notified"
+
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Not in this {place}"
+msgstr "Not in this {place}"
 
 #: src/bundled/channels/ChannelCompletion.tsx
 #: src/features/conversation/BuzzLinkPreview.tsx
@@ -11865,6 +12962,10 @@ msgstr "Not signed in"
 #: src/bundled/relay-staff/ui.tsx
 msgid "Not the community you're connected to."
 msgstr "Not the community you're connected to."
+
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Not yet added"
+msgstr "Not yet added"
 
 #: src/bundled/relay-staff/Reports.tsx
 msgid "Note"
@@ -11975,6 +13076,7 @@ msgid "Of the prompts with cache counts"
 msgstr "Of the prompts with cache counts"
 
 #: src/app/AgentSettings.tsx
+#: src/bundled/agents/AgentCreateDialog.tsx
 msgid "Off"
 msgstr "Off"
 
@@ -11991,6 +13093,10 @@ msgstr "OK"
 msgid "Old Buzz was used on this device. Continue with the identity it saved instead of setting up a new one. Your computer may ask you to allow access."
 msgstr "Old Buzz was used on this device. Continue with the identity it saved instead of setting up a new one. Your computer may ask you to allow access."
 
+#: src/bundled/diffs/DiffViewer.tsx
+msgid "old code"
+msgstr "old code"
+
 #: src/bundled/builderlab/adapter-type/Activity.tsx
 msgid "Older activity was dropped to save memory."
 msgstr "Older activity was dropped to save memory."
@@ -11998,6 +13104,10 @@ msgstr "Older activity was dropped to save memory."
 #: src/bundled/workflows/WorkflowRuns.tsx
 msgid "Older runs"
 msgstr "Older runs"
+
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "On"
+msgstr "On"
 
 #. placeholder {0}: calendarDate(unixSeconds, nowSeconds)
 #: src/shared/relative-timestamp.ts
@@ -12024,9 +13134,17 @@ msgstr "on the relay."
 msgid "On this device"
 msgstr "On this device"
 
+#: src/bundled/watching/presentation.ts
+msgid "Once · {onceText}"
+msgstr "Once · {onceText}"
+
 #: src/bundled/pi/tabs.tsx
 msgid "One conversation per channel"
 msgstr "One conversation per channel"
+
+#: src/bundled/pi/tabs.tsx
+msgid "One conversation per community"
+msgstr "One conversation per community"
 
 #: src/bundled/pi/tabs.tsx
 msgid "One conversation per thread"
@@ -12040,14 +13158,25 @@ msgstr "One person at a time. Remove them to choose someone else."
 msgid "One rule per line. The first rule that matches decides."
 msgstr "One rule per line. The first rule that matches decides."
 
+#: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/claude-code/tabs.tsx
+#: src/bundled/codex/tabs.tsx
 #: src/bundled/goose/tabs.tsx
 #: src/bundled/mesh-compute/MeshAgentTab.tsx
 msgid "One session per channel"
 msgstr "One session per channel"
 
+#: src/bundled/agents/AgentCreateDialog.tsx
+#: src/bundled/claude-code/tabs.tsx
+#: src/bundled/codex/tabs.tsx
+#: src/bundled/goose/tabs.tsx
+msgid "One session per community"
+msgstr "One session per community"
+
+#: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/builderlab/adapter-type/Instructions.tsx
 #: src/bundled/claude-code/tabs.tsx
+#: src/bundled/codex/tabs.tsx
 #: src/bundled/goose/tabs.tsx
 #: src/bundled/mesh-compute/MeshAgentTab.tsx
 msgid "One session per thread"
@@ -12061,12 +13190,18 @@ msgstr "One setup, everywhere"
 msgid "One starts when you mention the agent in this {placeWord}."
 msgstr "One starts when you mention the agent in this {placeWord}."
 
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "One thing to set up first"
+msgstr "One thing to set up first"
+
 #: src/bundled/channels/ChannelDurationField.tsx
+#: src/bundled/channels/ChannelSettingsPanel.tsx
 #: src/features/solo/DefaultLifetimeSettings.tsx
 msgid "Ongoing"
 msgstr "Ongoing"
 
 #: src/app/shell/ProfileButton.tsx
+#: src/bundled/profiles/ProfilePanel.tsx
 msgid "Online"
 msgstr "Online"
 
@@ -12127,6 +13262,10 @@ msgstr "Only in the message box on a Mac."
 msgid "Only install code you trust."
 msgstr "Only install code you trust."
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Only one forwarded message can be attached. Remove it before pasting another."
+msgstr "Only one forwarded message can be attached. Remove it before pasting another."
+
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 msgid "Only people you add"
 msgstr "Only people you add"
@@ -12186,9 +13325,11 @@ msgstr "Only your Bestie checks in."
 msgid "open"
 msgstr "open"
 
+#: src/app/AppearanceSettings.tsx
 #: src/app/shell/SearchChoices.tsx
 #: src/bundled/agents/AgentCardAttachment.tsx
 #: src/bundled/huddles/HuddleCard.tsx
+#: src/features/messages/FileAttachment.tsx
 msgid "Open"
 msgstr "Open"
 
@@ -12217,6 +13358,10 @@ msgstr "Open {labelTitle}"
 msgid "Open {name}"
 msgstr "Open {name}"
 
+#: src/features/communities/CommunityPickerItem.tsx
+msgid "Open {name} to mark it as read."
+msgstr "Open {name} to mark it as read."
+
 #. placeholder {0}: presentation.description
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Open {name}: {0}"
@@ -12241,6 +13386,10 @@ msgstr "Open {target}"
 #: src/bundled/builderlab/BuilderlabSettings.tsx
 msgid "Open {titleText}"
 msgstr "Open {titleText}"
+
+#: src/features/messages/ForwardMessage.tsx
+msgid "Open {to}"
+msgstr "Open {to}"
 
 #: src/bundled/inbox/InboxPreview.tsx
 msgid "Open Activity"
@@ -12329,16 +13478,31 @@ msgid "Open Huddle window for {huddleTarget}"
 msgstr "Open Huddle window for {huddleTarget}"
 
 #: src/bundled/relay-staff/Feedback.tsx
+#: src/features/messages/MediaContextMenu.tsx
 msgid "Open image"
 msgstr "Open image"
+
+#. placeholder {0}: index + 1
+#. placeholder {1}: group.length
+#: src/features/messages/MessageAttachments.tsx
+msgid "Open image {0} of {1}"
+msgstr "Open image {0} of {1}"
 
 #: src/features/messages/MessageAttachments.tsx
 msgid "Open image attachment"
 msgstr "Open image attachment"
 
+#: src/features/messages/MediaAttachment.tsx
+msgid "Open image fullscreen"
+msgstr "Open image fullscreen"
+
 #: src/features/messages/ImageReviewStage.tsx
 msgid "Open image in browser"
 msgstr "Open image in browser"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Open in"
+msgstr "Open in"
 
 #: src/features/browser/BrowserHostView.tsx
 #: src/features/conversation/MessageLink.tsx
@@ -12398,6 +13562,10 @@ msgstr "Open owner profile: {name}"
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Open owner profile: {ownerName}"
 msgstr "Open owner profile: {ownerName}"
+
+#: src/app/ManagedPlugins.tsx
+msgid "Open plugin"
+msgstr "Open plugin"
 
 #: src/bundled/channels/SoloRegions.tsx
 msgid "Open plugin settings"
@@ -12466,9 +13634,25 @@ msgstr "Open unread {noun} from {name}: {preview}"
 msgid "Open unread in Activity"
 msgstr "Open unread in Activity"
 
+#: src/features/messages/MediaContextMenu.tsx
 #: src/features/messages/MessageRow.tsx
 msgid "Open video"
 msgstr "Open video"
+
+#. placeholder {0}: index + 1
+#. placeholder {1}: group.length
+#: src/features/messages/MessageAttachments.tsx
+msgid "Open video {0} of {1}"
+msgstr "Open video {0} of {1}"
+
+#: src/features/messages/MediaAttachment.tsx
+msgid "Open video fullscreen"
+msgstr "Open video fullscreen"
+
+#. placeholder {0}: bound ? requester(bound.origin) : queuedUpdate?.origin
+#: src/app/PluginImport.tsx
+msgid "Opened from {0}."
+msgstr "Opened from {0}."
 
 #: src/app/PluginImport.tsx
 msgid "Opened from {boundOriginText}. "
@@ -12532,6 +13716,10 @@ msgstr "or pick up"
 msgid "or use a build with this harness configured."
 msgstr "or use a build with this harness configured."
 
+#: src/app/AppearanceSettings.tsx
+msgid "Order"
+msgstr "Order"
+
 #: src/app/ShortcutSettings.tsx
 #: src/features/messages/ComposerFormattingTools.tsx
 msgid "Ordered list"
@@ -12553,6 +13741,7 @@ msgstr "Original text is kept until you edit. Form changes may reformat YAML. Sc
 #: src/app/Settings.tsx
 #: src/app/shell/SearchSettings.tsx
 #: src/bundled/usage/UsagePage.tsx
+#: src/features/agents/ModelFamilyMenu.tsx
 #: src/features/messages/ReportMessageDialog.tsx
 msgid "Other"
 msgstr "Other"
@@ -12574,6 +13763,7 @@ msgid "Other communities you’ve joined aren’t listed."
 msgstr "Other communities you’ve joined aren’t listed."
 
 #: src/bundled/mesh-compute/ShareModelPicker.tsx
+#: src/features/agents/ModelFamilyMenu.tsx
 msgid "Other models"
 msgstr "Other models"
 
@@ -12609,10 +13799,19 @@ msgstr "Output tokens"
 msgid "Output was truncated by the tool"
 msgstr "Output was truncated by the tool"
 
+#. placeholder {0}: command.maxOutputBytes ?? 4096
+#: src/app/PluginAccessReview.tsx
+msgid "Output: up to {0} bytes"
+msgstr "Output: up to {0} bytes"
+
 #: src/bundled/reminders/model.ts
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "Overdue"
 msgstr "Overdue"
+
+#: src/bundled/watching/presentation.ts
+msgid "overdue since {nextAt}"
+msgstr "overdue since {nextAt}"
 
 #: src/bundled/channels/MemberAdministration.tsx
 #: src/bundled/workflows/WorkflowLanding.tsx
@@ -12727,6 +13926,10 @@ msgstr "Panels combined as tabs."
 msgid "Part of a name"
 msgstr "Part of a name"
 
+#: src/bundled/bestie/BestieTab.tsx
+msgid "Part of it is missing, so it reads as off. Remove clears the rest."
+msgstr "Part of it is missing, so it reads as off. Remove clears the rest."
+
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Part of this tool call was too large and was elided by the agent."
 msgstr "Part of this tool call was too large and was elided by the agent."
@@ -12790,6 +13993,10 @@ msgstr "Paste an image URL"
 #: src/features/communities/CommunityLanding.tsx
 msgid "Paste an invite link or community URL."
 msgstr "Paste an invite link or community URL."
+
+#: src/features/messages/ForwardMessage.tsx
+msgid "Paste the copy in any message box to forward it."
+msgstr "Paste the copy in any message box to forward it."
 
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Paste the person’s npub or 64-character public key."
@@ -12872,6 +14079,14 @@ msgstr "People added here can join this Huddle and its thread. The original chat
 msgid "People already in the chat keep their access."
 msgstr "People already in the chat keep their access."
 
+#: src/features/direct-messages/RecipientPicker.tsx
+msgid "People and channels"
+msgstr "People and channels"
+
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "People can’t be added to this DM."
+msgstr "People can’t be added to this DM."
+
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "People not in this {place}"
 msgstr "People not in this {place}"
@@ -12881,12 +14096,20 @@ msgid "People search is unavailable. Try a longer name."
 msgstr "People search is unavailable. Try a longer name."
 
 #: src/features/solo/labels.ts
+msgid "People who already joined remain members and keep their access until you remove them in {place}."
+msgstr "People who already joined remain members and keep their access until you remove them in {place}."
+
+#: src/features/solo/labels.ts
 msgid "People who already joined remain members and keep their access until you remove them in People."
 msgstr "People who already joined remain members and keep their access until you remove them in People."
 
 #: src/features/solo/labels.ts
 msgid "People who already joined remain members and keep their access until you remove them."
 msgstr "People who already joined remain members and keep their access until you remove them."
+
+#: src/features/solo/labels.ts
+msgid "People who joined while it was View only are members and keep reading until you remove them in {place}."
+msgstr "People who joined while it was View only are members and keep reading until you remove them in {place}."
 
 #: src/features/solo/labels.ts
 msgid "People who joined while it was View only are members and keep reading until you remove them in People."
@@ -12907,6 +14130,11 @@ msgstr "Period"
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Permanently delete {name}?"
 msgstr "Permanently delete {name}?"
+
+#. placeholder {0}: agent.name
+#: src/features/agents/AgentManage.tsx
+msgid "Permanently deletes {0} and removes it from all channels. This can’t be undone."
+msgstr "Permanently deletes {0} and removes it from all channels. This can’t be undone."
 
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Permission options: {permissionOptions}"
@@ -12960,6 +14188,21 @@ msgstr "Picture URL (optional)"
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Pictures, attention, saved memories and conversations stay separate in each community."
 msgstr "Pictures, attention, saved memories and conversations stay separate in each community."
+
+#: src/features/messages/MessageManagement.tsx
+msgid "Pin"
+msgstr "Pin"
+
+#. placeholder {0}: shortCommit(constraint.commit)
+#. placeholder {1}: constraint.reference
+#: src/app/PluginImport.tsx
+msgid "Pinned to commit {0} on {1}. Nothing is installed unless that commit is verified to be on it. "
+msgstr "Pinned to commit {0} on {1}. Nothing is installed unless that commit is verified to be on it. "
+
+#. placeholder {0}: shortCommit(constraint.commit)
+#: src/app/PluginImport.tsx
+msgid "Pinned to commit {0} on the repository default branch. Nothing is installed unless that commit is verified to be on it. "
+msgstr "Pinned to commit {0} on the repository default branch. Nothing is installed unless that commit is verified to be on it. "
 
 #: src/bundled/agent-activity/current-activity.ts
 #: src/features/agents/ActivityTranscript.tsx
@@ -13026,6 +14269,11 @@ msgstr "Plugin deletion wasn’t confirmed. Try again."
 #: src/app/Settings.tsx
 msgid "Plugin filters"
 msgstr "Plugin filters"
+
+#. placeholder {0}: constraint.path
+#: src/app/PluginImport.tsx
+msgid "Plugin folder: {0}. Only this folder is read. "
+msgstr "Plugin folder: {0}. Only this folder is read. "
 
 #: src/app/PluginImport.tsx
 msgid "Plugin import preview"
@@ -13099,6 +14347,11 @@ msgstr "Praise"
 msgid "Preparing {model} — not serving yet."
 msgstr "Preparing {model} — not serving yet."
 
+#: src/features/updates/UpdateNotice.tsx
+msgid "Preparing update..."
+msgstr "Preparing update..."
+
+#: src/app/PluginUpdates.tsx
 #: src/features/updates/UpdateSettings.tsx
 msgid "Preparing update…"
 msgstr "Preparing update…"
@@ -13141,6 +14394,10 @@ msgstr "Press Enter to mention."
 #: src/app/shell/SearchChoices.tsx
 msgid "Preview"
 msgstr "Preview"
+
+#: src/features/messages/FileAttachment.tsx
+msgid "Preview {displayName}"
+msgstr "Preview {displayName}"
 
 #: src/features/messages/ComposerAttachments.tsx
 msgid "Preview {fileName}"
@@ -13204,6 +14461,10 @@ msgstr "Previous search result"
 msgid "Previous unread conversation"
 msgstr "Previous unread conversation"
 
+#: src/features/agents/AgentConfigHistoryRow.tsx
+msgid "Previous versions"
+msgstr "Previous versions"
+
 #: src/app/PluginAccessReview.tsx
 msgid "Previously"
 msgstr "Previously"
@@ -13222,6 +14483,7 @@ msgstr "Private"
 #: src/features/channels/channel-icon.ts
 #: src/features/conversation/BuzzLinkPreview.tsx
 #: src/features/conversation/MessageLink.tsx
+#: src/features/direct-messages/RecipientPicker.tsx
 msgid "Private channel"
 msgstr "Private channel"
 
@@ -13236,6 +14498,11 @@ msgstr "Private channels {name} can read"
 #: src/features/identity/KeyImport.tsx
 msgid "Private key (nsec)"
 msgstr "Private key (nsec)"
+
+#. placeholder {0}: process.id
+#: src/app/PluginAccessReview.tsx
+msgid "Process {0}:"
+msgstr "Process {0}:"
 
 #: src/bundled/mesh-compute/ComputeActivity.tsx
 msgid "Processing"
@@ -13296,6 +14563,18 @@ msgstr "Prompt context"
 msgid "Prompt tokens read from cache"
 msgstr "Prompt tokens read from cache"
 
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "Proposed settings"
+msgstr "Proposed settings"
+
+#: src/bundled/claude-code/tabs.tsx
+msgid "Protected agents never compact automatically."
+msgstr "Protected agents never compact automatically."
+
+#: src/bundled/codex/tabs.tsx
+msgid "Protected agents never use Codex apps or plugins."
+msgstr "Protected agents never use Codex apps or plugins."
+
 #: src/app/PluginAccessReview.tsx
 msgid "Provide tools to local agents"
 msgstr "Provide tools to local agents"
@@ -13321,6 +14600,7 @@ msgstr "Provider default"
 msgid "Provider model"
 msgstr "Provider model"
 
+#: src/bundled/channels/ChannelGeneralAccess.tsx
 #: src/features/channels/general-access.ts
 msgid "Public"
 msgstr "Public"
@@ -13350,6 +14630,10 @@ msgstr "Public identity"
 msgid "Public identity:"
 msgstr "Public identity:"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Public images:"
+msgstr "Public images:"
+
 #: src/bundled/agents/AgentDetails.tsx
 #: src/bundled/profiles/ProfilePanel.tsx
 #: src/bundled/relay-staff/Operators.tsx
@@ -13359,6 +14643,10 @@ msgstr "Public key"
 #: src/features/identity/PublicKeyPanel.tsx
 msgid "Public key copied."
 msgstr "Public key copied."
+
+#: src/app/PluginAccessReview.tsx
+msgid "Public pages:"
+msgstr "Public pages:"
 
 #: src/features/communities/CommunityDialog.tsx
 msgid "Publish profile & open"
@@ -13618,6 +14906,10 @@ msgstr "Reading the goose session…"
 msgid "Reading the plugin at the pinned commit… Git imports may take up to a minute."
 msgstr "Reading the plugin at the pinned commit… Git imports may take up to a minute."
 
+#: src/app/ManagedPlugins.tsx
+msgid "Reading the plugin folder…"
+msgstr "Reading the plugin folder…"
+
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Reading workflows…"
 msgstr "Reading workflows…"
@@ -13637,6 +14929,10 @@ msgstr "Reading…"
 #: src/app/ClientMetricsPanel.tsx
 msgid "Reads during {phaseLabel}: {queries} ({background} background), {kb} KB"
 msgstr "Reads during {phaseLabel}: {queries} ({background} background), {kb} KB"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Reads files and resolves folders with your account’s full access."
+msgstr "Reads files and resolves folders with your account’s full access."
 
 #: src/app/shell/SearchResults.tsx
 msgid "Reads like a topic"
@@ -13736,6 +15032,7 @@ msgstr "Recipient npub"
 msgid "Recipients"
 msgstr "Recipients"
 
+#: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/codex/tabs.tsx
 msgid "Recommended"
 msgstr "Recommended"
@@ -13783,6 +15080,10 @@ msgstr "recovering automatically after rate limiting; awaiting confirmation"
 #: src/app/ShortcutSettings.tsx
 msgid "Redo"
 msgstr "Redo"
+
+#: src/bundled/builderlab/communities/HostedCommunities.tsx
+msgid "Reference code for support:"
+msgstr "Reference code for support:"
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 #: src/bundled/inbox/InboxPage.tsx
@@ -13960,6 +15261,7 @@ msgstr "Remote runtime shared with your other agents in this workspace by defaul
 #: src/bundled/relay-staff/Operators.tsx
 #: src/features/agents/AgentManage.tsx
 #: src/features/messages/ComposerAttachments.tsx
+#: src/features/messages/MessageManagement.tsx
 msgid "Remove"
 msgstr "Remove"
 
@@ -13968,9 +15270,18 @@ msgid "Remove :{shortcode}:"
 msgstr "Remove :{shortcode}:"
 
 #. placeholder {0}: gif.title
+#. placeholder {0}: label(person)
+#. placeholder {0}: selectedChannel.name
+#: src/features/direct-messages/RecipientPicker.tsx
 #: src/features/messages/ComposerAttachments.tsx
 msgid "Remove {0}"
 msgstr "Remove {0}"
+
+#. placeholder {0}: recipient.name
+#. placeholder {1}: recipient.pubkey.slice(0, 8)
+#: src/features/messages/MessageComposer.tsx
+msgid "Remove {0} ({1})"
+msgstr "Remove {0} ({1})"
 
 #. placeholder {0}: scope.label
 #: src/app/shell/SearchChoices.tsx
@@ -14042,6 +15353,12 @@ msgstr "Remove {title}?"
 msgid "Remove <0>ask:</0> to search messages yourself."
 msgstr "Remove <0>ask:</0> to search messages yourself."
 
+#. placeholder {0}: recipient.name
+#. placeholder {1}: recipient.pubkey
+#: src/features/messages/MessageComposer.tsx
+msgid "Remove agent {0} {1}"
+msgstr "Remove agent {0} {1}"
+
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Remove as bestie"
 msgstr "Remove as bestie"
@@ -14099,6 +15416,12 @@ msgstr "Remove conversation with {name}"
 msgid "Remove date {operand}"
 msgstr "Remove date {operand}"
 
+#. placeholder {0}: recipient.name
+#. placeholder {1}: recipient.pubkey.slice(0, 8)
+#: src/features/messages/MessageComposer.tsx
+msgid "Remove explicit mention of {0} ({1})"
+msgstr "Remove explicit mention of {0} ({1})"
+
 #: src/bundled/channels/MemberAdministration.tsx
 msgid "Remove from {place}"
 msgstr "Remove from {place}"
@@ -14106,6 +15429,14 @@ msgstr "Remove from {place}"
 #: src/bundled/bestie/PrivateChannels.tsx
 msgid "Remove from all"
 msgstr "Remove from all"
+
+#: src/features/agents/AgentManage.tsx
+msgid "Remove from Buzz anyway"
+msgstr "Remove from Buzz anyway"
+
+#: src/features/agents/AgentManage.tsx
+msgid "Remove from Buzz anyway removes it from this community and this app without deleting it remotely."
+msgstr "Remove from Buzz anyway removes it from this community and this app without deleting it remotely."
 
 #: src/app/IdentitySettings.tsx
 msgid "Remove from device"
@@ -14122,6 +15453,7 @@ msgstr "Remove from this community"
 
 #: src/app/CommunityDepartureSettings.tsx
 #: src/features/communities/CommunityPicker.tsx
+#: src/features/messages/MessageManagement.tsx
 msgid "Remove from this device"
 msgstr "Remove from this device"
 
@@ -14141,6 +15473,16 @@ msgstr "Remove key"
 msgid "Remove link"
 msgstr "Remove link"
 
+#. placeholder {0}: recipient.name
+#. placeholder {1}: recipient.pubkey
+#: src/features/messages/MessageComposer.tsx
+msgid "Remove mention {0} {1}"
+msgstr "Remove mention {0} {1}"
+
+#: src/features/messages/MessageManagement.tsx
+msgid "Remove message from this device?"
+msgstr "Remove message from this device?"
+
 #: src/features/messages/QueuedFollowUps.tsx
 msgid "Remove queued message"
 msgstr "Remove queued message"
@@ -14157,9 +15499,25 @@ msgstr "Remove step"
 msgid "Remove step {stepNumber}"
 msgstr "Remove step {stepNumber}"
 
+#: src/features/identity/Welcome.tsx
+msgid "Remove the unreadable key?"
+msgstr "Remove the unreadable key?"
+
+#: src/features/direct-messages/RecipientPicker.tsx
+msgid "Remove this channel to choose another destination."
+msgstr "Remove this channel to choose another destination."
+
+#: src/bundled/typesafe/TypeSafeSettings.tsx
+msgid "Remove TypeSafe API key?"
+msgstr "Remove TypeSafe API key?"
+
 #: src/bundled/watching/Tab.tsx
 msgid "Remove unreadable {slug}"
 msgstr "Remove unreadable {slug}"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Remove video time"
+msgstr "Remove video time"
 
 #: src/bundled/voice-notes/VoiceNoteCard.tsx
 #: src/features/messages/ComposerAttachments.tsx
@@ -14171,6 +15529,10 @@ msgstr "Remove voice note"
 msgid "Remove workspace"
 msgstr "Remove workspace"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Removed"
+msgstr "Removed"
+
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 msgid "Removed :{removed}:"
 msgstr "Removed :{removed}:"
@@ -14178,6 +15540,10 @@ msgstr "Removed :{removed}:"
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Removed {agentName} from the Marketplace."
 msgstr "Removed {agentName} from the Marketplace."
+
+#: src/app/PluginAccessReview.tsx
+msgid "Removed {detailName} details"
+msgstr "Removed {detailName} details"
 
 #: src/app/PluginAccessReview.tsx
 #: src/bundled/channels/CanvasDiff.tsx
@@ -14206,6 +15572,7 @@ msgid "Removing your Bestie couldn't be saved to your account. Try again."
 msgstr "Removing your Bestie couldn't be saved to your account. Try again."
 
 #: src/bundled/agents/AgentShareDialog.tsx
+#: src/features/messages/MessageManagement.tsx
 msgid "Removing…"
 msgstr "Removing…"
 
@@ -14277,6 +15644,10 @@ msgstr "Replace API key"
 #: src/app/shell/PageSearch.tsx
 msgid "Replace it"
 msgstr "Replace it"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Replace the {title} instructions for agents"
+msgstr "Replace the {title} instructions for agents"
 
 #: src/bundled/workflows/WorkflowConditions.tsx
 msgid "Replace with basic filters"
@@ -14388,6 +15759,11 @@ msgstr "Repository"
 msgid "Repository default"
 msgstr "Repository default"
 
+#. placeholder {0}: error?.message ?? checkError
+#: src/app/PluginImport.tsx
+msgid "repository unavailable. {0}"
+msgstr "repository unavailable. {0}"
+
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Request"
 msgstr "Request"
@@ -14411,6 +15787,10 @@ msgstr "Requested by {processName}"
 #: src/app/ManagedPlugins.tsx
 msgid "Requested by {requestedByName}. Only install code you trust."
 msgstr "Requested by {requestedByName}. Only install code you trust."
+
+#: src/app/ManagedPlugins.tsx
+msgid "Requested by {requester}. {conflict}"
+msgstr "Requested by {requester}. {conflict}"
 
 #: src/app/AgentPluginRequests.tsx
 msgid "Requested by {requesterName}. Only enable code you trust."
@@ -14606,8 +15986,10 @@ msgstr "Resume"
 msgid "Retries"
 msgstr "Retries"
 
+#: src/app/ManagedPlugins.tsx
 #: src/app/Settings.tsx
 #: src/bundled/agent-activity/ActivityAccessory.tsx
+#: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/agents/AgentMessageButton.tsx
 #: src/bundled/bestie/BestieTab.tsx
 #: src/bundled/bestie/PrivateChannels.tsx
@@ -14648,6 +16030,11 @@ msgstr "Retry"
 #: src/features/messages/ComposerAttachments.tsx
 msgid "Retry {0}"
 msgstr "Retry {0}"
+
+#. placeholder {0}: source.provider.title
+#: src/features/conversation/ComposerCompletions.tsx
+msgid "Retry {0} suggestions"
+msgstr "Retry {0} suggestions"
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "Retry {name}"
@@ -14716,9 +16103,25 @@ msgstr "Retry conversation"
 msgid "Retry conversations"
 msgstr "Retry conversations"
 
+#: src/features/messages/FileAttachment.tsx
+msgid "Retry download {displayName}"
+msgstr "Retry download {displayName}"
+
 #: src/features/messages/MediaDownloadAction.tsx
 msgid "Retry download {kindWord}"
 msgstr "Retry download {kindWord}"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Retry draft cleanup"
+msgstr "Retry draft cleanup"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Retry draft save"
+msgstr "Retry draft save"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Retry edit"
+msgstr "Retry edit"
 
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 #: src/bundled/emoji/EmojiPicker.tsx
@@ -14774,6 +16177,10 @@ msgstr "Retry loading profile"
 msgid "Retry member data"
 msgstr "Retry member data"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Retry message preparation"
+msgstr "Retry message preparation"
+
 #: src/features/messages/MessageManagement.tsx
 msgid "Retry message update"
 msgstr "Retry message update"
@@ -14814,6 +16221,10 @@ msgstr "Retry people"
 msgid "Retry picker"
 msgstr "Retry picker"
 
+#: src/features/solo/NewWorkspace.tsx
+msgid "Retry preferences"
+msgstr "Retry preferences"
+
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Retry profile"
 msgstr "Retry profile"
@@ -14846,6 +16257,10 @@ msgstr "Retry restoring message"
 msgid "Retry same feedback"
 msgstr "Retry same feedback"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Retry saved choices"
+msgstr "Retry saved choices"
+
 #: src/app/shell/SearchSettings.tsx
 #: src/app/ShortcutSettings.tsx
 #: src/bundled/terminal/TerminalSettings.tsx
@@ -14869,8 +16284,16 @@ msgid "Retry saving clock preference"
 msgstr "Retry saving clock preference"
 
 #: src/app/AppearanceSettings.tsx
+msgid "Retry saving device search"
+msgstr "Retry saving device search"
+
+#: src/app/AppearanceSettings.tsx
 msgid "Retry saving follow-up behavior"
 msgstr "Retry saving follow-up behavior"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Retry saving formatting preference"
+msgstr "Retry saving formatting preference"
 
 #: src/app/AppearanceSettings.tsx
 msgid "Retry saving interface size"
@@ -14880,6 +16303,10 @@ msgstr "Retry saving interface size"
 msgid "Retry saving language"
 msgstr "Retry saving language"
 
+#: src/app/AppearanceSettings.tsx
+msgid "Retry saving latest message preference"
+msgstr "Retry saving latest message preference"
+
 #: src/app/AgentSettings.tsx
 msgid "Retry saving mentioned agents"
 msgstr "Retry saving mentioned agents"
@@ -14887,6 +16314,10 @@ msgstr "Retry saving mentioned agents"
 #: src/app/AppearanceSettings.tsx
 msgid "Retry saving message density"
 msgstr "Retry saving message density"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Retry saving message sort"
+msgstr "Retry saving message sort"
 
 #: src/app/AppearanceSettings.tsx
 msgid "Retry saving message width"
@@ -15273,6 +16704,10 @@ msgstr "Runs on a Builderlab machine. "
 msgid "Runs on a remote machine"
 msgstr "Runs on a remote machine"
 
+#: src/features/agents/ModelPicker.tsx
+msgid "Runs on the default model"
+msgstr "Runs on the default model"
+
 #: src/bundled/builderlab/adapter-type/Create.tsx
 msgid "Runs on your Builderlab account. Usage and billing are at"
 msgstr "Runs on your Builderlab account. Usage and billing are at"
@@ -15314,6 +16749,10 @@ msgstr "Saturday"
 #: src/features/messages/ComposerLinkDialog.tsx
 msgid "Save"
 msgstr "Save"
+
+#: src/app/IdentitySettings.tsx
+msgid "Save a copy"
+msgstr "Save a copy"
 
 #: src/app/IdentitySettings.tsx
 msgid "Save a copy from the private key menu to use this ID on another device. Lose every copy and you lose this ID."
@@ -15450,9 +16889,17 @@ msgstr "Saved in goose. Enter a new value to replace it."
 msgid "Saved key"
 msgstr "Saved key"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Saved model and effort choices are still loading. Try sending again shortly."
+msgstr "Saved model and effort choices are still loading. Try sending again shortly."
+
 #: src/bundled/channels/CanvasHistory.tsx
 msgid "Saved revisions"
 msgstr "Saved revisions"
+
+#: src/bundled/typesafe/TypeSafeSettings.tsx
+msgid "Saved securely on this computer."
+msgstr "Saved securely on this computer."
 
 #: src/features/solo/WorkspaceSettings.tsx
 msgid "Saved settings changed while this draft was open. Your draft is kept; copy it before reloading."
@@ -15478,6 +16925,8 @@ msgstr "Saved team · {agentCount} agents"
 msgid "Saved the Anthropic API key."
 msgstr "Saved the Anthropic API key."
 
+#: src/features/messages/FileAttachment.tsx
+#: src/features/messages/MediaContextMenu.tsx
 #: src/features/messages/MediaDownloadAction.tsx
 msgid "Saved to Downloads"
 msgstr "Saved to Downloads"
@@ -15485,6 +16934,10 @@ msgstr "Saved to Downloads"
 #: src/bundled/workflows/editor-model.ts
 msgid "Saved workflow deleted. Work already running may continue."
 msgstr "Saved workflow deleted. Work already running may continue."
+
+#: src/features/solo/NewWorkspace.tsx
+msgid "Saved workspace preferences are unavailable."
+msgstr "Saved workspace preferences are unavailable."
 
 #: src/bundled/channels/ChannelSettingsPanel.tsx
 msgid "Saved, but not confirmed yet. Try again to check."
@@ -15609,6 +17062,10 @@ msgstr "Search could not load. Try again."
 msgid "Search covers your latest {SENT_LIMIT} messages."
 msgstr "Search covers your latest {SENT_LIMIT} messages."
 
+#: src/features/messages/ComposerLinkDialog.tsx
+msgid "Search destinations…"
+msgstr "Search destinations…"
+
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "Search drafts and sent messages"
 msgstr "Search drafts and sent messages"
@@ -15672,10 +17129,18 @@ msgstr "Search recipients"
 msgid "Search results"
 msgstr "Search results"
 
+#: src/app/AppearanceSettings.tsx
+msgid "Search shows matching messages this device already received as you type, before the community’s results arrive."
+msgstr "Search shows matching messages this device already received as you type, before the community’s results arrive."
+
 #: src/app/shell/PageSearch.tsx
 #: src/app/shell/SearchResults.tsx
 msgid "Search this conversation"
 msgstr "Search this conversation"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Search this device as you type"
+msgstr "Search this device as you type"
 
 #: src/app/shell/SearchResults.tsx
 msgid "Searching channels and messages…"
@@ -15731,6 +17196,10 @@ msgstr "Secret copied."
 #: src/bundled/channels/RenameSidebarSection.tsx
 msgid "Section name"
 msgstr "Section name"
+
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Secure storage is busy. Close another Buzz instance and try again."
+msgstr "Secure storage is busy. Close another Buzz instance and try again."
 
 #: src/app/SecuritySettings.tsx
 #: src/app/settings-sections.ts
@@ -15847,6 +17316,10 @@ msgstr "Send"
 msgid "Send “Please respond to my message above.” to {candidateName} in your original message’s thread."
 msgstr "Send “Please respond to my message above.” to {candidateName} in your original message’s thread."
 
+#: src/features/messages/ForwardMessage.tsx
+msgid "Send a copy to people or a channel, with an optional note."
+msgstr "Send a copy to people or a channel, with an optional note."
+
 #: src/bundled/workflows/workflowCardPresentation.ts
 msgid "send a message"
 msgstr "send a message"
@@ -15866,6 +17339,18 @@ msgstr "Send a message to continue your conversation."
 #: src/bundled/github/ResolvePull.tsx
 msgid "Send a resolution request to the selected chat agent"
 msgstr "Send a resolution request to the selected chat agent"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Send again to send it as text."
+msgstr "Send again to send it as text."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Send again to send them as text."
+msgstr "Send again to send them as text."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Send chips from the main window."
+msgstr "Send chips from the main window."
 
 #: src/bundled/feedback/FeedbackDialog.tsx
 msgid "Send feedback"
@@ -15902,6 +17387,16 @@ msgstr "Send with {sendChord}"
 msgid "Sending"
 msgstr "Sending"
 
+#. placeholder {0}: joining[0].name
+#: src/features/direct-messages/NewMessage.tsx
+msgid "Sending adds {0} to this DM. It can read its earlier messages."
+msgstr "Sending adds {0} to this DM. It can read its earlier messages."
+
+#. placeholder {0}: new Intl.ListFormat(undefined, { type: "conjunction" }).format(joining.map((person) => person.name))
+#: src/features/direct-messages/NewMessage.tsx
+msgid "Sending adds {0} to this DM. They can read its earlier messages."
+msgstr "Sending adds {0} to this DM. They can read its earlier messages."
+
 #: src/bundled/feedback/FeedbackDialog.tsx
 msgid "Sending feedback…"
 msgstr "Sending feedback…"
@@ -15917,6 +17412,10 @@ msgstr "Sending message…"
 #: src/app/ShortcutSettings.tsx
 msgid "Sending messages"
 msgstr "Sending messages"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Sending to"
+msgstr "Sending to"
 
 #: src/bundled/agents/AgentShareRecipients.tsx
 msgid "Sending to · {chosenCount}"
@@ -15990,7 +17489,12 @@ msgstr "Session continued; earlier turns not shown"
 msgid "Session ended. Start a new shell to use this channel’s current context."
 msgstr "Session ended. Start a new shell to use this channel’s current context."
 
+#: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/agents/AgentSettingsHost.tsx
+#: src/bundled/claude-code/tabs.tsx
+#: src/bundled/codex/tabs.tsx
+#: src/bundled/goose/tabs.tsx
+#: src/bundled/mesh-compute/MeshAgentTab.tsx
 msgid "Session scope"
 msgstr "Session scope"
 
@@ -16018,6 +17522,10 @@ msgstr "Set a URL…"
 msgid "Set as admin"
 msgstr "Set as admin"
 
+#: src/features/solo/NewWorkspace.tsx
+msgid "Set defaults for new conversations."
+msgstr "Set defaults for new conversations."
+
 #: src/bundled/relay-staff/Operators.tsx
 msgid "Set in relay configuration; cannot be removed here"
 msgstr "Set in relay configuration; cannot be removed here"
@@ -16030,6 +17538,12 @@ msgstr "Set it up after it is made."
 msgid "Set reminder"
 msgstr "Set reminder"
 
+#. placeholder {0}: memberAccessLabel(selection.role).toLowerCase()
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Set to {0}"
+msgstr "Set to {0}"
+
+#: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/claude-code/tabs.tsx
 msgid "Set up"
 msgstr "Set up"
@@ -16042,6 +17556,10 @@ msgstr "Set up {0} on the Settings tab."
 #: src/bundled/agents/AgentDefaults.tsx
 msgid "Set up {title}"
 msgstr "Set up {title}"
+
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "Set up a local harness for Automatic, or choose Custom to select another harness."
+msgstr "Set up a local harness for Automatic, or choose Custom to select another harness."
 
 #: src/bundled/builderlab/BuilderlabSettings.tsx
 msgid "Set up an agent"
@@ -16058,6 +17576,10 @@ msgstr "Set up Dock badges"
 #: src/app/UnreadIndicatorSettings.tsx
 msgid "Set up Dock badges to show the unread dot."
 msgstr "Set up Dock badges to show the unread dot."
+
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "Set up Goose, Codex or Claude first."
+msgstr "Set up Goose, Codex or Claude first."
 
 #: src/bundled/mesh-compute/MeshCreateSetup.tsx
 msgid "Set up shared compute"
@@ -16091,6 +17613,10 @@ msgstr "Settings"
 #: src/bundled/builderlab/adapter-type/ModelSettings.tsx
 msgid "Settings are taking longer to load."
 msgstr "Settings are taking longer to load."
+
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "Settings are unavailable for this harness."
+msgstr "Settings are unavailable for this harness."
 
 #: src/features/solo/DraftSettings.tsx
 msgid "Settings couldn’t be saved on this device. Try again."
@@ -16133,6 +17659,7 @@ msgstr "SHA-256: "
 
 #: src/bundled/agents/AgentsPage.tsx
 #: src/bundled/channels/ChannelMembersDialog.tsx
+#: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Share"
 msgstr "Share"
 
@@ -16166,6 +17693,7 @@ msgstr "Share feedback without approving"
 msgid "Share this chat?"
 msgstr "Share this chat?"
 
+#: src/bundled/channels/ChatSharedMark.tsx
 #: src/bundled/channels/useSoloShare.ts
 msgid "Shared"
 msgstr "Shared"
@@ -16210,6 +17738,10 @@ msgstr "Shared Markdown for this channel. Saves and restores check the loaded re
 msgid "Shared memory"
 msgstr "Shared memory"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Shared storage is limited to 64 MiB and 16 files; any plugin can fill it. Files normally remain for 24 hours, survive plugin unload and app restart, and are removed on a later save after expiry. Explicit app-data erase or user deletion can remove them sooner. This does not grant file reading or arbitrary-path writes."
+msgstr "Shared storage is limited to 64 MiB and 16 files; any plugin can fill it. Files normally remain for 24 hours, survive plugin unload and app restart, and are removed on a later save after expiry. Explicit app-data erase or user deletion can remove them sooner. This does not grant file reading or arbitrary-path writes."
+
 #: src/bundled/mesh-compute/ComputeActivity.tsx
 msgid "Shared-compute activity"
 msgstr "Shared-compute activity"
@@ -16247,9 +17779,17 @@ msgstr "Sharing is starting. Downloads continue in the background; you can creat
 msgid "Shortcuts"
 msgstr "Shortcuts"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Shorten it or attach the text as a file."
+msgstr "Shorten it or attach the text as a file."
+
 #: src/features/communities/ProfileFields.tsx
 msgid "Shorten the description to {aboutMax} characters before saving."
 msgstr "Shorten the description to {aboutMax} characters before saving."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Shorten the text and try again."
+msgstr "Shorten the text and try again."
 
 #: src/app/AppearanceSettings.tsx
 #: src/features/messages/MessageRow.tsx
@@ -16309,6 +17849,14 @@ msgstr "Show fewer chats in {name}"
 #: src/bundled/channels/CanvasHistory.tsx
 msgid "Show full content"
 msgstr "Show full content"
+
+#: src/features/messages/FileAttachment.tsx
+msgid "Show in Finder"
+msgstr "Show in Finder"
+
+#: src/features/messages/FileAttachment.tsx
+msgid "Show in folder"
+msgstr "Show in folder"
 
 #: src/app/ShortcutSettings.tsx
 msgid "Show keyboard shortcuts"
@@ -16381,6 +17929,10 @@ msgstr "Show this conversation"
 #: src/bundled/github/SoloPull.tsx
 msgid "Show this pull request’s state in the sidebar for this chat."
 msgstr "Show this pull request’s state in the sidebar for this chat."
+
+#: src/app/AppearanceSettings.tsx
+msgid "Show time zone details on profiles"
+msgstr "Show time zone details on profiles"
 
 #: src/app/AppearanceSettings.tsx
 msgid "Show unread first in search"
@@ -16582,6 +18134,10 @@ msgstr "Sign in with {provider}"
 msgid "Sign in with {server}"
 msgstr "Sign in with {server}"
 
+#: src/bundled/builderlab/communities/HostedCommunities.tsx
+msgid "Sign in with a different email"
+msgstr "Sign in with a different email"
+
 #: src/bundled/builderlab/adapter-type/SignInFooter.tsx
 msgid "Sign in with another Builderlab account to edit this agent."
 msgstr "Sign in with another Builderlab account to edit this agent."
@@ -16614,13 +18170,29 @@ msgstr "Sign out of organization"
 msgid "Sign-in canceled."
 msgstr "Sign-in canceled."
 
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Sign-in could not access secure storage. Check your system’s credential permissions and try again."
+msgstr "Sign-in could not access secure storage. Check your system’s credential permissions and try again."
+
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Sign-in did not finish. Try again."
+msgstr "Sign-in did not finish. Try again."
+
 #: src/bundled/builderlab/session.ts
 msgid "Sign-in failed. Try again."
 msgstr "Sign-in failed. Try again."
 
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Sign-in timed out. Try again."
+msgstr "Sign-in timed out. Try again."
+
 #: src/app/IdentitySettings.tsx
 msgid "Sign-in unavailable"
 msgstr "Sign-in unavailable"
+
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Sign-in was canceled. Sign in when you’re ready."
+msgstr "Sign-in was canceled. Sign in when you’re ready."
 
 #: src/app/Settings.tsx
 msgid "Signature"
@@ -16799,6 +18371,10 @@ msgstr "Some saved drafts could not be read. They are unchanged."
 msgid "Someone"
 msgstr "Someone"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Someone joined this chat. Tag an agent to send."
+msgstr "Someone joined this chat. Tag an agent to send."
+
 #: src/features/browser/BrowserHostView.tsx
 msgid "Something went wrong reaching Builderlab. Try again, or open the app in your browser."
 msgstr "Something went wrong reaching Builderlab. Try again, or open the app in your browser."
@@ -16814,6 +18390,10 @@ msgstr "Sort {title}"
 #: src/app/shell/SearchResults.tsx
 msgid "Sort messages"
 msgstr "Sort messages"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Sort messages by"
+msgstr "Sort messages by"
 
 #: src/app/shell/SearchResults.tsx
 msgid "Sort messages: {order}"
@@ -16951,6 +18531,7 @@ msgstr "Start focus"
 msgid "Start from"
 msgstr "Start from"
 
+#: src/features/solo/NewWorkspace.tsx
 #: src/features/solo/WorkspaceSettings.tsx
 msgid "Start from a template"
 msgstr "Start from a template"
@@ -17005,6 +18586,10 @@ msgid "Start with your local profile, or choose how you appear in this community
 msgstr "Start with your local profile, or choose how you appear in this community."
 
 #: src/bundled/channels/ChannelSettingsPanel.tsx
+msgid "Starter channel"
+msgstr "Starter channel"
+
+#: src/bundled/channels/ChannelSettingsPanel.tsx
 msgid "Starter channel for new members"
 msgstr "Starter channel for new members"
 
@@ -17023,6 +18608,10 @@ msgstr "Starting Canvas"
 #: src/features/direct-messages/NewMessage.tsx
 msgid "Starting direct messages is unavailable on this connection."
 msgstr "Starting direct messages is unavailable on this connection."
+
+#: src/features/messages/MediaContextMenu.tsx
+msgid "Starting download…"
+msgstr "Starting download…"
 
 #: src/features/identity/KeyLost.tsx
 msgid "Starting over permanently unlinks your old key."
@@ -17185,6 +18774,16 @@ msgstr "Stopping, finishing a peer connection…"
 msgid "Stopping…"
 msgstr "Stopping…"
 
+#. placeholder {0}: agent.name
+#: src/features/agents/AgentManage.tsx
+msgid "Stops {0}, removes it from all channels, and deletes it from this device. This can’t be undone."
+msgstr "Stops {0}, removes it from all channels, and deletes it from this device. This can’t be undone."
+
+#. placeholder {0}: agent.name
+#: src/features/agents/AgentManage.tsx
+msgid "Stops {0}, removes it from every community below and all their channels, and deletes it from this device. This can’t be undone."
+msgstr "Stops {0}, removes it from every community below and all their channels, and deletes it from this device. This can’t be undone."
+
 #: src/bundled/watching/Tab.tsx
 msgid "Stray watches"
 msgstr "Stray watches"
@@ -17242,6 +18841,11 @@ msgstr "Switch community"
 msgid "Switch identity"
 msgstr "Switch identity"
 
+#. placeholder {0}: unread ? unreadLabel(unread) : ""
+#: src/features/communities/CommunityPickerItem.tsx
+msgid "Switch to {name}{0}"
+msgstr "Switch to {name}{0}"
+
 #: src/bundled/agents/BestieChoice.tsx
 msgid "Switch to {replacingName}"
 msgstr "Switch to {replacingName}"
@@ -17297,6 +18901,22 @@ msgstr "System uses your device’s time format."
 #: src/shared/design-system/ui/Tabs.tsx
 msgid "Tab name"
 msgstr "Tab name"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Tag a person already in this chat or one of your available agents."
+msgstr "Tag a person already in this chat or one of your available agents."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Tag a person or agent to send"
+msgstr "Tag a person or agent to send"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Tag an agent to send"
+msgstr "Tag an agent to send"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Tag an agent to send."
+msgstr "Tag an agent to send."
 
 #: src/app/Settings.tsx
 msgid "Tags"
@@ -17416,8 +19036,13 @@ msgstr "Test connection"
 
 #: src/features/agents/ActivityTranscript.tsx
 #: src/features/messages/ComposerLinkDialog.tsx
+#: src/features/messages/MessageActionBar.tsx
 msgid "Text"
 msgstr "Text"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Text copied"
+msgstr "Text copied"
 
 #: src/bundled/usage/UsagePage.tsx
 msgid "than the previous {days} days"
@@ -17475,6 +19100,10 @@ msgstr "That time is skipped by daylight saving. The reminder will be set for {s
 msgid "The account was sent, but your phone hasn’t confirmed. It may already be paired."
 msgstr "The account was sent, but your phone hasn’t confirmed. It may already be paired."
 
+#: src/features/identity/Welcome.tsx
+msgid "The account you signed in to uses another identity. Choose which one to use here."
+msgstr "The account you signed in to uses another identity. Choose which one to use here."
+
 #: src/bundled/channels/SoloRegions.tsx
 #: src/features/channel-navigation/SoloDestination.tsx
 msgid "The action could not run."
@@ -17484,6 +19113,10 @@ msgstr "The action could not run."
 msgid "The adapter selects a workspace for each conversation session."
 msgstr "The adapter selects a workspace for each conversation session."
 
+#: src/bundled/codex/tabs.tsx
+msgid "The agent may use apps and plugins that are installed in Codex."
+msgstr "The agent may use apps and plugins that are installed in Codex."
+
 #: src/bundled/agents/agent-order.ts
 msgid "The agent order couldn't be saved on this device. Try again."
 msgstr "The agent order couldn't be saved on this device. Try again."
@@ -17491,6 +19124,19 @@ msgstr "The agent order couldn't be saved on this device. Try again."
 #: src/app/DeveloperSettings.tsx
 msgid "The Agents page shows no agents or teams here, as a first visit would."
 msgstr "The Agents page shows no agents or teams here, as a first visit would."
+
+#: src/features/identity/backup-failure.ts
+msgid "The backup was interrupted."
+msgstr "The backup was interrupted."
+
+#: src/features/identity/backup-failure.ts
+msgid "The backup was interrupted. Try again."
+msgstr "The backup was interrupted. Try again."
+
+#. placeholder {0}: auth.email || "this one"
+#: src/bundled/builderlab/communities/HostedCommunities.tsx
+msgid "The Buzz identity on this device is already linked to another Builderlab account, so it can’t be linked to {0}. To keep using it, sign in with the email you used before. Nothing on this device has changed."
+msgstr "The Buzz identity on this device is already linked to another Builderlab account, so it can’t be linked to {0}. To keep using it, sign in with the email you used before. Nothing on this device has changed."
 
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 msgid "The change may have been saved. Check its status before trying again. Checking never resends it."
@@ -17620,6 +19266,10 @@ msgstr "The holder of this key can act as your agent, including directing your B
 msgid "The host confirmation does not match exactly."
 msgstr "The host confirmation does not match exactly."
 
+#: src/app/PluginUpdates.tsx
+msgid "The installed plugin changed after this update was checked."
+msgstr "The installed plugin changed after this update was checked."
+
 #: src/app/PluginImport.tsx
 msgid "The installed plugin changed. Close this review and check again."
 msgstr "The installed plugin changed. Close this review and check again."
@@ -17665,6 +19315,7 @@ msgid "The member list is out of date. Retry before making changes."
 msgstr "The member list is out of date. Retry before making changes."
 
 #: src/features/conversation/ComposerTools.tsx
+#: src/features/messages/MessageComposer.tsx
 msgid "The message can't be edited right now"
 msgstr "The message can't be edited right now"
 
@@ -17683,6 +19334,14 @@ msgstr "The plugin for these chats is not installed."
 #: src/bundled/channels/SoloRegions.tsx
 msgid "The plugin for these chats is off."
 msgstr "The plugin for these chats is off."
+
+#: src/app/ManagedPlugins.tsx
+msgid "The plugin list is unavailable. Try again once it has loaded."
+msgstr "The plugin list is unavailable. Try again once it has loaded."
+
+#: src/app/PluginAccessReview.tsx
+msgid "The plugin picks the address, so it can send what it knows to any site in that address. Only a page's title, description, site name, image and icon come back, without your cookies."
+msgstr "The plugin picks the address, so it can send what it knows to any site in that address. Only a page's title, description, site name, image and icon come back, without your cookies."
 
 #: src/app/PluginAccessReview.tsx
 msgid "The plugin picks the address, so it can send what it knows to any site in that address. Only images come back, without your cookies."
@@ -17703,6 +19362,10 @@ msgstr "The previous revision isn't loaded, so changes can't be shown."
 #: src/features/agents/AgentConfigHistory.tsx
 msgid "The previous revision isn't valid config, so changes can't be shown."
 msgstr "The previous revision isn't valid config, so changes can't be shown."
+
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "The proposed settings match the saved settings."
+msgstr "The proposed settings match the saved settings."
 
 #: src/bundled/agents/AgentSettingsHost.tsx
 msgid "The provider changes when you save settings. Your agent will continue the conversation in Buzz."
@@ -17838,6 +19501,10 @@ msgstr "The server did not return an avatar image."
 msgid "The server has not confirmed the saved model selection. Choose a model and thinking level."
 msgstr "The server has not confirmed the saved model selection. Choose a model and thinking level."
 
+#: src/features/messages/MessageComposer.tsx
+msgid "The session changed. Review its channel and retry."
+msgstr "The session changed. Review its channel and retry."
+
 #: src/bundled/usage/UsagePage.tsx
 msgid "The sessions that couldn’t be read may include some from this period. Try again to read them."
 msgstr "The sessions that couldn’t be read may include some from this period. Try again to read them."
@@ -17853,6 +19520,19 @@ msgstr "The start of this turn isn't loaded."
 #: src/bundled/mesh-compute/MeshAgentTab.tsx
 msgid "The system prompt for every reply. Replies come from this community's shared compute."
 msgstr "The system prompt for every reply. Replies come from this community's shared compute."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "The team would exceed the message length or 32-recipient limit. Nothing was added."
+msgstr "The team would exceed the message length or 32-recipient limit. Nothing was added."
+
+#: src/app/PluginImport.tsx
+#: src/app/PluginUpdates.tsx
+msgid "The update candidate changed after it was checked. Check for updates again before reviewing it."
+msgstr "The update candidate changed after it was checked. Check for updates again before reviewing it."
+
+#: src/app/PluginImport.tsx
+msgid "The update publisher changed after it was checked. Check for updates again before reviewing it."
+msgstr "The update publisher changed after it was checked. Check for updates again before reviewing it."
 
 #: src/app/ShortcutSettings.tsx
 msgid "The Windows/Command key isn’t used for shortcuts on this device. Try Control or Alt."
@@ -17894,6 +19574,14 @@ msgstr "These repositories have no issues or pull requests yet."
 msgid "These saved watches have no matching Interest. Remove them and create watches under an Interest."
 msgstr "These saved watches have no matching Interest. Remove them and create watches under an Interest."
 
+#: src/features/messages/useBringAgents.tsx
+msgid "They are in {other}. Bringing them here adds the same agents."
+msgstr "They are in {other}. Bringing them here adds the same agents."
+
+#: src/features/messages/useBringAgents.tsx
+msgid "They are now in this community. Send your message, or keep your draft."
+msgstr "They are now in this community. Send your message, or keep your draft."
+
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "They lose access to this community until they are invited again."
 msgstr "They lose access to this community until they are invited again."
@@ -17925,6 +19613,10 @@ msgstr "Thinking effort"
 #: src/features/agents/OpenedConversation.tsx
 msgid "This {placeWord}"
 msgstr "This {placeWord}"
+
+#: src/features/messages/ChannelJoinNotice.tsx
+msgid "This {placeWord} is archived"
+msgstr "This {placeWord} is archived"
 
 #: src/features/messages/ChannelJoinNotice.tsx
 msgid "This {placeWord} is read-only"
@@ -18166,6 +19858,14 @@ msgstr "This community needs your {server} sign-in."
 msgid "This community requires {server} sign-in."
 msgstr "This community requires {server} sign-in."
 
+#: src/bundled/moderation/CommunityAdmin.tsx
+msgid "This community requires membership. Anyone with this link can join until you revoke it."
+msgstr "This community requires membership. Anyone with this link can join until you revoke it."
+
+#: src/features/identity/Welcome.tsx
+msgid "This computer has a different Buzz identity"
+msgstr "This computer has a different Buzz identity"
+
 #: src/bundled/mesh-compute/MeshCreateSetup.tsx
 msgid "This computer is connected to another community. Switch communities in Settings → Shared compute to share here."
 msgstr "This computer is connected to another community. Switch communities in Settings → Shared compute to share here."
@@ -18199,6 +19899,14 @@ msgstr "This conversation could not be opened. It may have been removed, or your
 msgid "This conversation could not be opened. Try again."
 msgstr "This conversation could not be opened. Try again."
 
+#: src/features/conversation/ConfirmedChannel.tsx
+msgid "This conversation didn’t load."
+msgstr "This conversation didn’t load."
+
+#: src/features/conversation/ConfirmedChannel.tsx
+msgid "This conversation is archived."
+msgstr "This conversation is archived."
+
 #: src/features/solo/Lifetime.tsx
 msgid "This conversation is no longer an editable Solo chat. Reload its details before changing its name or lifetime."
 msgstr "This conversation is no longer an editable Solo chat. Reload its details before changing its name or lifetime."
@@ -18223,9 +19931,22 @@ msgstr "This conversation is not available right now"
 msgid "This conversation isn’t available right now. Your draft is still saved."
 msgstr "This conversation isn’t available right now. Your draft is still saved."
 
+#: src/features/conversation/ConfirmedChannel.tsx
+msgid "This conversation may appear once Buzz reconnects."
+msgstr "This conversation may appear once Buzz reconnects."
+
+#: src/features/conversation/ConfirmedChannel.tsx
+msgid "This conversation will appear once Buzz reconnects."
+msgstr "This conversation will appear once Buzz reconnects."
+
 #: src/bundled/builderlab/agents/client.ts
 msgid "This creation request conflicts with another agent name."
 msgstr "This creation request conflicts with another agent name."
+
+#. placeholder {0}: description.title
+#: src/bundled/watching/WatchRow.tsx
+msgid "This deletes the “{0}” timer. The agent will stop watching for this trigger. This cannot be undone."
+msgstr "This deletes the “{0}” timer. The agent will stop watching for this trigger. This cannot be undone."
 
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
 msgid "This deletes the channel for everyone. You can’t undo this."
@@ -18238,6 +19959,10 @@ msgstr "This deletes the chat for everyone in it. You can’t undo this."
 #: src/bundled/watching/Tab.tsx
 msgid "This deletes the interest and all its watches. The agent will stop watching for these triggers. This cannot be undone."
 msgstr "This deletes the interest and all its watches. The agent will stop watching for these triggers. This cannot be undone."
+
+#: src/bundled/watching/WatchRow.tsx
+msgid "This deletes the watch. The agent will stop watching for this trigger. This cannot be undone."
+msgstr "This deletes the watch. The agent will stop watching for this trigger. This cannot be undone."
 
 #: src/bundled/builderlab/communities/api.ts
 msgid "This deletion confirmation version is not supported."
@@ -18263,6 +19988,10 @@ msgstr "This device can't run message filters, so every message in these channel
 msgid "This diagram couldn't be drawn."
 msgstr "This diagram couldn't be drawn."
 
+#: src/features/messages/MessageComposer.tsx
+msgid "This draft changed elsewhere. Your edits are kept here; choose which draft to keep."
+msgstr "This draft changed elsewhere. Your edits are kept here; choose which draft to keep."
+
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "This draft could not be cleared. Try again."
 msgstr "This draft could not be cleared. Try again."
@@ -18279,6 +20008,11 @@ msgstr "This edit is no longer available."
 msgid "This expression cannot be represented by Basic conditions. Replacing it clears the expression; cancel to keep it unchanged."
 msgstr "This expression cannot be represented by Basic conditions. Replacing it clears the expression; cancel to keep it unchanged."
 
+#. placeholder {0}: wanted.path
+#: src/app/ManagedPlugins.tsx
+msgid "This folder has no plugin at {0}."
+msgstr "This folder has no plugin at {0}."
+
 #: src/bundled/huddles/HuddleDiscussionView.tsx
 msgid "This Huddle conversation is read-only."
 msgstr "This Huddle conversation is read-only."
@@ -18287,6 +20021,10 @@ msgstr "This Huddle conversation is read-only."
 msgid "This Huddle conversation is unavailable."
 msgstr "This Huddle conversation is unavailable."
 
+#: src/features/identity/Welcome.tsx
+msgid "This identity belongs to another account"
+msgstr "This identity belongs to another account"
+
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "This identity has a deletion request saved from a different app address on this device. It can't be checked here, so contact support before starting another deletion."
 msgstr "This identity has a deletion request saved from a different app address on this device. It can't be checked here, so contact support before starting another deletion."
@@ -18294,6 +20032,10 @@ msgstr "This identity has a deletion request saved from a different app address 
 #: src/app/shell/SearchResults.tsx
 msgid "This identity is archived or being deleted in this community."
 msgstr "This identity is archived or being deleted in this community."
+
+#: src/bundled/builderlab/communities/HostedCommunities.tsx
+msgid "This identity is linked to a different email"
+msgstr "This identity is linked to a different email"
 
 #: src/bundled/watching/WatchRow.tsx
 msgid "This interest is paused. Resume it to run enabled watches."
@@ -18323,6 +20065,10 @@ msgstr "This issue is no longer available."
 msgid "This key is stored securely on this device."
 msgstr "This key is stored securely on this device."
 
+#: src/features/identity/backup-failure.ts
+msgid "This key isn’t linked to your Builderlab account yet, so it can’t be backed up."
+msgstr "This key isn’t linked to your Builderlab account yet, so it can’t be backed up."
+
 #: src/app/LanguageSettings.tsx
 msgid "This language is active, but could not be saved on this device. Try again."
 msgstr "This language is active, but could not be saved on this device. Try again."
@@ -18335,6 +20081,10 @@ msgstr "This link doesn’t work"
 #: src/bundled/channels/ChannelsPage.tsx
 msgid "This linked chat draft is unavailable. Start again from its source."
 msgstr "This linked chat draft is unavailable. Start again from its source."
+
+#: src/features/messages/MessageManagement.tsx
+msgid "This may already have reached the conversation. Retry sends the same operation; dismissing does not undo it."
+msgstr "This may already have reached the conversation. Retry sends the same operation; dismissing does not undo it."
 
 #: src/features/messages/follow-up-queue.ts
 msgid "This message changed in another window. Your edit has been kept."
@@ -18352,6 +20102,7 @@ msgstr "This message could not be opened."
 msgid "This message has already been sent or removed. Your edit has been kept."
 msgstr "This message has already been sent or removed. Your edit has been kept."
 
+#: src/features/messages/MessageComposer.tsx
 #: src/features/messages/useMessageEdit.ts
 msgid "This message is no longer available to edit."
 msgstr "This message is no longer available to edit."
@@ -18412,6 +20163,10 @@ msgstr "This page’s sidebar is unavailable."
 msgid "This panel couldn’t open"
 msgstr "This panel couldn’t open"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "This paste would make your message too long."
+msgstr "This paste would make your message too long."
+
 #: src/bundled/builderlab/agents/registration.ts
 msgid "This pending creation cannot be retried safely. Check the agent list before creating with a different name."
 msgstr "This pending creation cannot be retried safely. Check the agent list before creating with a different name."
@@ -18427,6 +20182,10 @@ msgstr "This placement is active, but could not be saved on this device."
 #: src/app/PluginImport.tsx
 msgid "This plugin is already installed. Open its details to manage it."
 msgstr "This plugin is already installed. Open its details to manage it."
+
+#: src/app/ManagedPlugins.tsx
+msgid "This plugin is already installed. Use its own update controls."
+msgstr "This plugin is already installed. Use its own update controls."
 
 #: src/app/ManagedPlugins.tsx
 #: src/app/PluginImport.tsx
@@ -18471,8 +20230,21 @@ msgid "This pull request is no longer available."
 msgstr "This pull request is no longer available."
 
 #: src/features/messages/follow-up-queue.ts
+#: src/features/messages/MessageComposer.tsx
 msgid "This queued message is no longer available to edit."
 msgstr "This queued message is no longer available to edit."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "This recipient is no longer available. Remove it or refresh choices."
+msgstr "This recipient is no longer available. Remove it or refresh choices."
+
+#: src/bundled/moderation/CommunityAdmin.tsx
+msgid "This relay can’t make permanent links yet. Choose an expiry instead."
+msgstr "This relay can’t make permanent links yet. Choose an expiry instead."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "This relay connection supports reading only."
+msgstr "This relay connection supports reading only."
 
 #: src/bundled/relay-staff/ui.tsx
 msgid "This relay doesn't support community browsing yet."
@@ -18481,6 +20253,14 @@ msgstr "This relay doesn't support community browsing yet."
 #: src/bundled/relay-staff/DirectActions.tsx
 msgid "This relay doesn't support direct actions yet."
 msgstr "This relay doesn't support direct actions yet."
+
+#: src/bundled/typesafe/TypeSafeSettings.tsx
+msgid "This removes the key from this device’s secure storage. Add a key again to keep using TypeSafe."
+msgstr "This removes the key from this device’s secure storage. Add a key again to keep using TypeSafe."
+
+#: src/bundled/typesafe/TypeSafeSettings.tsx
+msgid "This removes the key from this Mac’s Keychain. Add a key again to keep using TypeSafe."
+msgstr "This removes the key from this Mac’s Keychain. Add a key again to keep using TypeSafe."
 
 #: src/app/PluginImport.tsx
 msgid "This repository has no plugin at {path}. Nothing was installed."
@@ -18569,6 +20349,14 @@ msgstr "This team has no agents."
 #: src/features/messages/ThreadPanel.tsx
 msgid "This thread didn’t load."
 msgstr "This thread didn’t load."
+
+#: src/app/PluginImport.tsx
+msgid "This update review is no longer active. Check for updates again before reviewing it."
+msgstr "This update review is no longer active. Check for updates again before reviewing it."
+
+#: src/app/ManagedPlugins.tsx
+msgid "This update switches this plugin from Git to a packaged download. The URL below replaces its saved Git source."
+msgstr "This update switches this plugin from Git to a packaged download. The URL below replaces its saved Git source."
 
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "This verifies the name and public key at that time, and does not confirm current account access or current issuer endorsement."
@@ -18847,9 +20635,17 @@ msgstr "too large for this machine"
 msgid "Tool"
 msgstr "Tool"
 
+#: src/bundled/mesh-compute/MeshHelpers.tsx
+msgid "Tools"
+msgstr "Tools"
+
 #: src/app/SecuritySettings.tsx
 msgid "Tools paired on this device, and applications you authorize to act as you."
 msgstr "Tools paired on this device, and applications you authorize to act as you."
+
+#: src/app/PluginAccessReview.tsx
+msgid "Tools served to local agents over loopback HTTP."
+msgstr "Tools served to local agents over loopback HTTP."
 
 #: src/app/shell/SearchChoices.tsx
 msgid "Top {shown} of {count}"
@@ -18888,8 +20684,13 @@ msgid "Transfer complete; waiting for server confirmation"
 msgstr "Transfer complete; waiting for server confirmation"
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
+#: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Transfer ownership"
 msgstr "Transfer ownership"
+
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Transfer ownership to {selectedName}?"
+msgstr "Transfer ownership to {selectedName}?"
 
 #: src/bundled/mesh-compute/meshAgentPresets.ts
 msgid "Translator"
@@ -18953,6 +20754,7 @@ msgstr "Try a URL"
 #: src/features/federated-identity/LaunchSignIn.tsx
 #: src/features/identity/KeyRestore.tsx
 #: src/features/identity/Welcome.tsx
+#: src/features/messages/MessageComposer.tsx
 #: src/features/messages/ThreadPanel.tsx
 msgid "Try again"
 msgstr "Try again"
@@ -18976,6 +20778,22 @@ msgstr "Try again: {agentName}"
 msgid "Try again."
 msgstr "Try again."
 
+#: src/app/PluginImport.tsx
+msgid "Try another branch or tag with a smaller plugin file. If it still exceeds the limit, ask the publisher to provide a smaller file."
+msgstr "Try another branch or tag with a smaller plugin file. If it still exceeds the limit, ask the publisher to provide a smaller file."
+
+#: src/app/PluginImport.tsx
+msgid "Try another branch or tag with a smaller plugin source. If it still exceeds the limit, ask the publisher for a smaller plugin-focused repository."
+msgstr "Try another branch or tag with a smaller plugin source. If it still exceeds the limit, ask the publisher for a smaller plugin-focused repository."
+
+#: src/app/PluginImport.tsx
+msgid "Try another branch or tag with fewer repository entries. If it still exceeds the limit, ask the publisher for a plugin-focused repository."
+msgstr "Try another branch or tag with fewer repository entries. If it still exceeds the limit, ask the publisher for a plugin-focused repository."
+
+#: src/app/PluginImport.tsx
+msgid "Try another branch or tag. If the same output limit persists, ask the publisher for a ref or repository that Buzz can read."
+msgstr "Try another branch or tag. If the same output limit persists, ask the publisher for a ref or repository that Buzz can read."
+
 #: src/bundled/builderlab/adapter-type/SignInFooter.tsx
 msgid "Try another Builderlab account"
 msgstr "Try another Builderlab account"
@@ -18995,6 +20813,10 @@ msgstr "Try changing or clearing your filters."
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Try copying again"
 msgstr "Try copying again"
+
+#: src/features/agents/AgentManage.tsx
+msgid "Try deleting again to finish."
+msgstr "Try deleting again to finish."
 
 #: src/bundled/composer/lab/ComposerCopyPreview.tsx
 msgid "Try mentioning both people named Alice or both agents named Honey. Adding the second namesake reveals a short public key on both chips."
@@ -19023,6 +20845,14 @@ msgstr "Turn {startedLabel}"
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Turn context"
 msgstr "Turn context"
+
+#: src/app/App.tsx
+msgid "Turn it on in Manage plugins to open this page."
+msgstr "Turn it on in Manage plugins to open this page."
+
+#: src/app/App.tsx
+msgid "Turn it on in Manage plugins to open this section."
+msgstr "Turn it on in Manage plugins to open this section."
 
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Turn on"
@@ -19150,6 +20980,7 @@ msgstr "Unarchiving {noun}…"
 #: src/bundled/github/PullChecklist.tsx
 #: src/bundled/usage/format.ts
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
+#: src/features/direct-messages/RecipientPicker.tsx
 msgid "Unavailable"
 msgstr "Unavailable"
 
@@ -19181,6 +21012,10 @@ msgstr "Unavailable in this copy of Buzz."
 #: src/features/agents/ModelPicker.tsx
 msgid "Unavailable model"
 msgstr "Unavailable model"
+
+#: src/features/agents/ModelPicker.tsx
+msgid "Unavailable route"
+msgstr "Unavailable route"
 
 #: src/bundled/agents/AgentSettingsHost.tsx
 msgid "Unavailable type"
@@ -19231,6 +21066,11 @@ msgstr "Unicode emoji unavailable. Custom matches shown."
 #: src/bundled/diffs/DiffMessage.tsx
 msgid "Unified"
 msgstr "Unified"
+
+#. placeholder {0}: profile.verified.verifiedAt
+#: src/bundled/profiles/ProfilePanel.tsx
+msgid "Unix time {0}"
+msgstr "Unix time {0}"
 
 #: src/app/PluginImport.tsx
 msgid "Unknown"
@@ -19307,6 +21147,10 @@ msgstr "Unnamed member"
 msgid "Unnamed or malformed workflow"
 msgstr "Unnamed or malformed workflow"
 
+#: src/features/messages/MessageManagement.tsx
+msgid "Unpin"
+msgstr "Unpin"
+
 #: src/app/shell/SearchChoices.tsx
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/inbox/InboxFilters.tsx
@@ -19351,6 +21195,10 @@ msgstr "Unsaved draft changes will be discarded. Any submitted operation stays w
 msgid "Unsaved Settings changes will be discarded when you continue."
 msgstr "Unsaved Settings changes will be discarded when you continue."
 
+#: src/bundled/channels/SoloInventory.tsx
+msgid "Unsent draft"
+msgstr "Unsent draft"
+
 #: src/app/PluginImport.tsx
 #: src/app/Settings.tsx
 msgid "Unsigned"
@@ -19384,6 +21232,11 @@ msgstr "Untitled workflow"
 msgid "up"
 msgstr "up"
 
+#. placeholder {0}: MAX_INSTRUCTIONS_LENGTH.toLocaleString("en-US")
+#: src/bundled/builderlab/adapter-type/ModelSettings.tsx
+msgid "Up to {0} characters."
+msgstr "Up to {0} characters."
+
 #: src/features/solo/WorkspaceFields.tsx
 msgid "Up to 20 folders."
 msgstr "Up to 20 folders."
@@ -19402,6 +21255,13 @@ msgstr "Upcoming"
 #: src/app/Settings.tsx
 msgid "Update"
 msgstr "Update"
+
+#. placeholder {0}: plugin.manifest.name
+#. placeholder {0}: update.candidate?.manifest.name ?? update.id
+#: src/app/PluginUpdates.tsx
+#: src/app/Settings.tsx
+msgid "Update {0}"
+msgstr "Update {0}"
 
 #: src/app/PluginImport.tsx
 msgid "Update {existingName}"
@@ -19423,6 +21283,10 @@ msgstr "Update and reload"
 #: src/bundled/github/PullChecklist.tsx
 msgid "Update branch"
 msgstr "Update branch"
+
+#: src/features/updates/UpdateSettings.tsx
+msgid "Update channel"
+msgstr "Update channel"
 
 #: src/bundled/claude-code/tabs.tsx
 msgid "Update Claude"
@@ -19465,6 +21329,10 @@ msgstr "Update status"
 #: src/app/ProfileSettings.tsx
 msgid "Update this community’s profile. Other community profiles stay unchanged."
 msgstr "Update this community’s profile. Other community profiles stay unchanged."
+
+#: src/app/PluginUpdates.tsx
+msgid "updated"
+msgstr "updated"
 
 #: src/app/PluginRequestCard.tsx
 msgid "Updated"
@@ -19547,6 +21415,10 @@ msgstr "Uploading image…"
 #: src/features/profiles/AvatarEditor.tsx
 msgid "Uploading…"
 msgstr "Uploading…"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Uploads are unavailable on this connection."
+msgstr "Uploads are unavailable on this connection."
 
 #: src/features/messages/ComposerLinkDialog.tsx
 msgid "URL"
@@ -19769,6 +21641,10 @@ msgstr "Version"
 msgid "Version {version}"
 msgstr "Version {version}"
 
+#: src/features/agents/AgentConfigHistoryRow.tsx
+msgid "Version count unavailable"
+msgstr "Version count unavailable"
+
 #: src/bundled/channels/CanvasHistory.tsx
 msgid "Version restored as a new revision."
 msgstr "Version restored as a new revision."
@@ -19789,6 +21665,10 @@ msgstr "video"
 msgid "Video"
 msgstr "Video"
 
+#: src/features/messages/MediaAttachment.tsx
+msgid "Video attachment"
+msgstr "Video attachment"
+
 #: src/features/messages/VideoPlayer.tsx
 msgid "Video progress"
 msgstr "Video progress"
@@ -19800,6 +21680,14 @@ msgstr "Video review"
 #: src/features/messages/VideoPlayer.tsx
 msgid "Video timeline"
 msgstr "Video timeline"
+
+#: src/features/messages/MediaAttachment.tsx
+msgid "Video unavailable"
+msgstr "Video unavailable"
+
+#: src/features/messages/MediaContextMenu.tsx
+msgid "Video URL copied"
+msgstr "Video URL copied"
 
 #: src/features/messages/VideoPlayer.tsx
 msgid "Video volume"
@@ -19816,9 +21704,18 @@ msgstr "Video volume controls"
 msgid "View"
 msgstr "View"
 
+#. placeholder {0}: agentName(onlyActivity.pubkey)
+#: src/features/messages/MessageRow.tsx
+msgid "View {0}’s activity"
+msgstr "View {0}’s activity"
+
 #: src/app/Settings.tsx
 msgid "View {displayName} details"
 msgstr "View {displayName} details"
+
+#: src/bundled/channels/ChannelSettingsPanel.tsx
+msgid "View {lowerLabel}"
+msgstr "View {lowerLabel}"
 
 #: src/features/messages/MessageRow.tsx
 msgid "View {name} profile"
@@ -19848,6 +21745,11 @@ msgstr "View Agent"
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "View agent activity: {participants}"
 msgstr "View agent activity: {participants}"
+
+#. placeholder {0}: group.length
+#: src/features/messages/MessageAttachments.tsx
+msgid "View all {0} {mediaLabel}, starting at item 4"
+msgstr "View all {0} {mediaLabel}, starting at item 4"
 
 #: src/features/messages/MessageAttachments.tsx
 msgid "View all {groupSize} {mediaLabel}, starting at {itemLabel} 4"
@@ -19996,6 +21898,10 @@ msgstr "Wait {waitMs}, render {renderMs}"
 msgid "Wait for compaction to finish, or interrupt it."
 msgstr "Wait for compaction to finish, or interrupt it."
 
+#: src/bundled/agents/AgentCreateDialog.tsx
+msgid "Wait for the picture to finish preparing"
+msgstr "Wait for the picture to finish preparing"
+
 #: src/app/ClientMetricsPanel.tsx
 msgid "Wait: disk read or server request"
 msgstr "Wait: disk read or server request"
@@ -20056,6 +21962,14 @@ msgstr "wants to use Buzz as you on"
 #: src/bundled/watching/WatchRow.tsx
 msgid "Watch details"
 msgstr "Watch details"
+
+#: src/bundled/watching/WatchRow.tsx
+msgid "Watch details for {rowName}"
+msgstr "Watch details for {rowName}"
+
+#: src/bundled/watching/WatchRow.tsx
+msgid "Watch status for {rowName}"
+msgstr "Watch status for {rowName}"
 
 #: src/bundled/watching/WatchRow.tsx
 msgid "Watches"
@@ -20175,13 +22089,29 @@ msgstr "When someone reacts to your messages, you’ll see it here."
 msgid "When the composer is empty, Up Arrow edits your most recent editable message instead of selecting messages."
 msgstr "When the composer is empty, Up Arrow edits your most recent editable message instead of selecting messages."
 
+#: src/app/PluginAccessReview.tsx
+msgid "When this plugin first manages a Codex chat that an earlier Buzz version started, that chat starts over once, without its earlier context; on another computer, it asks for a new session."
+msgstr "When this plugin first manages a Codex chat that an earlier Buzz version started, that chat starts over once, without its earlier context; on another computer, it asks for a new session."
+
+#: src/app/AppearanceSettings.tsx
+msgid "When your agent’s latest message in a channel or thread is a longer one, open it in full or show its opening summary with Show more, like earlier ones."
+msgstr "When your agent’s latest message in a channel or thread is a longer one, open it in full or show its opening summary with Show more, like earlier ones."
+
 #: src/bundled/mesh-compute/MeshAgentTab.tsx
 msgid "Where its shell runs, and where it finds project skills. An absolute path, or {DEFAULT_WORKSPACE}."
 msgstr "Where its shell runs, and where it finds project skills. An absolute path, or {DEFAULT_WORKSPACE}."
 
+#: src/app/AppearanceSettings.tsx
+msgid "Where the relay supports sorting, new searches of one conversation start in this order. Sort messages in the search field changes only that search."
+msgstr "Where the relay supports sorting, new searches of one conversation start in this order. Sort messages in the search field changes only that search."
+
 #: src/app/AgentSettings.tsx
 msgid "While agents work"
 msgstr "While agents work"
+
+#: src/app/PluginImport.tsx
+msgid "Whole repository"
+msgstr "Whole repository"
 
 #: src/app/AppearanceSettings.tsx
 msgid "Wide"
@@ -20210,6 +22140,10 @@ msgstr "Window ownership or saved choices are unavailable."
 #: src/app/AppearanceSettings.tsx
 msgid "With nothing typed, search leads with unread channels and DMs and selects the newest."
 msgstr "With nothing typed, search leads with unread channels and DMs and selects the newest."
+
+#: src/app/AppearanceSettings.tsx
+msgid "With someone’s local time, shows how far ahead or behind you they are and their time zone."
+msgstr "With someone’s local time, shows how far ahead or behind you they are and their time zone."
 
 #: src/bundled/channels/ChannelDurationField.tsx
 msgid "without activity."
@@ -20339,6 +22273,7 @@ msgstr "Works with shell, project skills and Buzz tools."
 msgid "workspace"
 msgstr "workspace"
 
+#: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/agents/AgentSettingsHost.tsx
 #: src/bundled/builderlab/adapter-type/Instructions.tsx
 #: src/bundled/channels/SoloChatMenu.tsx
@@ -20350,6 +22285,10 @@ msgstr "workspace"
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Workspace"
 msgstr "Workspace"
+
+#: src/bundled/channels/SoloInventory.tsx
+msgid "Workspace actions"
+msgstr "Workspace actions"
 
 #: src/features/solo/WorkspaceSettings.tsx
 msgid "Workspace and Canvas are unavailable."
@@ -20417,6 +22356,11 @@ msgstr "Workspace name saved. {failure}"
 #: src/features/solo/WorkspaceSettings.tsx
 msgid "Workspace settings"
 msgstr "Workspace settings"
+
+#. placeholder {0}: project.name
+#: src/features/solo/WorkspaceControl.tsx
+msgid "Workspace: {0}"
+msgstr "Workspace: {0}"
 
 #: src/bundled/channels/SoloWorkspaces.tsx
 msgid "Workspaces couldn’t load."
@@ -20490,9 +22434,17 @@ msgstr "You can chat with me from your phone, even when this computer is off. "
 msgid "You can load older messages once Buzz reconnects."
 msgstr "You can load older messages once Buzz reconnects."
 
+#: src/features/direct-messages/RecipientPicker.tsx
+msgid "You can message up to {maxRecipients} people at once."
+msgstr "You can message up to {maxRecipients} people at once."
+
 #: src/features/solo/share.ts
 msgid "You can no longer change this chat’s general access."
 msgstr "You can no longer change this chat’s general access."
+
+#: src/features/messages/ForwardMessage.tsx
+msgid "You can no longer post in this channel. Choose another destination."
+msgstr "You can no longer post in this channel. Choose another destination."
 
 #: src/bundled/builderlab/communities/api.ts
 msgid "You can't create more communities right now."
@@ -20509,6 +22461,14 @@ msgstr "You can’t open this app"
 #: src/features/drafts-sent/DraftPreview.tsx
 msgid "You can’t post in {title} anymore. Your draft is still saved."
 msgstr "You can’t post in {title} anymore. Your draft is still saved."
+
+#: src/features/messages/useBringAgents.tsx
+msgid "You cannot add people to this channel, so it will not be added to it."
+msgstr "You cannot add people to this channel, so it will not be added to it."
+
+#: src/features/messages/useBringAgents.tsx
+msgid "You cannot add people to this channel, so they will not be added to it."
+msgstr "You cannot add people to this channel, so they will not be added to it."
 
 #: src/app/PluginImport.tsx
 msgid "You cannot roll back to the unsigned revision after this update."
@@ -20550,6 +22510,10 @@ msgstr "You have agents in Buzz (Legacy)."
 msgid "You have agents in your other communities."
 msgstr "You have agents in your other communities."
 
+#: src/features/conversation/ConfirmedChannel.tsx
+msgid "You have read-only access to this conversation."
+msgstr "You have read-only access to this conversation."
+
 #: src/bundled/workflows/WorkflowChannel.tsx
 #: src/bundled/workflows/WorkflowsPage.tsx
 msgid "You no longer have permission to delete this workflow. Refresh and try again."
@@ -20567,6 +22531,10 @@ msgstr "You picked this before"
 msgid "You were no longer a member of {name}, so it was removed from this device."
 msgstr "You were no longer a member of {name}, so it was removed from this device."
 
+#: src/bundled/channels/ChannelGeneralAccess.tsx
+msgid "You won’t be able to switch back to Public here."
+msgstr "You won’t be able to switch back to Public here."
+
 #: src/bundled/inbox/InboxPreview.tsx
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "You're all caught up"
@@ -20581,12 +22549,9 @@ msgid "You’re last"
 msgstr "You’re last"
 
 #: src/features/updates/UpdateNotice.tsx
+#: src/features/updates/UpdateSettings.tsx
 msgid "You're on the latest version."
 msgstr "You're on the latest version."
-
-#: src/features/updates/UpdateSettings.tsx
-msgid "You’re on the latest version."
-msgstr "You’re on the latest version."
 
 #: src/features/messages/ChannelJoinNotice.tsx
 msgid "You’re previewing this {placeWord}"
@@ -20603,6 +22568,10 @@ msgstr "You've reached your limit of {limit} communities."
 #: src/bundled/usage/UsagePage.tsx
 msgid "Your"
 msgstr "Your"
+
+#: src/app/IdentitySettings.tsx
+msgid "your {backupLocation} account"
+msgstr "your {backupLocation} account"
 
 #: src/features/federated-identity/LaunchSignIn.tsx
 msgid "Your {name} sign-in ends {ends}"
@@ -20628,9 +22597,21 @@ msgstr "Your account is unavailable. Open Local settings again."
 msgid "Your account was sent. Check that it’s signed in on your phone."
 msgstr "Your account was sent. Check that it’s signed in on your phone."
 
+#: src/features/identity/WelcomeBack.tsx
+msgid "Your account’s key isn’t on this device. Enter its private key to continue."
+msgstr "Your account’s key isn’t on this device. Enter its private key to continue."
+
+#: src/features/identity/WelcomeBack.tsx
+msgid "Your account’s key isn’t on this device. Try restoring it from a backup, or enter its private key."
+msgstr "Your account’s key isn’t on this device. Try restoring it from a backup, or enter its private key."
+
 #: src/app/shell/SearchResults.tsx
 msgid "Your agent"
 msgstr "Your agent"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Your agent’s latest message"
+msgstr "Your agent’s latest message"
 
 #: src/bundled/agents/AgentsPage.tsx
 #: src/bundled/channels/ChannelMembersDialog.tsx
@@ -20649,9 +22630,14 @@ msgstr "Your agents from other devices or earlier setups."
 msgid "Your agents ran no sessions here in the selected period. Choose a longer period or another agent."
 msgstr "Your agents ran no sessions here in the selected period. Choose a longer period or another agent."
 
+#: src/app/IdentityBadge.tsx
 #: src/app/shell/ProfileButton.tsx
 msgid "Your avatar"
 msgstr "Your avatar"
+
+#: src/app/IdentityBadge.tsx
+msgid "Your avatar in {photoContext}"
+msgstr "Your avatar in {photoContext}"
 
 #: src/features/identity/RestoreIdentity.tsx
 msgid "Your backups couldn’t be recovered. Try again."
@@ -20673,9 +22659,21 @@ msgstr "Your bestie couldn't be saved to your account. Try again."
 msgid "Your Builderlab account"
 msgstr "Your Builderlab account"
 
+#: src/features/identity/backup-failure.ts
+msgid "Your Builderlab account already has a different Buzz identity, so this one can’t be backed up there, and communities may refuse it when you sign in with this account. You may have used this identity with a different email before. Try that one. If that doesn’t work, contact support."
+msgstr "Your Builderlab account already has a different Buzz identity, so this one can’t be backed up there, and communities may refuse it when you sign in with this account. You may have used this identity with a different email before. Try that one. If that doesn’t work, contact support."
+
+#: src/bundled/builderlab/communities/HostedCommunities.tsx
+msgid "Your Builderlab account is linked to another Buzz key. Creating communities and copying addresses are paused until the identities match. To keep this device’s identity, sign in with the email you used it with. To keep the account’s key, sign in to Buzz on this device with that key instead of switching."
+msgstr "Your Builderlab account is linked to another Buzz key. Creating communities and copying addresses are paused until the identities match. To keep this device’s identity, sign in with the email you used it with. To keep the account’s key, sign in to Buzz on this device with that key instead of switching."
+
 #: src/bundled/builderlab/session.ts
 msgid "Your Builderlab sign-in ended. Sign in again."
 msgstr "Your Builderlab sign-in ended. Sign in again."
+
+#: src/features/identity/backup-failure.ts
+msgid "Your Builderlab sign-in is no longer valid, so your key wasn’t backed up."
+msgstr "Your Builderlab sign-in is no longer valid, so your key wasn’t backed up."
 
 #: src/app/IdentityBadge.tsx
 #: src/app/IdentitySettings.tsx
@@ -20746,6 +22744,10 @@ msgstr "Your draft is kept."
 msgid "Your drafts and sent messages appear once a community is selected."
 msgstr "Your drafts and sent messages appear once a community is selected."
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Your edit is still in the outbox."
+msgstr "Your edit is still in the outbox."
+
 #: src/bundled/claude-code/tabs.tsx
 msgid "Your edits stay in this form. You can save them, including Workspace changes, when configuration is available again."
 msgstr "Your edits stay in this form. You can save them, including Workspace changes, when configuration is available again."
@@ -20789,6 +22791,14 @@ msgstr "Your key is saved on this device, but it isn’t linked to your account 
 #: src/features/identity/Welcome.tsx
 msgid "Your key is saved on this device."
 msgstr "Your key is saved on this device."
+
+#: src/features/identity/backup-failure.ts
+msgid "Your key wasn’t backed up."
+msgstr "Your key wasn’t backed up."
+
+#: src/bundled/typesafe/TypeSafeSettings.tsx
+msgid "Your key will be stored securely on this computer."
+msgstr "Your key will be stored securely on this computer."
 
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Your latest changes aren’t in the Marketplace yet."
@@ -20883,6 +22893,10 @@ msgstr "Your private key"
 msgid "Your private key is kept in this device’s secure storage. It proves this Buzz ID is yours."
 msgstr "Your private key is kept in this device’s secure storage. It proves this Buzz ID is yours."
 
+#: src/app/IdentityBadge.tsx
+msgid "Your private key is saved on this device and backed up with {backupAccount}."
+msgstr "Your private key is saved on this device and backed up with {backupAccount}."
+
 #: src/app/ProfileSettings.tsx
 #: src/app/shell/ProfileButton.tsx
 #: src/features/communities/CommunityDialog.tsx
@@ -20932,6 +22946,10 @@ msgstr "Your settings have unsaved changes."
 #: src/features/federated-identity/LaunchSignIn.tsx
 msgid "Your sign-in has ended. Sign in again to keep using {communities}."
 msgstr "Your sign-in has ended. Sign in again to keep using {communities}."
+
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Your sign-in has expired. Sign in again to continue."
+msgstr "Your sign-in has expired. Sign in again to continue."
 
 #: src/bundled/builderlab/login/Login.tsx
 msgid "Your sign-in stays on the development server through app reloads, until you sign out or the session expires."

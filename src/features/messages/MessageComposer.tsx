@@ -1451,7 +1451,7 @@ function Composer({
     useState<Readonly<{ title: string; description: string }>>();
   /** Nothing was attached, for this one reason. */
   const refuseAttachment = (description: string) =>
-    setAttachmentError({ title: "Could not attach file", description });
+    setAttachmentError({ title: t`Could not attach file`, description });
   const focusRestoredDraft = useRef(false);
   const beforeEdit = useRef<
     { value: MentionDraft; restore(): void } | undefined
@@ -1777,20 +1777,26 @@ function Composer({
     const copy = async () => {
       try {
         await writeClipboardText(text);
-        notify("Text copied", "success");
+        notify(t`Text copied`, "success");
       } catch {
-        notify("Couldn’t copy text", "error", {
-          label: "Try again",
+        notify(t`Couldn’t copy text`, "error", {
+          label: t`Try again`,
           onClick: () => void copy(),
           timeout: Infinity,
         });
       }
     };
-    notify(`${solo ? "Chat" : "Channel"} archived: ${channelName}`, "info", {
-      label: "Copy text",
-      onClick: () => void copy(),
-      timeout: Infinity,
-    });
+    notify(
+      solo
+        ? t`Chat archived: ${channelName}`
+        : t`Channel archived: ${channelName}`,
+      "info",
+      {
+        label: t`Copy text`,
+        onClick: () => void copy(),
+        timeout: Infinity,
+      },
+    );
   });
   useLayoutEffect(() => () => handOffFocus(), []);
   const canAttach = submission
@@ -1851,14 +1857,14 @@ function Composer({
     )
       return;
     if (editing.target) {
-      refuseAttachment("Finish editing before attaching new files.");
+      refuseAttachment(t`Finish editing before attaching new files.`);
       return;
     }
     if (!canAttach) {
       refuseAttachment(
         submission
-          ? "Create this conversation before attaching files."
-          : "Uploads are unavailable on this connection.",
+          ? t`Create this conversation before attaching files.`
+          : t`Uploads are unavailable on this connection.`,
       );
       return;
     }
@@ -1880,8 +1886,8 @@ function Composer({
         left.length
           ? {
               title: added.length
-                ? `Could not attach ${refused} of ${files.length} ${kind}s`
-                : `Could not attach ${refused} ${kind}s`,
+                ? t`Could not attach ${refused} of ${files.length} ${kind}s`
+                : t`Could not attach ${refused} ${kind}s`,
               description: left.join(" "),
             }
           : undefined,
@@ -1889,9 +1895,9 @@ function Composer({
       return added;
     } catch (reason) {
       setAttachmentError({
-        title: `Could not attach ${kind}`,
+        title: t`Could not attach ${kind}`,
         description:
-          reason instanceof Error ? reason.message : "Could not attach files.",
+          reason instanceof Error ? reason.message : t`Could not attach files.`,
       });
     }
   }
@@ -2170,11 +2176,11 @@ function Composer({
       return;
     const current = editableRows().find((item) => item.id === row.id);
     if (!current || !lastEditableMessage(session, [current])) {
-      setError("This message is no longer available to edit.");
+      setError(t`This message is no longer available to edit.`);
       return;
     }
     if (editing.target) {
-      setError("Finish or cancel your current edit first.");
+      setError(t`Finish or cancel your current edit first.`);
       input.current.focus();
       return;
     }
@@ -2204,7 +2210,7 @@ function Composer({
     )
       return;
     if (editing.target) {
-      setError("Finish or cancel your current edit first.");
+      setError(t`Finish or cancel your current edit first.`);
       input.current.focus();
       return;
     }
@@ -2214,7 +2220,7 @@ function Composer({
         .snapshot()
         .find((entry) => entry.id === id && entry.channelId === channelId);
       if (!entry?.message)
-        throw new Error("This queued message is no longer available to edit.");
+        throw new Error(t`This queued message is no longer available to edit.`);
       const lease = queue.edit(id);
       flushDraft();
       completion.invalidate();
@@ -2283,19 +2289,19 @@ function Composer({
     }
     if (recipient && !admits()(recipient.pubkey)) {
       setError(
-        "This recipient is no longer available. Remove it or refresh choices.",
+        t`This recipient is no longer available. Remove it or refresh choices.`,
       );
       return false;
     }
     if (recipient && valueRef.current.recipients.length >= 32) {
-      setError("Choose at most 32 recipients");
+      setError(t`Choose at most 32 recipients`);
       return false;
     }
     completion.invalidate();
     const selected = recipient && editorMention(recipient);
     const inserted = field.insertText(text, selected, range, terminator, focus);
     if (!inserted) {
-      setError("Message is too long to insert text");
+      setError(t`Message is too long to insert text`);
       return false;
     }
     if (recipient) rememberMention(session, channelId, recipient.pubkey);
@@ -2357,12 +2363,12 @@ function Composer({
     const current = valueRef.current.gifs ?? [];
     if (!current.includes(text)) {
       if (current.length >= MAX_DRAFT_GIFS) {
-        setError(`Attach at most ${MAX_DRAFT_GIFS} GIFs per message.`);
+        setError(t`Attach at most ${MAX_DRAFT_GIFS} GIFs per message.`);
         return false;
       }
       const next = { ...valueRef.current, gifs: [...current, text] };
       if (composerMarkdown(next).length > 16000) {
-        setError("Message is too long to attach this GIF");
+        setError(t`Message is too long to attach this GIF`);
         return false;
       }
       saveDraft(next);
@@ -2622,7 +2628,7 @@ function Composer({
       ).values(),
     ];
     if (unique.length > 32) {
-      setError("Choose at most 32 recipients");
+      setError(t`Choose at most 32 recipients`);
       return false;
     }
     if (
@@ -2644,7 +2650,7 @@ function Composer({
     const admitted = admits();
     if (unique.some((person) => !admitted(person.pubkey))) {
       setError(
-        "A team member is no longer available. Refresh choices before trying again.",
+        t`A team member is no longer available. Refresh choices before trying again.`,
       );
       return false;
     }
@@ -2658,7 +2664,7 @@ function Composer({
         : input.current.insertText(text, unique, range))
     ) {
       setError(
-        "The team would exceed the message length or 32-recipient limit. Nothing was added.",
+        t`The team would exceed the message length or 32-recipient limit. Nothing was added.`,
       );
       return false;
     }
@@ -2717,7 +2723,7 @@ function Composer({
       !outbox?.supports(9) ||
       !input.current?.isConnected
     )
-      return "The message can't be edited right now";
+      return t`The message can't be edited right now`;
     completion.invalidate();
     return input.current.insertResource(resource);
   }
@@ -3056,10 +3062,10 @@ function Composer({
   // Alone in a Solo chat, a send addresses agents; with people it is a conversation.
   const needsRecipient = (requireMention || solo) && !withPeople;
   const recipientHint = routing
-    ? "Choose an agent to send"
+    ? t`Choose an agent to send`
     : submission
-      ? "Tag an agent to send"
-      : "Tag a person or agent to send";
+      ? t`Tag an agent to send`
+      : t`Tag a person or agent to send`;
   // A pending mention may yet become the recipient; sending waits for it.
   const untagged =
     needsRecipient &&
@@ -3072,7 +3078,7 @@ function Composer({
   ) {
     const channel = await session.channelWrites.refreshMembership(channelId);
     if (!currentAdmission())
-      throw new Error("The session changed. Review its channel and retry.");
+      throw new Error(t`The session changed. Review its channel and retry.`);
     // The pill stands in only while the chat is the viewer and agents; a
     // person who joined since needs the agents tagged by name.
     if (
@@ -3086,14 +3092,14 @@ function Composer({
         ),
       )
     )
-      throw new Error("Someone joined this chat. Tag an agent to send.");
+      throw new Error(t`Someone joined this chat. Tag an agent to send.`);
     let references: readonly string[] = [];
     if (explicit.some((key) => !channel.members?.includes(key))) {
       // Only your agents join. Anyone else outside the chat is a reference,
       // as in a DM; only a complete agent read can tell a name is not yours.
       await session.agentChoices.refresh();
       if (!currentAdmission())
-        throw new Error("The session changed. Review its channel and retry.");
+        throw new Error(t`The session changed. Review its channel and retry.`);
       const agents = session.agentChoices.snapshot();
       references = explicit.filter(
         (key) =>
@@ -3101,19 +3107,20 @@ function Composer({
           outsideMentionReferences(channel, agents.identities, key),
       );
       if (references.length && !agents.complete)
-        throw new Error("Could not load your agents. Retry.");
+        throw new Error(t`Could not load your agents. Retry.`);
     }
     const recipients = explicit.filter((key) => !references.includes(key));
     // Membership may have changed since the render's check: a reference that
     // joined in the meantime notifies too, so check the cap again here,
     // before anyone is added or the message queues.
-    if (recipients.length > 32) throw new Error("Choose at most 32 recipients");
+    if (recipients.length > 32)
+      throw new Error(t`Choose at most 32 recipients`);
     if (!recipients.length) {
       // An untagged send relies on a person being present; confirm it against
       // the fresh roster and agent inventory, not the rendered snapshot.
       await session.agentChoices.refresh();
       if (!currentAdmission())
-        throw new Error("The session changed. Review its channel and retry.");
+        throw new Error(t`The session changed. Review its channel and retry.`);
       const profiles = session.profiles.snapshot();
       if (
         !soloHasPeople(
@@ -3123,7 +3130,7 @@ function Composer({
           knownAgentPubkeys(profiles, session.agentChoices.snapshot()),
         )
       )
-        throw new Error("Tag an agent to send.");
+        throw new Error(t`Tag an agent to send.`);
     }
     const missing = recipients.filter((key) => !channel.members?.includes(key));
     if (missing.length) {
@@ -3136,7 +3143,7 @@ function Composer({
         )
       )
         throw new Error(
-          "Tag a person already in this chat or one of your available agents.",
+          t`Tag a person already in this chat or one of your available agents.`,
         );
       await session.channelWrites.addAgents(
         channelId,
@@ -3144,7 +3151,7 @@ function Composer({
         currentAdmission,
       );
       if (!currentAdmission())
-        throw new Error("The session changed. Review its channel and retry.");
+        throw new Error(t`The session changed. Review its channel and retry.`);
     }
     return { recipients, references };
   }
@@ -3162,7 +3169,7 @@ function Composer({
       ) {
         if (editing.target.attachments.length) {
           setError(
-            "Keep attachment links unchanged. To remove this message, use Delete message.",
+            t`Keep attachment links unchanged. To remove this message, use Delete message.`,
           );
           return;
         }
@@ -3254,7 +3261,9 @@ function Composer({
             ...why,
             needsRecipient && !sendRecipients().length
               ? `${recipientHint}.`
-              : `Send again to send ${prose.length > 1 ? "them" : "it"} as text.`,
+              : prose.length > 1
+                ? t`Send again to send them as text.`
+                : t`Send again to send it as text.`,
           ].join(" "),
         );
         return;
@@ -3271,7 +3280,7 @@ function Composer({
       routing &&
       recipientsNow.filter((person) => !referenced(person.pubkey)).length > 32
     ) {
-      setError("Choose at most 32 recipients");
+      setError(t`Choose at most 32 recipients`);
       return;
     }
     // Named conversations require text unless their owner explicitly permits files alone.
@@ -3306,7 +3315,7 @@ function Composer({
     if (pickReadFailed) return;
     if (pendingPickSaves.current || awaitingPickCommit.current) {
       setError(
-        "Model and effort choices are still saving. Try sending again shortly.",
+        t`Model and effort choices are still saving. Try sending again shortly.`,
       );
       return;
     }
@@ -3327,7 +3336,7 @@ function Composer({
     ) {
       setError(
         choicesNow?.error ??
-          "Saved model and effort choices are still loading. Try sending again shortly.",
+          t`Saved model and effort choices are still loading. Try sending again shortly.`,
       );
       return;
     }
@@ -3414,8 +3423,8 @@ function Composer({
       )
         throw new Error(
           fromPill
-            ? "An agent you're sending to is archived or being deleted. Choose another agent to send."
-            : "A selected recipient is archived or being deleted. Remove it before sending.",
+            ? t`An agent you're sending to is archived or being deleted. Choose another agent to send.`
+            : t`A selected recipient is archived or being deleted. Remove it before sending.`,
         );
       // Until agents are known, the new chat's start reads them and decides.
       if (
@@ -3616,7 +3625,7 @@ function Composer({
         sender: ComposerSession,
       ) {
         if (compactingNow(recipients))
-          throw new Error("Wait for compaction to finish, or interrupt it.");
+          throw new Error(t`Wait for compaction to finish, or interrupt it.`);
         const publish = () =>
           sendWithOwnerMentions(
             sender,
@@ -3629,7 +3638,7 @@ function Composer({
         if (!tokens.length) return publish();
         // A detached window's relay connection would drop the chips.
         const main = fullSession(sender);
-        if (!main) throw new Error("Send chips from the main window.");
+        if (!main) throw new Error(t`Send chips from the main window.`);
         return signMessageTokens(tokens, publish);
       }
       function publishMessage(
@@ -3666,7 +3675,7 @@ function Composer({
             );
           if (!main || !forwarded.row || forwarded.blocked)
             throw new Error(
-              "Couldn't load this message. Remove it or try pasting again.",
+              t`Couldn't load this message. Remove it or try pasting again.`,
             );
           return main.messages.forward(
             channelId,
@@ -3718,7 +3727,7 @@ function Composer({
         validated = false,
       ) => {
         if (compactingNow(recipients))
-          throw new Error("Wait for compaction to finish, or interrupt it.");
+          throw new Error(t`Wait for compaction to finish, or interrupt it.`);
         // A send is an agent follow-up unless it addresses a confirmed person
         // (a loaded, non-agent profile). Those, and untagged conversation in
         // a shared chat, go out now; recipients still being classified keep
@@ -3792,7 +3801,7 @@ function Composer({
             publish: (recovery) => {
               if (compactingNow(recipients))
                 throw new Error(
-                  "Wait for compaction to finish, or interrupt it.",
+                  t`Wait for compaction to finish, or interrupt it.`,
                 );
               return send.publish(recovery);
             },
@@ -4171,7 +4180,7 @@ function Composer({
       <>
         {context}
         <footer className={styles.composer} data-composer-surface="">
-          This relay connection supports reading only.
+          {t`This relay connection supports reading only.`}
         </footer>
       </>
     );
@@ -4328,8 +4337,8 @@ function Composer({
             <ToastNotice
               title={
                 unsupported.length === 1
-                  ? "Could not attach file"
-                  : `Could not attach ${unsupported.length} files`
+                  ? t`Could not attach file`
+                  : t`Could not attach ${unsupported.length} files`
               }
               description={unsupportedTypes(
                 unsupported.map((item) => item.file.name),
@@ -4429,13 +4438,13 @@ function Composer({
                   if (reference) {
                     if (editing.target || submission) {
                       setError(
-                        "Finish this edit before pasting a forwarded message.",
+                        t`Finish this edit before pasting a forwarded message.`,
                       );
                       return true;
                     }
                     if (valueRef.current.forward) {
                       setError(
-                        "Only one forwarded message can be attached. Remove it before pasting another.",
+                        t`Only one forwarded message can be attached. Remove it before pasting another.`,
                       );
                       return true;
                     }
@@ -4635,12 +4644,15 @@ function Composer({
             mediaTimeSeconds !== undefined &&
             !hideMediaTimeIndicator && (
               <div className={styles.mediaComposerAnchor}>
-                <span>Commenting at {formatMediaTime(mediaTimeSeconds)}</span>
+                <span lang={lang}>
+                  {t`Commenting at ${formatMediaTime(mediaTimeSeconds)}`}
+                </span>
                 <IconButton
                   size="compact"
                   type="button"
                   onClick={clearMediaTime}
-                  aria-label="Remove video time"
+                  lang={lang}
+                  aria-label={t`Remove video time`}
                   icon={<XIcon size={13} />}
                 />
               </div>
@@ -4787,16 +4799,16 @@ function Composer({
             </div>
           </div>
           {!editing.target && compacting && (
-            <p className={styles.composerStatus} role="status">
-              Compacting session…
+            <p className={styles.composerStatus} role="status" lang={lang}>
+              {t`Compacting session…`}
             </p>
           )}
           {pasteTooLong && (
-            <p id={`${inputId}-paste-error`} role="alert">
-              This paste would make your message too long.{" "}
+            <p id={`${inputId}-paste-error`} role="alert" lang={lang}>
+              {t`This paste would make your message too long.`}{" "}
               {canAttach && !editing.target
-                ? "Shorten it or attach the text as a file."
-                : "Shorten the text and try again."}
+                ? t`Shorten it or attach the text as a file.`
+                : t`Shorten the text and try again.`}
             </p>
           )}
           {(error || editing.error) && (
@@ -4806,21 +4818,22 @@ function Composer({
             <div className={pickReadFailed ? undefined : "sr-only"}>
               <LoadingRegion
                 pending={pickReadPending}
-                label="Loading saved model and effort…"
+                label={
+                  <span lang={lang}>{t`Loading saved model and effort…`}</span>
+                }
                 statusVisibility="screen-reader"
                 feedback={
                   pickReadFailed ? (
                     <div>
-                      <p role="alert">
-                        Could not read saved model and effort for this chat on
-                        this device. Retry before sending.
+                      <p role="alert" lang={lang}>
+                        {t`Could not read saved model and effort for this chat on this device. Retry before sending.`}
                       </p>
                       <Button
                         type="button"
                         disabled={pickReadPending}
                         onClick={() => void refreshPicks()}
                       >
-                        Retry saved choices
+                        {t`Retry saved choices`}
                       </Button>
                     </div>
                   ) : undefined
@@ -4831,33 +4844,32 @@ function Composer({
             </div>
           )}
           {pickStorageFailed && (
-            <p role="alert">
-              Could not save model and effort for this chat on this device. The
-              current choices remain until this composer closes.
+            <p role="alert" lang={lang}>
+              {t`Could not save model and effort for this chat on this device. The current choices remain until this composer closes.`}
             </p>
           )}
           {!editing.target &&
             !submission &&
             (accepted || conflict || storageFailed) && (
               <div>
-                <p role="alert">
+                <p role="alert" lang={lang}>
                   {accepted
-                    ? "Message accepted. Could not update the saved draft. Retry cleanup before sending again."
+                    ? t`Message accepted. Could not update the saved draft. Retry cleanup before sending again.`
                     : storageFailed
-                      ? "Could not save this draft on this device. Your edits are kept here."
-                      : "This draft changed elsewhere. Your edits are kept here; choose which draft to keep."}
+                      ? t`Could not save this draft on this device. Your edits are kept here.`
+                      : t`This draft changed elsewhere. Your edits are kept here; choose which draft to keep.`}
                 </p>
                 {accepted ? (
                   <Button type="button" onClick={() => finishDraft(accepted)}>
-                    Retry draft cleanup
+                    {t`Retry draft cleanup`}
                   </Button>
                 ) : conflict ? (
                   <>
                     <Button type="button" onClick={() => resolveDraft(false)}>
-                      Load saved draft
+                      {t`Load saved draft`}
                     </Button>
                     <Button type="button" onClick={() => resolveDraft(true)}>
-                      Keep my draft
+                      {t`Keep my draft`}
                     </Button>
                   </>
                 ) : (
@@ -4865,20 +4877,22 @@ function Composer({
                     type="button"
                     onClick={() => persist(valueRef.current)}
                   >
-                    Retry draft save
+                    {t`Retry draft save`}
                   </Button>
                 )}
               </div>
             )}
           {editing.retryable && (
             <>
-              <p role="status">Your edit is still in the outbox.</p>
+              <p role="status" lang={lang}>
+                {t`Your edit is still in the outbox.`}
+              </p>
               <Button
                 type="button"
                 disabled={editDisabled}
                 onClick={editing.retry}
               >
-                Retry edit
+                {t`Retry edit`}
               </Button>
             </>
           )}
@@ -4898,7 +4912,7 @@ function Composer({
                 });
               }}
             >
-              Retry message preparation
+              {t`Retry message preparation`}
             </Button>
           )}
         </form>
@@ -4990,6 +5004,7 @@ function RecipientAvatars({
   disabled: boolean;
   remove(pubkey: string): void;
 }) {
+  const { t, i18n } = useLingui();
   const reduceMotion = useReducedMotion();
   const enter = useCallback(
     (node: HTMLButtonElement | null) => {
@@ -5022,10 +5037,11 @@ function RecipientAvatars({
   return (
     <section
       className={styles.mentionRecipients}
+      lang={i18n.locale}
       aria-label={
         unique.every((item) => mentioned(item.pubkey))
-          ? "Explicit mentions"
-          : "Sending to"
+          ? t`Explicit mentions`
+          : t`Sending to`
       }
     >
       {unique.map((recipient) => {
@@ -5037,12 +5053,21 @@ function RecipientAvatars({
             type="button"
             size="toolbar"
             ref={enter}
+            lang={i18n.locale}
             data-mention-recipient=""
             data-avatar-shape={
               agentPubkeys.has(recipient.pubkey) ? "squircle" : "circle"
             }
-            title={`Remove ${mention ? "explicit mention of " : ""}${recipient.name} (${recipient.pubkey.slice(0, 8)})`}
-            aria-label={`Remove ${mention ? "mention" : "agent"} ${recipient.name} ${recipient.pubkey}`}
+            title={
+              mention
+                ? t`Remove explicit mention of ${recipient.name} (${recipient.pubkey.slice(0, 8)})`
+                : t`Remove ${recipient.name} (${recipient.pubkey.slice(0, 8)})`
+            }
+            aria-label={
+              mention
+                ? t`Remove mention ${recipient.name} ${recipient.pubkey}`
+                : t`Remove agent ${recipient.name} ${recipient.pubkey}`
+            }
             disabled={disabled}
             onClick={() => remove(recipient.pubkey)}
             icon={

@@ -181,13 +181,17 @@ export function deviceRemovalFailureText(
   name: string,
   error: unknown,
 ) {
-  const reason =
-    wordsOf(error instanceof Error ? error.cause : undefined) || wordsOf(error);
+  // Strip the trailing period before interpolation: the Lingui macro captures
+  // the template values, and I18n._ prefers the descriptor's captured values
+  // over call-time ones, so overriding an interpolated placeholder here would
+  // be silently shadowed.
+  const reason = (
+    wordsOf(error instanceof Error ? error.cause : undefined) || wordsOf(error)
+  ).replace(/\.$/, "");
   return reason
-    ? t(
-        msg`Couldn’t remove ${name} from this device (${reason}). Try again.`,
-        { name, reason: reason.replace(/\.$/, "") },
-      )
+    ? t(msg`Couldn’t remove ${name} from this device (${reason}). Try again.`, {
+        name,
+      })
     : t(msg`Couldn’t remove ${name} from this device. Try again.`, { name });
 }
 

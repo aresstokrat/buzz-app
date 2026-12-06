@@ -765,14 +765,14 @@ export function createTabs({
         value={value}
         {...(routed
           ? {
-              valueLabel: "Auto",
+              valueLabel: t`Auto`,
               ...(!compact && {
-                description: "Chosen for each conversation's turns",
+                description: t`Chosen for each conversation's turns`,
               }),
             }
           : !value
             ? {
-                valueLabel: fallback ?? "Default",
+                valueLabel: fallback ?? t`Default`,
                 ...(compact && fallback ? { valueSuffix: t` · Default` } : {}),
               }
             : {})}
@@ -1103,7 +1103,7 @@ export function createTabs({
     };
     const label = (row: Row) =>
       row.community
-        ? "Community session"
+        ? t`Community session`
         : row.title
           ? titled(agent.name, row.title)
           : `${row.name || row.channelId.slice(0, 8)} · ${row.root ? `thread ${row.root.slice(0, 8)}` : "channel"}`;
@@ -1644,8 +1644,8 @@ export function createTabs({
               />
             </Field>
             <Select
-              label="Session scope"
-              description="Choose how your agent uses sessions to keep context."
+              label={t`Session scope`}
+              description={t`Choose how your agent uses sessions to keep context.`}
               variant="preference"
               value={draft.scope}
               groups={[
@@ -1656,7 +1656,9 @@ export function createTabs({
                     label:
                       option.label === "One session per thread"
                         ? t`One session per thread`
-                        : t`One session per channel`,
+                        : option.label === "One session per community"
+                          ? t`One session per community`
+                          : t`One session per channel`,
                   })),
                 },
               ]}

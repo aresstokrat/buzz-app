@@ -18,27 +18,41 @@ import type { CommunityRefusal } from "../relay/http-admission";
 import { RecoveryNotice } from "../relay/RecoveryNotice";
 import type { RelayRecovery } from "../relay/recovery";
 
-/** Native's rejection when the browser step outlasts its wait (`oauth_callback::TIMED_OUT`). */
+/** Native's rejection when the browser step outlasts its wait (`oauth_callback::TIMED_OUT`).
+ * The wire value: the first-run flow compares rejections against it. */
 export const SIGN_IN_TIMED_OUT = "Sign-in timed out. Try again.";
 
+/** The timed-out rejection's host copy, resolved when a rejection is shown. */
+const SIGN_IN_TIMED_OUT_MESSAGE = msg`Sign-in timed out. Try again.`;
+
+/** Whether `error` is the timed-out rejection's copy, in any language. */
+export const isSignInTimedOut = (error: string) =>
+  error === SIGN_IN_TIMED_OUT || error === i18n._(SIGN_IN_TIMED_OUT_MESSAGE);
+
 export function recoveryMessage(code: string) {
-  if (code === "sign-in-timed-out") return SIGN_IN_TIMED_OUT;
+  if (code === "sign-in-timed-out") return i18n._(SIGN_IN_TIMED_OUT_MESSAGE);
   if (code === "storage-busy")
-    return "Secure storage is busy. Close another Buzz instance and try again.";
+    return i18n._(
+      msg`Secure storage is busy. Close another Buzz instance and try again.`,
+    );
   // A record native can't decode, or (on Linux) duplicate keyring items: no
   // sign-in can compare and replace it. Sign out of Buzz deletes a damaged
   // record without reading it, but not duplicates, so it isn't offered here.
   if (code === "storage-corrupt")
-    return "Buzz can’t read its saved sign-in for this server, and signing in again may not replace it. If this keeps happening, contact support.";
+    return i18n._(
+      msg`Buzz can’t read its saved sign-in for this server, and signing in again may not replace it. If this keeps happening, contact support.`,
+    );
   if (code.startsWith("storage-"))
-    return "Sign-in could not access secure storage. Check your system’s credential permissions and try again.";
+    return i18n._(
+      msg`Sign-in could not access secure storage. Check your system’s credential permissions and try again.`,
+    );
   if (code === "sign-in-canceled")
-    return "Sign-in was canceled. Sign in when you’re ready.";
+    return i18n._(msg`Sign-in was canceled. Sign in when you’re ready.`);
   if (code === "sign-in-link-unavailable")
-    return "Couldn’t copy the sign-in link. Try again.";
+    return i18n._(msg`Couldn’t copy the sign-in link. Try again.`);
   if (code === "reauthentication-required")
-    return "Your sign-in has expired. Sign in again to continue.";
-  return "Sign-in did not finish. Try again.";
+    return i18n._(msg`Your sign-in has expired. Sign in again to continue.`);
+  return i18n._(msg`Sign-in did not finish. Try again.`);
 }
 
 /** Why a saved sign-in could not be checked, when only this device can
@@ -48,7 +62,9 @@ export function recoveryMessage(code: string) {
 function savedSignInTrouble(state: SessionSnapshot | undefined) {
   if (state?.status !== "unavailable" || state.cleanup) return undefined;
   if (state.failure === "clock-unavailable")
-    return "Buzz can’t read this computer’s clock. Check its date and time settings.";
+    return i18n._(
+      msg`Buzz can’t read this computer’s clock. Check its date and time settings.`,
+    );
   if (
     state.failure === "storage-busy" ||
     state.failure === "storage-unavailable"
@@ -304,9 +320,9 @@ function Explanation({
   if (ISSUER_REFUSALS.has(refusal))
     return (
       <p role="alert" className="text-body-sm text-danger">
-        Buzz couldn’t confirm your organization sign-in for this community.{" "}
-        {asksAgain ? "Try again." : "Restart Buzz to try again."} If it keeps
-        happening, contact your administrator.
+        {asksAgain
+          ? t`Buzz couldn’t confirm your organization sign-in for this community. Try again. If it keeps happening, contact your administrator.`
+          : t`Buzz couldn’t confirm your organization sign-in for this community. Restart Buzz to try again. If it keeps happening, contact your administrator.`}
       </p>
     );
   // What remains is a sign-in the community requires.
@@ -653,9 +669,7 @@ export function CommunityRefusalNotice({
     retry,
   );
   const authority = state?.authority;
-  const checkAgain = (
-    <Button onClick={retry}>{t`Check again`}</Button>
-  );
+  const checkAgain = <Button onClick={retry}>{t`Check again`}</Button>;
   if (!identity || !state || !authority)
     return refusal === "sign-in" ? (
       <ToastNotice
@@ -717,7 +731,7 @@ export function CommunityRefusalNotice({
         {refusal !== "sign-in"
           ? t`Switch account`
           : check.waiting
-            ? "Checking your sign-in…"
+            ? t`Checking your sign-in…`
             : t`Sign in again`}
       </Button>
       {refusal === "access" && checkAgain}

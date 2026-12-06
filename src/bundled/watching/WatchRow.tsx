@@ -217,7 +217,7 @@ export function createWatchComponents({
           <button
             className="attention-heading"
             type="button"
-            aria-label={`Details for ${rowName}`}
+            aria-label={t`Details for ${rowName}`}
             aria-expanded={open}
             aria-controls={detailsId}
             onClick={() => setOpen(!open)}
@@ -372,7 +372,7 @@ export function createWatchComponents({
                     variant="subtle"
                     size="xs"
                     style={{ paddingInlineStart: "var(--space-2)" }}
-                    aria-label={`Watch status for ${rowName}`}
+                    aria-label={t`Watch status for ${rowName}`}
                   >
                     <span className="attention-pill-icon">
                       <CircleIcon
@@ -402,7 +402,7 @@ export function createWatchComponents({
                 size="compact"
                 align="end"
                 ref={popup}
-                aria-label={`Watch status for ${rowName}`}
+                aria-label={t`Watch status for ${rowName}`}
                 finalFocus={() =>
                   row.current?.isConnected
                     ? true
@@ -436,7 +436,7 @@ export function createWatchComponents({
                   <MenuItem
                     tone="danger"
                     disabled={action.pending}
-                    aria-label={`Delete ${rowName}`}
+                    aria-label={t`Delete ${rowName}`}
                     onClick={() => {
                       // Pause/Resume share this action; a refused Pause's
                       // error must not open inside the dialog.
@@ -470,9 +470,11 @@ export function createWatchComponents({
                   ? t`Delete this timer?`
                   : t`Delete this watch?`
             }
-            description={`This deletes the ${
-              watch.type === "timer" ? `“${description.title}” timer` : "watch"
-            }. The agent will stop watching for this trigger. This cannot be undone.`}
+            description={
+              watch.type === "timer"
+                ? t`This deletes the “${description.title}” timer. The agent will stop watching for this trigger. This cannot be undone.`
+                : t`This deletes the watch. The agent will stop watching for this trigger. This cannot be undone.`
+            }
             pending={action.pending}
             initialFocus={cancel}
             finalFocus={() =>
@@ -509,7 +511,7 @@ export function createWatchComponents({
             <details className="attention-watch-details">
               <summary
                 className="attention-disclosure text-body-sm text-subtle"
-                aria-label={`Watch details for ${rowName}`}
+                aria-label={t`Watch details for ${rowName}`}
               >
                 <span className="attention-disclosure-icon">
                   <GearIcon size={16} aria-hidden={true} />

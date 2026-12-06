@@ -739,24 +739,24 @@ function MembershipContent({
         <Tabs
           value={method}
           onValueChange={onMethodChange ?? setMethod}
-          label="Membership sections"
+          label={t`Membership sections`}
           variant="panel"
           items={[
             {
               value: "members",
-              label: "Members",
+              label: t`Members`,
               panelId: "invite-members-panel",
               disabled: adding || busy,
             },
             {
               value: "invite",
-              label: "Invite",
+              label: t`Invite`,
               panelId: "invite-share-panel",
               disabled: adding || busy,
             },
             {
               value: "links",
-              label: "Links",
+              label: t`Links`,
               panelId: "invite-links-panel",
               disabled: adding || busy,
             },
@@ -797,24 +797,24 @@ function MembershipContent({
                   disabled={locked}
                   onClick={() => mint()}
                 >
-                  Create link
+                  {t`Create link`}
                 </Button>
               </div>
             )}
             {current?.confirm && (
               <AlertDialog
-                title="Create a permanent link?"
-                description="This community requires membership. Anyone with this link can join until you revoke it."
+                title={t`Create a permanent link?`}
+                description={t`This community requires membership. Anyone with this link can join until you revoke it.`}
                 onClose={() => setLink(null)}
                 actions={
                   <>
-                    <Button onClick={() => setLink(null)}>Cancel</Button>
+                    <Button onClick={() => setLink(null)}>{t`Cancel`}</Button>
                     <Button
                       variant="primary"
                       disabled={locked}
                       onClick={() => mint(true)}
                     >
-                      Create permanent link
+                      {t`Create permanent link`}
                     </Button>
                   </>
                 }
@@ -852,14 +852,14 @@ function MembershipContent({
                       await shareInvite(url, anchor);
                     } catch {
                       setError(
-                        "Could not open sharing. Try again or copy the link.",
+                        t`Could not open sharing. Try again or copy the link.`,
                       );
                     } finally {
                       setSharing(false);
                     }
                   }}
                 >
-                  Share
+                  {t`Share`}
                 </Button>
               </div>
             )}
@@ -905,19 +905,18 @@ function MembershipContent({
                 value={url ?? ""}
                 placeholder={
                   current?.unsupported
-                    ? "No link created"
+                    ? t`No link created`
                     : current?.failed
                       ? t`Couldn’t create invite link`
                       : idle
-                        ? "Create a link that never expires"
+                        ? t`Create a link that never expires`
                         : t`Creating invite link…`
                 }
               />
             </InputGroup>
             {current?.unsupported && (
               <p role="status" className="m-0 text-body-sm">
-                This relay can’t make permanent links yet. Choose an expiry
-                instead.
+                {t`This relay can’t make permanent links yet. Choose an expiry instead.`}
               </p>
             )}
             <SettingsGroup>

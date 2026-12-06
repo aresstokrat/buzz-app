@@ -141,7 +141,7 @@ export function ModelFamilyMenu({
   const fastModels = models.filter((model) => model.fast && !model.route);
   const fastSection =
     fastModels.length > 0 && fastModels.length < models.length - routes.length;
-  const selectedLabel = `${selected.label}${selected.fast ? " · Fast" : ""}${valueSuffix ?? (inherited && selected.description ? ` · ${selected.description}` : "")}`;
+  const selectedLabel = `${selected.label}${selected.fast ? t` · Fast` : ""}${valueSuffix ?? (inherited && selected.description ? ` · ${selected.description}` : "")}`;
   const choiceRow = (model: ModelChoice, inFastSection: boolean) => {
     const leading = inFastSection && hasFamilyLogos && (
       <span className="buzz-select-leading" aria-hidden="true">
@@ -231,7 +231,7 @@ export function ModelFamilyMenu({
           >
             <MenuRadioItem
               value=""
-              aria-label="Default"
+              aria-label={t`Default`}
               aria-description={defaultChoice.description}
               closeOnClick
             >
@@ -304,9 +304,13 @@ export function ModelFamilyMenu({
                     {modelLogo(family)}
                   </span>
                 )}
-                {family}
+                {family === "Other" ? t`Other` : family}
               </MenuSubmenuTrigger>
-              <MenuSubmenuPopup aria-label={t`${family} models`}>
+              <MenuSubmenuPopup
+                aria-label={
+                  family === "Other" ? t`Other models` : t`${family} models`
+                }
+              >
                 <MenuRadioGroup
                   value={selected.id}
                   onValueChange={(id) => onChange(id)}

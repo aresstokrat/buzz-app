@@ -1,6 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
-import { i18n } from "../../features/localization/service";
 import { createPortal } from "react-dom";
 import { useRef, useState } from "react";
 import type { Agents } from "../../features/agents/service";
@@ -49,9 +48,9 @@ type Props = {
 };
 
 const actions = {
-  chat: { label: "New chat", icon: ChatCircleIcon },
-  channel: { label: i18n._(msg`New channel`), icon: HashIcon },
-  dm: { label: i18n._(msg`New DM`), icon: UserCircleIcon },
+  chat: { label: msg`New chat`, icon: ChatCircleIcon },
+  channel: { label: msg`New channel`, icon: HashIcon },
+  dm: { label: msg`New DM`, icon: UserCircleIcon },
 } as const;
 type Action = keyof typeof actions;
 
@@ -165,7 +164,7 @@ function ReadyNewMenu({
                 <MenuIcon>
                   <Icon size={16} />
                 </MenuIcon>
-                {label}
+                {t(label)}
               </MenuItem>
             );
           })}

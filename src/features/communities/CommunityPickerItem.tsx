@@ -228,7 +228,7 @@ export function CommunityPickerItem({
           }}
           label={name}
           title={`${name} — ${origin}`}
-          aria-label={`Switch to ${name}${unread ? unreadLabel(unread) : ""}`}
+          aria-label={t`Switch to ${name}${unread ? unreadLabel(unread) : ""}`}
           aria-current={selected ? "true" : undefined}
           selected={selected}
           trailing={unread && <UnreadBadge unread={unread} />}
@@ -283,13 +283,13 @@ export function CommunityPickerItem({
               <MenuIcon>
                 <ArrowUpIcon size={14} />
               </MenuIcon>
-              Move up
+              {t`Move up`}
             </MenuItem>
             <MenuItem disabled={!move.down} onClick={() => move.down?.()}>
               <MenuIcon>
                 <ArrowDownIcon size={14} />
               </MenuIcon>
-              Move down
+              {t`Move down`}
             </MenuItem>
           </>
         )}
@@ -388,7 +388,7 @@ function MarkAllReadItem({
   const reason = !unread
     ? selected
       ? t`Waiting for ${name} to connect.`
-      : `Open ${name} to mark it as read.`
+      : t`Open ${name} to mark it as read.`
     : capability !== "frontier-sync"
       ? t`Read state can’t sync on this connection.`
       : undefined;

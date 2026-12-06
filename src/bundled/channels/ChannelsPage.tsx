@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
 import { viewerMember } from "../../features/relay/membership";
 import { useChannelHistoryFocus } from "./useChannelHistoryFocus";
 import type { Conversation } from "../../features/conversation/service";
@@ -552,6 +553,7 @@ function ChannelWorkspace({
     queries.profiles,
     queries.names,
   );
+  const channelCount = channels.length;
   const metadataPending = list.channels.some(
     (channel) => channel.metadataPending,
   );
@@ -2732,7 +2734,7 @@ function ChannelWorkspace({
           />
           <p>
             {list.coverage === "partial" ? t`Partial roster` : t`Roster`} ·{" "}
-            {channels.length} channels
+            {plural(channelCount, { one: "# channel", other: "# channels" })}
           </p>
           <Button
             type="button"

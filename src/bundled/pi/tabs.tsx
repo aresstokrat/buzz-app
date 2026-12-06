@@ -2,6 +2,8 @@ import { sessionScope } from "../../features/agent-harness/session-scope";
 // Pi's New agent choices and agent settings. Providers, their keys and their
 // models are Pi's own: listed from it, and keys saved with its login.
 import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import {
   useEffect,
   useId,
@@ -97,7 +99,7 @@ const providerIcon = (id: string | undefined) => {
 const CONVERSATION_LIMIT = 30;
 const label = ({ channelId, name, root, community }: Place) =>
   community
-    ? "Community session"
+    ? i18n._(msg`Community session`)
     : `${name || channelId.slice(0, 8)} · ${root ? `thread ${root.slice(0, 8)}` : "channel"}`;
 type Read<T> = (
   | { status: "loading"; value?: T }
@@ -1042,7 +1044,9 @@ export function createTabs({
                     label:
                       option.label === "One conversation per thread"
                         ? t`One conversation per thread`
-                        : t`One conversation per channel`,
+                        : option.label === "One conversation per community"
+                          ? t`One conversation per community`
+                          : t`One conversation per channel`,
                   })),
                 },
               ]}

@@ -430,7 +430,7 @@ function ProfileDetails({
   openConversation: AgentViewProps["openConversation"];
   close(): void;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const selection = useMemo(
     () => selectProfiles(session.profiles, [pubkey]),
     [session.profiles, pubkey],
@@ -719,10 +719,10 @@ function ProfileDetails({
               </p>
             )}
             {presence !== "unknown" && (
-              <p className="text-body-sm text-primary">
+              <p className="text-body-sm text-primary" lang={i18n.locale}>
                 {
                   {
-                    online: "Online",
+                    online: t`Online`,
                     away: t`Away`,
                     offline: t`Offline`,
                   }[presence]
@@ -807,10 +807,13 @@ function ProfileDetails({
                           subtitle={
                             <>
                               {t`Last verified`}{" "}
-                              <time dateTime={verificationIso}>
+                              <time
+                                dateTime={verificationIso}
+                                lang={i18n.locale}
+                              >
                                 {verificationIso
                                   ? verificationDate?.toLocaleString()
-                                  : `Unix time ${profile.verified.verifiedAt}`}
+                                  : t`Unix time ${profile.verified.verifiedAt}`}
                               </time>
                               .{" "}
                               {profile.verified.status === "cached"
@@ -860,8 +863,8 @@ function ProfileDetails({
                           <p role="alert">{t`Could not load this profile.`}</p>
                         )}
                     {ownerUnconfirmed && (
-                      <p role="alert">
-                        Could not confirm who manages this agent.
+                      <p role="alert" lang={i18n.locale}>
+                        {t`Could not confirm who manages this agent.`}
                       </p>
                     )}
                     {offerRetry && (

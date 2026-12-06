@@ -428,7 +428,7 @@ function ForwardMessageDialog({
   const copyLink = async () => {
     const link = `buzz://message?${new URLSearchParams({ channel: source.channelId, id: source.forward })}`;
     if ((await linkCopy.copy(() => writeClipboardText(link))) === "failed")
-      setError("Couldn’t copy the link. Try again.");
+      setError(t`Couldn’t copy the link. Try again.`);
   };
 
   const locked = pending || !!recovered;
@@ -465,7 +465,7 @@ function ForwardMessageDialog({
               )
           )
             throw new Error(
-              "You can no longer post in this channel. Choose another destination.",
+              t`You can no longer post in this channel. Choose another destination.`,
             );
           for (const person of people)
             if (
@@ -504,7 +504,7 @@ function ForwardMessageDialog({
           );
         validateRecipient();
         if (!forwardRow)
-          throw new Error("Couldn’t load this message. Try again.");
+          throw new Error(t`Couldn’t load this message. Try again.`);
         sent = saved ?? {
           id: session.messages.forward(
             channelId,
@@ -557,10 +557,10 @@ function ForwardMessageDialog({
         : sent.people.map((person) => person.name).join(", ");
       // You stay where you forwarded from; the notice opens what you sent.
       setNotice({
-        text: `Message forwarded to ${to}`,
+        text: t`Message forwarded to ${to}`,
         error: false,
         navigation: {
-          label: `Open ${to}`,
+          label: t`Open ${to}`,
           open: () => {
             setNotice(undefined);
             void navigation.open({
@@ -596,7 +596,7 @@ function ForwardMessageDialog({
       <Dialog
         open={open}
         title={t`Forward message`}
-        description="Send a copy to people or a channel, with an optional note."
+        description={t`Send a copy to people or a channel, with an optional note.`}
         footerGap="compact"
         preventClose={pending}
         dismissOnOutsideClick={false}
@@ -614,7 +614,7 @@ function ForwardMessageDialog({
         actions={
           <>
             <Button
-              aria-label="Copy as forward"
+              aria-label={t`Copy as forward`}
               aria-describedby={copyable ? pasteHintId : undefined}
               disabled={pending || !copyable}
               onClick={() => {
@@ -628,7 +628,7 @@ function ForwardMessageDialog({
                       setNotice(
                         result === "failed"
                           ? {
-                              text: "Couldn't copy. Try again, or use Forward.",
+                              text: t`Couldn't copy. Try again, or use Forward.`,
                               error: true,
                             }
                           : undefined,
@@ -636,13 +636,19 @@ function ForwardMessageDialog({
                   });
               }}
             >
-              <CopyLabel label="Copy as forward" copied={forwardCopy.copied} />
+              <CopyLabel
+                label={t`Copy as forward`}
+                copied={forwardCopy.copied}
+              />
             </Button>
             {forwardCopy.status}
             {forwardProblem && (
               <>
-                <Button aria-label="Copy link" onClick={() => void copyLink()}>
-                  <CopyLabel label="Copy link" copied={linkCopy.copied} />
+                <Button
+                  aria-label={t`Copy link`}
+                  onClick={() => void copyLink()}
+                >
+                  <CopyLabel label={t`Copy link`} copied={linkCopy.copied} />
                 </Button>
                 {linkCopy.status}
               </>
@@ -666,7 +672,7 @@ function ForwardMessageDialog({
               {recovered
                 ? t`Retry forward`
                 : destinationName
-                  ? `Forward to ${destinationName}`
+                  ? t`Forward to ${destinationName}`
                   : t`Forward`}
             </Button>
           </>
@@ -735,19 +741,17 @@ function ForwardMessageDialog({
                 />
                 {!forwardProblem && snapshotAttachments(row).length > 0 && (
                   <span className="text-body-sm">
-                    {snapshotAttachments(row).length}{" "}
                     {snapshotAttachments(row).length === 1
-                      ? "attachment"
-                      : "attachments"}{" "}
-                    included
+                      ? t`1 attachment included`
+                      : t`${snapshotAttachments(row).length} attachments included`}
                   </span>
                 )}
               </ForwardedMessage>
             ) : (
               <p role="status" className="text-body-sm">
                 {sourceRead.unavailable
-                  ? "Couldn’t load this message. It may have been deleted, or you no longer have access."
-                  : "Loading message…"}
+                  ? t`Couldn’t load this message. It may have been deleted, or you no longer have access.`
+                  : t`Loading message…`}
               </p>
             ))}
           {forwardProblem && (
@@ -777,7 +781,7 @@ function ForwardMessageDialog({
               dialog under the pointer. */}
           {copyable && (
             <p id={pasteHintId} className="text-body-sm text-subtle">
-              Paste the copy in any message box to forward it.
+              {t`Paste the copy in any message box to forward it.`}
             </p>
           )}
         </div>

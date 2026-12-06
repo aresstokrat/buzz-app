@@ -85,7 +85,7 @@ export function ProfileChannels({
               ? t`No matching channels with a known visible type; other memberships could not be classified.` + partialNote
               : list.coverage === "partial"
                 ? t`No matching channels in the loaded list; more channels may exist.`
-                : "No channels found."}
+                : t`No channels found.`}
           </p>
         )}
         {!!channels.length && (

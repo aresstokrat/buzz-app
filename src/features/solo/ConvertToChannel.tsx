@@ -425,7 +425,7 @@ export function ConvertToChannel({
       </form>
       {converted && (
         <p role="status">
-          Channel converted. Finish to return to the conversation.
+          {t`Channel converted. Finish to return to the conversation.`}
         </p>
       )}
       {!base && !error && <p role="status">{t`Loading chat details…`}</p>}

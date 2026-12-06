@@ -74,7 +74,7 @@ export function HuddlePanel({
           scope={connection.scope ?? ""}
           channelId={room}
           channelName="Huddle"
-          forwardAudience="Everyone in this Huddle"
+          forwardAudience={t`Everyone in this Huddle`}
           label={t`Message this Huddle`}
           placeholder={t`Message this Huddle`}
           disabled={!discussion.writable}

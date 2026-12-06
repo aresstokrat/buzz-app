@@ -104,7 +104,7 @@ export function ChannelGeneralAccess({
               {channel.viewerRole === "guest" || channel.joinRole === "guest"
                 ? t`Viewing only. Ask an owner or admin to participate.`
                 : channel.joinRole === "member"
-                  ? `New people can participate. People already in the ${policy?.subject ?? "channel"} keep their access.`
+                  ? t`New people can participate. People already in the ${policy?.subject ?? "channel"} keep their access.`
                   : t`New people’s access could not be confirmed.`}
             </p>
           </div>
@@ -348,7 +348,7 @@ function ChannelGeneralAccessEditor({
               label={t`General access`}
               value={access}
               valueLabel={
-                restrictPublic && access === "public" ? "Public" : undefined
+                restrictPublic && access === "public" ? t`Public` : undefined
               }
               placeholder={loading ? t`Loading access…` : t`Access unavailable`}
               disabled={locked}
@@ -416,7 +416,7 @@ function ChannelGeneralAccessEditor({
                 ? t`People already in the chat keep their access.`
                 : "",
               restrictPublic && access === "public"
-                ? "You won’t be able to switch back to Public here."
+                ? t`You won’t be able to switch back to Public here.`
                 : "",
               // The relay keeps the flag but refuses changing it on a private channel.
               choice.visibility === "private" && autoJoin

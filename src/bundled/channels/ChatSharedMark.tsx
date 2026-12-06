@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
 import { i18n } from "../../features/localization/service";
 import { useSyncExternalStore } from "react";
@@ -99,6 +100,7 @@ export function ChatSharedMark({
   onOpen(trigger: HTMLElement): void;
 }) {
   // Ownership is shown inside the chat, not as a mark on its row.
+  const { t } = useLingui();
   const shared = useSharedWithPeople(session, channel);
   if (!channel || !shared) return null;
   return (
@@ -107,14 +109,14 @@ export function ChatSharedMark({
         data-solo-shared=""
         variant="bare"
         size="compact"
-        aria-label="Shared"
-        title="Shared"
+        aria-label={t`Shared`}
+        title={t`Shared`}
         aria-haspopup="dialog"
         onClick={(event) => onOpen(event.currentTarget)}
         icon={<UsersIcon size={16} aria-hidden="true" />}
       />
       <span id={soloSharedMarkId(channel.id)} hidden>
-        Shared
+        {t`Shared`}
       </span>
     </>
   );

@@ -134,7 +134,7 @@ export function KeyImport({
             <SetupProgress
               label={
                 findingLegacy
-                  ? "Finding your identity…"
+                  ? t`Finding your identity…`
                   : t`Importing your key…`
               }
             />

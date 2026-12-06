@@ -504,7 +504,7 @@ export function HostedCommunities({
           <>
             {" "}
             <span className="mt-1 block text-caption text-subtle">
-              Reference code for support:{" "}
+              {t`Reference code for support:`}{" "}
               <span className="select-all text-mono">
                 {shownError.reference}
               </span>
@@ -687,13 +687,13 @@ export function HostedCommunities({
           identityLoadFailed ? null : taken ? (
             <section
               role="alert"
-              aria-label="Identity linked to another account"
+              aria-label={t`Identity linked to another account`}
               className="space-y-3"
             >
               <InlineHeader
                 icon={<WarningCircleIcon size={16} aria-hidden="true" />}
-                title="This identity is linked to a different email"
-                subtitle={`The Buzz identity on this device is already linked to another Builderlab account, so it can’t be linked to ${auth.email || "this one"}. To keep using it, sign in with the email you used before. Nothing on this device has changed.`}
+                title={t`This identity is linked to a different email`}
+                subtitle={t`The Buzz identity on this device is already linked to another Builderlab account, so it can’t be linked to ${auth.email || "this one"}. To keep using it, sign in with the email you used before. Nothing on this device has changed.`}
               />
               {switchAccount && (
                 <Button
@@ -702,14 +702,14 @@ export function HostedCommunities({
                   disabled={busy}
                   onClick={switchAccount}
                 >
-                  Sign in with a different email
+                  {t`Sign in with a different email`}
                 </Button>
               )}
               <p className="m-0 text-caption text-subtle">
-                If that doesn’t work, contact support.
+                {t`If that doesn’t work, contact support.`}
                 {taken.reference && (
                   <span className="mt-1 block">
-                    Reference code for support:{" "}
+                    {t`Reference code for support:`}{" "}
                     <span className="select-all text-mono">
                       {taken.reference}
                     </span>
@@ -753,11 +753,7 @@ export function HostedCommunities({
               title={t`This account is connected to a different Buzz identity`}
             />
             <p className="text-body-sm text-muted">
-              Your Builderlab account is linked to another Buzz key. Creating
-              communities and copying addresses are paused until the identities
-              match. To keep this device’s identity, sign in with the email you
-              used it with. To keep the account’s key, sign in to Buzz on this
-              device with that key instead of switching.
+              {t`Your Builderlab account is linked to another Buzz key. Creating communities and copying addresses are paused until the identities match. To keep this device’s identity, sign in with the email you used it with. To keep the account’s key, sign in to Buzz on this device with that key instead of switching.`}
             </p>
             <dl className="text-body-sm">
               <dt className="text-muted">{t`Account uses`}</dt>
@@ -772,7 +768,7 @@ export function HostedCommunities({
                   disabled={busy}
                   onClick={switchAccount}
                 >
-                  Sign in with a different email
+                  {t`Sign in with a different email`}
                 </Button>
               )}
               <Button

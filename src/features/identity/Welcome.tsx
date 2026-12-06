@@ -34,7 +34,7 @@ import {
 } from "../communities/join";
 import { createJoinJournal, JournalError } from "../communities/join-journal";
 import type { Communities, PersonalProfile } from "../communities/service";
-import { SIGN_IN_TIMED_OUT } from "../federated-identity/CommunitySignIn";
+import { isSignInTimedOut } from "../federated-identity/CommunitySignIn";
 import type { SignInOptions } from "../federated-identity/service";
 import { readErrorKind } from "../relay/errors";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
@@ -397,7 +397,7 @@ export function Welcome({
         : progress.status === "idle"
           ? state.status === "ready" && !keyLanding
             ? undefined
-            : auth.error === SIGN_IN_TIMED_OUT
+            : isSignInTimedOut(auth.error ?? "")
               ? "auth-timeout"
               : auth.error
                 ? "auth-error"
@@ -811,9 +811,7 @@ export function Welcome({
           const email = original.email;
           if (credential.account.subject !== original.subject) {
             login.cancel();
-            throw new Error(
-              t`Sign in as ${email} to back up this key.`,
-            );
+            throw new Error(t`Sign in as ${email} to back up this key.`);
           }
           currentAccount = account(credential, identity);
           reads.current = currentAccount;
@@ -1176,7 +1174,7 @@ export function Welcome({
             <>
               <SetupProgress label="Signing in…" />
               <AlertDialog
-                title="This identity belongs to another account"
+                title={t`This identity belongs to another account`}
                 description="This computer’s Buzz identity is connected to a different Builderlab account. Sign in with that account to use it here. Your identity stays on this computer."
                 onClose={switchAccount}
                 initialFocus={keepIdentity}
@@ -1198,8 +1196,8 @@ export function Welcome({
           <>
             <SetupProgress label={t`Signing in…`} />
             <AlertDialog
-              title="This computer has a different Buzz identity"
-              description="The account you signed in to uses another identity. Choose which one to use here."
+              title={t`This computer has a different Buzz identity`}
+              description={t`The account you signed in to uses another identity. Choose which one to use here.`}
               onClose={switchAccount}
               initialFocus={keepIdentity}
               width="onboarding"
@@ -1228,7 +1226,7 @@ export function Welcome({
                 />
                 <div className="mt-3">
                   <Checkbox
-                    label="I have my key"
+                    label={t`I have my key`}
                     checked={replacingHaveKey}
                     disabled={!replacingKeyKept}
                     onCheckedChange={setReplacingHaveKey}
@@ -1368,7 +1366,7 @@ export function Welcome({
                 </Button>
                 {removingKey && (
                   <AlertDialog
-                    title="Remove the unreadable key?"
+                    title={t`Remove the unreadable key?`}
                     description="This deletes it from this computer’s secure storage, signs you out of your organizations and restarts Buzz. Then sign in to restore your account’s key from its backup, or enter your private key. Without a backup or a copy, that identity can’t be recovered."
                     pending={removingKey.pending}
                     onClose={() => setRemovingKey(undefined)}
@@ -1562,7 +1560,6 @@ export function Welcome({
           </>
         }
       >
-
         {!returning ? (
           // A device with nothing saved asks first: someone who has used Buzz
           // before is never led into making a second identity.
@@ -1806,7 +1803,7 @@ export function Welcome({
               : undefined
           }
         />
-      ) : auth.error === SIGN_IN_TIMED_OUT ? (
+      ) : isSignInTimedOut(auth.error ?? "") ? (
         <FinishInBrowser onContinue={resumeSignIn} onBack={backToLanding} />
       ) : auth.error ? (
         <Failure
@@ -1906,8 +1903,7 @@ function npubOf(state: ReturnType<Identity["snapshot"]>) {
  * which needs a linked key. The page has no way past it but Try again, where
  * another attempt can help, or leaving through Use a different account.
  */
-const UNLINKED_NOTE =
-  msg`Your key is saved on this device, but it isn’t linked to your account or backed up yet.`;
+const UNLINKED_NOTE = msg`Your key is saved on this device, but it isn’t linked to your account or backed up yet.`;
 
 function Failure({
   title,
@@ -1981,7 +1977,7 @@ function Failure({
         <SignedInAs
           viewer={signedInAs.viewer}
           name={signedInAs.name}
-          hint="Is this your community? You might be signed in with a different identity."
+          hint={t`Is this your community? You might be signed in with a different identity.`}
         />
       )}
       {publicKey && <PublicKeyPanel publicKey={publicKey} />}

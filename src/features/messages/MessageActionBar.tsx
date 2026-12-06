@@ -348,7 +348,7 @@ function MessageActionBarControls({
             <MenuItem
               disabled={copying}
               onClick={() =>
-                void copy(() => selection.text, "Text", selection.html)
+                void copy(() => selection.text, t`Text`, selection.html)
               }
             >
               <MenuIcon>
@@ -380,7 +380,7 @@ function MessageActionBarControls({
             {contextLink && (
               <MenuItem
                 disabled={copying}
-                onClick={() => void copy(() => contextLink, "Link URL")}
+                onClick={() => void copy(() => contextLink, t`Link URL`)}
               >
                 <MenuIcon>
                   <LinkIcon />
@@ -394,7 +394,7 @@ function MessageActionBarControls({
         {leadingItems}
         <MenuItem
           disabled={copying}
-          onClick={() => void copy(copyText, "Message")}
+          onClick={() => void copy(copyText, t`Message`)}
         >
           <MenuIcon>
             <CopyIcon />
@@ -441,13 +441,13 @@ function MessageActionBarControls({
         <MenuItem
           disabled={!link || copying}
           onClick={() => {
-            if (link) void copy(() => link, "Link");
+            if (link) void copy(() => link, t`Link`);
           }}
         >
           <MenuIcon>
             <LinkIcon />
           </MenuIcon>
-          {contextLink ? "Copy message link" : t`Copy link`}
+          {contextLink ? t`Copy message link` : t`Copy link`}
         </MenuItem>
         {onForward && (
           <MenuItem

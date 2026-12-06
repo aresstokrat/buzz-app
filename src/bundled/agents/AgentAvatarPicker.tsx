@@ -362,7 +362,7 @@ export function AgentAvatarPicker({
               : undefined;
         if (!paint) return selection.kind === "emoji" ? "" : selection.picture;
         if (!community)
-          throw new Error("Select a community to use an emoji avatar.");
+          throw new Error(t`Select a community to use an emoji avatar.`);
         const file = await paint();
         request.signal.throwIfAborted();
         return await uploadAvatar(file, community, request.signal);
@@ -608,7 +608,7 @@ export function AgentAvatarPicker({
                       <SurfaceButton
                         className={styles.emojiAvatarButton}
                         aria-label={t`Choose emoji`}
-                        aria-description="Drag or use the arrow keys to move the emoji"
+                        aria-description={t`Drag or use the arrow keys to move the emoji`}
                         disabled={locked}
                         {...emojiPan.handlers}
                       />

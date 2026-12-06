@@ -290,7 +290,7 @@ const fitLabel = (fit: string) => {
 };
 
 function optionDetail(entry: Catalog["entries"][number]): string {
-  const state = entry.installed ? i18n._(msg`installed`) : i18n._(msg`download`);
+  const state = entry.installed ? i18n._(msg`Installed`) : i18n._(msg`download`);
   return `${entry.size ? ` · ${entry.size}` : ""} · ${state}${entry.fit === "unknown" ? "" : ` · ${fitLabel(entry.fit)}`}`;
 }
 

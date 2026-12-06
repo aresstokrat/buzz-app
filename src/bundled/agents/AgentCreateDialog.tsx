@@ -163,12 +163,16 @@ const SetUpFirst = ({
 }: Readonly<{
   when: boolean;
   children: ReactElement<Pick<AriaAttributes, "aria-describedby">>;
-}>) =>
-  when ? (
-    <Tooltip content="Set up Goose, Codex or Claude first.">{children}</Tooltip>
+}>) => {
+  const { t } = useLingui();
+  return when ? (
+    <Tooltip content={t`Set up Goose, Codex or Claude first.`}>
+      {children}
+    </Tooltip>
   ) : (
     children
   );
+};
 
 const startingConfig = (type: RegisteredAgentType | undefined) => {
   try {
@@ -190,34 +194,41 @@ function ProposedSettings({
   draft: unknown;
 }) {
   const headingId = useId();
+  const { t } = useLingui();
   const current = (saved ?? {}) as AgentSettingsProposal;
   const next = (draft ?? {}) as AgentSettingsProposal;
   const leavingRecommended = onRecommended(current) && !onRecommended(next);
   const labels = {
-    model: "Model",
-    effort: "Thinking",
-    scope: "Session scope",
-    workspace: "Workspace",
-    voice: "Huddle voice",
-    apps: "Codex apps and plugins",
-    compactAt: "Auto-compact at",
+    model: t`Model`,
+    effort: t`Thinking`,
+    scope: t`Session scope`,
+    workspace: t`Workspace`,
+    voice: t`Huddle voice`,
+    apps: t`Codex apps and plugins`,
+    compactAt: t`Auto-compact at`,
   } as const;
   const value = (settings: AgentSettingsProposal, key: keyof typeof labels) => {
-    if (key === "scope")
-      return `One session per ${sessionScope(settings.scope)}`;
-    if (key === "apps") return settings.apps === true ? "On" : "Off";
+    if (key === "scope") {
+      const scope = sessionScope(settings.scope);
+      return scope === "community"
+        ? t`One session per community`
+        : scope === "channel"
+          ? t`One session per channel`
+          : t`One session per thread`;
+    }
+    if (key === "apps") return settings.apps === true ? t`On` : t`Off`;
     if (key === "compactAt") {
       const tokens = compactAt(settings.compactAt);
-      return tokens ? `${tokens / 1000}K tokens` : "Harness default";
+      return tokens ? t`${tokens / 1000}K tokens` : t`Harness default`;
     }
     if (key === "workspace")
       return typeof settings.workspace === "string" && settings.workspace.trim()
         ? settings.workspace.trim()
         : "~/.buzz";
     if ((key === "model" || key === "effort") && onRecommended(settings))
-      return "Recommended";
+      return t`Recommended`;
     const text = settings[key];
-    return typeof text === "string" && text ? text : "Default";
+    return typeof text === "string" && text ? text : t`Default`;
   };
   const rows = (Object.keys(labels) as (keyof typeof labels)[]).flatMap(
     (key) => {
@@ -237,7 +248,7 @@ function ProposedSettings({
         ref={headingRef}
         id={headingId}
         level={2}
-        title="Proposed settings"
+        title={t`Proposed settings`}
         tabIndex={-1}
       />
       {rows.length ? (
@@ -259,7 +270,7 @@ function ProposedSettings({
         </SettingsGroup>
       ) : (
         <p className="m-0 text-body-sm text-subtle">
-          The proposed settings match the saved settings.
+          {t`The proposed settings match the saved settings.`}
         </p>
       )}
     </section>
@@ -562,12 +573,13 @@ export function AgentCreateDialog({
   const create = async (introduced = false, settings?: { config: unknown }) => {
     if (!type || pending || waiting || (!settings && !canCreate)) return;
     if (avatarBusy) {
-      if (settings) throw new Error("Wait for the picture to finish preparing");
+      if (settings)
+        throw new Error(t`Wait for the picture to finish preparing`);
       return;
     }
     if (!name.trim()) {
       namePrompt.prompt();
-      if (settings) throw new Error("Name the agent");
+      if (settings) throw new Error(t`Name the agent`);
       return;
     }
     if (!update && type.remote && !introduced) {
@@ -581,7 +593,7 @@ export function AgentCreateDialog({
       // A check that fails or takes too long counts as not ready.
       if (picked && !(await bounded(pick.type.recommends?.(pick.candidate)))) {
         setAsked((count) => count + 1);
-        setError(`${pick.type.title} isn’t ready on this computer.`);
+        setError(t`${pick.type.title} isn’t ready on this computer.`);
         setPending(false);
         return;
       }
@@ -592,7 +604,7 @@ export function AgentCreateDialog({
         setError(
           admitted.state === "held"
             ? admitted.reason
-            : `Couldn’t check whether ${type.title} can make this agent. Try again.`,
+            : t`Couldn’t check whether ${type.title} can make this agent. Try again.`,
         );
         setPending(false);
         return;
@@ -955,8 +967,8 @@ export function AgentCreateDialog({
                 {nothingSetUp && (
                   <PreferenceRow
                     icon={<PlugIcon size={20} aria-hidden="true" />}
-                    title="One thing to set up first"
-                    subtitle="Set up a local harness for Automatic, or choose Custom to select another harness."
+                    title={t`One thing to set up first`}
+                    subtitle={t`Set up a local harness for Automatic, or choose Custom to select another harness.`}
                     trailing={
                       openSettings && (
                         <Button
@@ -964,7 +976,7 @@ export function AgentCreateDialog({
                           size="sm"
                           onClick={() => openSettings("agents")}
                         >
-                          Set up
+                          {t`Set up`}
                         </Button>
                       )
                     }
@@ -993,7 +1005,7 @@ export function AgentCreateDialog({
                     size="sm"
                     onClick={() => setSettingUp(true)}
                   >
-                    Set up
+                    {t`Set up`}
                   </Button>
                 )}
               </p>
@@ -1003,9 +1015,9 @@ export function AgentCreateDialog({
                 role="status"
                 className="m-0 flex items-center gap-2 text-body-sm"
               >
-                Couldn’t check whether {type.title} can make this agent.
+                {t`Couldn’t check whether ${type.title} can make this agent.`}
                 <Button size="sm" onClick={retry}>
-                  Retry
+                  {t`Retry`}
                 </Button>
               </p>
             )}
@@ -1035,7 +1047,7 @@ export function AgentCreateDialog({
             ) : (
               <p role="alert" className="m-0 text-body-sm text-danger">
                 {edited?.configProblem ??
-                  "Settings are unavailable for this harness."}
+                  t`Settings are unavailable for this harness.`}
               </p>
             )
           ) : Create ? (

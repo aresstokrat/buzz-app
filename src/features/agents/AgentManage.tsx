@@ -25,8 +25,7 @@ export const inSeveral = (agents: Agents, agent: Agent) =>
     .some((membership) => membership.key !== agent.key && !membership.deleting);
 
 /** One field list for every surface explaining shared settings. */
-export const sharedAgentSettings =
-  msg`Name, type and settings, including instructions, model and workspace, are shared across communities.`;
+export const sharedAgentSettings = msg`Name, type and settings, including instructions, model and workspace, are shared across communities.`;
 
 const sameAgentChange = {
   many: msg`A change to them applies in every community. Their pictures and what they pay attention to are their own in each. Memory is kept per community, so anything they saved here before comes back, and so do their conversations here.`,
@@ -138,13 +137,13 @@ export function AgentDelete({
           setConfirming(open);
           if (!open) setError("");
         }}
-        title={`Delete ${agent.name}?`}
+        title={t`Delete ${agent.name}?`}
         description={
           agent.place === "hosted"
-            ? `Permanently deletes ${agent.name} and removes it from all channels. This can't be undone.`
+            ? t`Permanently deletes ${agent.name} and removes it from all channels. This can’t be undone.`
             : several
-              ? `Stops ${agent.name}, removes it from every community below and all their channels, and deletes it from this device. This can't be undone.`
-              : `Stops ${agent.name}, removes it from all channels, and deletes it from this device. This can't be undone.`
+              ? t`Stops ${agent.name}, removes it from every community below and all their channels, and deletes it from this device. This can’t be undone.`
+              : t`Stops ${agent.name}, removes it from all channels, and deletes it from this device. This can’t be undone.`
         }
         preventClose={busy}
         actions={
@@ -195,7 +194,7 @@ export function AgentDelete({
                       <Button
                         size="compact"
                         variant="outline"
-                        aria-label={`Forget it in ${hostOf(membership.origin)}`}
+                        aria-label={t`Forget it in ${hostOf(membership.origin)}`}
                         disabled={busy}
                         onClick={() => void forget(membership.key)}
                       >
@@ -214,8 +213,7 @@ export function AgentDelete({
             {agent.strandedError && (
               <>
                 <p className="m-0 text-body-sm text-secondary">
-                  Remove from Buzz anyway removes it from this community and
-                  this app without deleting it remotely.
+                  {t`Remove from Buzz anyway removes it from this community and this app without deleting it remotely.`}
                 </p>
                 <div>
                   <Button
@@ -225,15 +223,14 @@ export function AgentDelete({
                     disabled={removing}
                     onClick={() => void removeFromBuzz()}
                   >
-                    Remove from Buzz anyway
+                    {t`Remove from Buzz anyway`}
                   </Button>
                 </div>
               </>
             )}
             {unreachable.length > 0 && (
               <p className="m-0 text-body-sm text-secondary">
-                Forget removes it from this device without updating that
-                community, so it may still appear in channels there.
+                {t`Forget removes it from this device without updating that community, so it may still appear in channels there.`}
               </p>
             )}
             {forgot &&
@@ -241,7 +238,7 @@ export function AgentDelete({
               // A Delete marks every membership; a Remove only its own.
               memberships.every((membership) => membership.deleting) && (
                 <p className="m-0 text-body-sm text-secondary">
-                  Try deleting again to finish.
+                  {t`Try deleting again to finish.`}
                 </p>
               )}
             {!several && unreachable[0] && (

@@ -6,7 +6,7 @@ import type { Updates } from "./updates";
 
 /** Reports a failed install and its retry outside Settings; the top-bar action offers ready updates. */
 export function UpdateNotice({ updates }: { updates: Updates }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const status = useSyncExternalStore(
     updates.subscribe,
     updates.snapshot,
@@ -28,12 +28,11 @@ export function UpdateNotice({ updates }: { updates: Updates }) {
     idle: "",
     ready: "",
     installing: "",
-    checking: "Checking for updates...",
-    available: "Preparing update...",
-    downloading: "Downloading update...",
+    checking: t`Checking for updates...`,
+    available: t`Preparing update...`,
+    downloading: t`Downloading update...`,
     "up-to-date": t`You're on the latest version.`,
-    unavailable:
-      t`Automatic updates aren't available on this build. Download the latest release manually.`,
+    unavailable: t`Automatic updates aren't available on this build. Download the latest release manually.`,
     error: "",
   };
   return (
@@ -42,6 +41,8 @@ export function UpdateNotice({ updates }: { updates: Updates }) {
       description={
         status.state === "error" ? status.message : descriptions[state]
       }
+      {...(state === "error" ? { descriptionLang: "en" } : {})}
+      lang={i18n.locale}
       tone={state === "error" ? "error" : "info"}
       onDismiss={updates.dismissNotice}
       closeLabel={t`Dismiss update notification`}

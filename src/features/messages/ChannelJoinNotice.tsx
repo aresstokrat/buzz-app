@@ -127,7 +127,7 @@ export function ChannelJoinNotice({
           className={`max-w-md px-2 text-center text-body-sm text-subtle${archived && archivedMessage ? " my-2" : ""}`}
         >
           {archived
-            ? (archivedMessage ?? `This ${place} is archived`)
+            ? (archivedMessage ?? t`This ${placeWord} is archived`)
             : readOnly
               ? joinRole === "guest"
                 ? canJoin

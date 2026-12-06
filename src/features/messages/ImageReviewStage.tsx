@@ -346,12 +346,12 @@ export function ImageReviewStage({
               className={styles.mediaReviewUnavailable}
               role="status"
             >
-              Image unavailable
+              {t`Image unavailable`}
             </p>
           );
         })}
         <p id={zoomHint} className="sr-only">
-          Click the image to zoom.
+          {t`Click the image to zoom.`}
         </p>
         <div
           className={styles.imageReviewToolbar}
@@ -397,7 +397,7 @@ export function ImageReviewStage({
               variant="ghost"
               size="sm"
               type="button"
-              aria-label={`Image zoom: ${Math.round(zoom * 100)}%. Zoom to ${nextZoom * 100}%`}
+              aria-label={t`Image zoom: ${Math.round(zoom * 100)}%. Zoom to ${nextZoom * 100}%`}
               onClick={() => setBoundedZoom(nextZoom)}
             >
               {Math.round(zoom * 100)}%

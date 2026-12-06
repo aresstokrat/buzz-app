@@ -570,7 +570,7 @@ function MessageRowContent({
       <MenuSubmenu>
         <MenuSubmenuTrigger>
           {activityIcon}
-          View activity
+          {t`View activity`}
         </MenuSubmenuTrigger>
         <MenuSubmenuPopup>
           {activityViews.map(({ pubkey, view }) => (
@@ -585,8 +585,8 @@ function MessageRowContent({
         <MenuItem onClick={() => openActivity(onlyActivity.view)}>
           {activityIcon}
           {own
-            ? `View ${agentName(onlyActivity.pubkey)}’s activity`
-            : "View activity"}
+            ? t`View ${agentName(onlyActivity.pubkey)}’s activity`
+            : t`View activity`}
         </MenuItem>
       )
     );

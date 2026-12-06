@@ -159,7 +159,7 @@ export function WorkspaceFields({
           onChange={(event) =>
             onChange({ ...value, canvas: event.target.value })
           }
-          placeholder={`Instructions and context for agents working in this ${instructionScope}.`}
+          placeholder={t`Instructions and context for agents working in this ${instructionScope}.`}
         />
       </Field>
       <div className={styles.fields}>

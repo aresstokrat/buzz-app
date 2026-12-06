@@ -318,7 +318,7 @@ export function NewMessage({
       active = false;
       attempt.current?.abort();
     };
-  }, [outbox, session.viewer, session.directMessages, scope]);
+  }, [outbox, session.viewer, session.directMessages, scope, t]);
   function validateAgents() {
     const controlled = new Set(
       session.agentChoices
@@ -612,12 +612,9 @@ export function NewMessage({
       <div className={styles.feedback}>
         {joining.length > 0 && (
           <p role="status">
-            Sending adds{" "}
-            {new Intl.ListFormat(undefined, { type: "conjunction" }).format(
-              joining.map((person) => person.name),
-            )}{" "}
-            to this DM. {joining.length === 1 ? "It" : "They"} can read its
-            earlier messages.
+            {joining.length === 1 && joining[0]
+              ? t`Sending adds ${joining[0].name} to this DM. It can read its earlier messages.`
+              : t`Sending adds ${new Intl.ListFormat(undefined, { type: "conjunction" }).format(joining.map((person) => person.name))} to this DM. They can read its earlier messages.`}
           </p>
         )}
         {busy && (
@@ -629,8 +626,7 @@ export function NewMessage({
           // A failed send also pauses the files queued behind the one that
           // failed, and each chip names its own way out.
           <p role="status">
-            A file couldn’t upload. Follow the guidance on each file that shows
-            an error, then send again.
+            {t`A file couldn’t upload. Follow the guidance on each file that shows an error, then send again.`}
           </p>
         )}
         {!session.directMessages.available && (

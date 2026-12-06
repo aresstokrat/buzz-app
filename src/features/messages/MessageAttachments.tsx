@@ -276,7 +276,7 @@ export function MessageAttachments({
                   collapsed && index === 3
                     ? t`View all ${groupSize} ${mediaLabel}, starting at ${itemLabel} 4`
                     : group.length > 1
-                      ? `Open image ${index + 1} of ${group.length}`
+                      ? t`Open image ${index + 1} of ${group.length}`
                       : t`Open image attachment`
                 }
                 {...(onOpenMediaReview
@@ -317,8 +317,8 @@ export function MessageAttachments({
               overlayCount={collapsed && index === 3 ? group.length - 3 : 0}
               label={
                 collapsed && index === 3
-                  ? `View all ${group.length} ${mediaLabel}, starting at item 4`
-                  : `Open video ${index + 1} of ${group.length}`
+                  ? t`View all ${group.length} ${mediaLabel}, starting at item 4`
+                  : t`Open video ${index + 1} of ${group.length}`
               }
               {...(mode ? { mode } : {})}
               {...(handoff ? { handoff, onLent } : {})}

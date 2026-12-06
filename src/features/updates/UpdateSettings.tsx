@@ -27,7 +27,7 @@ export function UpdateSettings({
     import.meta.env.VITE_BUZZ_FRONTEND_SOURCE_REVISION,
     import.meta.env.VITE_BUZZ_FRONTEND_SOURCE_STATE,
   );
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const status = useSyncExternalStore(
     updates.subscribe,
     updates.snapshot,
@@ -85,10 +85,9 @@ export function UpdateSettings({
     idle: t`Check if a new version is available.`,
     checking: t`Checking for updates…`,
     "up-to-date": selected
-      ? `No newer version is available on ${selected.label}.`
-      : t`You’re on the latest version.`,
-    unavailable:
-      t`Automatic updates aren't available on this build. Download the latest release manually.`,
+      ? t`No newer version is available on ${selected.label}.`
+      : t`You're on the latest version.`,
+    unavailable: t`Automatic updates aren't available on this build. Download the latest release manually.`,
     available: t`Preparing update…`,
     downloading: t`Downloading update…`,
     installing: t`Installing update…`,
@@ -104,17 +103,18 @@ export function UpdateSettings({
           ? t`Check again`
           : t`Check for updates`;
   return (
-    <section aria-labelledby="update-settings-title">
+    <section aria-labelledby="update-settings-title" lang={i18n.locale}>
       <Header id="update-settings-title" title={t`Software updates`} />
       <div className="grid gap-section-gap">
         {channel.channels.length > 0 && (
           <SettingsGroup>
             <Select
-              label="Update channel"
+              label={t`Update channel`}
               variant="preference"
               value={channel.selected}
-              placeholder="Choose a channel"
-              description="Changing channel does not install an update. Buzz keeps this version until your channel has a newer one."
+              placeholder={t`Choose a channel`}
+              description={t`Changing channel does not install an update. Buzz keeps this version until your channel has a newer one.`}
+              lang={i18n.locale}
               error={channel.error}
               disabled={["available", "downloading", "installing"].includes(
                 status.state,
@@ -168,14 +168,15 @@ export function UpdateSettings({
           items={[
             {
               value: "Build details",
-              title: "Build details",
+              title: t`Build details`,
               content: (
                 <div className="grid gap-2 text-body-sm wrap-anywhere">
                   <p>
-                    Native image source: {describeBuildIdentity(nativeIdentity)}
+                    {t`Native image source: `}
+                    {describeBuildIdentity(nativeIdentity)}
                   </p>
                   <p>
-                    Loaded frontend source:{" "}
+                    {t`Loaded frontend source: `}
                     {describeBuildIdentity(frontendIdentity)}
                   </p>
                 </div>

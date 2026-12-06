@@ -47,8 +47,8 @@ export function WelcomeBack({
               ? t`Continue with your Buzz profile.`
               : t`We found the key to your account.`
             : onRestore
-              ? "Your account’s key isn’t on this device. Try restoring it from a backup, or enter its private key."
-              : "Your account’s key isn’t on this device. Enter its private key to continue."}
+              ? t`Your account’s key isn’t on this device. Try restoring it from a backup, or enter its private key.`
+              : t`Your account’s key isn’t on this device. Enter its private key to continue.`}
         </p>
         {email && (
           <p className="mt-2 break-words text-body-sm text-subtle">
