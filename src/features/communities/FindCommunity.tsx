@@ -207,7 +207,7 @@ export function FindCommunity({
         {heading(t`Couldn’t find community`)}
         <div className="flex flex-col gap-1">
           <p role="alert" className="text-body text-danger">
-            {t(message)}
+            {typeof message === "string" ? message : t(message)}
           </p>
           {/* A reference to quote to support; kept out of the alert so screen readers announce only the copy. */}
           <p className="break-words font-mono text-caption text-subtle">

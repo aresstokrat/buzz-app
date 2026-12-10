@@ -163,7 +163,7 @@ export function BuilderlabSettings({
         <div className={styles.grid}>
           {ordered.map(({ id, title, icon: Icon, description, action }) => {
             const state = summaries?.[id] ?? { kind: "empty" };
-            const titleText = t(title);
+            const titleText = typeof title === "string" ? title : t(title);
             const moreCount =
               state.kind === "filled" ? state.items.length - 3 : 0;
             return (
@@ -197,7 +197,9 @@ export function BuilderlabSettings({
                       <p className="m-0 text-body-sm text-subtle">
                         {state.kind === "unavailable"
                           ? t`Not available for this account`
-                          : t(description)}
+                          : typeof description === "string"
+                            ? description
+                            : t(description)}
                       </p>
                       <Button
                         variant="link"
@@ -206,7 +208,9 @@ export function BuilderlabSettings({
                       >
                         {state.kind === "unavailable"
                           ? t`Learn more`
-                          : t(action)}{" "}
+                          : typeof action === "string"
+                            ? action
+                            : t(action)}{" "}
                         <ArrowRightIcon aria-hidden="true" />
                       </Button>
                     </div>

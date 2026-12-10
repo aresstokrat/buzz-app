@@ -214,14 +214,6 @@ msgstr " , если вы не выбрали самостоятельное уп
 msgid " Your own choice for this part in Settings → Agent setup still applies there."
 msgstr " Ваш собственный выбор для этого раздела в Настройках → Настройка агентов продолжает там действовать."
 
-#: src/bundled/link-lab/index.tsx
-msgid ","
-msgstr ","
-
-#: src/bundled/link-lab/index.tsx
-msgid ", and"
-msgstr " и"
-
 #: src/bundled/pairing/PairingSettings.tsx
 msgid ", complete"
 msgstr " — выполнено"
@@ -229,10 +221,6 @@ msgstr " — выполнено"
 #: src/bundled/agents/RemoteAgentIntroduction.tsx
 msgid ", I’m always ready for you."
 msgstr ", и я всегда готов к разговору."
-
-#: src/bundled/link-lab/index.tsx
-msgid ", including"
-msgstr ", включая"
 
 #: src/bundled/huddles/HuddleAvatarCloud.tsx
 msgid ", listening to you"
@@ -251,29 +239,13 @@ msgstr ", говорит"
 msgid ", thinking"
 msgstr ", думает"
 
-#: src/bundled/channels/UnreadBadge.tsx
-msgid "; may be out of date"
-msgstr "; может быть неактуально"
-
 #: src/bundled/github/PullChecklist.tsx
 msgid "; optional checks failed"
 msgstr "; опциональные проверки не пройдены"
 
-#: src/bundled/link-lab/index.tsx
-msgid "? The spacing is updated."
-msgstr "? Отступы обновлены."
-
-#: src/bundled/link-lab/index.tsx
-msgid "."
-msgstr "."
-
 #: src/features/identity/KeyImport.tsx
 msgid ". Block can use that copy to restore your identity, including anywhere else you use it."
 msgstr ". Block сможет использовать эту копию для восстановления вашей идентичности, включая другие места, где вы ей пользуетесь."
-
-#: src/bundled/link-lab/index.tsx
-msgid ". Let me know what you think."
-msgstr ". Дайте знать, что вы думаете."
 
 #: src/features/agents/AgentConfigHistory.tsx
 msgid "· Current"
@@ -687,7 +659,6 @@ msgstr "{currentText} / {totalText}"
 msgid "{days, plural, one {# day ago} other {# days ago}}"
 msgstr "{days, plural, one {# день назад} few {# дня назад} many {# дней назад} other {# дня назад}}"
 
-#: src/bundled/channels/SidebarActiveDialog.tsx
 #: src/bundled/workflows/workflowDuration.ts
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, one {# день} few {# дня} many {# дней} other {# дня}}"
@@ -989,18 +960,6 @@ msgstr "Выбран {maxRecipients} человек"
 #: src/features/conversation/BuzzLinkPreview.tsx
 msgid "{memberCount, plural, one {# member} other {# members}}"
 msgstr "{memberCount, plural, one {# участник} few {# участника} many {# участников} other {# участника}}"
-
-#: src/bundled/channels/UnreadBadge.tsx
-msgid "{mentionCount, plural, one {# unread mention} other {# unread mentions}}"
-msgstr "{mentionCount, plural, one {# непрочитанное упоминание} few {# непрочитанных упоминания} many {# непрочитанных упоминаний} other {# непрочитанного упоминания}}"
-
-#: src/bundled/channels/UnreadBadge.tsx
-msgid "{mentionLabel}, {threadLabel}{stale}"
-msgstr "{mentionLabel}, {threadLabel}{stale}"
-
-#: src/bundled/channels/UnreadBadge.tsx
-msgid "{mentionLabel}{stale}"
-msgstr "{mentionLabel}{stale}"
 
 #: src/bundled/inbox/InboxPreview.tsx
 msgid "{mentions, plural, one {# mention} other {# mentions}}"
@@ -1410,14 +1369,6 @@ msgstr "{threadAgentCount, plural, one {# агент ждёт} few {# агент
 msgid "{threadAgentCount} agents are working"
 msgstr "{threadAgentCount, plural, one {# агент работает} few {# агента работают} many {# агентов работают} other {# агента работают}}"
 
-#: src/bundled/channels/UnreadBadge.tsx
-msgid "{threadCount, plural, one {# unread thread} other {# unread threads}}"
-msgstr "{threadCount, plural, one {# непрочитанная ветка} few {# непрочитанные ветки} many {# непрочитанных веток} other {# непрочитанной ветки}}"
-
-#: src/bundled/channels/UnreadBadge.tsx
-msgid "{threadLabel}{stale}"
-msgstr "{threadLabel}{stale}"
-
 #: src/bundled/inbox/InboxPreview.tsx
 msgid "{threads, plural, one {# thread} other {# threads}}"
 msgstr "{threads, plural, one {# тред} few {# треда} many {# тредов} other {# тред}}"
@@ -1445,10 +1396,6 @@ msgstr "Контролы панели {title} недоступны"
 #: src/bundled/channels/SoloRegions.tsx
 msgid "{title} could not load"
 msgstr "Не удалось загрузить {title}"
-
-#: src/features/channel-navigation/SidebarContributionSection.tsx
-msgid "{title} is unavailable. Other sidebar sections remain available."
-msgstr "{title} недоступно. Остальные разделы боковой панели доступны."
 
 #: src/bundled/github/PullChecklist.tsx
 msgid "{title}, into {base} at the commit shown here."
@@ -1651,10 +1598,6 @@ msgstr "Изменение в них действует во всех сообщ
 msgid "A change to them applies in every community. Their pictures and what they pay attention to are their own in each. Memory is kept per community, so anything they saved here before comes back, and so do their conversations here."
 msgstr "Изменение по ним действует в каждом сообществе. Их аватары и то, на что они обращают внимание, — свои в каждом сообществе. Память хранится отдельно для каждого сообщества, поэтому всё, что они сохраняли здесь раньше, возвращается, как и их диалоги здесь."
 
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "A deletion request from {blockedNpub} is still pending on this device. Switch to that Buzz identity and use Check deletion status before starting another deletion here. If you no longer have that identity, contact support."
-msgstr "Запрос удаления от {blockedNpub} всё ещё обрабатывается на этом устройстве. Переключитесь на эту идентичность Buzz и используйте «Проверить статус удаления», прежде чем начинать новое удаление здесь. Если у вас больше нет этой идентичности, свяжитесь с поддержкой."
-
 #: src/features/direct-messages/NewMessage.tsx
 msgid "A file couldn’t upload. Follow the guidance on each file that shows an error, then send again."
 msgstr "Один файл не удалось загрузить. Следуйте подсказкам у каждого файла с ошибкой, затем отправьте снова."
@@ -1718,10 +1661,6 @@ msgstr "Участник команды недоступен. Измените �
 #: src/bundled/workflows/WorkflowForm.tsx
 msgid "A unique URL is generated after creation. Its address and one-time secret are shown once, after the first save."
 msgstr "Уникальный URL будет сгенерирован после создания. Его адрес и одноразовый secret будут показаны один раз — после первого сохранения."
-
-#: src/bundled/channels/SidebarSection.tsx
-msgid "A–Z"
-msgstr "А–Я"
 
 #: src/bundled/agents/AgentBrowse.tsx
 msgid "About"
@@ -1844,7 +1783,6 @@ msgid "Actions for {title}"
 msgstr "Действия для {title}"
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
-#: src/bundled/channels/SidebarSection.tsx
 #: src/bundled/watching/WatchRow.tsx
 msgid "Active"
 msgstr "Активные"
@@ -1885,10 +1823,6 @@ msgstr "Активность"
 #: src/app/DeveloperSettings.tsx
 msgid "Activity and diagnostics for this session."
 msgstr "Активность и диагностика этой сессии."
-
-#: src/bundled/channels/ChannelInventory.tsx
-msgid "Activity filters and Recent sorting may be out of date."
-msgstr "Фильтры активности и сортировка по недавним могут быть устаревшими."
 
 #: src/bundled/watching/Activity.tsx
 msgid "Activity for {label}"
@@ -2156,10 +2090,6 @@ msgstr "Добавить во все мои частные каналы"
 msgid "Add to Buzz"
 msgstr "Добавить в Buzz"
 
-#: src/features/channel-navigation/ChannelSidebarDnd.tsx
-msgid "Add to new workspace"
-msgstr "Добавить в новую рабочую область"
-
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Add to participate"
 msgstr "Добавить для участия"
@@ -2296,10 +2226,6 @@ msgstr "Активность агентов"
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "Agent activity on this message"
 msgstr "Активность агента по этому сообщению"
-
-#: src/bundled/agents/AgentCreateHeader.tsx
-msgid "Agent avatar"
-msgstr "Аватар агента"
 
 #: src/bundled/agents/AgentAvatarPicker.tsx
 msgid "Agent avatars"
@@ -2522,7 +2448,6 @@ msgstr "Настройки ИИ"
 msgid "AI memory"
 msgstr "Память ИИ"
 
-#: src/bundled/channels/SidebarSection.tsx
 #: src/bundled/inbox/InboxFilters.tsx
 msgid "All"
 msgstr "Все"
@@ -2812,14 +2737,6 @@ msgstr "Одобрено: {approved}"
 msgid "Approved. The app can restore this connection."
 msgstr "Разрешено. Приложение может восстановить это подключение."
 
-#: src/app/shell/PageNavigation.tsx
-msgid "Apps"
-msgstr "Приложения"
-
-#: src/app/shell/AppShell.tsx
-msgid "Apps dock"
-msgstr "Док приложений"
-
 #: src/bundled/agents/ExternalConnectionSettings.tsx
 msgid "Apps you authorize can use Buzz through this copy of the app."
 msgstr "Приложениям, которые вы авторизуете, разрешено использовать Buzz через эту копию приложения."
@@ -2827,10 +2744,6 @@ msgstr "Приложениям, которые вы авторизуете, ра
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Archive"
 msgstr "В архив"
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Archive {name}?"
-msgstr "Поместить {name} в архив?"
 
 #: src/bundled/channels/ChannelLifecycleActions.tsx
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
@@ -2849,10 +2762,6 @@ msgstr "Информация об архиве недоступна. Повто�
 #: src/features/agents/AgentManage.tsx
 msgid "Archive state"
 msgstr "Состояние архива"
-
-#: src/bundled/builderlab/communities/api.ts
-msgid "Archive the community before deleting it."
-msgstr "Поместите сообщество в архив, прежде чем удалять его."
 
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
 msgid "Archive this channel for everyone and remove it from the sidebar. Messages are kept. Find it in search to unarchive it later."
@@ -3331,10 +3240,6 @@ msgstr "Забанить участника"
 msgid "banned"
 msgstr "забанен"
 
-#: src/bundled/link-lab/index.tsx
-msgid "Bare links show their kind:"
-msgstr "Голые ссылки показывают свой тип:"
-
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Base"
 msgstr "База"
@@ -3399,10 +3304,6 @@ msgstr "Если поле пустое, используется канал эт
 msgid "Blocked by "
 msgstr "Заблокировано "
 
-#: src/bundled/link-lab/index.tsx
-msgid "Blue text, a soft background on hover, and a little context from the icon."
-msgstr "Синий текст, мягкий фон при наведении и немного контекста от иконки."
-
 #: src/bundled/github/AuthorSettings.tsx
 msgid "body: sees a comment’s first 1,000 characters, the most a wake quotes."
 msgstr "body: видит первые 1,000 символов комментария — максимум, который цитируется при пробуждении."
@@ -3411,10 +3312,6 @@ msgstr "body: видит первые 1,000 символов комментар�
 #: src/features/messages/ComposerFormattingTools.tsx
 msgid "Bold"
 msgstr "Жирный"
-
-#: src/app/AppearanceSettings.tsx
-msgid "Bold, code, lists and other Markdown stay as plain characters until you send, and the formatting toolbar and shortcuts are turned off."
-msgstr "Жирный текст, код, списки и другой Markdown остаются обычными символами до отправки, а панель форматирования и горячие сочетания отключаются."
 
 #: src/bundled/mesh-compute/index.tsx
 msgid "Bound compute community"
@@ -3536,7 +3433,6 @@ msgstr "Запрос к Builderlab не удался ({status})"
 
 #: src/bundled/builderlab/agents/client.ts
 #: src/bundled/builderlab/communities/native.ts
-#: src/bundled/builderlab/known-communities/client.ts
 msgid "Builderlab request failed (HTTP {status})."
 msgstr "Запрос к Builderlab не удался (HTTP {status})."
 
@@ -3567,12 +3463,10 @@ msgstr "Builderlab вернул некорректный ответ."
 msgid "Builderlab session changed"
 msgstr "Сессия Builderlab изменилась"
 
-#: src/bundled/bestie/setup.ts
 #: src/bundled/builderlab/adapter-type/index.ts
 #: src/bundled/builderlab/adapter-type/Instructions.tsx
 #: src/bundled/builderlab/agents/client.ts
 #: src/bundled/builderlab/dev-session.ts
-#: src/bundled/builderlab/known-communities/client.ts
 #: src/bundled/builderlab/session.ts
 msgid "Builderlab session changed."
 msgstr "Сессия Builderlab изменилась."
@@ -3650,17 +3544,9 @@ msgstr "Buzz не может прочитать сохранённый вход 
 msgid "Buzz can’t read this computer’s clock. Check its date and time settings."
 msgstr "Buzz не может считать часы этого компьютера. Проверьте его настройки даты и времени."
 
-#: src/bundled/link-lab/index.tsx
-msgid "Buzz channels, messages and threads"
-msgstr "Каналы, сообщения и треды Buzz"
-
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "Buzz could not read your saved key. Unlock your keychain, or replace or remove the key."
 msgstr "Buzz не смог прочитать ваш сохранённый ключ. Разблокируйте keychain или замените/удалите ключ."
-
-#: src/app/IdentitySettings.tsx
-msgid "Buzz couldn’t check your saved sign-in. Check your connection, then choose Check again."
-msgstr "Buzz не смог проверить ваш сохранённый вход. Проверьте соединение, затем выберите «Проверить ещё раз»."
 
 #: src/features/messages/MessageManagement.tsx
 msgid "Buzz couldn’t confirm whether this message was delivered. Removing it stops this device from sending it. If it was delivered, it stays in the conversation. This cannot be undone."
@@ -3759,10 +3645,6 @@ msgstr "Buzz использует ваш {account}, чтобы открыть {c
 #: src/features/identity/KeyImport.tsx
 msgid "Buzz will automatically sync this key with your Builderlab account"
 msgstr "Buzz автоматически синхронизирует этот ключ с вашим аккаунтом Builderlab"
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Buzz will not check automatically. Use Check deletion status when deletion is available. This resends the same request UUID, which may admit the original intent; a failed check does not prove the earlier request was never accepted."
-msgstr "Buzz не будет проверять автоматически. Используйте «Проверить статус удаления», когда удаление доступно. Это повторно отправляет тот же UUID запроса, что может подтвердить исходное намерение; неудачная проверка не доказывает, что предыдущий запрос не был принят."
 
 #: src/features/identity/BackupConsent.tsx
 msgid "Buzz will save an encrypted copy of your identity key with your Builderlab account. That copy can restore your identity, including in other apps where you use the same key. If you manage your own key, keep a copy of your private key: you need it to use this account on another device or if you lose access to this one."
@@ -3878,7 +3760,6 @@ msgstr "Не удаётся подключиться"
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
 #: src/bundled/channels/ChannelMembersDialog.tsx
 #: src/bundled/channels/CreateChannelDialog.tsx
-#: src/bundled/channels/RenameSidebarSection.tsx
 #: src/bundled/channels/SidebarActiveDialog.tsx
 #: src/bundled/channels/SidebarSection.tsx
 #: src/bundled/claude-code/tabs.tsx
@@ -4118,10 +3999,6 @@ msgstr "Изменения от текущей версии"
 #: src/bundled/github/PullChecklist.tsx
 msgid "Changes requested by {requested}"
 msgstr "Изменения запросил(а) {requested}"
-
-#: src/features/updates/UpdateSettings.tsx
-msgid "Changing channel does not install an update. Buzz keeps this version until your channel has a newer one."
-msgstr "Смена канала не устанавливает обновление. Buzz остаётся на этой версии, пока в вашем канале не появится более новая."
 
 #: src/bundled/claude-code/tabs.tsx
 #: src/features/agents/OpenedConversation.tsx
@@ -4415,10 +4292,6 @@ msgstr "Проверьте другое устройство, где вы вош
 msgid "Check backup"
 msgstr "Проверить резервную копию"
 
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Check deletion status"
-msgstr "Проверить статус удаления"
-
 #: src/app/UnreadIndicatorSettings.tsx
 msgid "Check Dock permission"
 msgstr "Проверить разрешение Dock"
@@ -4447,10 +4320,6 @@ msgstr "Проверьте другие сообщества и Buzz (Legacy) н
 #: src/app/NotificationSettings.tsx
 msgid "Check permission"
 msgstr "Проверить разрешение"
-
-#: src/bundled/inbox/InboxPage.tsx
-msgid "Check recent activity."
-msgstr "Проверьте недавнюю активность."
 
 #: src/bundled/channels/ChannelDetailsEditor.tsx
 #: src/bundled/channels/ChannelGeneralAccess.tsx
@@ -4502,10 +4371,6 @@ msgstr "Проверьте телефон"
 #: src/bundled/bestie/BestieTab.tsx
 msgid "Check-ins"
 msgstr "Отчёты"
-
-#: src/bundled/agents/AgentDefaults.tsx
-msgid "Checking"
-msgstr "Проверка"
 
 #: src/app/Settings.tsx
 msgid "Checking access…"
@@ -4715,7 +4580,6 @@ msgstr "Выберите сообщество, чтобы видеть свою 
 msgid "Choose a connected community to manage members."
 msgstr "Выберите подключённое сообщество, чтобы управлять участниками."
 
-#: src/bundled/reminders/RemindDialog.tsx
 #: src/features/user-status/StatusEditor.tsx
 msgid "Choose a date and time in the future."
 msgstr "Выберите будущую дату и время."
@@ -4840,10 +4704,6 @@ msgstr "Выберите файл изображения для своего э�
 msgid "Choose an image smaller than 50 MiB."
 msgstr "Выберите изображение меньше 50 МиБ."
 
-#: src/features/messages/prepare-attachment.ts
-msgid "Choose an image with at most 25 million pixels."
-msgstr "Выберите изображение не более 25 млн пикселей."
-
 #: src/features/messages/MessageComposer.tsx
 msgid "Choose at most 32 recipients"
 msgstr "Выберите не более 32 получателей"
@@ -4851,10 +4711,6 @@ msgstr "Выберите не более 32 получателей"
 #: src/features/messages/MessageComposer.tsx
 msgid "Choose attachments"
 msgstr "Выбрать вложения"
-
-#: src/bundled/agents/AgentCreateHeader.tsx
-msgid "Choose avatar"
-msgstr "Выбрать аватар"
 
 #: src/app/PluginImport.tsx
 msgid "Choose Back, enter a smaller folder path in Folder, then try again."
@@ -5008,7 +4864,7 @@ msgstr "На этом компьютере нет транскрипта Claude 
 msgid "Claude integration"
 msgstr "Интеграция Claude"
 
-#. placeholder {0}: // How Buzz's Claude authenticates: with the person's own Claude setup when // it already works (such as Amazon Bedrock or Google Vertex AI, as // `claude auth status` finds it), and otherwise with an // Anthropic API key, pasted in setup and kept by native code in the OS // credential store (`claude_key.rs`), which gives it to `claude` as // `ANTHROPIC_API_KEY`, never as an argument, and never back to the app. // // Builds can replace this one file with another way to sign in, so the rest // of the plugin reaches authentication only through its exports: keep their // names and shapes when changing it. The optional ClaudeAuth.Settings surface // belongs to this authentication method; other implementations may omit it. import { invoke, isTauri } from "@tauri-apps/api/core"; import { type ComponentType, type ReactNode, useEffect, useState } from "react"; import { msg } from "@lingui/core/macro"; import type { MessageDescriptor } from "@lingui/core"; import { Trans, useLingui } from "@lingui/react/macro"; import { ClaudeSettings, type ClaudeConnection } from "./ClaudeSettings"; import { ApiKeyForm } from "../../features/settings/ApiKeyForm"; import inlineStyles from "../../shared/InlineReference.module.css"; import { deviceEnvNames, ownEnvNames } from "../agents/agent-env"; import { ENV, type Spawn } from "./claude"; import { PROCESS_LIMIT } from "./sessions"; import type { ClaudeSetup } from "./setup"; const NO_KEY = "Claude needs an Anthropic API key. Add one in Settings → Claude."; /** What setup says while Claude has no working setup: either way works. */ export const CONNECT = "Buzz can help you configure your Claude setup with an API key, or use the Claude CLI to configure your own connection and refresh Buzz."; /** What setup says first: the key is one for all of Claude, not per agent. */ export const KEY_ONCE = `${CONNECT} Create a key at console.anthropic.com and paste it below.`; const REJECTED_KEY = "Anthropic rejected the Claude API key. It may have been revoked or run out of credit. Paste a working key in Settings → Claude."; /** The class's own words, translated at render time by the components that * display them; Claude's raw output (anything unrecognized) stays untouched. */ const ownAuthMessages: Record<string, MessageDescriptor> = { [KEY_ONCE]: msg`Claude requires an API key to connect to your account. Create one at console.anthropic.com and paste it below. You only have to set this up once, and Buzz keeps it securely on this computer.`, [NO_KEY]: msg`Claude needs an Anthropic API key. Add one in Settings → Agent setup → Harness defaults → Claude → Edit configuration.`, "Saved the Anthropic API key.": msg`Saved the Anthropic API key.`, "Claude runs only in the desktop app": msg`Claude runs only in the desktop app`, "Claude reviews need the desktop app": msg`Claude reviews need the desktop app`, "Claude's review folder is unreadable": msg`Claude's review folder is unreadable`, }; const ownAuthText = ( t: (message: MessageDescriptor) => string, text: string, ): string => Object.hasOwn(ownAuthMessages, text) ? t(ownAuthMessages[text]!) : text; /** Runs one process as a setup step, its output shown; throws unless it * succeeds. */ export type Step = ( id: string, args: readonly string[], label: string, ) => Promise<void>; type Env = Readonly<Record<string, string | null>>; /** Runs a `claude.sh` step; its output, or throws what it printed. */ async function output(spawn: Spawn, id: string) { let stdout = ""; let stderr = ""; const process = await spawn(id, { onStdout: (text) => { stdout += text; }, onStderr: (text) => { stderr += text; }, }); await process.end(); const code = await process.exited; if (code !== 0) throw new Error(stderr.trim() || `${id} ended (${code ?? "stopped"}).`); return stdout; } /** How long `claude auth status` may take; it reads only local settings. */ const STATUS_TIMEOUT_MS = 15_000; type Connection = Readonly<{ account?: string }>; /** The person's own Claude setup, which works without Buzz's key: what * `claude auth status` finds in `~/.claude`, its settings and the app's * environment, asked as every Claude starts (`ENV`) and without the key: * found, or undefined when it is signed out; throws when Claude cannot say, * such as before Buzz's copy is installed. Which setup it is stays Claude's * own, so nothing names it. It reads only local settings, so revoked * credentials still count until a turn fails. */ async function ownConnection(spawn: Spawn): Promise<Connection | undefined> { let stdout = ""; const process = await spawn("claude", { args: ["auth", "status", "--json"], env: ENV, onStdout: (text) => { stdout += text; }, }); const timer = setTimeout(() => void process.kill(), STATUS_TIMEOUT_MS); try { await process.end(); await process.exited; } finally { clearTimeout(timer); } // Signed out exits 1, still with its JSON. const status = JSON.parse(stdout) as { loggedIn?: unknown } | null; if (!status || typeof status !== "object") throw new Error("Claude did not report its setup"); return status.loggedIn === true ? {} : undefined; } /** The native store never returns saved credentials to setup or Settings. * Native code injects the key into the Claude processes that request it. */ const nativeStore = (): | Readonly<{ /** Whether a key is saved. */ status(): Promise<boolean>; /** Saves the key without echoing it. */ save(key: string): Promise<void>; clear(): Promise<void>; }> | undefined => isTauri() ? { status: async () => (await invoke("claude_api_key_status")) === true, save: (value) => invoke("claude_api_key_set", { value }), clear: () => invoke("claude_api_key_clear"), } : undefined; /** Whether Claude leads the Harness list and is new agents' default * (`src/bundled/index.ts`). Not here: Claude asks for an API key before its * first agent, so Codex leads. A build whose Claude signs in without that * friction can put it first. */ export const leadsHarnesses = false; /** Why a new protected Claude agent can't be made yet. */ export const PROTECTED_NEEDS = "Protected Claude agents need your own Claude sign-in or a saved API key. Keys on the device list don't count."; /** Claude's credentials on this computer. */ export class ClaudeAuth { /** Which way this build authenticates. */ readonly id = "buzz-claude-auth:api-key"; /** What the agent type's row asks for while Claude cannot run. */ readonly attentionLabel = "Add Claude API key"; /** Ends "Claude 2.1.0 …" while Claude cannot run. */ readonly needs = "needs an Anthropic API key"; /** An interactive sign-in setup runs as its step, when there is one. */ readonly signIn: ((step: Step) => Promise<void>) | undefined = undefined; private saved: Promise<boolean> | undefined; /** The person's own setup, asked once until checked again. */ private own: Promise<Connection | undefined> | undefined; /** Whether the last answer found the person's own setup; undefined until * one has. */ private owned: boolean | undefined; private readonly listeners = new Set<() => void>(); private readonly store; constructor(private readonly spawn: Spawn | undefined) { this.store = spawn ? nativeStore() : undefined; } /** Optional management UI for this build's authentication method. */ get Settings(): | ComponentType<{ setup: ClaudeSetup; active(): boolean; connection?: ClaudeConnection | undefined; }> | undefined { return ({ setup, active, connection }) => ( <ClaudeSettings setup={setup} active={active} read={this.credentials} connect={CONNECT} clearKey={() => this.clear()} connection={connection} /> ); } /** Told when the credentials change, so running sessions start again. */ subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; }; /** Whether a key is saved, asked once until it is saved again or checked; * no key is asked again each time. */ /** Whether a key was saved, as last asked: protected launches use it even * beside the person's own setup. */ private keySaved = false; /** Whether `owned` is the latest probe's answer, not one before a probe * that failed. */ private ownCurrent = false; /** Whether `keySaved` is an answer yet, not its starting value. */ private keyKnown = false; /** Whether a key is saved: the only key reviews run with. */ has() { const store = this.store; if (!store) return Promise.resolve(false); if (this.saved) return this.saved; const asking = store.status(); this.saved = asking; // Only a saved key is kept: another Buzz on this computer may save one. const forget = () => { if (this.saved === asking) this.saved = undefined; }; asking.then((saved) => { this.keySaved = saved; this.keyKnown = true; if (!saved) forget(); }, forget); return asking; } /** The person's own setup, asked once until it is checked again. An * answer Claude could not give is not kept. A change of answer is a change * of credentials, so listeners are told. */ /** The person's own setup, or none when the host is too full to ask, as * for any check that cannot make room. */ private settled() { return this.connection().catch((error: unknown) => { if (error === PROCESS_LIMIT) return undefined; throw error; }); } private connection() { const spawn = this.spawn; if (!spawn) return Promise.resolve(undefined); if (this.own) return this.own; const asking = ownConnection(spawn).then( (own) => { if (this.own === asking) { const changed = this.owned !== undefined && this.owned !== !!own; this.owned = !!own; this.ownCurrent = true; if (changed) for (const listener of this.listeners) listener(); } return own; }, (error: unknown) => { if (this.own === asking) { this.own = undefined; // `owned` keeps the last answer for ordinary agents, but it is no // longer current, so it can't admit a protected one. this.ownCurrent = false; } // A full host is not a missing setup: the turn makes room and asks // again. if (error === PROCESS_LIMIT) throw error; return undefined; }, ); this.own = asking; return asking; } /** Whether Claude runs with the person's own setup rather than the key, as * last checked. */ get usesOwnSetup() { return this.owned === true; } /** Whether Claude can run turns: an account to show, or undefined. The * person's own setup comes first, so a key never overrides it; then the * saved key, or the device list's, which ordinary agents start with. */ async check(): Promise<Connection | undefined> { this.saved = undefined; this.own = undefined; const own = await this.settled(); if (own) return own; // Asked together, so the device list adds no wait to the check. const [key, device] = await Promise.all([this.has(), deviceSetsKey()]); return key || device ? {} : undefined; } /** Whether a protected agent can run, as last sampled: the person's own * setup or a saved key. Protected launches never get the device list, so * it never counts. Undefined while either answer is unknown. */ get protectedEligible(): boolean | undefined { if (this.keyKnown && this.keySaved) return true; if (!this.ownCurrent) return undefined; if (this.owned) return true; return this.keyKnown ? false : undefined; } /** `protectedEligible`, asked only for answers not yet sampled, so it * never starts a check over. */ async protectedReady() { const known = this.protectedEligible; if (known !== undefined) return known; const quiet = () => undefined; let asking = this.connection(); await Promise.all([asking.catch(quiet), this.has()]); // A newer check under way replaced that probe: its answer is the current one. while (this.own && this.own !== asking) { asking = this.own; await asking.catch(quiet); } // The current answer, never an older probe's: one a newer check replaced // may have answered yes after the newer one failed. const current = this.protectedEligible; // An answer Claude couldn't give is unknown, never a no. if (current === undefined) throw new Error("Claude couldn't say whether it is set up"); return current; } /** What Settings needs, asked again: whether the person has a setup of * their own, and whether a key is saved, which security reviews still * need. */ private readonly credentials = async () => { this.saved = undefined; this.own = undefined; const [own, key] = await Promise.all([this.settled(), this.has()]); return { own: !!own, key }; }; /** Saves `key` for every `claude` started from now on; what to say. A * save can't be stopped once it reaches the store, so `signal` only * stops one that hasn't. */ async save(key: string, signal?: AbortSignal) { const store = this.store; if (!store) throw new Error("Claude runs only in the desktop app"); signal?.throwIfAborted(); try { await store.save(key); this.keySaved = true; this.keyKnown = true; } finally { // A refused save leaves the key as it was; anything else may not. this.saved = undefined; } for (const listener of this.listeners) listener(); return "Saved the Anthropic API key."; } /** Removes the saved key and retires sessions using it through the same * credential-change notification as replacement. */ async clear() { const store = this.store; if (!store) throw new Error("Claude runs only in the desktop app"); try { await store.clear(); this.keySaved = false; this.keyKnown = true; } finally { this.saved = undefined; } for (const listener of this.listeners) listener(); } /** `spawn`, starting each `claude` as the person set it up when that * works, and otherwise with the saved key, which native code sets itself. * `required` refuses to start one with neither. Security reviews always * run with the key, and protected launches whenever one is saved. */ authorize(spawn: Spawn, required = false): Spawn { return async (id, options) => { // Buzz's copy, and the protected release (`claude-protected-*`). if (id !== "claude" && !id.startsWith("claude-protected-")) return spawn(id, options); const args = options?.args ?? []; // The person's own setup is in `~/.claude`, so a Claude given a folder // of its own, a security review's, runs with the key. A protected // launch reads no settings files, where a setup can live (provider // variables, `apiKeyHelper`), and `auth status` cannot be asked that // way: it keeps the key when one is saved. Its version needs no // credentials. const ownSetupUsable = args[0] !== "--version" && !options?.env?.CLAUDE_CONFIG_DIR && (!args.includes("--setting-sources") || !(await this.has())); if (ownSetupUsable && (await this.connection())) return spawn(id, options); if (required && !(await this.has()) && !(await agentSetsKey(options))) throw new Error(NO_KEY); return spawn(id, { ...options, secrets: [...(options?.secrets ?? []), "anthropic-api-key"], }); }; } /** Security reviews' own Claude folder (absolute), which contained agents * cannot write, and what they authenticate with: the key, which * `authorize` asks native code for. */ async review(): Promise<Readonly<{ home: string; env: Env }>> { const spawn = this.spawn; if (!spawn) throw new Error("Claude reviews need the desktop app"); if (!(await this.has())) throw new Error(NO_KEY); const home = (await output(spawn, "review")).trim(); if (!home.startsWith("/")) throw new Error("Claude's review folder is unreadable"); return { home, env: {} }; } /** A failed review's error, as the person can act on it. */ explain(error: string) { return rejected(error) ? REJECTED_KEY : error; } /** A failed turn's error as its report in the conversation says it, in * Markdown: a missing or rejected key links to `settings`, where it is * added once for every Claude agent. */ explainTurn(error: string, settings: string) { // Claude's words don't say which credential failed. Beside the person's // own setup, a saved key is still what protected launches use. if (this.usesOwnSetup && (rejected(error) || /\/login\b/.test(error))) return this.keySaved ? `Claude could not authenticate. Protected agents use the API key in [Settings](${settings}): replace it there if it was revoked or ran out of credit. Other agents use your own Claude setup: fix it with the Claude CLI. Then try again.` : "Claude could not authenticate with your own Claude setup. Fix it with the Claude CLI, then try again."; if (error.includes(NO_KEY)) return `Claude is missing an API key. Head to [Settings](${settings}) to add one.`; return rejected(error) ? `Anthropic rejected Claude's API key. It may have been revoked or run out of credit. Head to [Settings](${settings}) to replace it.` : error; } } /** Whether the device's variables set an Anthropic API key. */ const deviceSetsKey = async () => !!(await deviceEnvNames())?.includes("ANTHROPIC_API_KEY"); /** Whether the device's variables or the local agent's own set an Anthropic * API key, which native code gives its `claude` in place of the saved one. */ const agentSetsKey = async (options: Parameters<Spawn>[1]) => !!options?.secrets?.includes("agent-env") && ( await Promise.all([ deviceEnvNames(), ...(options.envAgent ? [ownEnvNames(options.envAgent)] : []), ]) ).some((names) => names?.includes("ANTHROPIC_API_KEY")); /** Whether a turn's error is Buzz's own refusal to start Claude without a * key, rather than anything Claude said. */ export const refusedByBuzz = (error: string) => error.includes(NO_KEY); /** Whether Claude's error says Anthropic refused the key; turns end with * "Invalid API key · Fix external API key". */ const rejected = (error: string) => /authentication_error|invalid x-api-key|invalid api key/i.test(error); const message = (error: unknown) => error instanceof Error ? error.message : String(error); /** Setup's ask while Claude cannot run: the key, once for every agent. * `onSaved` follows a saved key, so a surface can close. */ export function SignIn({ setup, disabled = false, readOnly = false, variant = "full", onSaved, active, onSavingChange, render, }: { setup: ClaudeSetup; disabled?: boolean; readOnly?: boolean; variant?: "full" | "compact" | "dialog"; onSaved?: (() => void) | undefined; active?: (() => boolean) | undefined; onSavingChange?: ((saving: boolean) => void) | undefined; /** Keep the form owner alive while its navigated presentation is hidden. */ render?: ((form: ReactNode) => ReactNode) | undefined; }) { const { t } = useLingui(); return ( <div className="grid gap-3"> {/* Settings puts the introduction in its shared page header. */} {variant !== "dialog" && ( <p className="m-0 text-body-sm text-secondary">{ownAuthText(t, KEY_ONCE)}</p> )} <KeyForm setup={setup} disabled={disabled} readOnly={readOnly} onSaved={onSaved} active={active} onSavingChange={onSavingChange} render={render} /> </div> ); } /** Claude's settings once it can run: replacing the key. `onSaved` follows * a saved key, so a surface can close. */ export function SignedIn({ setup, onSaved, }: { setup: ClaudeSetup; onSaved?: (() => void) | undefined; }) { const { t } = useLingui(); // Claude runs as the person set it up; there is no key to replace here. if (setup.auth.usesOwnSetup) return null; return ( <div className="grid gap-2"> <p className="m-0 text-body-sm text-subtle"> {t`Claude runs with your Anthropic API key.`} </p> <KeyForm setup={setup} replace onSaved={onSaved} /> </div> ); } /** Where an agent's own surface, such as its library card, says Claude * cannot run: setup is one step in Settings, not one per agent. */ export function Missing({ openSettings, }: { openSettings?: (() => void) | undefined; }) { const { t } = useLingui(); return ( <p className="m-0 text-body-sm text-secondary"> {openSettings ? ( <Trans> Claude is missing an API key. Head to{" "} <button type="button" className={inlineStyles.link} onClick={openSettings} > {t`Settings`} </button>{" "} to add one. </Trans> ) : ( "Add one in Settings → Claude." )} </p> ); } function KeyForm({ setup, disabled = false, readOnly = false, replace = false, onSaved, active = () => true, onSavingChange, render, }: { setup: ClaudeSetup; disabled?: boolean; readOnly?: boolean; replace?: boolean; onSaved?: (() => void) | undefined; active?: (() => boolean) | undefined; onSavingChange?: ((saving: boolean) => void) | undefined; render?: ((form: ReactNode) => ReactNode) | undefined; }) { const { t } = useLingui(); const [key, setKey] = useState(""); const [saving, setSaving] = useState<AbortController>(); // Kept until the form closes. const [saved, setSaved] = useState<{ ok: boolean; text: string }>(); // Closing the form cancels a save. useEffect(() => () => saving?.abort(), [saving]); const save = async () => { if (!active() || !key.trim() || saving || disabled) return; const controller = new AbortController(); setSaving(controller); onSavingChange?.(true); setSaved(undefined); try { const text = await setup.auth.save(key.trim(), controller.signal); setKey(""); setSaved({ ok: true, text }); await setup.check(); onSaved?.(); } catch (error) { if (!controller.signal.aborted) setSaved({ ok: false, text: message(error) }); } finally { setSaving(undefined); onSavingChange?.(false); } }; const form = ( <ApiKeyForm label={replace ? t`Replace API key` : t`Anthropic API key`} description={ replace ? t`Create a key at console.anthropic.com. Buzz keeps it securely on this computer and gives it only to Claude, so commands your Claude agents run can read it.` : "Your key will be stored securely on this computer." } value={key} onValueChange={setKey} onSave={() => void save()} disabled={disabled} readOnly={readOnly} saving={!!saving} variant={replace ? "subtle" : "prominent"} feedback={ saved && ( <p role={saved.ok ? "status" : "alert"} lang={Object.hasOwn(ownAuthMessages, saved.text) ? undefined : "en"} className={ saved.ok ? "m-0 text-body-sm text-subtle" : "buzz-field-error m-0" } > {ownAuthText(t, saved.text)} </p> ) } /> ); return render ? render(form) : form; } 
+#. placeholder {0}: // How Buzz's Claude authenticates: with the person's own Claude setup when // it already works (such as Amazon Bedrock or Google Vertex AI, as // `claude auth status` finds it), and otherwise with an // Anthropic API key, pasted in setup and kept by native code in the OS // credential store (`claude_key.rs`), which gives it to `claude` as // `ANTHROPIC_API_KEY`, never as an argument, and never back to the app. // // Builds can replace this one file with another way to sign in, so the rest // of the plugin reaches authentication only through its exports: keep their // names and shapes when changing it. The optional ClaudeAuth.Settings surface // belongs to this authentication method; other implementations may omit it. import { invoke, isTauri } from "@tauri-apps/api/core"; import { type ComponentType, type ReactNode, useEffect, useState } from "react"; import { msg } from "@lingui/core/macro"; import type { MessageDescriptor } from "@lingui/core"; import { Trans, useLingui } from "@lingui/react/macro"; import { ClaudeSettings, type ClaudeConnection } from "./ClaudeSettings"; import { ApiKeyForm } from "../../features/settings/ApiKeyForm"; import inlineStyles from "../../shared/InlineReference.module.css"; import { deviceEnvNames, ownEnvNames } from "../agents/agent-env"; import { ENV, type Spawn } from "./claude"; import type { ClaudeNative } from "./native"; import { PROCESS_LIMIT } from "./sessions"; import type { ClaudeSetup } from "./setup"; const NO_KEY = "Claude needs an Anthropic API key. Add one in Settings → Claude."; /** What setup says while Claude has no working setup: either way works. */ export const CONNECT = "Buzz can help you configure your Claude setup with an API key, or use the Claude CLI to configure your own connection and refresh Buzz."; /** What setup says first: the key is one for all of Claude, not per agent. */ export const KEY_ONCE = `${CONNECT} Create a key at console.anthropic.com and paste it below.`; const REJECTED_KEY = "Anthropic rejected the Claude API key. It may have been revoked or run out of credit. Paste a working key in Settings → Claude."; /** The class's own words, translated at render time by the components that * display them; Claude's raw output (anything unrecognized) stays untouched. */ const ownAuthMessages: Record<string, MessageDescriptor> = { [KEY_ONCE]: msg`Claude requires an API key to connect to your account. Create one at console.anthropic.com and paste it below. You only have to set this up once, and Buzz keeps it securely on this computer.`, [NO_KEY]: msg`Claude needs an Anthropic API key. Add one in Settings → Agent setup → Harness defaults → Claude → Edit configuration.`, "Saved the Anthropic API key.": msg`Saved the Anthropic API key.`, "Claude runs only in the desktop app": msg`Claude runs only in the desktop app`, "Claude reviews need the desktop app": msg`Claude reviews need the desktop app`, "Claude's review folder is unreadable": msg`Claude's review folder is unreadable`, }; const ownAuthText = ( t: (message: MessageDescriptor) => string, text: string, ): string => Object.hasOwn(ownAuthMessages, text) ? t(ownAuthMessages[text]!) : text; /** Runs one process as a setup step, its output shown; throws unless it * succeeds. */ export type Step = ( id: string, args: readonly string[], label: string, ) => Promise<void>; type Env = Readonly<Record<string, string | null>>; /** How long `claude auth status` may take; it reads only local settings. */ const STATUS_TIMEOUT_MS = 15_000; type Connection = Readonly<{ account?: string }>; /** The person's own Claude setup, which works without Buzz's key: what * `claude auth status` finds in `~/.claude`, its settings and the app's * environment, asked as every Claude starts (`ENV`) and without the key: * found, or undefined when it is signed out; throws when Claude cannot say, * such as before Buzz's copy is installed. Which setup it is stays Claude's * own, so nothing names it. It reads only local settings, so revoked * credentials still count until a turn fails. */ async function ownConnection(spawn: Spawn): Promise<Connection | undefined> { let stdout = ""; const process = await spawn("claude", { args: ["auth", "status", "--json"], env: ENV, onStdout: (text) => { stdout += text; }, }); const timer = setTimeout(() => void process.kill(), STATUS_TIMEOUT_MS); try { await process.end(); await process.exited; } finally { clearTimeout(timer); } // Signed out exits 1, still with its JSON. const status = JSON.parse(stdout) as { loggedIn?: unknown } | null; if (!status || typeof status !== "object") throw new Error("Claude did not report its setup"); return status.loggedIn === true ? {} : undefined; } /** The native store never returns saved credentials to setup or Settings. * Native code injects the key into the Claude processes that request it. */ const nativeStore = (): | Readonly<{ /** Whether a key is saved. */ status(): Promise<boolean>; /** Saves the key without echoing it. */ save(key: string): Promise<void>; clear(): Promise<void>; }> | undefined => isTauri() ? { status: async () => (await invoke("claude_api_key_status")) === true, save: (value) => invoke("claude_api_key_set", { value }), clear: () => invoke("claude_api_key_clear"), } : undefined; /** Whether Claude leads the Harness list and is new agents' default * (`src/bundled/index.ts`). Not here: Claude asks for an API key before its * first agent, so Codex leads. A build whose Claude signs in without that * friction can put it first. */ export const leadsHarnesses = false; /** Why a new protected Claude agent can't be made yet. */ export const PROTECTED_NEEDS = "Protected Claude agents need your own Claude sign-in or a saved API key. Keys on the device list don't count."; /** Claude's credentials on this computer. */ export class ClaudeAuth { /** Which way this build authenticates. */ readonly id = "buzz-claude-auth:api-key"; /** What the agent type's row asks for while Claude cannot run. */ readonly attentionLabel = "Add Claude API key"; /** Ends "Claude 2.1.0 …" while Claude cannot run. */ readonly needs = "needs an Anthropic API key"; /** An interactive sign-in setup runs as its step, when there is one. */ readonly signIn: ((step: Step) => Promise<void>) | undefined = undefined; private saved: Promise<boolean> | undefined; /** The person's own setup, asked once until checked again. */ private own: Promise<Connection | undefined> | undefined; /** Whether the last answer found the person's own setup; undefined until * one has. */ private owned: boolean | undefined; private readonly listeners = new Set<() => void>(); private readonly store; constructor( private readonly spawn: Spawn | undefined, private readonly native?: Pick<ClaudeNative, "reviewHome">, ) { this.store = spawn ? nativeStore() : undefined; } /** Optional management UI for this build's authentication method. */ get Settings(): | ComponentType<{ setup: ClaudeSetup; active(): boolean; connection?: ClaudeConnection | undefined; }> | undefined { return ({ setup, active, connection }) => ( <ClaudeSettings setup={setup} active={active} read={this.credentials} connect={CONNECT} clearKey={() => this.clear()} connection={connection} /> ); } /** Told when the credentials change, so running sessions start again. */ subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; }; /** Whether a key is saved, asked once until it is saved again or checked; * no key is asked again each time. */ /** Whether a key was saved, as last asked: protected launches use it even * beside the person's own setup. */ private keySaved = false; /** Whether `owned` is the latest probe's answer, not one before a probe * that failed. */ private ownCurrent = false; /** Whether `keySaved` is an answer yet, not its starting value. */ private keyKnown = false; /** Whether a key is saved: the only key reviews run with. */ has() { const store = this.store; if (!store) return Promise.resolve(false); if (this.saved) return this.saved; const asking = store.status(); this.saved = asking; // Only a saved key is kept: another Buzz on this computer may save one. const forget = () => { if (this.saved === asking) this.saved = undefined; }; asking.then((saved) => { this.keySaved = saved; this.keyKnown = true; if (!saved) forget(); }, forget); return asking; } /** The person's own setup, asked once until it is checked again. An * answer Claude could not give is not kept. A change of answer is a change * of credentials, so listeners are told. */ /** The person's own setup, or none when the host is too full to ask, as * for any check that cannot make room. */ private settled() { return this.connection().catch((error: unknown) => { if (error === PROCESS_LIMIT) return undefined; throw error; }); } private connection() { const spawn = this.spawn; if (!spawn) return Promise.resolve(undefined); if (this.own) return this.own; const asking = ownConnection(spawn).then( (own) => { if (this.own === asking) { const changed = this.owned !== undefined && this.owned !== !!own; this.owned = !!own; this.ownCurrent = true; if (changed) for (const listener of this.listeners) listener(); } return own; }, (error: unknown) => { if (this.own === asking) { this.own = undefined; // `owned` keeps the last answer for ordinary agents, but it is no // longer current, so it can't admit a protected one. this.ownCurrent = false; } // A full host is not a missing setup: the turn makes room and asks // again. if (error === PROCESS_LIMIT) throw error; return undefined; }, ); this.own = asking; return asking; } /** Whether Claude runs with the person's own setup rather than the key, as * last checked. */ get usesOwnSetup() { return this.owned === true; } /** Whether Claude can run turns: an account to show, or undefined. The * person's own setup comes first, so a key never overrides it; then the * saved key, or the device list's, which ordinary agents start with. */ async check(): Promise<Connection | undefined> { this.saved = undefined; this.own = undefined; const own = await this.settled(); if (own) return own; // Asked together, so the device list adds no wait to the check. const [key, device] = await Promise.all([this.has(), deviceSetsKey()]); return key || device ? {} : undefined; } /** Whether a protected agent can run, as last sampled: the person's own * setup or a saved key. Protected launches never get the device list, so * it never counts. Undefined while either answer is unknown. */ get protectedEligible(): boolean | undefined { if (this.keyKnown && this.keySaved) return true; if (!this.ownCurrent) return undefined; if (this.owned) return true; return this.keyKnown ? false : undefined; } /** `protectedEligible`, asked only for answers not yet sampled, so it * never starts a check over. */ async protectedReady() { const known = this.protectedEligible; if (known !== undefined) return known; const quiet = () => undefined; let asking = this.connection(); await Promise.all([asking.catch(quiet), this.has()]); // A newer check under way replaced that probe: its answer is the current one. while (this.own && this.own !== asking) { asking = this.own; await asking.catch(quiet); } // The current answer, never an older probe's: one a newer check replaced // may have answered yes after the newer one failed. const current = this.protectedEligible; // An answer Claude couldn't give is unknown, never a no. if (current === undefined) throw new Error("Claude couldn't say whether it is set up"); return current; } /** What Settings needs, asked again: whether the person has a setup of * their own, and whether a key is saved, which security reviews still * need. */ private readonly credentials = async () => { this.saved = undefined; this.own = undefined; const [own, key] = await Promise.all([this.settled(), this.has()]); return { own: !!own, key }; }; /** Saves `key` for every `claude` started from now on; what to say. A * save can't be stopped once it reaches the store, so `signal` only * stops one that hasn't. */ async save(key: string, signal?: AbortSignal) { const store = this.store; if (!store) throw new Error("Claude runs only in the desktop app"); signal?.throwIfAborted(); try { await store.save(key); this.keySaved = true; this.keyKnown = true; } finally { // A refused save leaves the key as it was; anything else may not. this.saved = undefined; } for (const listener of this.listeners) listener(); return "Saved the Anthropic API key."; } /** Removes the saved key and retires sessions using it through the same * credential-change notification as replacement. */ async clear() { const store = this.store; if (!store) throw new Error("Claude runs only in the desktop app"); try { await store.clear(); this.keySaved = false; this.keyKnown = true; } finally { this.saved = undefined; } for (const listener of this.listeners) listener(); } /** `spawn`, starting each `claude` as the person set it up when that * works, and otherwise with the saved key, which native code sets itself. * `required` refuses to start one with neither. Security reviews always * run with the key, and protected launches whenever one is saved. */ authorize(spawn: Spawn, required = false): Spawn { return async (id, options) => { // Buzz's copy, and the protected release (`claude-protected-*`). if (id !== "claude" && !id.startsWith("claude-protected-")) return spawn(id, options); const args = options?.args ?? []; // The person's own setup is in `~/.claude`, so a Claude given a folder // of its own, a security review's, runs with the key. A protected // launch reads no settings files, where a setup can live (provider // variables, `apiKeyHelper`), and `auth status` cannot be asked that // way: it keeps the key when one is saved. Its version needs no // credentials. const ownSetupUsable = args[0] !== "--version" && !options?.env?.CLAUDE_CONFIG_DIR && (!args.includes("--setting-sources") || !(await this.has())); if (ownSetupUsable && (await this.connection())) return spawn(id, options); if (required && !(await this.has()) && !(await agentSetsKey(options))) throw new Error(NO_KEY); return spawn(id, { ...options, secrets: [...(options?.secrets ?? []), "anthropic-api-key"], }); }; } /** Security reviews' own Claude folder (absolute), which contained agents * cannot write, and what they authenticate with: the key, which * `authorize` asks native code for. */ async review(): Promise<Readonly<{ home: string; env: Env }>> { const native = this.native; if (!native) throw new Error("Claude reviews need the desktop app"); if (!(await this.has())) throw new Error(NO_KEY); const home = await native.reviewHome(); if (!home.startsWith("/")) throw new Error("Claude's review folder is unreadable"); return { home, env: {} }; } /** A failed review's error, as the person can act on it. */ explain(error: string) { return rejected(error) ? REJECTED_KEY : error; } /** A failed turn's error as its report in the conversation says it, in * Markdown: a missing or rejected key links to `settings`, where it is * added once for every Claude agent. */ explainTurn(error: string, settings: string) { if (/OAuth session expired\b[^\n]*could not be refreshed/i.test(error)) return "Claude's connection on this computer expired. Use the Claude CLI to make sure your connection is working, then try again."; // Claude's words don't say which credential failed. Beside the person's // own setup, a saved key is still what protected launches use. if (this.usesOwnSetup && (rejected(error) || /\/login\b/.test(error))) return this.keySaved ? `Claude could not authenticate. Protected agents use the API key in [Settings](${settings}): replace it there if it was revoked or ran out of credit. Other agents use your own Claude setup: fix it with the Claude CLI. Then try again.` : "Claude could not authenticate with your own Claude setup. Fix it with the Claude CLI, then try again."; if (error.includes(NO_KEY)) return `Claude is missing an API key. Head to [Settings](${settings}) to add one.`; return rejected(error) ? `Anthropic rejected Claude's API key. It may have been revoked or run out of credit. Head to [Settings](${settings}) to replace it.` : error; } } /** Whether the device's variables set an Anthropic API key. */ const deviceSetsKey = async () => !!(await deviceEnvNames())?.includes("ANTHROPIC_API_KEY"); /** Whether the device's variables or the local agent's own set an Anthropic * API key, which native code gives its `claude` in place of the saved one. */ const agentSetsKey = async (options: Parameters<Spawn>[1]) => !!options?.secrets?.includes("agent-env") && ( await Promise.all([ deviceEnvNames(), ...(options.envAgent ? [ownEnvNames(options.envAgent)] : []), ]) ).some((names) => names?.includes("ANTHROPIC_API_KEY")); /** Whether a turn's error is Buzz's own refusal to start Claude without a * key, rather than anything Claude said. */ export const refusedByBuzz = (error: string) => error.includes(NO_KEY); /** Whether Claude's error says Anthropic refused the key; turns end with * "Invalid API key · Fix external API key". */ const rejected = (error: string) => /authentication_error|invalid x-api-key|invalid api key/i.test(error); const message = (error: unknown) => error instanceof Error ? error.message : String(error); /** Setup's ask while Claude cannot run: the key, once for every agent. * `onSaved` follows a saved key, so a surface can close. */ export function SignIn({ setup, disabled = false, readOnly = false, variant = "full", onSaved, active, onSavingChange, render, }: { setup: ClaudeSetup; disabled?: boolean; readOnly?: boolean; variant?: "full" | "compact" | "dialog"; onSaved?: (() => void) | undefined; active?: (() => boolean) | undefined; onSavingChange?: ((saving: boolean) => void) | undefined; /** Keep the form owner alive while its navigated presentation is hidden. */ render?: ((form: ReactNode) => ReactNode) | undefined; }) { const { t } = useLingui(); return ( <div className="grid gap-3"> {/* Settings puts the introduction in its shared page header. */} {variant !== "dialog" && ( <p className="m-0 text-body-sm text-secondary">{ownAuthText(t, KEY_ONCE)}</p> )} <KeyForm setup={setup} disabled={disabled} readOnly={readOnly} onSaved={onSaved} active={active} onSavingChange={onSavingChange} render={render} /> </div> ); } /** Claude's settings once it can run: replacing the key. `onSaved` follows * a saved key, so a surface can close. */ export function SignedIn({ setup, onSaved, }: { setup: ClaudeSetup; onSaved?: (() => void) | undefined; }) { const { t } = useLingui(); // Claude runs as the person set it up; there is no key to replace here. if (setup.auth.usesOwnSetup) return null; return ( <div className="grid gap-2"> <p className="m-0 text-body-sm text-subtle"> {t`Claude runs with your Anthropic API key.`} </p> <KeyForm setup={setup} replace onSaved={onSaved} /> </div> ); } /** Where an agent's own surface, such as its library card, says Claude * cannot run: setup is one step in Settings, not one per agent. */ export function Missing({ openSettings, }: { openSettings?: (() => void) | undefined; }) { const { t } = useLingui(); return ( <p className="m-0 text-body-sm text-secondary"> {openSettings ? ( <Trans> Claude is missing an API key. Head to{" "} <button type="button" className={inlineStyles.link} onClick={openSettings} > {t`Settings`} </button>{" "} to add one. </Trans> ) : ( "Add one in Settings → Claude." )} </p> ); } function KeyForm({ setup, disabled = false, readOnly = false, replace = false, onSaved, active = () => true, onSavingChange, render, }: { setup: ClaudeSetup; disabled?: boolean; readOnly?: boolean; replace?: boolean; onSaved?: (() => void) | undefined; active?: (() => boolean) | undefined; onSavingChange?: ((saving: boolean) => void) | undefined; render?: ((form: ReactNode) => ReactNode) | undefined; }) { const { t } = useLingui(); const [key, setKey] = useState(""); const [saving, setSaving] = useState<AbortController>(); // Kept until the form closes. const [saved, setSaved] = useState<{ ok: boolean; text: string }>(); // Closing the form cancels a save. useEffect(() => () => saving?.abort(), [saving]); const save = async () => { if (!active() || !key.trim() || saving || disabled) return; const controller = new AbortController(); setSaving(controller); onSavingChange?.(true); setSaved(undefined); try { const text = await setup.auth.save(key.trim(), controller.signal); setKey(""); setSaved({ ok: true, text }); await setup.check(); onSaved?.(); } catch (error) { if (!controller.signal.aborted) setSaved({ ok: false, text: message(error) }); } finally { setSaving(undefined); onSavingChange?.(false); } }; const form = ( <ApiKeyForm label={replace ? t`Replace API key` : t`Anthropic API key`} description={ replace ? t`Create a key at console.anthropic.com. Buzz keeps it securely on this computer and gives it only to Claude, so commands your Claude agents run can read it.` : "Your key will be stored securely on this computer." } value={key} onValueChange={setKey} onSave={() => void save()} disabled={disabled} readOnly={readOnly} saving={!!saving} variant={replace ? "subtle" : "prominent"} feedback={ saved && ( <p role={saved.ok ? "status" : "alert"} lang={Object.hasOwn(ownAuthMessages, saved.text) ? undefined : "en"} className={ saved.ok ? "m-0 text-body-sm text-subtle" : "buzz-field-error m-0" } > {ownAuthText(t, saved.text)} </p> ) } /> ); return render ? render(form) : form; } 
 #: src/bundled/claude-code/auth.tsx
 msgid "Claude is missing an API key. Head to <0>{0}</0> to add one."
 msgstr "У Claude нет API-ключа. Перейдите в <0>{0}</0>, чтобы добавить."
@@ -5200,6 +5056,7 @@ msgid "Close status editor"
 msgstr "Закрыть редактор статуса"
 
 #: src/app/ShortcutSettings.tsx
+#: src/shared/design-system/ui/Tabs.tsx
 msgid "Close tab"
 msgstr "Закрыть вкладку"
 
@@ -5298,7 +5155,6 @@ msgid "Color hue"
 msgstr "Оттенок цвета"
 
 #: src/app/shell/SearchSettings.tsx
-#: src/shared/design-system/ui/ThemePicker.tsx
 msgid "Color mode"
 msgstr "Цветовой режим"
 
@@ -5415,14 +5271,6 @@ msgstr "Управление сообществом"
 #: src/bundled/mesh-compute/index.tsx
 msgid "Community and activity"
 msgstr "Сообщество и активность"
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Community deletion is no longer available."
-msgstr "Удаление сообщества больше недоступно."
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Community deletion is unavailable right now, so this request can't be checked. It stays saved on this device."
-msgstr "Удаление сообщества сейчас недоступно, поэтому этот запрос нельзя проверить. Он остаётся сохранённым на этом устройстве."
 
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 #: src/bundled/emoji/EmojiCompletion.tsx
@@ -5554,10 +5402,6 @@ msgstr "Режим условия"
 #: src/bundled/workflows/WorkflowForm.tsx
 msgid "Conditional"
 msgstr "По условию"
-
-#: src/bundled/workflows/WorkflowEditor.tsx
-msgid "Configuration changes apply on save. Turning off does not confirm runs have stopped or cancel active runs."
-msgstr "Изменения конфигурации применяются при сохранении. Выключение не подтверждает остановку запусков и не отменяет активные запуски."
 
 #: src/bundled/workflows/WorkflowChannel.tsx
 msgid "Configuration details"
@@ -5774,7 +5618,6 @@ msgstr "Контекст"
 #: src/features/identity/CommunityUrlField.tsx
 #: src/features/identity/LegacyIdentityOffer.tsx
 #: src/features/identity/ProfileStep.tsx
-#: src/features/identity/Welcome.tsx
 msgid "Continue"
 msgstr "Продолжить"
 
@@ -5890,7 +5733,6 @@ msgid "Converted to channel."
 msgstr "Чат преобразован в канал."
 
 #: src/app/CommunityAddress.tsx
-#: src/bundled/diffs/parse.ts
 #: src/bundled/moderation/CommunityAdmin.tsx
 #: src/bundled/pairing/PairingSettings.tsx
 #: src/shared/CopyFeedback.tsx
@@ -6047,14 +5889,6 @@ msgstr "Базовые плагины"
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Correct the invalid condition or duplicate header before switching views."
 msgstr "Исправьте недействительное условие или дублирующий заголовок, прежде чем переключать вид."
-
-#: src/bundled/workflows/WorkflowLanding.tsx
-msgid "Correct the YAML before changing the configured state."
-msgstr "Сначала исправьте YAML, прежде чем изменить настроенное состояние."
-
-#: src/bundled/workflows/WorkflowEditor.tsx
-msgid "Correct the YAML before changing the name or configuration."
-msgstr "Исправьте YAML, прежде чем менять название или конфигурацию."
 
 #: src/bundled/usage/UsagePage.tsx
 msgid "cost"
@@ -6403,10 +6237,6 @@ msgstr "Не удалось сохранить доставку сообщени
 msgid "Could not save queued message ordering. Try again."
 msgstr "Не удалось сохранить порядок очереди. Попробуйте ещё раз."
 
-#: src/bundled/inbox/archive.ts
-msgid "Could not save the Inbox archive on this device. Try again."
-msgstr "Не удалось сохранить архив Inbox на этом устройстве. Попробуйте ещё раз."
-
 #: src/bundled/builderlab/agents/registration.ts
 msgid "Could not save the pending creation. No new agent was registered."
 msgstr "Не удалось сохранить незавершённое создание. Новый агент не зарегистрирован."
@@ -6414,10 +6244,6 @@ msgstr "Не удалось сохранить незавершённое соз
 #: src/features/messages/follow-up-storage.ts
 msgid "Could not save the queued message. Your draft has been kept."
 msgstr "Не удалось сохранить сообщение из очереди. Ваш черновик сохранён."
-
-#: src/bundled/inbox/archive.ts
-msgid "Could not save the reopened Inbox conversation on this device. Try again."
-msgstr "Не удалось сохранить повторно открытый диалог Inbox на этом устройстве. Попробуйте ещё раз."
 
 #: src/features/messages/MessageComposer.tsx
 msgid "Could not save this draft on this device. Your edits are kept here."
@@ -6447,10 +6273,6 @@ msgstr "Не удалось отправить обратную связь."
 msgid "Could not send your message. Try again."
 msgstr "Ваше сообщение не удалось отправить. Попробуйте ещё раз."
 
-#: src/bundled/builderlab/communities/api.ts
-msgid "Could not start deletion."
-msgstr "Не удалось начать удаление."
-
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Could not transfer ownership."
 msgstr "Не удалось передать владение."
@@ -6474,10 +6296,6 @@ msgstr "Не удалось обновить статус прочитаннос
 #: src/app/ExternalIdentityAuthorization.tsx
 msgid "Couldn’t authorize this identity."
 msgstr "Не удалось авторизовать эту идентичность."
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Couldn't check deletion status."
-msgstr "Не удалось проверить статус удаления."
 
 #: src/app/PluginUpdates.tsx
 msgid "Couldn’t check for updates."
@@ -6852,10 +6670,6 @@ msgstr "Не удалось подключиться к Builderlab, чтобы �
 #: src/features/identity/backup-failure.ts
 msgid "Couldn’t reach Builderlab to back up your key. Check your connection and try again."
 msgstr "Не удалось подключиться к Builderlab, чтобы сделать резервную копию ключа. Проверьте подключение и попробуйте ещё раз."
-
-#: src/bundled/builderlab/known-communities/client.ts
-msgid "Couldn’t reach Builderlab."
-msgstr "Не удалось подключиться к Builderlab."
 
 #: src/bundled/github/PullChecklist.tsx
 msgid "Couldn’t read every check"
@@ -7243,7 +7057,6 @@ msgstr "Стоимость в день"
 #: src/app/AppearanceSettings.tsx
 #: src/app/shell/ProfileButton.tsx
 #: src/app/shell/SearchSettings.tsx
-#: src/shared/design-system/ui/ThemePicker.tsx
 msgid "Dark"
 msgstr "Тёмная"
 
@@ -7353,7 +7166,6 @@ msgstr "Длительность паузы"
 #: src/app/AgentPluginRequests.tsx
 #: src/app/PluginMenu.tsx
 #: src/bundled/agents/AgentDetails.tsx
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
 #: src/bundled/channels/ChannelTemplateSettings.tsx
 #: src/bundled/relay-staff/Reports.tsx
 #: src/bundled/watching/Tab.tsx
@@ -7455,7 +7267,6 @@ msgid "Delete workspace"
 msgstr "Удалить рабочую область"
 
 #: src/app/PluginRequestCard.tsx
-#: src/bundled/diffs/parse.ts
 msgid "Deleted"
 msgstr "Удалено"
 
@@ -7473,45 +7284,9 @@ msgstr "Удаление workflow…"
 msgid "Deleting…"
 msgstr "Удаление…"
 
-#: src/bundled/builderlab/communities/api.ts
-msgid "Deletion of {host} stopped. This community is not being deleted."
-msgstr "Удаление {host} остановлено. Это сообщество не удаляется."
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Deletion of {stoppedHost} stopped. This community is not being deleted."
-msgstr "Удаление {stoppedHost} остановлено. Это сообщество не удаляется."
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Deletion started"
-msgstr "Удаление начато"
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Deletion status is unknown"
-msgstr "Статус удаления неизвестен"
-
-#: src/bundled/builderlab/communities/api.ts
-msgid "Deletion status is unknown. Keep this request and check its status; do not start a new deletion."
-msgstr "Статус удаления неизвестен. Сохраните этот запрос и проверьте его статус; не начинайте новое удаление."
-
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Deletion unconfirmed"
 msgstr "Удаление не подтверждено"
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Deletion was not sent because its recovery record could not be saved."
-msgstr "Удаление не отправлено: запись восстановления не удалось сохранить."
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Deletion was not sent. A deletion request from {otherNpub} is already pending on this device."
-msgstr "Удаление не отправлено. Запрос удаления от {otherNpub} уже обрабатывается на этом устройстве."
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Deletion was not sent. This identity already has a pending deletion request. Use Check deletion status."
-msgstr "Удаление не отправлено. У этой идентичности уже есть запрос удаления в обработке. Используйте «Проверить статус удаления»."
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Deletion was not sent. This identity has a deletion request saved from a different app address on this device. Contact support before starting another deletion."
-msgstr "Удаление не отправлено. У этой идентичности есть запрос удаления, сохранённый с другого адреса приложения на этом устройстве. Свяжитесь с поддержкой, прежде чем начинать новое удаление."
 
 #: src/bundled/watching/WatchRow.tsx
 msgid "Delivers to"
@@ -7611,10 +7386,6 @@ msgstr "Разработчик"
 msgid "Developer tools & integrations"
 msgstr "Инструменты разработчика и интеграции"
 
-#: src/app/AppearanceSettings.tsx
-msgid "Device search preference wasn’t saved"
-msgstr "Настройка поиска по устройству не сохранена"
-
 #: src/bundled/mesh-compute/CommunityMesh.tsx
 msgid "Devices"
 msgstr "Устройства"
@@ -7626,10 +7397,6 @@ msgstr "Устройства, которые участники делят с э
 #: src/bundled/channels/ChannelSettingsPanel.tsx
 msgid "Diagnostics"
 msgstr "Диагностика"
-
-#: src/bundled/diffs/parse.ts
-msgid "diff"
-msgstr "diff"
 
 #: src/bundled/diffs/DiffMessage.tsx
 #: src/bundled/workflows/WorkflowLanding.tsx
@@ -7802,10 +7569,6 @@ msgstr "Скрыть уведомление и продолжить"
 msgid "Dismiss notification"
 msgstr "Скрыть уведомление"
 
-#: src/app/PluginUpdates.tsx
-msgid "Dismiss plugin update notice"
-msgstr "Скрыть уведомление об обновлении плагина"
-
 #: src/bundled/workflows/WorkflowDeletionNotices.tsx
 #: src/bundled/workflows/WorkflowOperations.tsx
 msgid "Dismiss this notice?"
@@ -7857,10 +7620,6 @@ msgstr "Личные чаты"
 #: src/app/UnreadIndicatorSettings.tsx
 msgid "Dock badge unavailable"
 msgstr "Значок Dock недоступен"
-
-#: src/app/UnreadIndicatorSettings.tsx
-msgid "Dock badges are off. Turn them on in macOS System Settings."
-msgstr "Значки Dock выключены. Включите их в настройках системы macOS."
 
 #: src/app/UnreadIndicatorSettings.tsx
 msgid "Dock badges require a bundled macOS app and aren’t available from the development server."
@@ -8366,18 +8125,10 @@ msgid "Enable the plugin that provides this agent's type in "
 msgstr "Включите плагин, который обеспечивает тип этого агента, в "
 
 #: src/app/PluginRequestCard.tsx
+#: src/bundled/workflows/WorkflowEditor.tsx
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Enabled"
 msgstr "Включён"
-
-#: src/bundled/workflows/WorkflowEditor.tsx
-#: src/bundled/workflows/WorkflowLanding.tsx
-msgid "Enabled in configuration"
-msgstr "Включён в конфигурации"
-
-#: src/bundled/workflows/WorkflowLanding.tsx
-msgid "Enabled in configuration: {name}"
-msgstr "Включён в конфигурации: {name}"
 
 #: src/bundled/workflows/editor-model.ts
 msgid "enabled must be true or false."
@@ -8492,10 +8243,6 @@ msgstr "Введите адрес ретранслятора wss:// или https
 msgid "Enter adds a new line. {sendChord} sends your message."
 msgstr "Enter добавляет новую строку. {sendChord} отправляет сообщение."
 
-#: src/bundled/link-lab/index.tsx
-msgid "Enter an HTTP, HTTPS, or supported Buzz link."
-msgstr "Введите HTTP, HTTPS или поддерживаемую ссылку Buzz."
-
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Enter an npub or 64-character hex public key."
 msgstr "Введите npub или 64-символьный hex-публичный ключ."
@@ -8550,10 +8297,6 @@ msgid "Estimated cost"
 msgstr "Оценочная стоимость"
 
 #: src/bundled/usage/UsagePage.tsx
-msgid "Estimated cost · {period}"
-msgstr "Оценочная стоимость · {period}"
-
-#: src/bundled/usage/UsagePage.tsx
 msgid "Estimated cost of your agents’ sessions on this computer."
 msgstr "Оценочная стоимость сессий ваших агентов на этом компьютере."
 
@@ -8569,10 +8312,6 @@ msgstr "ID события"
 #: src/bundled/workflows/WorkflowOperations.tsx
 msgid "Event ID:"
 msgstr "ID события:"
-
-#: src/bundled/watching/presentation.ts
-msgid "Every {interval}{runs}{tail}"
-msgstr "Каждые {interval}{runs}{tail}"
 
 #: src/bundled/workflows/workflowSchedule.ts
 msgid "Every 15 minutes"
@@ -8846,10 +8585,6 @@ msgstr "Файл недоступен"
 msgid "Files changed"
 msgstr "Изменённые файлы"
 
-#: src/bundled/link-lab/index.tsx
-msgid "Files live in"
-msgstr "Файлы находятся в"
-
 #: src/app/PluginAccessReview.tsx
 msgid "Files:"
 msgstr "Файлы:"
@@ -8857,14 +8592,6 @@ msgstr "Файлы:"
 #: src/bundled/usage/UsagePage.tsx
 msgid "Filling in as agents finish: {progressDone} of {progressTotal}"
 msgstr "Дополняю по мере завершения агентов: {progressDone} из {progressTotal}"
-
-#: src/bundled/channels/SidebarSection.tsx
-msgid "Filter"
-msgstr "Фильтр"
-
-#: src/bundled/channels/SidebarSection.tsx
-msgid "Filter {title}"
-msgstr "Фильтр: {title}"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Filter members: {filterSummary}"
@@ -8931,7 +8658,6 @@ msgid "Finish editing before attaching new files."
 msgstr "Завершите редактирование, прежде чем прикреплять новые файлы."
 
 #: src/app/IdentitySettings.tsx
-#: src/features/identity/Welcome.tsx
 msgid "Finish in your browser"
 msgstr "Завершите в браузере"
 
@@ -8962,10 +8688,6 @@ msgstr "Завершите вход в браузере."
 #: src/features/federated-identity/LaunchSignIn.tsx
 msgid "Finish signing in in your browser. Buzz opens as soon as you’re done."
 msgstr "Завершите вход в браузере. Buzz откроется, как только вы закончите."
-
-#: src/features/identity/Welcome.tsx
-msgid "Finish signing in there, then come back and choose Continue."
-msgstr "Завершите вход там, затем вернитесь и выберите «Продолжить»."
 
 #: src/features/solo/share.ts
 msgid "Finish the existing channel details change before continuing."
@@ -9208,10 +8930,6 @@ msgstr "Полный Buzz ID:"
 msgid "Full name"
 msgstr "Полное имя"
 
-#: src/bundled/link-lab/index.tsx
-msgid "Full URLs and wrapping"
-msgstr "Полные URL и перенос"
-
 #: src/bundled/watching/WatchRow.tsx
 msgid "Function"
 msgstr "Функция"
@@ -9385,10 +9103,6 @@ msgstr "Harness"
 msgid "Have no Bestie until you make one again."
 msgstr "Bestie не будет, пока вы не сделаете его снова."
 
-#: src/bundled/link-lab/index.tsx
-msgid "Head back to"
-msgstr "Вернуться к"
-
 #: src/bundled/workflows/WorkflowWebhookFields.tsx
 msgid "Header {ordinal} name"
 msgstr "Имя заголовка {ordinal}"
@@ -9408,10 +9122,6 @@ msgstr "Заголовки"
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Here’s a copy of my agent, {agentName}. Choose the card to add it to your agents."
 msgstr "Вот копия моего агента {agentName}. Выберите карточку, чтобы добавить его к своим агентам."
-
-#: src/bundled/link-lab/index.tsx
-msgid "Here's the reference:"
-msgstr "Вот ссылка:"
 
 #: src/bundled/relay-staff/DirectActions.tsx
 msgid "Hex, note1… or nevent1…"
@@ -9631,10 +9341,6 @@ msgstr "Просто я не смогу открывать файлы на эт�
 msgid "I lost my key"
 msgstr "Я потерял(а) ключ"
 
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "I understand this cannot be canceled and deletion continues after acceptance."
-msgstr "Я понимаю, что это нельзя отменить, и удаление продолжится после подтверждения."
-
 #: src/features/identity/BackupConsent.tsx
 msgid "I will manage my own key"
 msgstr "Я буду управлять своим ключом"
@@ -9699,14 +9405,6 @@ msgstr "Если повторная попытка не поможет, пере
 msgid "If that doesn’t work, contact support."
 msgstr "Если это не сработает, свяжитесь с поддержкой."
 
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "If this remains uncertain, contact support and include this Request UUID:"
-msgstr "Если это остаётся неопределённым, свяжитесь с поддержкой и укажите этот Request UUID:"
-
-#: src/bundled/link-lab/index.tsx
-msgid "if you want to take a look."
-msgstr ", если хотите посмотреть."
-
 #: src/bundled/pairing/PairingSettings.tsx
 msgid "If your phone asks for a code, enter these digits and finish confirming on your phone. If it shows a code, check that the digits match. Then choose Codes match here to send your Buzz identity."
 msgstr "Если телефон запросит код, введите эти цифры и завершите подтверждение на телефоне. Если он показывает код, сверьте цифры. Затем здесь выберите «Коды совпадают», чтобы отправить вашу идентичность Buzz."
@@ -9746,6 +9444,7 @@ msgstr "Вложение: изображение"
 
 #: src/features/messages/image-metadata.ts
 #: src/features/messages/jpeg-metadata.ts
+#: src/features/messages/prepare-attachment.ts
 msgid "Image container is malformed."
 msgstr "Некорректный контейнер изображения."
 
@@ -9965,21 +9664,9 @@ msgstr "В работе"
 msgid "In Solo, send follow-ups immediately or queue them until the agent finishes its previous response."
 msgstr "В личном чате с агентом повторные запросы отправляются сразу или выстраиваются в очередь, пока агент завершает предыдущий ответ."
 
-#: src/bundled/usage/UsagePage.tsx
-msgid "in the {period}."
-msgstr "за {period}."
-
 #: src/bundled/huddles/HuddleAvatarStack.tsx
 msgid "In this Huddle: {label}"
 msgstr "В этом Huddle: {label}"
-
-#: src/bundled/inbox/archive.ts
-msgid "Inbox archive changed in another window. Try again."
-msgstr "Архив Inbox изменился в другом окне. Попробуйте ещё раз."
-
-#: src/bundled/inbox/archive.ts
-msgid "Inbox archive storage is full. Restore some archived conversations first."
-msgstr "Хранилище архива Inbox заполнено. Сначала восстановите часть архивных диалогов."
 
 #: src/app/NotificationSettings.tsx
 msgid "Include direct messages in the conversation you’re viewing."
@@ -10517,14 +10204,6 @@ msgstr "Язык"
 msgid "Language wasn’t saved"
 msgstr "Язык не сохранён"
 
-#: src/bundled/usage/UsagePage.tsx
-msgid "last {days} days"
-msgstr "за последние {days} {days, plural, one {день} few {дня} many {дней} other {день}}"
-
-#: src/bundled/usage/UsagePage.tsx
-msgid "Last {range} days"
-msgstr "За последние {range} {range, plural, one {день} few {дня} many {дней} other {день}}"
-
 #: src/features/agents/OpenedConversation.tsx
 msgid "Last active {lastActive}"
 msgstr "Последняя активность: {lastActive}"
@@ -10553,10 +10232,6 @@ msgstr "Прошлая неделя"
 #: src/bundled/watching/WatchRow.tsx
 msgid "Last woke"
 msgstr "Последнее пробуждение"
-
-#: src/app/PluginUpdates.tsx
-msgid "Later"
-msgstr "Позже"
 
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "latest from {latestAuthor}, {latestTime}"
@@ -10691,7 +10366,6 @@ msgstr "Снять бан?"
 #: src/app/AppearanceSettings.tsx
 #: src/app/shell/ProfileButton.tsx
 #: src/app/shell/SearchSettings.tsx
-#: src/shared/design-system/ui/ThemePicker.tsx
 msgid "Light"
 msgstr "Светлая"
 
@@ -10717,10 +10391,6 @@ msgstr "Ссылка скопирована."
 #: src/features/messages/ComposerLinkDialog.tsx
 msgid "Link destination"
 msgstr "Назначение ссылки"
-
-#: src/bundled/link-lab/index.tsx
-msgid "Link Lab"
-msgstr "Link Lab"
 
 #: src/features/conversation/MessageLink.tsx
 msgid "Link preview"
@@ -11046,10 +10716,6 @@ msgstr "Загрузка наблюдений…"
 msgid "Loading workspaces…"
 msgstr "Загрузка рабочих областей…"
 
-#: src/bundled/bestie/setup.ts
-msgid "Loading your agents…"
-msgstr "Загрузка ваших агентов…"
-
 #: src/bundled/bestie/PinnedBestie.tsx
 msgid "Loading your Bestie…"
 msgstr "Загрузка вашего Bestie…"
@@ -11182,10 +10848,6 @@ msgstr "Сделать вашим Bestie"
 #: src/features/messages/ReportMessageDialog.tsx
 msgid "Malware or scam"
 msgstr "Вредоносное ПО или мошенничество"
-
-#: src/app/PluginUpdates.tsx
-msgid "Manage {name} update checks"
-msgstr "Управление проверками обновлений {name}"
 
 #: src/bundled/builderlab/login/Login.tsx
 msgid "Manage account"
@@ -11865,7 +11527,6 @@ msgid "Models available"
 msgstr "Доступные модели"
 
 #: src/app/ShortcutSettings.tsx
-#: src/bundled/diffs/parse.ts
 msgid "Modified"
 msgstr "Изменено"
 
@@ -11938,10 +11599,6 @@ msgstr "Ещё действия с плагином"
 #: src/bundled/github/PullChecklist.tsx
 msgid "More pull request actions"
 msgstr "Действия с pull request"
-
-#: src/bundled/link-lab/index.tsx
-msgid "More services"
-msgstr "Больше сервисов"
 
 #: src/app/shell/SearchResults.tsx
 msgid "More than one conversation is named “{operatorChannel}”. Search in that conversation instead."
@@ -12070,7 +11727,6 @@ msgstr "Мои workflow"
 
 #: src/app/AppearanceSettings.tsx
 #: src/bundled/agents/AgentCreateDialog.tsx
-#: src/bundled/agents/AgentCreateHeader.tsx
 #: src/bundled/agents/AgentsPage.tsx
 #: src/bundled/agents/TeamUpdateReview.tsx
 #: src/bundled/channels/ChannelTemplateSettings.tsx
@@ -12100,7 +11756,6 @@ msgstr "Имя проверено: {issuer}"
 msgid "Name verified by {issuerLabel}"
 msgstr "Имя подтверждено {issuerLabel}"
 
-#: src/bundled/agents/AgentCreateHeader.tsx
 #: src/bundled/agents/AgentDetails.tsx
 msgid "Name your agent"
 msgstr "Название агента"
@@ -12146,7 +11801,6 @@ msgid "needs an Anthropic API key"
 msgstr "нужен API-ключ Anthropic"
 
 #: src/app/IdentitySettings.tsx
-#: src/bundled/agents/AgentDefaults.tsx
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 #: src/bundled/builderlab/login/IdentityRow.tsx
 msgid "Needs attention"
@@ -12225,7 +11879,6 @@ msgstr "Новые участники сообщества автоматиче�
 msgid "New DM"
 msgstr "Новое личное сообщение"
 
-#: src/bundled/diffs/parse.ts
 #: src/features/agents/ActivityTranscript.tsx
 msgid "New file"
 msgstr "Новый файл"
@@ -12405,10 +12058,6 @@ msgstr "Нет активных банов или тайм-аутов."
 msgid "No active communities."
 msgstr "Нет активных сообществ."
 
-#: src/bundled/channels/SidebarSection.tsx
-msgid "No activity in the last {activeWindow}"
-msgstr "Нет активности за последние {activeWindow}"
-
 #: src/bundled/watching/Activity.tsx
 msgid "No activity yet"
 msgstr "Активности пока нет"
@@ -12458,10 +12107,6 @@ msgstr "Для этого аккаунта не найдено резервны�
 #: src/app/PluginImport.tsx
 msgid "No built plugins found. Build the plugin first, then choose its output folder, or use a repository that includes built artifacts."
 msgstr "Собранные плагины не найдены. Сначала соберите плагин, затем выберите его папку вывода или используйте репозиторий с собранными артефактами."
-
-#: src/bundled/usage/UsagePage.tsx
-msgid "No change from the previous {days} days"
-msgstr "Без изменений за предыдущие {days} {days, plural, one {день} few {дня} many {дней} other {день}}"
 
 #: src/bundled/relay-staff/Reports.tsx
 msgid "No channel membership to remove. Use Timeout or Ban for open channels."
@@ -12728,11 +12373,6 @@ msgstr "Модели недоступны. Повторите, когда кат
 msgid "No more revisions."
 msgstr "Больше нет ревизий."
 
-#. placeholder {0}: selected.label
-#: src/features/updates/UpdateSettings.tsx
-msgid "No newer version is available on {0}."
-msgstr "В {0} нет более новой версии."
-
 #: src/bundled/agents/AgentShareRecipients.tsx
 msgid "No one else to send to yet."
 msgstr "Пока некому отправить."
@@ -12898,10 +12538,6 @@ msgstr "Нет непрочитанной активности в этом пр�
 #: src/bundled/inbox/InboxPreview.tsx
 msgid "No unread mentions, direct messages, or thread replies."
 msgstr "Нет непрочитанных упоминаний, личных сообщений или ответов в тредах."
-
-#: src/bundled/channels/SidebarSection.tsx
-msgid "No unread messages"
-msgstr "Нет непрочитанных сообщений"
 
 #: src/app/PluginImport.tsx
 msgid "No update source found. Try again."
@@ -13090,10 +12726,6 @@ msgstr "Настройки уведомлений не сохранены"
 #: src/app/shell/SearchSettings.tsx
 msgid "Notifications"
 msgstr "Уведомления"
-
-#: src/app/UnreadIndicatorSettings.tsx
-msgid "Notifications are off. Turn them on in macOS System Settings."
-msgstr "Уведомления выключены. Включите их в настройках системы macOS."
 
 #: src/app/NotificationSettings.tsx
 msgid "Notifications are off. Turn them on in your browser or system settings."
@@ -13793,10 +13425,6 @@ msgstr "или"
 msgid "Or create a community"
 msgstr "Или создать сообщество"
 
-#: src/bundled/link-lab/index.tsx
-msgid "or pick up"
-msgstr "или продолжить"
-
 #: src/bundled/agents/AgentsPage.tsx
 msgid "or use a build with this harness configured."
 msgstr "или используйте сборку, где настроен этот harness."
@@ -14213,10 +13841,6 @@ msgstr "Люди, поставившие реакцию {name}"
 msgid "Period"
 msgstr "Период"
 
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Permanently delete {name}?"
-msgstr "Безвозвратно удалить {name}?"
-
 #. placeholder {0}: agent.name
 #: src/features/agents/AgentManage.tsx
 msgid "Permanently deletes {0} and removes it from all channels. This can’t be undone."
@@ -14445,7 +14069,6 @@ msgstr "Готовим {model} — пока не обслуживает."
 msgid "Preparing update..."
 msgstr "Подготовка обновления..."
 
-#: src/app/PluginUpdates.tsx
 #: src/features/updates/UpdateSettings.tsx
 msgid "Preparing update…"
 msgstr "Подготовка обновления…"
@@ -14858,7 +14481,6 @@ msgstr "Цитата"
 msgid "ran"
 msgstr "запущено"
 
-#: src/bundled/diffs/DiffViewer.tsx
 #: src/features/messages/MessageRow.tsx
 msgid "Raw diff"
 msgstr "Необработанный дифф"
@@ -15032,22 +14654,13 @@ msgstr "Читает файлы и находит папки с полным д�
 msgid "Reads like a topic"
 msgstr "Похоже на тему"
 
-#: src/bundled/agents/AgentDefaults.tsx
 #: src/features/messages/ComposerAttachments.tsx
 msgid "Ready"
 msgstr "Готово"
 
-#: src/bundled/link-lab/index.tsx
-msgid "Ready for a look at"
-msgstr "Готово к осмотру"
-
 #: src/bundled/github/PullChecklist.tsx
 msgid "Ready for review"
 msgstr "Готово к ревью"
-
-#: src/features/updates/UpdateSettings.tsx
-msgid "Ready to install. Buzz will restart."
-msgstr "Готово к установке. Buzz будет перезапущен."
 
 #: src/bundled/github/PullChecklist.tsx
 msgid "Ready to merge into "
@@ -15081,10 +14694,6 @@ msgstr "Получено"
 #: src/features/agents/local-activity.ts
 msgid "Received · waiting to start"
 msgstr "Получено · ожидание запуска"
-
-#: src/bundled/channels/SidebarSection.tsx
-msgid "Recent"
-msgstr "Недавние"
 
 #: src/bundled/inbox/InboxPreview.tsx
 #: src/bundled/workflows/WorkflowOperations.tsx
@@ -15670,30 +15279,18 @@ msgstr "Не удалось сохранить отмену выбора Bestie 
 msgid "Removing…"
 msgstr "Удаление…"
 
-#: src/bundled/channels/RenameSidebarSection.tsx
 #: src/bundled/channels/SoloChatMenu.tsx
 msgid "Rename"
 msgstr "Переименовать"
 
+#: src/bundled/channels/SidebarSection.tsx
 #: src/bundled/channels/SoloChatName.tsx
 msgid "Rename {title}"
 msgstr "Переименовать {title}"
 
-#: src/bundled/channels/RenameSidebarSection.tsx
-msgid "Rename section"
-msgstr "Переименовать раздел"
-
 #: src/shared/design-system/ui/Tabs.tsx
 msgid "Rename tab"
 msgstr "Переименовать вкладку"
-
-#: src/bundled/diffs/parse.ts
-msgid "Renamed"
-msgstr "Переименовано"
-
-#: src/bundled/channels/RenameSidebarSection.tsx
-msgid "Renaming section and waiting for confirmation…"
-msgstr "Переименование раздела и ожидание подтверждения…"
 
 #: src/app/Settings.tsx
 msgid "Render Buzz entities and web links with resolved labels."
@@ -15808,7 +15405,7 @@ msgstr "Жалоба переоткрыта"
 msgid "Report resolved: {label}"
 msgstr "Жалоба улажена: {label}"
 
-#: src/features/messages/MessageRow.tsx
+#: src/features/messages/ReportMessageDialog.tsx
 msgid "Report submitted to community moderators"
 msgstr "Жалоба отправлена модераторам сообщества"
 
@@ -16102,11 +15699,9 @@ msgstr "Повторы"
 #: src/bundled/relay-staff/Reports.tsx
 #: src/bundled/relay-staff/ui.tsx
 #: src/bundled/repos/ResourcePicker.tsx
-#: src/bundled/workflows/WorkflowLanding.tsx
 #: src/features/agents/AgentConfigHistory.tsx
 #: src/features/agents/AgentManage.tsx
 #: src/features/channel-navigation/ChannelNavigationState.tsx
-#: src/features/channel-navigation/SidebarContributionSection.tsx
 #: src/features/channel-navigation/SidebarSectionSources.tsx
 #: src/features/communities/FindCommunity.tsx
 #: src/features/drafts-sent/DraftsSentPage.tsx
@@ -16378,10 +15973,6 @@ msgid "Retry saving clock preference"
 msgstr "Повторить сохранение настройки часов"
 
 #: src/app/AppearanceSettings.tsx
-msgid "Retry saving device search"
-msgstr "Повторить сохранение поиска по устройству"
-
-#: src/app/AppearanceSettings.tsx
 msgid "Retry saving follow-up behavior"
 msgstr "Повторить сохранение поведения повторных запросов"
 
@@ -16577,17 +16168,9 @@ msgstr "Решение ревью"
 msgid "Review pending forward"
 msgstr "Проверить ожидающее переслание"
 
-#: src/app/PluginUpdates.tsx
-msgid "Review permissions"
-msgstr "Проверить разрешения"
-
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Review Recent activity before editing."
 msgstr "Перед редактированием просмотрите «Недавнюю активность»."
-
-#: src/features/messages/ReportMessageDialog.tsx
-msgid "Review report"
-msgstr "Рассмотреть жалобу"
 
 #: src/features/solo/WorkspaceSettings.tsx
 msgid "Review saved settings"
@@ -16919,10 +16502,6 @@ msgstr "Сохранить в goose"
 msgid "Save unfinished forms and stop active plugin workers before you update. Updating an enabled plugin reloads it immediately."
 msgstr "Сохраните незавершённые формы и остановите активные процессы плагинов перед обновлением. Обновление включённого плагина перезагружает его сразу."
 
-#: src/app/PluginUpdates.tsx
-msgid "Save unfinished forms and stop active plugin workers first. Updating an enabled plugin reloads it immediately."
-msgstr "Сначала сохраните незавершённые формы и остановите активные процессы плагинов. Обновление включённого плагина перезагружает его сразу."
-
 #: src/app/PluginAccessReview.tsx
 msgid "Save up to 16 MiB at a time in host-selected private storage, without file-reading access."
 msgstr "Сохранение до 16 МиБ за раз в приватном хранилище, выбранном host, без доступа на чтение файлов."
@@ -16966,10 +16545,6 @@ msgstr "Сохранённый Canvas"
 #: src/app/IdentitySettings.tsx
 msgid "Saved communities for this host"
 msgstr "Сохранённые сообщества для этого host"
-
-#: src/bundled/workflows/WorkflowLanding.tsx
-msgid "Saved configuration only. Turning off does not confirm runs have stopped or cancel active runs."
-msgstr "Только сохранённая конфигурация. Выключение не подтверждает остановку запусков и не отменяет активные запуски."
 
 #: src/app/DeveloperSettings.tsx
 msgid "Saved for this worktree, including browser relay diagnostics."
@@ -17172,10 +16747,6 @@ msgstr "Поиск эмодзи"
 msgid "Search GIFs"
 msgstr "Поиск GIF"
 
-#: src/bundled/finder/FinderDialog.tsx
-msgid "Search in"
-msgstr "Искать в"
-
 #: src/bundled/repos/ResourcePicker.tsx
 msgid "Search issues and pull requests"
 msgstr "Поиск issue и pull request"
@@ -17223,18 +16794,10 @@ msgstr "Поиск получателей"
 msgid "Search results"
 msgstr "Результаты поиска"
 
-#: src/app/AppearanceSettings.tsx
-msgid "Search shows matching messages this device already received as you type, before the community’s results arrive."
-msgstr "Поиск показывает совпадающие сообщения, которые это устройство уже получило, по мере ввода — ещё до прихода результатов сообщества."
-
 #: src/app/shell/PageSearch.tsx
 #: src/app/shell/SearchResults.tsx
 msgid "Search this conversation"
 msgstr "Поиск в этом диалоге"
-
-#: src/app/AppearanceSettings.tsx
-msgid "Search this device as you type"
-msgstr "Искать на этом устройстве по мере ввода"
 
 #: src/app/shell/SearchResults.tsx
 msgid "Searching channels and messages…"
@@ -17286,10 +16849,6 @@ msgstr "Поиск…"
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
 msgid "Secret copied."
 msgstr "Secret скопирован."
-
-#: src/bundled/channels/RenameSidebarSection.tsx
-msgid "Section name"
-msgstr "Название раздела"
 
 #: src/features/federated-identity/CommunitySignIn.tsx
 msgid "Secure storage is busy. Close another Buzz instance and try again."
@@ -17360,10 +16919,6 @@ msgstr "Выберите подключённое сообщество, чтоб
 msgid "Select a plugin to review before installing."
 msgstr "Выберите плагин для проверки перед установкой."
 
-#: src/bundled/link-lab/index.tsx
-msgid "Select a sample to try its focus and hover states."
-msgstr "Выберите пример, чтобы попробовать его состояния фокуса и наведения."
-
 #: src/features/agents/ExternalAuthorizationDialog.tsx
 msgid "Select an agent"
 msgstr "Выберите агента"
@@ -17396,11 +16951,6 @@ msgstr "Выбранное сообщение недоступно."
 msgid "Selected when the session starts"
 msgstr "Выбирается при запуске сессии"
 
-#: src/bundled/link-lab/index.tsx
-msgid "Selected: {selectedLabel}. This preview stays on the page."
-msgstr "Выбрано: {selectedLabel}. Этот предпросмотр остаётся на странице."
-
-#: src/bundled/agents/AgentShareDialog.tsx
 #: src/features/messages/QueuedFollowUps.tsx
 #: src/features/messages/useBringAgents.tsx
 msgid "Send"
@@ -17473,10 +17023,6 @@ msgstr "Отправить в канал"
 msgid "Send to people or a channel"
 msgstr "Отправить человеку или каналу"
 
-#: src/app/ShortcutSettings.tsx
-msgid "Send with {sendChord}"
-msgstr "Отправлять с помощью {sendChord}"
-
 #: src/bundled/channels/OutboxStatus.tsx
 msgid "Sending"
 msgstr "Отправка"
@@ -17510,10 +17056,6 @@ msgstr "Отправка сообщений"
 #: src/features/messages/MessageComposer.tsx
 msgid "Sending to"
 msgstr "Получатели"
-
-#: src/bundled/agents/AgentShareRecipients.tsx
-msgid "Sending to · {chosenCount}"
-msgstr "Отправка · {chosenCount}"
 
 #: src/bundled/mentions/MentionPicker.tsx
 msgid "Sending to {audienceNames}. Change agents"
@@ -17907,7 +17449,7 @@ msgstr "Показать историю активности: {history}"
 msgid "Show all"
 msgstr "Показать все"
 
-#. placeholder {0}: groupLabel(label)
+#. placeholder {0}: groupLabel(title)
 #: src/app/shell/SearchChoices.tsx
 msgid "Show all {0}"
 msgstr "Показать все: {0}"
@@ -18036,10 +17578,6 @@ msgstr "Показывать непрочитанные первыми в пои
 msgid "Showing 500 drafts."
 msgstr "Показаны 500 черновиков."
 
-#: src/bundled/inbox/InboxPage.tsx
-msgid "Showing retained activity."
-msgstr "Показана сохранённая активность."
-
 #: src/app/Settings.tsx
 msgid "Showing the last available configuration; retrying automatically. {refreshError}"
 msgstr "Показывается последняя доступная конфигурация; повторяем автоматически. {refreshError}"
@@ -18089,10 +17627,6 @@ msgstr "Показывается в боковой панели этого ча�
 msgid "Shown once every agent is read."
 msgstr "Показывается, когда все агенты прочитаны."
 
-#: src/app/UnreadIndicatorSettings.tsx
-msgid "Shows a dot for unread activity in the selected community. It doesn’t show a message count."
-msgstr "Показывает точку при непрочитанной активности в выбранном сообществе. Количество сообщений не показывает."
-
 #: src/bundled/mesh-compute/meshAgentPresets.ts
 msgid "Shrinks, converts or clips attached media: HEIC to JPG, big videos to shareable MP4, a clip to a GIF. Needs ffmpeg on this machine."
 msgstr "Уменьшает, конвертирует или нарезает вложения: HEIC в JPG, большие видео в MP4 для отправки, клип в GIF. Нужен ffmpeg на этой машине."
@@ -18123,6 +17657,14 @@ msgstr "Войти"
 #: src/features/federated-identity/LaunchSignIn.tsx
 msgid "Sign in again"
 msgstr "Войти снова"
+
+#: src/features/identity/backup-failure.ts
+msgid "Sign in again to back up your key."
+msgstr "Войдите снова, чтобы сделать резервную копию ключа."
+
+#: src/features/identity/backup-failure.ts
+msgid "Sign in again to back up your key. Your current session is still usable."
+msgstr "Войдите снова, чтобы сделать резервную копию ключа. Текущий сеанс остаётся доступным."
 
 #: src/features/identity/Welcome.tsx
 msgid "Sign in again to finish backing up your key."
@@ -18477,14 +18019,6 @@ msgstr "Кто-то присоединился к этому чату. Упом�
 msgid "Something went wrong reaching Builderlab. Try again, or open the app in your browser."
 msgstr "Что-то пошло не так при подключении к Builderlab. Попробуйте ещё раз или откройте приложение в браузере."
 
-#: src/bundled/channels/SidebarSection.tsx
-msgid "Sort"
-msgstr "Сортировка"
-
-#: src/bundled/channels/SidebarSection.tsx
-msgid "Sort {title}"
-msgstr "Сортировка: {title}"
-
 #: src/app/shell/SearchResults.tsx
 msgid "Sort messages"
 msgstr "Сортировка сообщений"
@@ -18581,11 +18115,6 @@ msgstr "Объединить коммиты и слить"
 msgid "Standby"
 msgstr "Ожидание"
 
-#: src/bundled/channels/ChannelInventory.tsx
-#: src/bundled/channels/CreateChannelDialog.tsx
-msgid "Starred"
-msgstr "Закреплено"
-
 #: src/bundled/github/index.tsx
 msgid "Stars"
 msgstr "Звёзды"
@@ -18617,10 +18146,6 @@ msgstr "Начинать голосовые разговоры с участни
 #: src/app/shell/SearchResults.tsx
 msgid "Start chat"
 msgstr "Начать чат"
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Start deletion"
-msgstr "Начать удаление"
 
 #: src/bundled/focus/FocusDialog.tsx
 msgid "Start focus"
@@ -18912,10 +18437,6 @@ msgstr "Автор"
 msgid "submitter:"
 msgstr "автор:"
 
-#: src/features/messages/ReportMessageDialog.tsx
-msgid "Submitting report…"
-msgstr "Отправка жалобы…"
-
 #: src/bundled/channels/conversation-rows.ts
 msgid "Subscribed channels"
 msgstr "Каналы с подпиской"
@@ -18966,10 +18487,6 @@ msgstr "Перейти к предыдущему сообществу"
 msgid "Switch to this device’s identity"
 msgstr "Переключиться на идентичность этого устройства"
 
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Switch to this device’s identity?"
-msgstr "Переключиться на идентичность этого устройства?"
-
 #: src/bundled/huddles/HuddleAudioSettings.tsx
 msgid "Switching device…"
 msgstr "Переключение устройства…"
@@ -18981,7 +18498,6 @@ msgstr "Переключение вашего аккаунта {server}…"
 #: src/app/AppearanceSettings.tsx
 #: src/app/shell/ProfileButton.tsx
 #: src/app/shell/SearchSettings.tsx
-#: src/shared/design-system/ui/ThemePicker.tsx
 msgid "System"
 msgstr "Системная"
 
@@ -19020,10 +18536,6 @@ msgstr "Упомяните агента, чтобы отправить."
 #: src/app/Settings.tsx
 msgid "Tags"
 msgstr "Теги"
-
-#: src/bundled/link-lab/index.tsx
-msgid "Take a look at"
-msgstr "Загляните на"
 
 #: src/bundled/huddles/HuddleLauncher.tsx
 msgid "Talk with {voiceAgentName}"
@@ -19142,10 +18654,6 @@ msgstr "Текст"
 #: src/features/messages/MessageComposer.tsx
 msgid "Text copied"
 msgstr "Текст скопирован"
-
-#: src/bundled/usage/UsagePage.tsx
-msgid "than the previous {days} days"
-msgstr "чем за предыдущие {days} {days, plural, one {день} few {дня} many {дней} other {день}}"
 
 #: src/bundled/inbox/InboxPage.tsx
 msgid "That action failed. Try again."
@@ -19313,18 +18821,6 @@ msgstr "Действует шрифт терминала по умолчанию
 msgid "The definition must be a YAML object."
 msgstr "Определение должно быть объектом YAML."
 
-#: src/bundled/builderlab/communities/api.ts
-msgid "The deletion request is invalid."
-msgstr "Запрос удаления недействителен."
-
-#: src/bundled/builderlab/communities/api.ts
-msgid "The deletion service returned an invalid response. Check deletion status before trying anything else."
-msgstr "Сервис удаления вернул некорректный ответ. Проверьте статус удаления, прежде чем предпринимать что-либо ещё."
-
-#: src/bundled/link-lab/index.tsx
-msgid "The details are on"
-msgstr "Детали — на"
-
 #: src/features/messages/ComposerLinkDialog.tsx
 msgid "The draft changed or this link exceeds the {limitLabel} limit. Close and try again."
 msgstr "Черновик изменился или эта ссылка превышает лимит {limitLabel}. Закройте и повторите."
@@ -19364,10 +18860,6 @@ msgstr "Очередь заполнена. Сначала отправьте и�
 #: src/app/ExternalIdentityAuthorization.tsx
 msgid "The holder of this key can act as your agent, including directing your Buzz coding agents to run commands as you. This permission has no time or event-kind limits."
 msgstr "Владелец этого ключа может действовать как ваш агент, в том числе указывать вашим Buzz-агентам по коду выполнять команды от вашего имени. Это разрешение не имеет ограничений по времени и типу событий."
-
-#: src/bundled/builderlab/communities/api.ts
-msgid "The host confirmation does not match exactly."
-msgstr "Подтверждение хоста не совпадает точно."
 
 #: src/app/PluginUpdates.tsx
 msgid "The installed plugin changed after this update was checked."
@@ -19921,10 +19413,6 @@ msgstr "это сообщество"
 msgid "This community can’t send agents in messages."
 msgstr "В этом сообществе нельзя отправлять агентов в сообщениях."
 
-#: src/bundled/builderlab/communities/api.ts
-msgid "This community cannot be deleted."
-msgstr "Это сообщество нельзя удалить."
-
 #: src/features/federated-identity/CommunitySignIn.tsx
 msgid "This community didn’t accept {accountLabel}."
 msgstr "Это сообщество не приняло {accountLabel}."
@@ -20067,18 +19555,6 @@ msgstr "Это удалит интерес и все его наблюдения
 msgid "This deletes the watch. The agent will stop watching for this trigger. This cannot be undone."
 msgstr "Это удалит наблюдение. Агент перестанет следить за этим триггером. Это действие нельзя отменить."
 
-#: src/bundled/builderlab/communities/api.ts
-msgid "This deletion confirmation version is not supported."
-msgstr "Эта версия подтверждения удаления не поддерживается."
-
-#: src/bundled/builderlab/communities/api.ts
-msgid "This deletion conflicts with another community lifecycle change."
-msgstr "Это удаление конфликтует с другим изменением жизненного цикла сообщества."
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "This deletion request no longer matches the current account. Sign in with the original account to check its status."
-msgstr "Этот запрос удаления больше не соответствует текущей учётной записи. Войдите с исходной учётной записью, чтобы проверить его статус."
-
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "This device"
 msgstr "Это устройство"
@@ -20127,10 +19603,6 @@ msgstr "Этот диалог Huddle недоступен."
 #: src/features/identity/Welcome.tsx
 msgid "This identity belongs to another account"
 msgstr "Эта идентичность принадлежит другому аккаунту"
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "This identity has a deletion request saved from a different app address on this device. It can't be checked here, so contact support before starting another deletion."
-msgstr "У этой идентичности есть запрос удаления, сохранённый с другого адреса приложения на этом устройстве. Проверить его здесь нельзя, поэтому свяжитесь с поддержкой, прежде чем начинать новое удаление."
 
 #: src/app/shell/SearchResults.tsx
 msgid "This identity is archived or being deleted in this community."
@@ -20377,10 +19849,6 @@ msgstr "Этот репозиторий не на запрошенном ком�
 msgid "This request can't be retried"
 msgstr "Этот запрос нельзя повторить"
 
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "This request cannot be canceled by an owner. All community content will be deleted eventually, the host stays permanently reserved, and your quota slot is released only after logical cleanup finishes."
-msgstr "Владелец не может отменить этот запрос. Всё содержимое сообщества в итоге будет удалено, хост останется зарезервированным навсегда, а место в квоте освободится только после завершения логической очистки."
-
 #: src/features/messages/ActivityOutcome.tsx
 msgid "This request ended before it could finish. Try again in a new thread, or choose a different model."
 msgstr "Запрос не смог завершиться. Повторите в новой ветке или выберите другую модель."
@@ -20425,10 +19893,6 @@ msgstr "Это отправит запрос на выход в relay сообщ
 msgid "This session"
 msgstr "Эта сессия"
 
-#: src/features/channel-navigation/SidebarContributionSection.tsx
-msgid "This sidebar action couldn’t finish."
-msgstr "Действие в боковой панели не удалось завершить."
-
 #: src/features/messages/follow-up-message.ts
 msgid "This Solo chat or its recipients are no longer available."
 msgstr "Этот личный чат или его получатели больше не доступны."
@@ -20441,17 +19905,9 @@ msgstr "Этот источник не содержит установленно
 msgid "This source is unavailable. Reopen it and try again."
 msgstr "Этот источник недоступен. Откройте его снова и повторите."
 
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "This starts an irreversible deletion."
-msgstr "Это запускает необратимое удаление."
-
 #: src/bundled/mentions/use-team-mentions.ts
 msgid "This team has no agents."
 msgstr "У этой команды нет агентов."
-
-#: src/features/messages/ThreadPanel.tsx
-msgid "This thread didn’t load."
-msgstr "Ветка не загрузилась."
 
 #: src/app/PluginImport.tsx
 msgid "This update review is no longer active. Check for updates again before reviewing it."
@@ -20598,6 +20054,7 @@ msgstr "Ветка помечена непрочитанной"
 msgid "Thread marked unread on this device only"
 msgstr "Ветка помечена непрочитанной только на этом устройстве"
 
+#: src/bundled/huddles/HuddleDiscussionView.tsx
 #: src/features/messages/ThreadPanel.tsx
 msgid "Thread messages"
 msgstr "Сообщения ветки"
@@ -20627,10 +20084,6 @@ msgstr "Треды"
 #: src/bundled/workflows/WorkflowScheduleFields.tsx
 msgid "Thursday"
 msgstr "Четверг"
-
-#: src/bundled/channels/SidebarActiveDialog.tsx
-msgid "Time frame"
-msgstr "Период"
 
 #: src/bundled/relay-staff/DirectActions.tsx
 msgid "Time out"
@@ -20835,10 +20288,6 @@ msgstr "Триггеры"
 msgid "Try"
 msgstr "Попробуйте"
 
-#: src/bundled/link-lab/index.tsx
-msgid "Try a URL"
-msgstr "Попробовать URL"
-
 #: src/app/AgentSettings.tsx
 #: src/app/App.tsx
 #: src/app/IdentitySettings.tsx
@@ -20884,7 +20333,6 @@ msgstr "Повторить: {agentName}"
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/agents/AgentShareDialog.tsx
 #: src/bundled/agents/AgentsPage.tsx
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Try again."
 msgstr "Попробуйте ещё раз."
 
@@ -21006,12 +20454,12 @@ msgid "Type an installed font family name. For Nerd Fonts, use a Mono variant fo
 msgstr "Введите имя установленного семейства шрифта. Для Nerd Fonts используйте вариант Mono для выравнивания ячеек."
 
 #: src/app/shell/SearchResults.tsx
-msgid "Type at least {MESSAGE_SEARCH_MIN_CHARS} characters in the last word to search messages."
-msgstr "Введите в последнем слове как минимум {MESSAGE_SEARCH_MIN_CHARS} символов, чтобы искать сообщения."
+msgid "Type at least {PREFIX_SEARCH_MIN_CHARS} characters in the last word to search messages."
+msgstr "Введите не менее {PREFIX_SEARCH_MIN_CHARS} символов в последнем слове, чтобы искать сообщения."
 
 #: src/app/shell/SearchResults.tsx
-msgid "Type at least {MESSAGE_SEARCH_MIN_CHARS} characters to search messages."
-msgstr "Введите как минимум {MESSAGE_SEARCH_MIN_CHARS} символов, чтобы искать сообщения."
+msgid "Type at least {PREFIX_SEARCH_MIN_CHARS} characters to search messages."
+msgstr "Введите не менее {PREFIX_SEARCH_MIN_CHARS} символов, чтобы искать сообщения."
 
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/agents/AgentShareRecipients.tsx
@@ -21023,10 +20471,6 @@ msgstr "Введите как минимум {SEARCH_MIN_CHARS} символов
 #: src/app/shell/SearchResults.tsx
 msgid "Type one, or press ↵ to add it"
 msgstr "Введите один или нажмите ↵, чтобы добавить его"
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Type the exact host"
-msgstr "Введите точный хост"
 
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 msgid "Type this name between colons in messages and reactions."
@@ -21060,10 +20504,6 @@ msgstr "TypeSafe работает только в десктоп-приложе�
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Unarchive"
 msgstr "Восстановить из архива"
-
-#: src/bundled/builderlab/communities/HostedCommunities.tsx
-msgid "Unarchive {name}?"
-msgstr "Восстановить из архива {name}?"
 
 #: src/bundled/channels/ChannelLifecycleActions.tsx
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
@@ -21286,10 +20726,6 @@ msgstr "Непрочитанные ветки"
 msgid "Unreadable configuration"
 msgstr "Конфигурация не читается"
 
-#: src/bundled/channels/SidebarSection.tsx
-msgid "Unreads"
-msgstr "Непрочитанные"
-
 #: src/bundled/docs/DocDocument.tsx
 #: src/bundled/docs/NewDocDocument.tsx
 msgid "Unsaved changes"
@@ -21380,17 +20816,12 @@ msgid "Update {existingName}"
 msgstr "Обновить {existingName}"
 
 #: src/app/ManagedPlugins.tsx
-#: src/app/PluginUpdates.tsx
 msgid "Update {name}"
 msgstr "Обновить {name}"
 
 #: src/app/PluginImport.tsx
 msgid "Update {updatingName}"
 msgstr "Обновить {updatingName}"
-
-#: src/app/PluginUpdates.tsx
-msgid "Update and reload"
-msgstr "Обновить и перезагрузить"
 
 #: src/bundled/github/PullChecklist.tsx
 msgid "Update branch"
@@ -21627,10 +21058,6 @@ msgstr "Использовать compute сообщества"
 #: src/bundled/mesh-compute/index.tsx
 msgid "Use compute in this community instead"
 msgstr "Вместо этого использовать вычисления в этом сообществе"
-
-#: src/bundled/agents/AgentCreateHeader.tsx
-msgid "Use custom"
-msgstr "Использовать свой"
 
 #: src/bundled/terminal/TerminalSettings.tsx
 msgid "Use default"
@@ -22107,10 +21534,6 @@ msgstr "Резервные копии найдены, но ни одна не с
 msgid "We found the key to your account."
 msgstr "Мы нашли ключ вашего аккаунта."
 
-#: src/bundled/link-lab/index.tsx
-msgid "Web"
-msgstr "Web"
-
 #: src/bundled/workflows/WorkflowForm.tsx
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Webhook"
@@ -22323,10 +21746,6 @@ msgstr "Удаление workflow недоступно в этом соедин�
 msgid "Workflow details"
 msgstr "Детали workflow"
 
-#: src/bundled/workflows/WorkflowLanding.tsx
-msgid "Workflow discovery paused. Some channels could not be checked. Loaded workflows are still shown."
-msgstr "Поиск workflow приостановлен. Некоторые каналы не удалось проверить. Загруженные workflow по-прежнему отображаются."
-
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Workflow editor"
 msgstr "Редактор workflow"
@@ -22475,6 +21894,7 @@ msgstr "Метаданные рабочей области неполны. От�
 msgid "Workspace metadata is invalid. Edit the raw Canvas before changing workspace settings."
 msgstr "Метаданные рабочей области некорректны. Отредактируйте необработанный Canvas, прежде чем менять настройки рабочей области."
 
+#: src/bundled/channels/SidebarSection.tsx
 #: src/features/solo/WorkspaceSettings.tsx
 msgid "Workspace name"
 msgstr "Название рабочей области"

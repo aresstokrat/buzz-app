@@ -610,7 +610,7 @@ export function PluginAccessReview({
           className={styles.technicalDetails}
         >
           <p className="m-0 font-medium">
-            {t(grant.title)}
+            {typeof grant.title === "string" ? grant.title : t(grant.title)}
             {changeLabel}
           </p>
           {previous && (
