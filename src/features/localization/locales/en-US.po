@@ -2552,6 +2552,7 @@ msgid "all of this agent's conversations"
 msgstr "all of this agent's conversations"
 
 #: src/app/Settings.tsx
+#: src/app/shell/AllPlugins.tsx
 msgid "All plugins"
 msgstr "All plugins"
 
@@ -7645,6 +7646,7 @@ msgstr "Direct message"
 
 #: src/app/NotificationSettings.tsx
 #: src/app/shell/SearchChoices.tsx
+#: src/bundled/channels/sidebar-sections.ts
 msgid "Direct messages"
 msgstr "Direct messages"
 
@@ -8789,6 +8791,7 @@ msgstr "Fast"
 
 #: src/bundled/channels/ChannelInventory.tsx
 #: src/bundled/channels/CreateChannelDialog.tsx
+#: src/bundled/channels/sidebar-sections.ts
 msgid "Favorites"
 msgstr "Favorites"
 
@@ -14432,6 +14435,7 @@ msgstr "Plugin updates"
 #: src/app/PluginUpdates.tsx
 #: src/app/settings-sections.ts
 #: src/app/shell/SearchSettings.tsx
+#: src/bundled/channels/sidebar-sections.ts
 msgid "Plugins"
 msgstr "Plugins"
 
@@ -17234,6 +17238,7 @@ msgid "Search people, agents and channels"
 msgstr "Search people, agents and channels"
 
 #: src/app/Settings.tsx
+#: src/app/shell/AllPlugins.tsx
 msgid "Search plugins"
 msgstr "Search plugins"
 
@@ -18409,6 +18414,7 @@ msgstr "Software updates"
 msgid "Software Updates"
 msgstr "Software Updates"
 
+#: src/bundled/channels/sidebar-sections.ts
 #: src/bundled/channels/SoloInventory.tsx
 msgid "Solo"
 msgstr "Solo"
@@ -19066,6 +19072,7 @@ msgid "target: "
 msgstr "target: "
 
 #: src/bundled/channels/CreateChannelDialog.tsx
+#: src/bundled/channels/sidebar-sections.ts
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Team"
 msgstr "Team"
@@ -23077,6 +23084,10 @@ msgstr "Your people, your agents, one place."
 #: src/bundled/pairing/PairingSettings.tsx
 msgid "Your phone is paired."
 msgstr "Your phone is paired."
+
+#: src/app/shell/AllPlugins.tsx
+msgid "Your plugins"
+msgstr "Your plugins"
 
 #: src/app/IdentitySettings.tsx
 msgid "Your private key"

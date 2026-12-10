@@ -18,6 +18,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
+import { useLingui } from "@lingui/react/macro";
 import type { CollisionDetection, DragMoveEvent } from "@dnd-kit/core";
 import {
   GripVerticalIcon,
@@ -180,6 +181,7 @@ export function AllPlugins({
   onPinnedChange,
   onPinnedOrderChange,
 }: AllPluginsProps) {
+  const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [dragging, setDragging] = useState<string>();
@@ -336,7 +338,7 @@ export function AllPlugins({
         openOnHover="preview"
         render={
           <NavigationItem
-            label="All plugins"
+            label={t`All plugins`}
             variant="row"
             icon={
               <span className="shell-page-icon">
@@ -376,14 +378,14 @@ export function AllPlugins({
           }
         >
           <div className={styles.header}>
-            <PopoverTitle>Your plugins</PopoverTitle>
+            <PopoverTitle>{t`Your plugins`}</PopoverTitle>
             {searchable && (
               <div className={styles.search}>
                 <SearchField
                   variant="compact"
-                  label="Search plugins"
+                  label={t`Search plugins`}
                   inputRef={searchInput}
-                  placeholder="Search plugins"
+                  placeholder={t`Search plugins`}
                   value={query}
                   onValueChange={setQuery}
                   onKeyDown={(event) => {
@@ -423,7 +425,7 @@ export function AllPlugins({
                 <ul
                   className={styles.list}
                   data-searching={searching || undefined}
-                  aria-label="Your plugins"
+                  aria-label={t`Your plugins`}
                 >
                   {pinned.length > 0 && rest.length > 0 && (
                     <li className={styles.pinnedLabel} aria-hidden="true">

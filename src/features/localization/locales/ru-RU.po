@@ -2552,6 +2552,7 @@ msgid "all of this agent's conversations"
 msgstr "во всех диалогах этого агента"
 
 #: src/app/Settings.tsx
+#: src/app/shell/AllPlugins.tsx
 msgid "All plugins"
 msgstr "Все плагины"
 
@@ -7645,6 +7646,7 @@ msgstr "Личное сообщение"
 
 #: src/app/NotificationSettings.tsx
 #: src/app/shell/SearchChoices.tsx
+#: src/bundled/channels/sidebar-sections.ts
 msgid "Direct messages"
 msgstr "Личные сообщения"
 
@@ -8789,6 +8791,7 @@ msgstr "Быстрые"
 
 #: src/bundled/channels/ChannelInventory.tsx
 #: src/bundled/channels/CreateChannelDialog.tsx
+#: src/bundled/channels/sidebar-sections.ts
 msgid "Favorites"
 msgstr "Избранное"
 
@@ -14432,6 +14435,7 @@ msgstr "Обновления плагина"
 #: src/app/PluginUpdates.tsx
 #: src/app/settings-sections.ts
 #: src/app/shell/SearchSettings.tsx
+#: src/bundled/channels/sidebar-sections.ts
 msgid "Plugins"
 msgstr "Плагины"
 
@@ -17234,6 +17238,7 @@ msgid "Search people, agents and channels"
 msgstr "Поиск людей, агентов и каналов"
 
 #: src/app/Settings.tsx
+#: src/app/shell/AllPlugins.tsx
 msgid "Search plugins"
 msgstr "Поиск плагинов"
 
@@ -18409,6 +18414,7 @@ msgstr "Обновления ПО"
 msgid "Software Updates"
 msgstr "Обновления ПО"
 
+#: src/bundled/channels/sidebar-sections.ts
 #: src/bundled/channels/SoloInventory.tsx
 msgid "Solo"
 msgstr "Личные"
@@ -19066,6 +19072,7 @@ msgid "target: "
 msgstr "объект: "
 
 #: src/bundled/channels/CreateChannelDialog.tsx
+#: src/bundled/channels/sidebar-sections.ts
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Team"
 msgstr "Команда"
@@ -23077,6 +23084,10 @@ msgstr "Ваши люди, ваши агенты — в одном месте."
 #: src/bundled/pairing/PairingSettings.tsx
 msgid "Your phone is paired."
 msgstr "Телефон синхронизирован."
+
+#: src/app/shell/AllPlugins.tsx
+msgid "Your plugins"
+msgstr "Ваши плагины"
 
 #: src/app/IdentitySettings.tsx
 msgid "Your private key"
