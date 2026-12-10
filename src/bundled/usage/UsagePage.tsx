@@ -56,11 +56,11 @@ import {
 } from "./stats";
 
 const RANGES = {
-  "1": "Today",
-  "7": "Last 7 days",
-  "30": "Last 30 days",
-  "90": "Last 3 months",
-  custom: "Custom",
+  "1": i18n._(msg`Today`),
+  "7": i18n._(msg`Last 7 days`),
+  "30": i18n._(msg`Last 30 days`),
+  "90": i18n._(msg`Last 3 months`),
+  custom: i18n._(msg`Custom`),
 } as const;
 type Range = keyof typeof RANGES;
 /** The period shown until another is chosen. */
@@ -947,7 +947,7 @@ function Dashboard({
                   {t`across`} <b>{harnessesLabel}</b>
                 </>
               )}{" "}
-              {during}.
+              {t`${during}.`}
               {top && result.agents.length > 1 && spent > 0 && (
                 <>
                   {" "}
@@ -964,7 +964,7 @@ function Dashboard({
             </p>
           )}
           <section className={styles.hero} aria-label={t`Estimated cost`}>
-            <p className={styles.label}>Estimated cost · {label}</p>
+            <p className={styles.label}>{t`Estimated cost · ${label}`}</p>
             <p className={styles.heroValue}>
               {progress ? "—" : amount(result.cost, cost)}
             </p>
@@ -972,7 +972,7 @@ function Dashboard({
               {progress ? (
                 <span>{t`Waiting for every agent`}</span>
               ) : change === undefined ? null : Math.abs(change) < 0.005 ? (
-                <span>No change from {previous}</span>
+                <span>{t`No change from ${previous}`}</span>
               ) : (
                 <span className={styles.delta}>
                   {change > 0 ? (
@@ -981,7 +981,7 @@ function Dashboard({
                     <ArrowDownIcon size="0.875rem" aria-hidden="true" />
                   )}
                   {percent(Math.abs(change))} {change > 0 ? t`more` : t`less`}{" "}
-                  than {previous}
+                  {t`than ${previous}`}
                 </span>
               )}
               {!progress && days > 1 && result.cost.value !== undefined && (
@@ -1034,7 +1034,7 @@ function Dashboard({
           </div>
           <section className={styles.section}>
             <InlineHeader
-              title={result.weekly ? "Weekly cost" : t`Daily cost`}
+              title={result.weekly ? t`Weekly cost` : t`Daily cost`}
               {...(progress && {
                 subtitle: t`Filling in as agents finish: ${progressDone} of ${progressTotal}`,
               })}

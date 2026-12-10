@@ -47,11 +47,11 @@ const FAILURES: Record<
   },
   // A failure in Buzz itself: the connection may be fine.
   unexpected: {
-    message: "Something went wrong in Buzz while looking up this community.",
+    message: msg`Something went wrong in Buzz while looking up this community.`,
     retry: true,
   },
   blocked: {
-    message: "This relay is not allowed by this build’s relay policy.",
+    message: msg`This relay is not allowed by this build’s relay policy.`,
     retry: false,
   },
 };

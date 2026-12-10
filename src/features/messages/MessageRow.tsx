@@ -795,7 +795,7 @@ function MessageRowContent({
       <MenuIcon>
         <FlagIcon />
       </MenuIcon>
-      Report
+      {t`Report`}
     </MenuItem>
   );
   /** False when the action is gone or no longer matches this row. */

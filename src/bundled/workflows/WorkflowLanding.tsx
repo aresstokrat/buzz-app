@@ -726,14 +726,14 @@ function WorkflowCard({
       : locked || awaitingReadback
         ? TOGGLE_RESOLVING
         : !fields.editable
-          ? "Correct the YAML before enabling or disabling this workflow."
+          ? t`Correct the YAML before enabling or disabling this workflow.`
           : !capability.availability.save
             ? TOGGLE_NO_SAVE
             : undefined;
   const toggleDescription =
     toggleReason ??
     (runInProgress
-      ? "Disabling won’t cancel runs already in progress."
+      ? t`Disabling won’t cancel runs already in progress.`
       : undefined);
   const reasonId = useId();
   const archivedReasonId = useId();
@@ -813,7 +813,7 @@ function WorkflowCard({
           disableHoverablePopup
         >
           <Switch
-            aria-label={`Enabled: ${name}`}
+            aria-label={t`Enabled: ${name}`}
             aria-describedby={toggleReason ? reasonId : undefined}
             checked={enabled}
             disabled={!!toggleReason}

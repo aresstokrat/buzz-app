@@ -37,7 +37,7 @@ export function UpdateNotice({ updates }: { updates: Updates }) {
     available: t`Preparing update...`,
     downloading: t`Downloading update...`,
     "up-to-date": channel.selected
-      ? "You're on the current version for your update channel."
+      ? t`You're on the current version for your update channel.`
       : t`You're on the latest version.`,
     blocked: state === "blocked" ? blockedUpdateMessage(status.version) : "",
     unavailable: t`Automatic updates aren't available on this build. Download the latest release manually.`,

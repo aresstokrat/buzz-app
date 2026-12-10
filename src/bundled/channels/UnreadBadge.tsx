@@ -66,8 +66,6 @@ export function useUnreadState(
   return { snapshot, count, manual, unread, ordinary, muted };
 }
 
-const needsYouLabel = (count: number) => `${count} unread`;
-
 export function UnreadBadge({
   session,
   channelId,
@@ -114,11 +112,14 @@ export function UnreadBadge({
       ? t`${count} observed unread messages; may be out of date. Not an exact total.`
       : t`${count} observed unread messages. Not an exact total.`;
   // One spoken status per row. Needing you already says the row is unread, so
-  // it replaces the observed count; a manual mark still adds its note.
+  // it replaces the observed count; a manual mark still adds its note. One
+  // message per variant: the needs-you note and its manual note stay whole.
   const status = needs.waiting
     ? manual
-      ? `${needsYouLabel(needs.count)}. ${unreadLabel}`
-      : needsYouLabel(needs.count)
+      ? snapshot.manual === "local-only"
+        ? t`${needs.count} unread. Marked unread on this device only`
+        : t`${needs.count} unread. Marked unread`
+      : t`${needs.count} unread`
     : unreadLabel;
   const dot = labelUnread === "ordinary" && !preserveUnread;
   return (
@@ -170,6 +171,7 @@ export function UnreadCount({
   channelId: string;
   dm?: boolean;
 }) {
+  const { t } = useLingui();
   const needs = useNeedsYou(session, channelId);
   if (!needs.waiting)
     return <UnreadBadge session={session} channelId={channelId} dm={dm} />;
@@ -177,7 +179,7 @@ export function UnreadCount({
     <span data-channel-needs-you="">
       <CountBadge
         count={needs.count}
-        label={needsYouLabel(needs.count)}
+        label={t`${needs.count} unread`}
         placement="corner"
       />
     </span>

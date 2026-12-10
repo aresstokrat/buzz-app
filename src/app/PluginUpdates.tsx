@@ -1066,25 +1066,34 @@ export function PluginUpdateFailure({
 
 const noticeChoices: readonly {
   value: UpdateNoticeInterval;
-  label: string;
+  label: ReturnType<typeof msg>;
 }[] = [
-  { value: "1h", label: "Every hour" },
-  { value: "2h", label: "Every 2 hours" },
-  { value: "4h", label: "Every 4 hours" },
-  { value: "1d", label: "Once a day" },
+  { value: "1h", label: msg`Every hour` },
+  { value: "2h", label: msg`Every 2 hours` },
+  { value: "4h", label: msg`Every 4 hours` },
+  { value: "1d", label: msg`Once a day` },
 ];
 
 /** How often automatic plugin update notices may appear on this device. */
 export function PluginUpdateNoticeSetting() {
+  const { t } = useLingui();
   const interval = useUpdateNoticeInterval();
   return (
     <SettingsGroup>
       <Select
         variant="preference"
-        label="Update notices"
-        description="A new plugin update shows in the top bar at most this often. The Plugins menu lists every available update."
+        label={t`Update notices`}
+        description={t`A new plugin update shows in the top bar at most this often. The Plugins menu lists every available update.`}
         value={interval}
-        groups={[{ label: "", options: noticeChoices }]}
+        groups={[
+          {
+            label: "",
+            options: noticeChoices.map(({ value, label }) => ({
+              value,
+              label: t(label),
+            })),
+          },
+        ]}
         onValueChange={(value) => {
           const choice = noticeChoices.find((item) => item.value === value);
           if (choice) setUpdateNoticeInterval(choice.value);

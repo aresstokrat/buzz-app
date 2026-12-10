@@ -134,7 +134,7 @@ function OpenCreateChannelDialog({
       await session.channelKit.refresh();
       const kit = session.channelKit.snapshot();
       if (kit.status !== "ready")
-        throw new Error(kit.error ?? "Workspace defaults could not load.");
+        throw new Error(kit.error ?? t`Workspace defaults could not load.`);
       const preferred = projectDefault(
         kit.entries,
         await projectTemplateId(initialGroup),
@@ -313,8 +313,8 @@ function OpenCreateChannelDialog({
       )
         throw new Error(
           groupsReady
-            ? "This workspace is no longer available. Choose another workspace or Team."
-            : "Wait for saved workspaces to load, then try again.",
+            ? t`This workspace is no longer available. Choose another workspace or Team.`
+            : t`Wait for saved workspaces to load, then try again.`,
         );
       await onCreate({
         name: normalizedName,
@@ -392,8 +392,8 @@ function OpenCreateChannelDialog({
                   </>
                 ) : null}
                 {starred
-                  ? "Favorites"
-                  : (destination?.name ?? "saved workspace")}
+                  ? t`Favorites`
+                  : (destination?.name ?? t`saved workspace`)}
               </>
             )}
           </span>
@@ -524,16 +524,16 @@ function OpenCreateChannelDialog({
           />
           {initialGroup && (
             <Select
-              label="Destination workspace"
+              label={t`Destination workspace`}
               variant="field"
               value={groupId}
               groups={[
                 {
                   label: "",
                   options: [
-                    { value: "", label: "Team" },
+                    { value: "", label: t`Team` },
                     ...(groupId && !destination
-                      ? [{ value: groupId, label: "Saved workspace" }]
+                      ? [{ value: groupId, label: t`Saved workspace` }]
                       : []),
                     ...destinations.map(({ id, name }) => ({
                       value: id,
@@ -556,10 +556,10 @@ function OpenCreateChannelDialog({
                 size="xs"
                 onClick={() => setDefaultsAttempt(defaultsAttempt + 1)}
               >
-                Retry
+                {t`Retry`}
               </Button>{" "}
               <Button size="xs" onClick={() => setTemplateId("")}>
-                Use no template
+                {t`Use no template`}
               </Button>
             </p>
           )}
@@ -571,7 +571,7 @@ function OpenCreateChannelDialog({
                 value={templateId}
                 description={
                   loadingDefaults && chosenTemplate === undefined
-                    ? "Loading workspace defaults…"
+                    ? t`Loading workspace defaults…`
                     : checkingAgents
                       ? t`Checking which of its agents are in this community…`
                       : templateNote
@@ -616,7 +616,7 @@ function OpenCreateChannelDialog({
           )}
           {usesWorkspaceDefaults && template.canvas.trim() && (
             <Checkbox
-              label="Copy workspace instructions to the shared Canvas"
+              label={t`Copy workspace instructions to the shared Canvas`}
               checked={shareWorkspaceInstructions}
               onCheckedChange={setShareWorkspaceInstructions}
             />

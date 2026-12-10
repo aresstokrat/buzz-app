@@ -658,7 +658,7 @@ export function AgentAvatarPicker({
           if (!selection.attempt && !selection.render)
             throw new Error(`Choose an avatar in ${selection.entry.title}.`);
           if (!destination)
-            throw new Error("Select a community to use this avatar.");
+            throw new Error(t`Select a community to use this avatar.`);
           const file = await sourceFile(selection, request.signal);
           beforeUpload?.();
           return await uploadAvatar(file, destination, request.signal);
@@ -1339,7 +1339,7 @@ export function AgentAvatarPicker({
           }}
         >
           {mode === "source"
-            ? "Select a community to use this avatar."
+            ? t`Select a community to use this avatar.`
             : t`Select a community to use an emoji avatar.`}
         </p>
       )}

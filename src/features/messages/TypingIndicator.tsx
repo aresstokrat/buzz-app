@@ -816,7 +816,7 @@ export const TypingIndicator = memo(function TypingIndicator({
                 key={`${channelId}:${threadRootId ?? ""}`}
                 label={
                   inline?.stopping && firstAgent
-                    ? `Activity: ${firstAgentName} stopping`
+                    ? t`Activity: ${firstAgentName} stopping`
                     : visibleStep ||
                       (agents.length === 1 && firstAgent
                         ? t`Activity: ${firstAgentName} working`

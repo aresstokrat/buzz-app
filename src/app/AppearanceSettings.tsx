@@ -444,15 +444,15 @@ export function AppearanceSettings({
         <div className="mt-4">
           <SettingsGroup>
             <PreferenceRow
-              title="Profile picture size"
+              title={t`Profile picture size`}
               trailing={(labelProps) => (
                 <Slider
                   {...labelProps}
                   value={avatarSize}
                   options={[
-                    { value: "small", label: "Small" },
-                    { value: "medium", label: "Medium" },
-                    { value: "large", label: "Large" },
+                    { value: "small", label: t`Small` },
+                    { value: "medium", label: t`Medium` },
+                    { value: "large", label: t`Large` },
                   ]}
                   onValueChange={(value) =>
                     appearance.setAvatarSize(parseMessageAvatarSize(value))
@@ -618,8 +618,8 @@ export function AppearanceSettings({
               onCheckedChange={setMarkdownAsTypedPreference}
             />
             <SwitchPreferenceRow
-              label="Convert emoticons to emoji"
-              description="An emoticon typed as its own word, such as :D or <3, becomes its emoji when you press Space or Enter."
+              label={t`Convert emoticons to emoji`}
+              description={t`An emoticon typed as its own word, such as :D or <3, becomes its emoji when you press Space or Enter.`}
               checked={emoticons.enabled}
               onCheckedChange={setEmoticonPreference}
             />

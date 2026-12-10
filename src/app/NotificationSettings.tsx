@@ -164,7 +164,7 @@ export function NotificationSettings({
       ? t`Waiting for system permission…`
       : permission === "denied"
         ? state.opensSettings
-          ? "Notifications for Buzz are off in System Settings."
+          ? t`Notifications for Buzz are off in System Settings.`
           : t`Notifications are off. Turn them on in your browser or system settings.`
         : permission === "unsupported"
           ? t`This build can’t show system notifications.`
@@ -201,9 +201,7 @@ export function NotificationSettings({
           <SettingsGroup>
             {state.categories.map(({ key, label }) => {
               const builtin = isBuiltinCategory(key);
-              const displayLabel = builtin
-                ? t(CATEGORY_MESSAGES[key])
-                : label;
+              const displayLabel = builtin ? t(CATEGORY_MESSAGES[key]) : label;
               // Original plugin labels are third-party English: mark the
               // fallback row with its own source language instead of the
               // translated section language.
@@ -225,7 +223,10 @@ export function NotificationSettings({
                     checked={preferences.categories[key] !== false}
                     onCheckedChange={(enabled) =>
                       notifications.updatePreferences({
-                        categories: { ...preferences.categories, [key]: enabled },
+                        categories: {
+                          ...preferences.categories,
+                          [key]: enabled,
+                        },
                       })
                     }
                   />
@@ -273,7 +274,7 @@ export function NotificationSettings({
                             variant="link"
                             onClick={() => notifications.openSettings()}
                           >
-                            Open System Settings
+                            {t`Open System Settings`}
                           </Button>
                         )
                       ) : (

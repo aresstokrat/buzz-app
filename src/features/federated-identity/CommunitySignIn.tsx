@@ -54,13 +54,21 @@ export function recoveryMessage(code: string) {
     return i18n._(msg`Your sign-in has expired. Sign in again to continue.`);
   // Device-bound sign-in: the key on this computer, not the network.
   if (code === "device-key-temporarily-unavailable")
-    return "Buzz can’t use this computer’s secure key right now. Try again in a moment.";
+    return i18n._(
+      msg`Buzz can’t use this computer’s secure key right now. Try again in a moment.`,
+    );
   if (code === "device-key-unavailable")
-    return "This computer’s secure key for your sign-in is missing or can’t be used. Sign in again.";
+    return i18n._(
+      msg`This computer’s secure key for your sign-in is missing or can’t be used. Sign in again.`,
+    );
   if (code === "credential-mode-changed")
-    return "Your saved sign-in doesn’t match how this server now signs you in. Sign in again.";
+    return i18n._(
+      msg`Your saved sign-in doesn’t match how this server now signs you in. Sign in again.`,
+    );
   if (code === "dpop-refused")
-    return "The server didn’t accept this computer’s sign-in. Sign in again.";
+    return i18n._(
+      msg`The server didn’t accept this computer’s sign-in. Sign in again.`,
+    );
   return i18n._(msg`Sign-in did not finish. Try again.`);
 }
 

@@ -113,7 +113,7 @@ export function WorkflowDeletionNotices({
                 rejected
                   ? t`Couldn't delete ${displayName}`
                   : checking
-                    ? "Checking saved workflow"
+                    ? t`Checking saved workflow`
                     : name
                       ? t`Couldn't confirm deletion of ${name}`
                       : t`Couldn't confirm deletion`
@@ -122,7 +122,7 @@ export function WorkflowDeletionNotices({
                 rejected
                   ? t`Check the workflow and try again from its menu.`
                   : checking
-                    ? "Waiting for saved configuration."
+                    ? t`Waiting for saved configuration.`
                     : t`Check saved configuration before deleting again. Work already running may continue.`
               }
             >

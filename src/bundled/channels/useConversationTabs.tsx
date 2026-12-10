@@ -1002,13 +1002,13 @@ export function useConversationTabs({
         ? () => closeConversationTab(tab.id, true)
         : undefined;
     const actions = [
-      ...(moveInline ? [{ label: "Move inline", run: moveInline }] : []),
+      ...(moveInline ? [{ label: t`Move inline`, run: moveInline }] : []),
       ...(openChannel
         ? [
             {
               label:
                 target?.channelType === "dm"
-                  ? "Open in DM"
+                  ? t`Open in DM`
                   : t`Open in channel`,
               run: openChannel,
             },
@@ -1038,8 +1038,8 @@ export function useConversationTabs({
           <IconButton
             hint="familiar"
             size="toolbar"
-            aria-label="Move inline"
-            title="Move inline"
+            aria-label={t`Move inline`}
+            title={t`Move inline`}
             icon={<SidebarBottomIcon size="1rem" aria-hidden="true" />}
             onClick={moveInline}
           />

@@ -582,8 +582,8 @@ export function PageTabs({
                                   <IconButton
                                     hint="familiar"
                                     size="sm"
-                                    aria-label="Conversation actions"
-                                    title="Conversation actions"
+                                    aria-label={t`Conversation actions`}
+                                    title={t`Conversation actions`}
                                     icon={
                                       <DotsThreeIcon
                                         size="1rem"
@@ -656,7 +656,7 @@ export function PageTabs({
                             </HeldReplies>
                           ) : (
                             <p role="status" className={styles.empty}>
-                              This conversation is no longer available.
+                              {t`This conversation is no longer available.`}
                             </p>
                           )}
                         </WorkspaceRow>

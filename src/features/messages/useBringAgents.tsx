@@ -96,7 +96,9 @@ export function useBringAgents(
           if (adding.includes(agent.pubkey))
             await agents.ensure(agent.pubkey).catch((reason: unknown) => {
               console.warn(`Agent ${agent.name} did not sign in`, reason);
-              throw new Error(`Couldn't reach ${agent.name} in ${here}. Retry`);
+              throw new Error(
+                t`Couldn't reach ${agent.name} in ${here}. Retry`,
+              );
             });
         check();
         // A DM takes them in one add.
@@ -290,7 +292,10 @@ function describe(
     (!canAdd
       ? ""
       : dm
-        ? ` ${many ? "They" : "It"} also ${many ? "join" : "joins"} this DM and can read its earlier messages.`
+        ? " " +
+          (many
+            ? t(msg`They also join this DM and can read its earlier messages.`)
+            : t(msg`It also joins this DM and can read its earlier messages.`))
         : "")
   );
 }

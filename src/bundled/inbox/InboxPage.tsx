@@ -1051,8 +1051,8 @@ function InboxList({
                   label={t`Refresh`}
                   reason={
                     stale
-                      ? "Reconnecting. Activity refreshes when the connection is back."
-                      : "Check recent activity"
+                      ? t`Reconnecting. Activity refreshes when the connection is back.`
+                      : t`Check recent activity`
                   }
                   pending={pending}
                   buttonRef={retryButton}

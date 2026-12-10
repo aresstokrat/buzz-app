@@ -25,8 +25,9 @@ export function deliveryFeedback(
     : i18n._(msg`Delivery not yet confirmed.`);
 }
 
-export const TOO_OLD_TO_RETRY =
-  "This message is too old to retry. If it’s not in the conversation, send it again as a new message.";
+export const TOO_OLD_TO_RETRY = i18n._(
+  msg`This message is too old to retry. If it’s not in the conversation, send it again as a new message.`,
+);
 /** This device refused to resend a message the relay would refuse as too
  * old and could not find, so every later Retry is refused the same way. The
  * relay's own timestamp refusal is left retryable: it also covers a message

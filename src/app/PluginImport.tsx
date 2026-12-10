@@ -1069,7 +1069,7 @@ export function PluginImport({
             if (!enabled) {
               enableFailures.push({
                 name: target.manifest.name,
-                reason: plugins.snapshot().error ?? "Could not enable plugin",
+                reason: plugins.snapshot().error ?? t`Could not enable plugin`,
               });
             }
           } catch (reason) {
@@ -1298,7 +1298,7 @@ export function PluginImport({
           showUnchanged ? (
             t`Unchanged declarations`
           ) : error?.closeOnDismiss ? (
-            "Plugins installed"
+            t`Plugins installed`
           ) : error || !preview ? (
             updateId ? (
               t`Update plugin`
@@ -1312,7 +1312,8 @@ export function PluginImport({
               t`Update ${existingName}`
             ) : batchTargets.length > 1 ? (
               <>
-                Review access for <strong>{batchTargets.length} plugins</strong>
+                {t`Review access for `}
+                <strong>{t`${batchTargets.length} plugins`}</strong>
               </>
             ) : (
               <>
@@ -1325,7 +1326,7 @@ export function PluginImport({
             )
           ) : preview.candidates.length ? (
             multiSelect ? (
-              "Choose plugins"
+              t`Choose plugins`
             ) : (
               t`Choose a plugin`
             )
@@ -1345,7 +1346,7 @@ export function PluginImport({
                     : t`Only install code you trust.`
                   : preview.candidates.length
                     ? multiSelect
-                      ? "Select one or more plugins to review before installing."
+                      ? t`Select one or more plugins to review before installing.`
                       : t`Select a plugin to review before installing.`
                     : t`Try another folder or repository.`
                 : t`Load built plugins containing manifest.json and plugin.js. Buzz doesn’t build source code or run install scripts.`
@@ -1373,7 +1374,7 @@ export function PluginImport({
             !error ? (
             <Switch
               label={
-                installTargets.length > 1 ? "Enable plugins" : t`Enable plugin`
+                installTargets.length > 1 ? t`Enable plugins` : t`Enable plugin`
               }
               checked={enableOnInstall}
               disabled={blocked}
@@ -1494,7 +1495,7 @@ export function PluginImport({
                     {updating
                       ? t`Update`
                       : installTargets.length > 1
-                        ? `Install ${installTargets.length} plugins`
+                        ? t`Install ${installTargets.length} plugins`
                         : t`Install plugin`}
                   </Button>
                 )}
@@ -1679,7 +1680,7 @@ export function PluginImport({
           </div>
           {loading && !preview && (
             <p role="status">
-              Reading plugin folders… Git imports may take up to a minute.
+              {t`Reading plugin folders… Git imports may take up to a minute.`}
             </p>
           )}
           {loading && preview && (
@@ -1687,7 +1688,7 @@ export function PluginImport({
               {updating
                 ? t`Updating plugin…`
                 : installProgress
-                  ? `Installing plugins (${installProgress.done + 1} of ${installProgress.total})…`
+                  ? t`Installing plugins (${installProgress.done + 1} of ${installProgress.total})…`
                   : t`Installing plugin…`}
             </p>
           )}
@@ -1764,13 +1765,13 @@ export function PluginImport({
                           {allInstallableSelected ||
                           (installableIds.length === 0 &&
                             selectedCandidates.length > 0)
-                            ? "Deselect all"
-                            : "Select all"}
+                            ? t`Deselect all`
+                            : t`Select all`}
                         </Button>
                       </div>
-                      <Field label="Choose plugins" labelVisibility="hidden">
+                      <Field label={t`Choose plugins`} labelVisibility="hidden">
                         <CheckboxGroup
-                          aria-label="Choose plugins"
+                          aria-label={t`Choose plugins`}
                           value={selected}
                           disabled={busy}
                           onValueChange={updateMultiSelection}
@@ -1789,10 +1790,14 @@ export function PluginImport({
                                       {importLocation(preview, item.path)}
                                     </code>{" "}
                                     · {item.manifest.id}
-                                    {installed &&
-                                      (installed.source === "bundled"
-                                        ? " · Included with Buzz"
-                                        : " · Already installed")}
+                                    {installed && (
+                                      <>
+                                        {" · "}
+                                        {installed.source === "bundled"
+                                          ? t`Included with Buzz`
+                                          : t`Already installed`}
+                                      </>
+                                    )}
                                   </span>
                                 }
                               />

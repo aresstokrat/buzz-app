@@ -1,6 +1,7 @@
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: The thread region supports keyboard scrolling and Escape.
-import { plural } from "@lingui/core/macro";
+import { msg, plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
+import { i18n } from "../localization/service";
 import { DialogBarMaterial } from "../../shared/design-system/ui/DialogBarMaterial";
 import { hostComposerProvenance } from "./mention-draft";
 import { useComposerScope } from "./composer-overlay";
@@ -182,8 +183,9 @@ export type ThreadPanelProps = {
   canOpenLink?: ((target: string) => boolean) | undefined;
 };
 
-const THREAD_RECONNECTING =
-  "Reconnecting. Thread refreshes when the connection is back.";
+const THREAD_RECONNECTING = i18n._(
+  msg`Reconnecting. Thread refreshes when the connection is back.`,
+);
 
 /** Whether replies new to this snapshot can be counted as live arrivals. A
  * window holds the newest replies from its first read, and still holds them
@@ -565,7 +567,7 @@ function RetainedThreadPanel(props: ThreadPanelProps) {
         <div className={styles.threadStatus}>
           <LoadStatusIndicator
             state="error"
-            label="Retry thread"
+            label={t`Retry thread`}
             reason={error}
             pending={pending}
             onRetry={retryNavigation}
@@ -692,7 +694,7 @@ function OwnedThreadPanel({
     <div className={styles.threadStatus}>
       <LoadStatusIndicator
         state="error"
-        label="Retry thread"
+        label={t`Retry thread`}
         reason={error}
         onRetry={() => setAttempt((value) => value + 1)}
       />
@@ -3087,8 +3089,8 @@ function ThreadMessages({
                           state={snapshot.error ? "error" : "reconnecting"}
                           label={
                             snapshot.error
-                              ? "Retry older replies"
-                              : "Refresh older replies"
+                              ? t`Retry older replies`
+                              : t`Refresh older replies`
                           }
                           reason={snapshot.error ?? THREAD_RECONNECTING}
                           onRetry={retryThread}
@@ -3140,7 +3142,7 @@ function ThreadMessages({
               <LoadStatusIndicator
                 buttonRef={retryButton}
                 state="error"
-                label="Retry message"
+                label={t`Retry message`}
                 reason={
                   selectionNotice.unavailable
                     ? t`That message is no longer available.`
@@ -3176,7 +3178,7 @@ function ThreadMessages({
                 key={historyError ? "error" : "reconnecting"}
                 buttonRef={retryButton}
                 state={historyError ? "error" : "reconnecting"}
-                label={historyError ? "Retry thread" : "Refresh thread"}
+                label={historyError ? t`Retry thread` : t`Refresh thread`}
                 reason={
                   historyError
                     ? (snapshot.error as string)

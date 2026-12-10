@@ -83,11 +83,11 @@ export function UpdateSettings({
   ].includes(status.state);
   const messages = {
     idle: selected
-      ? `Check for the current release on ${selected.label}.`
+      ? t`Check for the current release on ${selected.label}.`
       : t`Check if a new version is available.`,
     checking: t`Checking for updates…`,
     "up-to-date": selected
-      ? `You're on the current version for ${selected.label}.`
+      ? t`You're on the current version for ${selected.label}.`
       : t`You're on the latest version.`,
     blocked:
       status.state === "blocked" ? blockedUpdateMessage(status.version) : "",
@@ -98,22 +98,22 @@ export function UpdateSettings({
       status.state === "installing"
         ? {
             checking: t`Checking for updates…`,
-            downloading: `Downloading ${status.version}…`,
+            downloading: t`Downloading ${status.version}…`,
             installing: t`Installing update…`,
           }[status.step]
         : "",
     ready:
       status.state === "ready"
         ? status.isOlder
-          ? `Version ${status.version} is older than your installed version. Buzz will restart.`
-          : `Version ${status.version} is ready to install. Buzz will restart.`
+          ? t`Version ${status.version} is older than your installed version. Buzz will restart.`
+          : t`Version ${status.version} is ready to install. Buzz will restart.`
         : "",
     error: "",
   };
   const label =
     status.state === "ready" || status.state === "installing"
       ? status.isOlder
-        ? "Install older version"
+        ? t`Install older version`
         : t`Update now`
       : status.state === "error"
         ? t`Retry`
@@ -133,7 +133,7 @@ export function UpdateSettings({
               variant="preference"
               value={channel.selected}
               placeholder={t`Choose a channel`}
-              description="Choose a channel, then check for updates. You decide when to install."
+              description={t`Choose a channel, then check for updates. You decide when to install.`}
               lang={i18n.locale}
               error={channel.error}
               disabled={["available", "downloading", "installing"].includes(

@@ -125,7 +125,7 @@ export function DailyCostChart({
             width={width}
             height={HEIGHT}
             role="img"
-            aria-label={weekly ? "Weekly cost" : t`Daily cost`}
+            aria-label={weekly ? t`Weekly cost` : t`Daily cost`}
           >
             {y.ticks(4).map((tick) => (
               <g key={tick}>
@@ -252,7 +252,9 @@ export function DailyCostChart({
           onClick={() => setFigures((shown) => !shown)}
         >
           {weekly
-            ? `${figures ? "Hide" : "Show"} weekly figures`
+            ? figures
+              ? t`Hide weekly figures`
+              : t`Show weekly figures`
             : figures
               ? t`Hide daily figures`
               : t`Show daily figures`}
@@ -262,11 +264,11 @@ export function DailyCostChart({
       {/* Screen readers have the table either way. */}
       <table id={table} className={figures ? styles.figures : "sr-only"}>
         <caption className="sr-only">
-          {weekly ? "Weekly cost" : t`Daily cost`}
+          {weekly ? t`Weekly cost` : t`Daily cost`}
         </caption>
         <thead>
           <tr>
-            <th scope="col">{weekly ? "Week" : t`Day`}</th>
+            <th scope="col">{weekly ? t`Week` : t`Day`}</th>
             {stacked &&
               series.map((line) => (
                 <th key={line.key} scope="col">

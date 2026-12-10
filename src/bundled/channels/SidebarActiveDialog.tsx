@@ -36,7 +36,7 @@ export function SidebarActiveDialog({
   const submit = async () => {
     if (pending) return;
     if (!valid) {
-      setError(`Enter a whole number of days from 1 to ${MAX_DAYS}.`);
+      setError(t`Enter a whole number of days from 1 to ${MAX_DAYS}.`);
       return;
     }
     setPending(true);
@@ -83,7 +83,7 @@ export function SidebarActiveDialog({
           void submit();
         }}
       >
-        <Field label="Days" error={error || undefined}>
+        <Field label={t`Days`} error={error || undefined}>
           <Input
             type="number"
             inputMode="numeric"

@@ -1,5 +1,7 @@
+import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { useRef, useState } from "react";
+import { i18n } from "../../features/localization/service";
 import type { ChannelMessage } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
 import { messagePreview } from "../../features/notifications/content";
@@ -190,20 +192,28 @@ const unparsed = (local: string) => Number.isNaN(new Date(local).getTime());
 
 /** Why a custom date and time can't be saved, and which field to fix. */
 function customTimeProblem(date: string, time: string) {
-  if (!date) return { field: "date", message: "Choose a date." } as const;
-  if (!time) return { field: "time", message: "Choose a time." } as const;
+  if (!date)
+    return { field: "date", message: i18n._(msg`Choose a date.`) } as const;
+  if (!time)
+    return { field: "time", message: i18n._(msg`Choose a time.`) } as const;
   // Date inputs accept 5-digit years, which Date can't parse.
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || unparsed(`${date}T00:00`))
-    return { field: "date", message: "Enter a valid date." } as const;
+    return {
+      field: "date",
+      message: i18n._(msg`Enter a valid date.`),
+    } as const;
   if (unparsed(`${date}T${time}`))
-    return { field: "time", message: "Enter a valid time." } as const;
+    return {
+      field: "time",
+      message: i18n._(msg`Enter a valid time.`),
+    } as const;
   if (date < todayDateString())
     return {
       field: "date",
-      message: "That date has passed. Choose a later date.",
+      message: i18n._(msg`That date has passed. Choose a later date.`),
     } as const;
   return {
     field: "time",
-    message: "That time has passed. Choose a later time.",
+    message: i18n._(msg`That time has passed. Choose a later time.`),
   } as const;
 }

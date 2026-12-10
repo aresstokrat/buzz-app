@@ -166,6 +166,10 @@ msgstr " and {others} more"
 msgid " and {othersCount} others"
 msgstr " and {othersCount} others"
 
+#: src/app/plugin-protection.ts
+msgid " Buzz couldn’t check which agents it protects: {cause}"
+msgstr " Buzz couldn’t check which agents it protects: {cause}"
+
 #: src/bundled/github/PullChecklist.tsx
 msgid " by {mergedBy}"
 msgstr " by {mergedBy}"
@@ -173,6 +177,10 @@ msgstr " by {mergedBy}"
 #: src/bundled/relay-staff/DirectActions.tsx
 msgid " for {expirationSecs}s"
 msgstr " for {expirationSecs}s"
+
+#: src/app/plugin-protection.ts
+msgid " It protects {list}. Deleting it removes their protection, so they run without security checks."
+msgstr " It protects {list}. Deleting it removes their protection, so they run without security checks."
 
 #: src/features/identity/JoinCommunity.tsx
 msgid " Join an existing one or create your own."
@@ -338,6 +346,11 @@ msgstr "{0} conflict"
 msgid "{0} conversations"
 msgstr "{0} conversations"
 
+#. placeholder {0}: manifest.name
+#: src/app/PluginAccessReview.tsx
+msgid "{0} declared scopes"
+msgstr "{0} declared scopes"
+
 #. placeholder {0}: plugin.manifest.name
 #: src/app/Settings.tsx
 msgid "{0} details"
@@ -385,6 +398,11 @@ msgstr "{0} mention it"
 msgid "{0} mentioned you"
 msgstr "{0} mentioned you"
 
+#. placeholder {0}: batchTargets.length
+#: src/app/PluginImport.tsx
+msgid "{0} plugins"
+msgstr "{0} plugins"
+
 #. placeholder {0}: plugin.manifest.name
 #: src/app/Settings.tsx
 msgid "{0} README"
@@ -420,6 +438,21 @@ msgstr "{0} signs in through goose. Run"
 #: src/features/conversation/ComposerTools.tsx
 msgid "{0} unavailable"
 msgstr "{0} unavailable"
+
+#. placeholder {0}: needs.count
+#: src/bundled/channels/UnreadBadge.tsx
+msgid "{0} unread"
+msgstr "{0} unread"
+
+#. placeholder {0}: needs.count
+#: src/bundled/channels/UnreadBadge.tsx
+msgid "{0} unread. Marked unread"
+msgstr "{0} unread. Marked unread"
+
+#. placeholder {0}: needs.count
+#: src/bundled/channels/UnreadBadge.tsx
+msgid "{0} unread. Marked unread on this device only"
+msgstr "{0} unread. Marked unread on this device only"
 
 #. placeholder {0}: channel.name
 #: src/features/direct-messages/RecipientPicker.tsx
@@ -659,6 +692,7 @@ msgstr "{currentText} / {totalText}"
 msgid "{days, plural, one {# day ago} other {# days ago}}"
 msgstr "{days, plural, one {# day ago} other {# days ago}}"
 
+#: src/bundled/channels/SidebarViewMenus.tsx
 #: src/bundled/workflows/workflowDuration.ts
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, one {# day} other {# days}}"
@@ -723,6 +757,10 @@ msgstr "{duration, plural, one {# second} other {# seconds}}"
 #: src/bundled/channels/ChannelDurationField.tsx
 msgid "{duration, plural, one {# week} other {# weeks}}"
 msgstr "{duration, plural, one {# week} other {# weeks}}"
+
+#: src/bundled/usage/UsagePage.tsx
+msgid "{during}."
+msgstr "{during}."
 
 #: src/bundled/watching/Activity.tsx
 msgid "{eventCount, plural, one {# event} other {# events}}"
@@ -1618,6 +1656,10 @@ msgstr "A network gateway (such as VPN or SSO) intercepted the request."
 msgid "A new agent will be created with a fresh keypair. The imported agent is independent of the source — identity never travels."
 msgstr "A new agent will be created with a fresh keypair. The imported agent is independent of the source — identity never travels."
 
+#: src/app/PluginUpdates.tsx
+msgid "A new plugin update shows in the top bar at most this often. The Plugins menu lists every available update."
+msgstr "A new plugin update shows in the top bar at most this often. The Plugins menu lists every available update."
+
 #: src/features/messages/follow-up-message.ts
 msgid "A queued recipient is no longer a member of this chat."
 msgstr "A queued recipient is no longer a member of this chat."
@@ -1661,6 +1703,10 @@ msgstr "A team member is unavailable. Edit the team or refresh choices."
 #: src/bundled/workflows/WorkflowForm.tsx
 msgid "A unique URL is generated after creation. Its address and one-time secret are shown once, after the first save."
 msgstr "A unique URL is generated after creation. Its address and one-time secret are shown once, after the first save."
+
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "A–Z"
+msgstr "A–Z"
 
 #: src/bundled/agents/AgentBrowse.tsx
 msgid "About"
@@ -1855,6 +1901,10 @@ msgstr "Activity type"
 #: src/features/messages/TypingIndicator.tsx
 msgid "Activity: {agentCount} agents working"
 msgstr "Activity: {agentCount} agents working"
+
+#: src/features/messages/TypingIndicator.tsx
+msgid "Activity: {firstAgentName} stopping"
+msgstr "Activity: {firstAgentName} stopping"
 
 #: src/features/messages/TypingIndicator.tsx
 msgid "Activity: {firstAgentName} working"
@@ -2448,6 +2498,7 @@ msgstr "AI configuration"
 msgid "AI memory"
 msgstr "AI memory"
 
+#: src/bundled/channels/SidebarViewMenus.tsx
 #: src/bundled/inbox/InboxFilters.tsx
 msgid "All"
 msgstr "All"
@@ -2574,7 +2625,7 @@ msgstr "Already staff as {staffRole}. Change their role on their row."
 msgid "Also in {0}, where it stays."
 msgstr "Also in {0}, where it stays."
 
-#. placeholder {0}: sharedWith .map((other) => `${other.origin === "host" ? shortLabel(other.title) : other.title} (${other.origin === "host" ? shortLabel(other.owner) : other.owner})`) .join(", ")
+#. placeholder {0}: sharedWith .map( (other) => `${other.origin === "host" ? shortLabel(other.title) : other.title} (${other.origin === "host" ? shortLabel(other.owner) : other.owner})`, ) .join(", ")
 #: src/app/ShortcutSettings.tsx
 msgid "Also used by {0}"
 msgstr "Also used by {0}"
@@ -2582,6 +2633,10 @@ msgstr "Also used by {0}"
 #: src/app/AgentSettings.tsx
 msgid "Always"
 msgstr "Always"
+
+#: src/app/ProfileSettings.tsx
+msgid "Always update"
+msgstr "Always update"
 
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "an agent card"
@@ -2594,6 +2649,10 @@ msgstr "An agent card is an image that holds the agent’s setup, so anyone can 
 #: src/features/messages/MessageComposer.tsx
 msgid "An agent you're sending to is archived or being deleted. Choose another agent to send."
 msgstr "An agent you're sending to is archived or being deleted. Choose another agent to send."
+
+#: src/app/AppearanceSettings.tsx
+msgid "An emoticon typed as its own word, such as :D or <3, becomes its emoji when you press Space or Enter."
+msgstr "An emoticon typed as its own word, such as :D or <3, becomes its emoji when you press Space or Enter."
 
 #: src/bundled/workflows/WorkflowForm.tsx
 msgid "An evalexpr expression evaluated before this step."
@@ -2716,6 +2775,10 @@ msgstr "Application identity (npub)"
 msgid "Application public key (hex)"
 msgstr "Application public key (hex)"
 
+#: src/app/ProfileSettings.tsx
+msgid "Applies to every community on this computer."
+msgstr "Applies to every community on this computer."
+
 #: src/bundled/channels/SidebarActiveDialog.tsx
 #: src/bundled/terminal/TerminalSettings.tsx
 msgid "Apply"
@@ -2745,6 +2808,10 @@ msgstr "Apps you authorize can use Buzz through this copy of the app."
 msgid "Archive"
 msgstr "Archive"
 
+#: src/bundled/builderlab/communities/HostedCommunities.tsx
+msgid "Archive {name}{where}?"
+msgstr "Archive {name}{where}?"
+
 #: src/bundled/channels/ChannelLifecycleActions.tsx
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
 #: src/bundled/channels/ChannelLifecycleMenu.tsx
@@ -2772,6 +2839,7 @@ msgid "Archive this chat for everyone in it and remove it from the sidebar. Mess
 msgstr "Archive this chat for everyone in it and remove it from the sidebar. Messages are kept. Find it in search to unarchive it later."
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
+#: src/bundled/channels/ChannelMembersDialog.tsx
 #: src/bundled/channels/ChannelSettingsPanel.tsx
 #: src/bundled/channels/SoloHeading.tsx
 #: src/bundled/mentions/use-mention-choices.ts
@@ -2839,6 +2907,10 @@ msgstr "Arguments: none"
 #: src/bundled/pairing/MobileApp.tsx
 msgid "as {email}"
 msgstr "as {email}"
+
+#: src/app/ProfileSettings.tsx
+msgid "Ask"
+msgstr "Ask"
 
 #. placeholder {0}: agent ?? "your agent"
 #. placeholder {0}: askAgent?.name ?? "your agent"
@@ -3433,6 +3505,7 @@ msgstr "Builderlab request failed ({status})"
 
 #: src/bundled/builderlab/agents/client.ts
 #: src/bundled/builderlab/communities/native.ts
+#: src/bundled/builderlab/json-request.ts
 msgid "Builderlab request failed (HTTP {status})."
 msgstr "Builderlab request failed (HTTP {status})."
 
@@ -3467,6 +3540,7 @@ msgstr "Builderlab session changed"
 #: src/bundled/builderlab/adapter-type/Instructions.tsx
 #: src/bundled/builderlab/agents/client.ts
 #: src/bundled/builderlab/dev-session.ts
+#: src/bundled/builderlab/json-request.ts
 #: src/bundled/builderlab/session.ts
 msgid "Builderlab session changed."
 msgstr "Builderlab session changed."
@@ -3529,6 +3603,10 @@ msgid "Buzz can call this route with your community session for the plugin."
 msgstr "Buzz can call this route with your community session for the plugin."
 
 #: src/app/PluginAccessReview.tsx
+msgid "Buzz can create, update, list and delete your webhooks at the webhook gateway a community advertises, signed as you."
+msgstr "Buzz can create, update, list and delete your webhooks at the webhook gateway a community advertises, signed as you."
+
+#: src/app/PluginAccessReview.tsx
 msgid "Buzz can make HTTPS requests to this address for the plugin."
 msgstr "Buzz can make HTTPS requests to this address for the plugin."
 
@@ -3543,6 +3621,10 @@ msgstr "Buzz can’t read its saved sign-in for this server, and signing in agai
 #: src/features/federated-identity/CommunitySignIn.tsx
 msgid "Buzz can’t read this computer’s clock. Check its date and time settings."
 msgstr "Buzz can’t read this computer’s clock. Check its date and time settings."
+
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Buzz can’t use this computer’s secure key right now. Try again in a moment."
+msgstr "Buzz can’t use this computer’s secure key right now. Try again in a moment."
 
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "Buzz could not read your saved key. Unlock your keychain, or replace or remove the key."
@@ -3638,6 +3720,10 @@ msgstr "Buzz is better with your agents. Create one to get started."
 msgid "Buzz keeps your sign-in in your system keychain until you sign out."
 msgstr "Buzz keeps your sign-in in your system keychain until you sign out."
 
+#: src/app/PluginAccessReview.tsx
+msgid "Buzz settings:"
+msgstr "Buzz settings:"
+
 #: src/features/federated-identity/LaunchSignIn.tsx
 msgid "Buzz uses your {account} to open {communities}."
 msgstr "Buzz uses your {account} to open {communities}."
@@ -3706,6 +3792,10 @@ msgstr "Calls recorded during this script"
 msgid "Can access files and run programs on your computer."
 msgstr "Can access files and run programs on your computer."
 
+#: src/app/PluginAccessReview.tsx
+msgid "Can change Buzz's appearance, clock, name and conversation preferences, as if you changed them in Settings."
+msgstr "Can change Buzz's appearance, clock, name and conversation preferences, as if you changed them in Settings."
+
 #: src/bundled/github/PullChecklist.tsx
 msgid "Can merge into "
 msgstr "Can merge into "
@@ -3729,6 +3819,10 @@ msgstr "Can run native agent code and read files on that host. Buzz keeps the ag
 #: src/app/PluginAccessReview.tsx
 msgid "Can start a background process with additional arguments, using your account’s full access."
 msgstr "Can start a background process with additional arguments, using your account’s full access."
+
+#: src/app/PluginAccessReview.tsx
+msgid "Can write, copy, link and remove any file your account can, never through a link."
+msgstr "Can write, copy, link and remove any file your account can, never through a link."
 
 #: src/app/App.tsx
 #: src/bundled/channels/ChannelsPage.tsx
@@ -3953,6 +4047,10 @@ msgstr "Change agents"
 msgid "Change avatar"
 msgstr "Change avatar"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Change Buzz settings on this device"
+msgstr "Change Buzz settings on this device"
+
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 msgid "Change general access?"
 msgstr "Change general access?"
@@ -3977,6 +4075,10 @@ msgstr "Change shortcut for {0}"
 #: src/features/solo/ConvertToChannel.tsx
 msgid "Change this chat to a channel. It keeps its workspace, history, Canvas, members and lifetime."
 msgstr "Change this chat to a channel. It keeps its workspace, history, Canvas, members and lifetime."
+
+#: src/app/PluginAccessReview.tsx
+msgid "Change your files"
+msgstr "Change your files"
 
 #: src/app/PluginAccessReview.tsx
 #: src/features/agents/ActivityTranscript.tsx
@@ -4119,6 +4221,7 @@ msgstr "Channel preview"
 
 #: src/bundled/bestie/BestieConversation.tsx
 #: src/bundled/channels/ChannelSettingsPanel.tsx
+#: src/bundled/channels/ChannelsPage.tsx
 msgid "Channel settings"
 msgstr "Channel settings"
 
@@ -4300,6 +4403,11 @@ msgstr "Check Dock permission"
 msgid "Check for agents to import"
 msgstr "Check for agents to import"
 
+#. placeholder {0}: selected.label
+#: src/features/updates/UpdateSettings.tsx
+msgid "Check for the current release on {0}."
+msgstr "Check for the current release on {0}."
+
 #: src/app/PluginImport.tsx
 #: src/features/updates/UpdateSettings.tsx
 msgid "Check for updates"
@@ -4320,6 +4428,10 @@ msgstr "Check other communities and Buzz (Legacy) for agents."
 #: src/app/NotificationSettings.tsx
 msgid "Check permission"
 msgstr "Check permission"
+
+#: src/bundled/inbox/InboxPage.tsx
+msgid "Check recent activity"
+msgstr "Check recent activity"
 
 #: src/bundled/channels/ChannelDetailsEditor.tsx
 #: src/bundled/channels/ChannelGeneralAccess.tsx
@@ -4437,6 +4549,10 @@ msgstr "Checking recent activity…"
 msgid "Checking save status…"
 msgstr "Checking save status…"
 
+#: src/bundled/workflows/WorkflowDeletionNotices.tsx
+msgid "Checking saved workflow"
+msgstr "Checking saved workflow"
+
 #: src/bundled/mesh-compute/index.tsx
 #: src/bundled/mesh-compute/MeshCreateSetup.tsx
 msgid "Checking shared compute…"
@@ -4471,6 +4587,10 @@ msgstr "Checking the Marketplace…"
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Checking this device’s Buzz identity…"
 msgstr "Checking this device’s Buzz identity…"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Checking where replies go…"
+msgstr "Checking where replies go…"
 
 #: src/bundled/github/AuthorSettings.tsx
 msgid "Checking which GitHub account gh is signed in to…"
@@ -4542,6 +4662,10 @@ msgstr "Choose a channel"
 msgid "Choose a channel before editing."
 msgstr "Choose a channel before editing."
 
+#: src/features/updates/UpdateSettings.tsx
+msgid "Choose a channel, then check for updates. You decide when to install."
+msgstr "Choose a channel, then check for updates. You decide when to install."
+
 #: src/bundled/channels/ChannelsPage.tsx
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "Choose a community"
@@ -4583,6 +4707,10 @@ msgstr "Choose a connected community to manage members."
 #: src/features/user-status/StatusEditor.tsx
 msgid "Choose a date and time in the future."
 msgstr "Choose a date and time in the future."
+
+#: src/bundled/reminders/RemindDialog.tsx
+msgid "Choose a date."
+msgstr "Choose a date."
 
 #: src/app/shell/SearchResults.tsx
 msgid "Choose a day"
@@ -4646,6 +4774,10 @@ msgstr "Choose a sound to preview it."
 #: src/features/user-status/StatusEditor.tsx
 msgid "Choose a status emoji"
 msgstr "Choose a status emoji"
+
+#: src/bundled/reminders/RemindDialog.tsx
+msgid "Choose a time."
+msgstr "Choose a time."
 
 #: src/bundled/workflows/editor-model.ts
 msgid "Choose a trigger."
@@ -4766,6 +4898,10 @@ msgstr "Choose member role"
 #: src/bundled/goose/tabs.tsx
 msgid "Choose model"
 msgstr "Choose model"
+
+#: src/app/PluginImport.tsx
+msgid "Choose plugins"
+msgstr "Choose plugins"
 
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "Choose Remind me from any message's menu to bring it back here when it matters."
@@ -5567,6 +5703,7 @@ msgstr "Connecting your microphone…"
 
 #: src/bundled/bestie/PinnedBestie.tsx
 #: src/bundled/channels/ChannelsPage.tsx
+#: src/bundled/channels/MessagesSidebar.tsx
 #: src/features/agents/AgentConnectionSetup.tsx
 #: src/features/communities/CommunityDialog.tsx
 msgid "Connecting…"
@@ -5681,6 +5818,10 @@ msgstr "conversation"
 msgid "Conversation"
 msgstr "Conversation"
 
+#: src/bundled/channels/PageTabs.tsx
+msgid "Conversation actions"
+msgstr "Conversation actions"
+
 #: src/features/messages/TypingIndicator.tsx
 msgid "Conversation activity"
 msgstr "Conversation activity"
@@ -5718,6 +5859,10 @@ msgstr "Conversations couldn’t open."
 #: src/features/solo/ConvertToChannel.tsx
 msgid "Conversion is already in progress in another view."
 msgstr "Conversion is already in progress in another view."
+
+#: src/app/AppearanceSettings.tsx
+msgid "Convert emoticons to emoji"
+msgstr "Convert emoticons to emoji"
 
 #: src/features/solo/conversion.ts
 #: src/features/solo/ConvertToChannel.tsx
@@ -5759,6 +5904,10 @@ msgstr "Copy as forward"
 #: src/app/IdentityBadge.tsx
 msgid "Copy Buzz ID"
 msgstr "Copy Buzz ID"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Copy Buzz installs per version:"
+msgstr "Copy Buzz installs per version:"
 
 #: src/bundled/channels/ChannelSettingsPanel.tsx
 msgid "Copy channel id"
@@ -5870,6 +6019,10 @@ msgstr "Copy URL"
 msgid "Copy video URL"
 msgstr "Copy video URL"
 
+#: src/bundled/channels/CreateChannelDialog.tsx
+msgid "Copy workspace instructions to the shared Canvas"
+msgstr "Copy workspace instructions to the shared Canvas"
+
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Copying a link does not grant access."
 msgstr "Copying a link does not grant access."
@@ -5889,6 +6042,14 @@ msgstr "Core plugins"
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Correct the invalid condition or duplicate header before switching views."
 msgstr "Correct the invalid condition or duplicate header before switching views."
+
+#: src/bundled/workflows/WorkflowEditor.tsx
+msgid "Correct the YAML before changing the name or enabling or disabling this workflow."
+msgstr "Correct the YAML before changing the name or enabling or disabling this workflow."
+
+#: src/bundled/workflows/WorkflowLanding.tsx
+msgid "Correct the YAML before enabling or disabling this workflow."
+msgstr "Correct the YAML before enabling or disabling this workflow."
 
 #: src/bundled/usage/UsagePage.tsx
 msgid "cost"
@@ -6015,6 +6176,10 @@ msgstr "Could not delete this message. Try again."
 #: src/features/messages/MessageManagement.tsx
 msgid "Could not dismiss the operation."
 msgstr "Could not dismiss the operation."
+
+#: src/app/PluginImport.tsx
+msgid "Could not enable plugin"
+msgstr "Could not enable plugin"
 
 #: src/bundled/profiles/ProfileChannels.tsx
 msgid "Could not finish loading channels."
@@ -6655,6 +6820,11 @@ msgstr "Couldn’t open your saved sign-in"
 msgid "Couldn’t publish {agentName}. {reason}"
 msgstr "Couldn’t publish {agentName}. {reason}"
 
+#. placeholder {0}: agent.name
+#: src/features/messages/useBringAgents.tsx
+msgid "Couldn't reach {0} in {here}. Retry"
+msgstr "Couldn't reach {0} in {here}. Retry"
+
 #: src/features/communities/CommunityDialog.tsx
 msgid "Couldn’t reach {hostName}. Check the address, or try again."
 msgstr "Couldn’t reach {hostName}. Check the address, or try again."
@@ -6932,6 +7102,10 @@ msgstr "Create your first agent"
 msgid "Create, configure, and manage agents."
 msgstr "Create, configure, and manage agents."
 
+#: src/app/PluginAccessReview.tsx
+msgid "Create, list and delete your webhooks in a community"
+msgstr "Create, list and delete your webhooks in a community"
+
 #: src/bundled/mesh-compute/MeshHelpers.tsx
 #: src/bundled/relay-staff/Reports.tsx
 msgid "Created"
@@ -7002,9 +7176,15 @@ msgstr "Currently banned"
 #: src/bundled/emoji/emoji-mart.ts
 #: src/bundled/focus/FocusDialog.tsx
 #: src/bundled/mesh-compute/MeshAgentTab.tsx
+#: src/bundled/usage/UsagePage.tsx
 #: src/features/user-status/status-duration.ts
 msgid "Custom"
 msgstr "Custom"
+
+#. placeholder {0}: daysLabel(filter.days)
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "Custom ({0})"
+msgstr "Custom ({0})"
 
 #: src/features/profiles/AvatarEditor.tsx
 msgid "Custom background color"
@@ -7041,6 +7221,10 @@ msgstr "Custom model or local GGUF"
 msgid "Custom settings"
 msgstr "Custom settings"
 
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "Custom…"
+msgstr "Custom…"
+
 #: src/bundled/terminal/TerminalSettings.tsx
 msgid "Customize your terminal."
 msgstr "Customize your terminal."
@@ -7075,6 +7259,10 @@ msgstr "Day"
 #: src/bundled/workflows/WorkflowScheduleFields.tsx
 msgid "Day of month"
 msgstr "Day of month"
+
+#: src/bundled/channels/SidebarActiveDialog.tsx
+msgid "Days"
+msgstr "Days"
 
 #: src/app/settings-sections.ts
 msgid "Decisions API"
@@ -7231,6 +7419,10 @@ msgstr "Delete message"
 msgid "Delete message?"
 msgstr "Delete message?"
 
+#: src/bundled/builderlab/communities/HostedCommunities.tsx
+msgid "Delete on the web"
+msgstr "Delete on the web"
+
 #: src/app/AgentPluginRequests.tsx
 #: src/app/PluginMenu.tsx
 msgid "Delete plugin"
@@ -7343,6 +7535,10 @@ msgstr "Deny"
 msgid "Description"
 msgstr "Description"
 
+#: src/app/PluginImport.tsx
+msgid "Deselect all"
+msgstr "Deselect all"
+
 #: src/app/NotificationSettings.tsx
 msgid "Desktop alerts"
 msgstr "Desktop alerts"
@@ -7362,6 +7558,10 @@ msgstr "Destination channel UUID (optional)"
 #: src/features/solo/share.ts
 msgid "Destination membership could not be confirmed. Retry to share."
 msgstr "Destination membership could not be confirmed. Retry to share."
+
+#: src/bundled/channels/CreateChannelDialog.tsx
+msgid "Destination workspace"
+msgstr "Destination workspace"
 
 #: src/app/PluginUpdates.tsx
 #: src/app/Settings.tsx
@@ -7463,6 +7663,10 @@ msgstr "Disable formatting while typing"
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Disabled"
 msgstr "Disabled"
+
+#: src/bundled/workflows/WorkflowLanding.tsx
+msgid "Disabling won’t cancel runs already in progress."
+msgstr "Disabling won’t cancel runs already in progress."
 
 #: src/bundled/huddles/HuddleDiscussionView.tsx
 #: src/bundled/relay-staff/DirectActions.tsx
@@ -7622,6 +7826,10 @@ msgid "Dock badge unavailable"
 msgstr "Dock badge unavailable"
 
 #: src/app/UnreadIndicatorSettings.tsx
+msgid "Dock badges for Buzz are off in System Settings."
+msgstr "Dock badges for Buzz are off in System Settings."
+
+#: src/app/UnreadIndicatorSettings.tsx
 msgid "Dock badges require a bundled macOS app and aren’t available from the development server."
 msgstr "Dock badges require a bundled macOS app and aren’t available from the development server."
 
@@ -7721,6 +7929,15 @@ msgstr "Download video"
 #: src/features/messages/MediaDownloadAction.tsx
 msgid "Downloaded"
 msgstr "Downloaded"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Downloaded only from:"
+msgstr "Downloaded only from:"
+
+#. placeholder {0}: status.version
+#: src/features/updates/UpdateSettings.tsx
+msgid "Downloading {0}…"
+msgstr "Downloading {0}…"
 
 #: src/features/messages/FileAttachment.tsx
 msgid "Downloading {displayName}"
@@ -8120,6 +8337,10 @@ msgstr "Enable Messages to see conversations."
 msgid "Enable plugin"
 msgstr "Enable plugin"
 
+#: src/app/PluginImport.tsx
+msgid "Enable plugins"
+msgstr "Enable plugins"
+
 #: src/bundled/agents/AgentDetails.tsx
 msgid "Enable the plugin that provides this agent's type in "
 msgstr "Enable the plugin that provides this agent's type in "
@@ -8133,6 +8354,10 @@ msgstr "Enabled"
 #: src/bundled/workflows/editor-model.ts
 msgid "enabled must be true or false."
 msgstr "enabled must be true or false."
+
+#: src/bundled/workflows/WorkflowLanding.tsx
+msgid "Enabled: {name}"
+msgstr "Enabled: {name}"
 
 #: src/bundled/focus/FocusDialog.tsx
 msgid "End"
@@ -8223,9 +8448,17 @@ msgstr "Enter a name for your community profile. You can change it later."
 msgid "Enter a number from {MIN_FONT_SIZE} to {MAX_FONT_SIZE}."
 msgstr "Enter a number from {MIN_FONT_SIZE} to {MAX_FONT_SIZE}."
 
+#: src/bundled/reminders/RemindDialog.tsx
+msgid "Enter a valid date."
+msgstr "Enter a valid date."
+
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Enter a valid npub that starts with npub1."
 msgstr "Enter a valid npub that starts with npub1."
+
+#: src/bundled/reminders/RemindDialog.tsx
+msgid "Enter a valid time."
+msgstr "Enter a valid time."
 
 #: src/bundled/workflows/workflowConditionExpression.ts
 msgid "Enter a value or remove this condition."
@@ -8234,6 +8467,10 @@ msgstr "Enter a value or remove this condition."
 #: src/bundled/workflows/editor-model.ts
 msgid "Enter a webhook URL or template. The relay checks destination safety and permission."
 msgstr "Enter a webhook URL or template. The relay checks destination safety and permission."
+
+#: src/bundled/channels/SidebarActiveDialog.tsx
+msgid "Enter a whole number of days from 1 to {MAX_DAYS}."
+msgstr "Enter a whole number of days from 1 to {MAX_DAYS}."
 
 #: src/features/communities/CommunityDialog.tsx
 msgid "Enter a wss:// or https:// relay address without a path. Changing the connection URL does not rename or move this community."
@@ -8297,6 +8534,10 @@ msgid "Estimated cost"
 msgstr "Estimated cost"
 
 #: src/bundled/usage/UsagePage.tsx
+msgid "Estimated cost · {label}"
+msgstr "Estimated cost · {label}"
+
+#: src/bundled/usage/UsagePage.tsx
 msgid "Estimated cost of your agents’ sessions on this computer."
 msgstr "Estimated cost of your agents’ sessions on this computer."
 
@@ -8317,14 +8558,23 @@ msgstr "Event ID:"
 msgid "Every 15 minutes"
 msgstr "Every 15 minutes"
 
+#: src/app/PluginUpdates.tsx
+msgid "Every 2 hours"
+msgstr "Every 2 hours"
+
 #: src/bundled/workflows/workflowSchedule.ts
 msgid "Every 30 minutes"
 msgstr "Every 30 minutes"
+
+#: src/app/PluginUpdates.tsx
+msgid "Every 4 hours"
+msgstr "Every 4 hours"
 
 #: src/app/shell/MarkAllReadShortcut.tsx
 msgid "Every conversation in {askingName} will show as read. You can still mark a conversation unread afterward."
 msgstr "Every conversation in {askingName} will show as read. You can still mark a conversation unread afterward."
 
+#: src/app/PluginUpdates.tsx
 #: src/bundled/workflows/workflowSchedule.ts
 msgid "Every hour"
 msgstr "Every hour"
@@ -8537,6 +8787,11 @@ msgstr "Failed to upload emoji image."
 msgid "Fast"
 msgstr "Fast"
 
+#: src/bundled/channels/ChannelInventory.tsx
+#: src/bundled/channels/CreateChannelDialog.tsx
+msgid "Favorites"
+msgstr "Favorites"
+
 #: src/app/PluginAccessReview.tsx
 msgid "Federated authority {federatedAuthority}:"
 msgstr "Federated authority {federatedAuthority}:"
@@ -8581,6 +8836,10 @@ msgstr "File"
 msgid "File unavailable"
 msgstr "File unavailable"
 
+#: src/app/PluginAccessReview.tsx
+msgid "File writes:"
+msgstr "File writes:"
+
 #: src/bundled/github/index.tsx
 msgid "Files changed"
 msgstr "Files changed"
@@ -8592,6 +8851,14 @@ msgstr "Files:"
 #: src/bundled/usage/UsagePage.tsx
 msgid "Filling in as agents finish: {progressDone} of {progressTotal}"
 msgstr "Filling in as agents finish: {progressDone} of {progressTotal}"
+
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "Filter"
+msgstr "Filter"
+
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "Filter {title}"
+msgstr "Filter {title}"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Filter members: {filterSummary}"
@@ -8930,6 +9197,10 @@ msgstr "Full Buzz ID:"
 msgid "Full name"
 msgstr "Full name"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Fully manages, and may delete anything in, Buzz’s private folders"
+msgstr "Fully manages, and may delete anything in, Buzz’s private folders"
+
 #: src/bundled/watching/WatchRow.tsx
 msgid "Function"
 msgstr "Function"
@@ -9197,6 +9468,10 @@ msgstr "Hide this conversation from your sidebar only. Messages and membership a
 msgid "Hide webhook secret"
 msgstr "Hide webhook secret"
 
+#: src/bundled/usage/DailyCostChart.tsx
+msgid "Hide weekly figures"
+msgstr "Hide weekly figures"
+
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
 msgid "Hiding conversation…"
 msgstr "Hiding conversation…"
@@ -9352,6 +9627,10 @@ msgstr "I work on another computer"
 #: src/bundled/agents/RemoteAgentIntroduction.tsx
 msgid "I’m new here. What should I know?"
 msgstr "I’m new here. What should I know?"
+
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "Icons"
+msgstr "Icons"
 
 #: src/bundled/relay-staff/Reports.tsx
 msgid "ID"
@@ -9676,6 +9955,10 @@ msgstr "Include direct messages in the conversation you’re viewing."
 msgid "Included in this agent’s context for every session."
 msgstr "Included in this agent’s context for every session."
 
+#: src/app/PluginImport.tsx
+msgid "Included with Buzz"
+msgstr "Included with Buzz"
+
 #: src/bundled/feedback/FeedbackDialog.tsx
 msgid "Includes capture time, app version when available, platform, user agent, and language. No application logs."
 msgstr "Includes capture time, app version when available, platform, user agent, and language. No application logs."
@@ -9726,6 +10009,11 @@ msgstr "Input: up to {0} bytes"
 msgid "Install"
 msgstr "Install"
 
+#. placeholder {0}: installTargets.length
+#: src/app/PluginImport.tsx
+msgid "Install {0} plugins"
+msgstr "Install {0} plugins"
+
 #: src/bundled/pairing/MobileApp.tsx
 msgid "Install Buzz on your phone{storeNote}, then sign in with Builderlab{asEmail}."
 msgstr "Install Buzz on your phone{storeNote}, then sign in with Builderlab{asEmail}."
@@ -9734,6 +10022,10 @@ msgstr "Install Buzz on your phone{storeNote}, then sign in with Builderlab{asEm
 #: src/bundled/codex/tabs.tsx
 msgid "Install integration"
 msgstr "Install integration"
+
+#: src/features/updates/UpdateSettings.tsx
+msgid "Install older version"
+msgstr "Install older version"
 
 #: src/app/ManagedPlugins.tsx
 #: src/app/PluginImport.tsx
@@ -9765,6 +10057,12 @@ msgstr "Installing Claude Code…"
 #: src/app/PluginImport.tsx
 msgid "Installing plugin…"
 msgstr "Installing plugin…"
+
+#. placeholder {0}: installProgress.done + 1
+#. placeholder {1}: installProgress.total
+#: src/app/PluginImport.tsx
+msgid "Installing plugins ({0} of {1})…"
+msgstr "Installing plugins ({0} of {1})…"
 
 #: src/features/updates/UpdateSettings.tsx
 msgid "Installing update…"
@@ -9893,6 +10191,10 @@ msgstr "Issue, open"
 #: src/bundled/github/pull-state-view.ts
 msgid "Issue, unavailable"
 msgstr "Issue, unavailable"
+
+#: src/features/messages/useBringAgents.tsx
+msgid "It also joins this DM and can read its earlier messages."
+msgstr "It also joins this DM and can read its earlier messages."
 
 #: src/app/App.tsx
 msgid "It belongs to another account or a community you haven’t joined."
@@ -10204,6 +10506,22 @@ msgstr "Language"
 msgid "Language wasn’t saved"
 msgstr "Language wasn’t saved"
 
+#: src/app/AppearanceSettings.tsx
+msgid "Large"
+msgstr "Large"
+
+#: src/bundled/usage/UsagePage.tsx
+msgid "Last 3 months"
+msgstr "Last 3 months"
+
+#: src/bundled/usage/UsagePage.tsx
+msgid "Last 30 days"
+msgstr "Last 30 days"
+
+#: src/bundled/usage/UsagePage.tsx
+msgid "Last 7 days"
+msgstr "Last 7 days"
+
 #: src/features/agents/OpenedConversation.tsx
 msgid "Last active {lastActive}"
 msgstr "Last active {lastActive}"
@@ -10249,6 +10567,10 @@ msgstr "Latest reconnect"
 #: src/bundled/claude-code/tabs.tsx
 msgid "Latest: {0}"
 msgstr "Latest: {0}"
+
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "Layout"
+msgstr "Layout"
 
 #: src/shared/design-system/ui/MultiPanelSwapExperiment.tsx
 msgid "Layout updated"
@@ -10417,6 +10739,10 @@ msgstr "Link URL"
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Links"
 msgstr "Links"
+
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "List"
+msgstr "List"
 
 #: src/bundled/mesh-compute/EmbeddedActivity.tsx
 msgid "Live compute activity"
@@ -10711,6 +11037,10 @@ msgstr "Loading versions…"
 #: src/bundled/watching/Tab.tsx
 msgid "Loading watches…"
 msgstr "Loading watches…"
+
+#: src/bundled/channels/CreateChannelDialog.tsx
+msgid "Loading workspace defaults…"
+msgstr "Loading workspace defaults…"
 
 #: src/bundled/channels/SoloWorkspaces.tsx
 msgid "Loading workspaces…"
@@ -11015,6 +11345,14 @@ msgid "may be slow on this machine"
 msgstr "may be slow on this machine"
 
 #: src/app/PluginAccessReview.tsx
+msgid "May check whether these variables are set:"
+msgstr "May check whether these variables are set:"
+
+#: src/app/PluginAccessReview.tsx
+msgid "May read the folder these variables name:"
+msgstr "May read the folder these variables name:"
+
+#: src/app/PluginAccessReview.tsx
 msgid "MCP servers:"
 msgstr "MCP servers:"
 
@@ -11051,6 +11389,10 @@ msgstr "Median load"
 msgid "Median load time by source. Wait and render medians may not add up to the total."
 msgstr "Median load time by source. Wait and render medians may not add up to the total."
 
+#: src/app/AppearanceSettings.tsx
+msgid "Medium"
+msgstr "Medium"
+
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "Meet your remote agent"
 msgstr "Meet your remote agent"
@@ -11068,6 +11410,10 @@ msgstr "Member added directly."
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Member list"
 msgstr "Member list"
+
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Member type"
+msgstr "Member type"
 
 #: src/bundled/agents/AgentsPage.tsx
 #: src/bundled/channels/ChannelMemberAvatars.tsx
@@ -11652,6 +11998,10 @@ msgstr "Move conversation"
 msgid "Move down"
 msgstr "Move down"
 
+#: src/bundled/channels/useConversationTabs.tsx
+msgid "Move inline"
+msgstr "Move inline"
+
 #: src/bundled/channels/SoloChatMenu.tsx
 msgid "Move to"
 msgstr "Move to"
@@ -11809,6 +12159,10 @@ msgstr "Needs attention"
 #: src/bundled/feedback/FeedbackDialog.tsx
 msgid "Needs work"
 msgstr "Needs work"
+
+#: src/app/ProfileSettings.tsx
+msgid "Never"
+msgstr "Never"
 
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Never expires"
@@ -12058,6 +12412,11 @@ msgstr "No active bans or timeouts."
 msgid "No active communities."
 msgstr "No active communities."
 
+#. placeholder {0}: daysLabel(filter.days)
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "No activity in the last {0}"
+msgstr "No activity in the last {0}"
+
 #: src/bundled/watching/Activity.tsx
 msgid "No activity yet"
 msgstr "No activity yet"
@@ -12107,6 +12466,10 @@ msgstr "No backups were found for this account."
 #: src/app/PluginImport.tsx
 msgid "No built plugins found. Build the plugin first, then choose its output folder, or use a repository that includes built artifacts."
 msgstr "No built plugins found. Build the plugin first, then choose its output folder, or use a repository that includes built artifacts."
+
+#: src/bundled/usage/UsagePage.tsx
+msgid "No change from {previous}"
+msgstr "No change from {previous}"
 
 #: src/bundled/relay-staff/Reports.tsx
 msgid "No channel membership to remove. Use Timeout or Ban for open channels."
@@ -12539,6 +12902,10 @@ msgstr "No unread activity in this view"
 msgid "No unread mentions, direct messages, or thread replies."
 msgstr "No unread mentions, direct messages, or thread replies."
 
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "No unread messages"
+msgstr "No unread messages"
+
 #: src/app/PluginImport.tsx
 msgid "No update source found. Try again."
 msgstr "No update source found. Try again."
@@ -12550,6 +12917,10 @@ msgstr "No watches yet, so nothing wakes this interest."
 #: src/features/solo/WorkspaceControl.tsx
 msgid "No workspace"
 msgstr "No workspace"
+
+#: src/app/PluginAccessReview.tsx
+msgid "none"
+msgstr "none"
 
 #: src/bundled/channels/CreateChannelDialog.tsx
 msgid "None"
@@ -12736,6 +13107,11 @@ msgid "Notifications are paused by your local development setting. Remove BUZZ_D
 msgstr "Notifications are paused by your local development setting. Remove BUZZ_DEV_NOTIFICATIONS=0 from .env.local and restart the dev server to resume normal behavior. Your saved alert choices are unchanged."
 
 #: src/app/NotificationSettings.tsx
+#: src/app/UnreadIndicatorSettings.tsx
+msgid "Notifications for Buzz are off in System Settings."
+msgstr "Notifications for Buzz are off in System Settings."
+
+#: src/app/NotificationSettings.tsx
 msgid "Notify me about"
 msgstr "Notify me about"
 
@@ -12854,6 +13230,10 @@ msgstr "On this device"
 #: src/bundled/watching/presentation.ts
 msgid "Once · {onceText}"
 msgstr "Once · {onceText}"
+
+#: src/app/PluginUpdates.tsx
+msgid "Once a day"
+msgstr "Once a day"
 
 #: src/bundled/pi/tabs.tsx
 msgid "One conversation per channel"
@@ -13234,6 +13614,10 @@ msgstr "Open in Buzz"
 msgid "Open in channel"
 msgstr "Open in channel"
 
+#: src/bundled/channels/useConversationTabs.tsx
+msgid "Open in DM"
+msgstr "Open in DM"
+
 #: src/bundled/channels/SoloHeading.tsx
 msgid "Open in main view"
 msgstr "Open in main view"
@@ -13307,6 +13691,11 @@ msgstr "Open Settings"
 #: src/bundled/github/LinkSettings.tsx
 msgid "Open supported GitHub links in a side panel. Turn off to use your browser. This applies to all communities on this device."
 msgstr "Open supported GitHub links in a side panel. Turn off to use your browser. This applies to all communities on this device."
+
+#: src/app/NotificationSettings.tsx
+#: src/app/UnreadIndicatorSettings.tsx
+msgid "Open System Settings"
+msgstr "Open System Settings"
 
 #: src/bundled/bestie/BestieConversation.tsx
 #: src/bundled/channels/ChannelsPage.tsx
@@ -13760,6 +14149,11 @@ msgstr "Paused because an earlier message was handled in another window. Send wh
 msgid "Paused in Attention. Turn {featureTitle} off and on again to restart it."
 msgstr "Paused in Attention. Turn {featureTitle} off and on again to restart it."
 
+#. placeholder {0}: agent.attentionProblem.replace(/[^.!?]$/, "$&.")
+#: src/bundled/bestie/BestieTab.tsx
+msgid "Paused: {0}"
+msgstr "Paused: {0}"
+
 #: src/bundled/bestie/BestieTab.tsx
 msgid "Paused: watches aren't running on this device. Turn on the Attention plugin."
 msgstr "Paused: watches aren't running on this device. Turn on the Attention plugin."
@@ -14049,6 +14443,10 @@ msgstr "Plugins aren’t sandboxed. They can access your computer beyond these d
 msgid "Plugins can access your computer beyond these declarations. Only update code you trust."
 msgstr "Plugins can access your computer beyond these declarations. Only update code you trust."
 
+#: src/app/PluginImport.tsx
+msgid "Plugins installed"
+msgstr "Plugins installed"
+
 #: src/bundled/channels/useSoloShare.ts
 msgid "Posting chat link…"
 msgstr "Posting chat link…"
@@ -14247,6 +14645,10 @@ msgstr "Profile description (optional)"
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Profile details"
 msgstr "Profile details"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Profile picture size"
+msgstr "Profile picture size"
 
 #: src/app/ProfileSettings.tsx
 msgid "Profile preview"
@@ -14481,6 +14883,7 @@ msgstr "Quote"
 msgid "ran"
 msgstr "ran"
 
+#: src/bundled/diffs/LazyDiffViewer.tsx
 #: src/features/messages/MessageRow.tsx
 msgid "Raw diff"
 msgstr "Raw diff"
@@ -14590,6 +14993,10 @@ msgstr "Reading configurations…"
 msgid "Reading its instructions…"
 msgstr "Reading its instructions…"
 
+#: src/app/PluginImport.tsx
+msgid "Reading plugin folders… Git imports may take up to a minute."
+msgstr "Reading plugin folders… Git imports may take up to a minute."
+
 #: src/bundled/workflows/WorkflowRuns.tsx
 msgid "Reading runs…"
 msgstr "Reading runs…"
@@ -14695,6 +15102,10 @@ msgstr "Received"
 msgid "Received · waiting to start"
 msgstr "Received · waiting to start"
 
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "Recent"
+msgstr "Recent"
+
 #: src/bundled/inbox/InboxPreview.tsx
 #: src/bundled/workflows/WorkflowOperations.tsx
 msgid "Recent activity"
@@ -14714,6 +15125,10 @@ msgstr "Recent notes"
 #: src/bundled/mesh-compute/MeshTranscriptTab.tsx
 msgid "Recent sessions"
 msgstr "Recent sessions"
+
+#: src/bundled/channels/ChannelInventory.tsx
+msgid "Recent sorting may be out of date."
+msgstr "Recent sorting may be out of date."
 
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Recent workflows"
@@ -14764,6 +15179,14 @@ msgstr "Recommended plugins unavailable"
 msgid "Reconnect {index}"
 msgstr "Reconnect {index}"
 
+#: src/bundled/inbox/InboxPage.tsx
+msgid "Reconnecting. Activity refreshes when the connection is back."
+msgstr "Reconnecting. Activity refreshes when the connection is back."
+
+#: src/features/messages/ThreadPanel.tsx
+msgid "Reconnecting. Thread refreshes when the connection is back."
+msgstr "Reconnecting. Thread refreshes when the connection is back."
+
 #: src/bundled/voice-notes/index.tsx
 msgid "Record voice note"
 msgstr "Record voice note"
@@ -14804,6 +15227,10 @@ msgstr "Refresh configurations"
 msgid "Refresh history"
 msgstr "Refresh history"
 
+#: src/features/messages/ThreadPanel.tsx
+msgid "Refresh older replies"
+msgstr "Refresh older replies"
+
 #: src/bundled/workflows/WorkflowRuns.tsx
 msgid "Refresh runs"
 msgstr "Refresh runs"
@@ -14811,6 +15238,10 @@ msgstr "Refresh runs"
 #: src/bundled/channels/SoloWorkspaces.tsx
 msgid "Refresh saved workspace preferences before retrying this move."
 msgstr "Refresh saved workspace preferences before retrying this move."
+
+#: src/features/messages/ThreadPanel.tsx
+msgid "Refresh thread"
+msgstr "Refresh thread"
 
 #: src/features/agents/TranscriptPanel.tsx
 msgid "Refresh transcript"
@@ -15390,6 +15821,7 @@ msgid "Replying to {0}"
 msgstr "Replying to {0}"
 
 #: src/bundled/relay-staff/Reports.tsx
+#: src/features/messages/MessageRow.tsx
 msgid "Report"
 msgstr "Report"
 
@@ -15502,6 +15934,10 @@ msgstr "Requested by an unknown process"
 #: src/bundled/workflows/WorkflowOperations.tsx
 msgid "Requesting a run…"
 msgstr "Requesting a run…"
+
+#: src/app/ShortcutSettings.tsx
+msgid "Require {sendChord} to send"
+msgstr "Require {sendChord} to send"
 
 #: src/bundled/mesh-compute/ShareModelPicker.tsx
 msgid "required"
@@ -15866,6 +16302,10 @@ msgstr "Retry loading profile"
 msgid "Retry member data"
 msgstr "Retry member data"
 
+#: src/features/messages/ThreadPanel.tsx
+msgid "Retry message"
+msgstr "Retry message"
+
 #: src/features/messages/MessageComposer.tsx
 msgid "Retry message preparation"
 msgstr "Retry message preparation"
@@ -15897,6 +16337,10 @@ msgstr "Retry move"
 #: src/features/messages/ChannelTimeline.tsx
 msgid "Retry older messages"
 msgstr "Retry older messages"
+
+#: src/features/messages/ThreadPanel.tsx
+msgid "Retry older replies"
+msgstr "Retry older replies"
 
 #: src/features/messages/attachment-draft.ts
 msgid "Retry or remove this file."
@@ -16070,6 +16514,10 @@ msgstr "Retry the earlier message to confirm its delivery before editing."
 msgid "Retry the pending forward before forwarding another message."
 msgstr "Retry the pending forward before forwarding another message."
 
+#: src/features/messages/ThreadPanel.tsx
+msgid "Retry thread"
+msgstr "Retry thread"
+
 #: src/bundled/feedback/FeedbackDialog.tsx
 msgid "Retry to send."
 msgstr "Retry to send."
@@ -16139,6 +16587,10 @@ msgstr "Review {pluginName}"
 #: src/app/PluginMenu.tsx
 msgid "Review access"
 msgstr "Review access"
+
+#: src/app/PluginImport.tsx
+msgid "Review access for "
+msgstr "Review access for "
 
 #: src/app/ManagedPlugins.tsx
 msgid "Review and install"
@@ -16604,6 +17056,14 @@ msgstr "Saved to Downloads"
 msgid "Saved workflow deleted. Work already running may continue."
 msgstr "Saved workflow deleted. Work already running may continue."
 
+#: src/bundled/channels/CreateChannelDialog.tsx
+msgid "saved workspace"
+msgstr "saved workspace"
+
+#: src/bundled/channels/CreateChannelDialog.tsx
+msgid "Saved workspace"
+msgstr "Saved workspace"
+
 #: src/features/solo/NewWorkspace.tsx
 msgid "Saved workspace preferences are unavailable."
 msgstr "Saved workspace preferences are unavailable."
@@ -16907,6 +17367,10 @@ msgstr "Select a community to upload an image."
 msgid "Select a community to use an emoji avatar."
 msgstr "Select a community to use an emoji avatar."
 
+#: src/bundled/agents/AgentAvatarPicker.tsx
+msgid "Select a community to use this avatar."
+msgstr "Select a community to use this avatar."
+
 #: src/app/Settings.tsx
 msgid "Select a community where you’re an owner or admin."
 msgstr "Select a community where you’re an owner or admin."
@@ -16919,6 +17383,10 @@ msgstr "Select a connected community to authorize this app."
 msgid "Select a plugin to review before installing."
 msgstr "Select a plugin to review before installing."
 
+#: src/app/PluginImport.tsx
+msgid "Select all"
+msgstr "Select all"
+
 #: src/features/agents/ExternalAuthorizationDialog.tsx
 msgid "Select an agent"
 msgstr "Select an agent"
@@ -16926,6 +17394,10 @@ msgstr "Select an agent"
 #: src/bundled/mesh-compute/ShareModelPicker.tsx
 msgid "Select model"
 msgstr "Select model"
+
+#: src/app/PluginImport.tsx
+msgid "Select one or more plugins to review before installing."
+msgstr "Select one or more plugins to review before installing."
 
 #: src/bundled/agents/AgentAvatarPicker.tsx
 msgid "Selected avatar"
@@ -17432,6 +17904,10 @@ msgstr "Shorten the text and try again."
 msgid "Show"
 msgstr "Show"
 
+#: src/app/UnreadIndicatorSettings.tsx
+msgid "Show a dot for other unread messages"
+msgstr "Show a dot for other unread messages"
+
 #: src/bundled/huddles/HuddleLauncher.tsx
 msgid "Show active Huddle"
 msgstr "Show active Huddle"
@@ -17573,6 +18049,10 @@ msgstr "Show time zone details on profiles"
 #: src/app/AppearanceSettings.tsx
 msgid "Show unread first in search"
 msgstr "Show unread first in search"
+
+#: src/bundled/usage/DailyCostChart.tsx
+msgid "Show weekly figures"
+msgstr "Show weekly figures"
 
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "Showing 500 drafts."
@@ -17904,6 +18384,10 @@ msgstr "Skip to content"
 msgid "Skipped folders"
 msgstr "Skipped folders"
 
+#: src/app/AppearanceSettings.tsx
+msgid "Small"
+msgstr "Small"
+
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "Snooze"
 msgstr "Snooze"
@@ -18015,9 +18499,21 @@ msgstr "Someone"
 msgid "Someone joined this chat. Tag an agent to send."
 msgstr "Someone joined this chat. Tag an agent to send."
 
+#: src/features/communities/FindCommunity.tsx
+msgid "Something went wrong in Buzz while looking up this community."
+msgstr "Something went wrong in Buzz while looking up this community."
+
 #: src/features/browser/BrowserHostView.tsx
 msgid "Something went wrong reaching Builderlab. Try again, or open the app in your browser."
 msgstr "Something went wrong reaching Builderlab. Try again, or open the app in your browser."
+
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "Sort"
+msgstr "Sort"
+
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "Sort {title}"
+msgstr "Sort {title}"
 
 #: src/app/shell/SearchResults.tsx
 msgid "Sort messages"
@@ -18139,6 +18635,10 @@ msgstr "Start a huddle?"
 msgid "Start a new pairing"
 msgstr "Start a new pairing"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Start any program the plugin names"
+msgstr "Start any program the plugin names"
+
 #: src/app/Settings.tsx
 msgid "Start audio conversations with people in your channels."
 msgstr "Start audio conversations with people in your channels."
@@ -18252,6 +18752,10 @@ msgstr "Starting shared compute. You can create your agent while setup continues
 #: src/bundled/terminal/TerminalPanel.tsx
 msgid "Starting your login shell…"
 msgstr "Starting your login shell…"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Starts a program the plugin names, by name on PATH or by its path, with any arguments and standard input, using your account’s full access."
+msgstr "Starts a program the plugin names, by name on PATH or by its path, with any arguments and standard input, using your account’s full access."
 
 #: src/bundled/channels/CreateChannelDialog.tsx
 msgid "Starts the Canvas"
@@ -18487,6 +18991,10 @@ msgstr "Switch to previous community"
 msgid "Switch to this device’s identity"
 msgstr "Switch to this device’s identity"
 
+#: src/bundled/builderlab/communities/HostedCommunities.tsx
+msgid "Switch to this device’s identity{where}?"
+msgstr "Switch to this device’s identity{where}?"
+
 #: src/bundled/huddles/HuddleAudioSettings.tsx
 msgid "Switching device…"
 msgstr "Switching device…"
@@ -18557,6 +19065,7 @@ msgstr "Target kind"
 msgid "target: "
 msgstr "target: "
 
+#: src/bundled/channels/CreateChannelDialog.tsx
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Team"
 msgstr "Team"
@@ -18655,6 +19164,10 @@ msgstr "Text"
 msgid "Text copied"
 msgstr "Text copied"
 
+#: src/bundled/usage/UsagePage.tsx
+msgid "than {previous}"
+msgstr "than {previous}"
+
 #: src/bundled/inbox/InboxPage.tsx
 msgid "That action failed. Try again."
 msgstr "That action failed. Try again."
@@ -18674,6 +19187,10 @@ msgstr "That agent is no longer available. Choose another."
 #: src/bundled/builderlab/communities/api.ts
 msgid "That Buzz address is already taken."
 msgstr "That Buzz address is already taken."
+
+#: src/bundled/reminders/RemindDialog.tsx
+msgid "That date has passed. Choose a later date."
+msgstr "That date has passed. Choose a later date."
 
 #: src/features/identity/KeyImport.tsx
 msgid "That doesn’t look like a valid nsec. Paste an nsec1 key."
@@ -18702,6 +19219,10 @@ msgstr "That person needs a connected Buzz identity before you can transfer owne
 #: src/app/shell/SearchFilterGuide.tsx
 msgid "That phrase"
 msgstr "That phrase"
+
+#: src/bundled/reminders/RemindDialog.tsx
+msgid "That time has passed. Choose a later time."
+msgstr "That time has passed. Choose a later time."
 
 #: src/bundled/reminders/RemindDialog.tsx
 msgid "That time is skipped by daylight saving. The reminder will be set for {shiftedDue}."
@@ -18743,6 +19264,10 @@ msgstr "The backup was interrupted."
 #: src/features/identity/backup-failure.ts
 msgid "The backup was interrupted. Try again."
 msgstr "The backup was interrupted. Try again."
+
+#: src/app/UnreadIndicatorSettings.tsx
+msgid "The badge counts Activity. This adds a dot for everything else."
+msgstr "The badge counts Activity. This adds a dot for everything else."
 
 #. placeholder {0}: auth.email || "this one"
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
@@ -18935,6 +19460,10 @@ msgid "The plugin list is unavailable. Try again once it has loaded."
 msgstr "The plugin list is unavailable. Try again once it has loaded."
 
 #: src/app/PluginAccessReview.tsx
+msgid "The plugin names one of your communities rather than an address, and Buzz checks that it is one. A plugin that gets around that check could name another relay. Buzz reads the relay's info for its webhook gateway, then creates, updates, lists and deletes your webhooks there, signing each request with your identity. Settings the plugin sends, including a provider's secret, go to the gateway."
+msgstr "The plugin names one of your communities rather than an address, and Buzz checks that it is one. A plugin that gets around that check could name another relay. Buzz reads the relay's info for its webhook gateway, then creates, updates, lists and deletes your webhooks there, signing each request with your identity. Settings the plugin sends, including a provider's secret, go to the gateway."
+
+#: src/app/PluginAccessReview.tsx
 msgid "The plugin picks the address, so it can send what it knows to any site in that address. Only a page's title, description, site name, image and icon come back, without your cookies."
 msgstr "The plugin picks the address, so it can send what it knows to any site in that address. Only a page's title, description, site name, image and icon come back, without your cookies."
 
@@ -19092,6 +19621,10 @@ msgstr "The selected template’s agents and teams are also included in new chat
 msgid "The server did not return an avatar image."
 msgstr "The server did not return an avatar image."
 
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "The server didn’t accept this computer’s sign-in. Sign in again."
+msgstr "The server didn’t accept this computer’s sign-in. Sign in again."
+
 #: src/bundled/builderlab/adapter-type/ModelSettings.tsx
 msgid "The server has not confirmed the saved model selection. Choose a model and thinking level."
 msgstr "The server has not confirmed the saved model selection. Choose a model and thinking level."
@@ -19145,6 +19678,10 @@ msgstr "The workflow status could not be submitted."
 msgid "The YAML cannot be parsed. Correct it before saving."
 msgstr "The YAML cannot be parsed. Correct it before saving."
 
+#: src/app/PluginAccessReview.tsx
+msgid "These are the settings your agents can change for you. Every plugin can read them; this lets the plugin change them too."
+msgstr "These are the settings your agents can change for you. Every plugin can read them; this lets the plugin change them too."
+
 #: src/bundled/builderlab/adapter-type/Create.tsx
 msgid "These choices belong to another Builderlab account. Choose a model and thinking level again."
 msgstr "These choices belong to another Builderlab account. Choose a model and thinking level again."
@@ -19168,6 +19705,10 @@ msgstr "These repositories have no issues or pull requests yet."
 #: src/bundled/watching/Tab.tsx
 msgid "These saved watches have no matching Interest. Remove them and create watches under an Interest."
 msgstr "These saved watches have no matching Interest. Remove them and create watches under an Interest."
+
+#: src/features/messages/useBringAgents.tsx
+msgid "They also join this DM and can read its earlier messages."
+msgstr "They also join this DM and can read its earlier messages."
 
 #: src/features/messages/useBringAgents.tsx
 msgid "They are in {other}. Bringing them here adds the same agents."
@@ -19465,6 +20006,10 @@ msgstr "This computer is connected to another community. Switch communities in S
 msgid "This computer is sharing. You can create your agent now."
 msgstr "This computer is sharing. You can create your agent now."
 
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "This computer’s secure key for your sign-in is missing or can’t be used. Sign in again."
+msgstr "This computer’s secure key for your sign-in is missing or can’t be used. Sign in again."
+
 #: src/bundled/composer/lab/ComposerStateGallery.tsx
 msgid "This connection can read but cannot send messages."
 msgstr "This connection can read but cannot send messages."
@@ -19506,6 +20051,7 @@ msgstr "This conversation is no longer an editable Solo chat. Reload its details
 msgid "This conversation is no longer available for changes."
 msgstr "This conversation is no longer available for changes."
 
+#: src/bundled/channels/PageTabs.tsx
 #: src/features/conversation/ConfirmedChannel.tsx
 msgid "This conversation is no longer available."
 msgstr "This conversation is no longer available."
@@ -19686,6 +20232,10 @@ msgstr "This message is no longer available to edit."
 msgid "This message is owned by another window. Reload to recover its delivery."
 msgstr "This message is owned by another window. Reload to recover its delivery."
 
+#: src/features/messages/delivery.ts
+msgid "This message is too old to retry. If it’s not in the conversation, send it again as a new message."
+msgstr "This message is too old to retry. If it’s not in the conversation, send it again as a new message."
+
 #: src/features/messages/ThreadPanel.tsx
 msgid "This message isn’t available."
 msgstr "This message isn’t available."
@@ -19828,6 +20378,10 @@ msgstr "This relay doesn't support community browsing yet."
 #: src/bundled/relay-staff/DirectActions.tsx
 msgid "This relay doesn't support direct actions yet."
 msgstr "This relay doesn't support direct actions yet."
+
+#: src/features/communities/FindCommunity.tsx
+msgid "This relay is not allowed by this build’s relay policy."
+msgstr "This relay is not allowed by this build’s relay policy."
 
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "This removes the key from this device’s secure storage. Add a key again to keep using TypeSafe."
@@ -19974,6 +20528,10 @@ msgstr "This workflow may run often"
 msgid "this workspace"
 msgstr "this workspace"
 
+#: src/bundled/channels/CreateChannelDialog.tsx
+msgid "This workspace is no longer available. Choose another workspace or Team."
+msgstr "This workspace is no longer available. Choose another workspace or Team."
+
 #: src/features/solo/workspace.ts
 msgid "This workspace is unavailable. Refresh workspaces before starting a chat."
 msgstr "This workspace is unavailable. Refresh workspaces before starting a chat."
@@ -20093,6 +20651,10 @@ msgstr "Time out"
 msgid "Time out member"
 msgstr "Time out member"
 
+#: src/app/ProfileSettings.tsx
+msgid "Time zone"
+msgstr "Time zone"
+
 #: src/bundled/relay-staff/DirectActions.tsx
 msgid "Timed out until {mutedUntil}"
 msgstr "Timed out until {mutedUntil}"
@@ -20145,6 +20707,7 @@ msgstr "To: {name}"
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/reminders/model.ts
 #: src/bundled/reminders/RemindersPage.tsx
+#: src/bundled/usage/UsagePage.tsx
 #: src/features/user-status/status-duration.ts
 #: src/shared/datetime.ts
 msgid "Today"
@@ -20303,6 +20866,7 @@ msgstr "Try"
 #: src/bundled/builderlab/agents/RemoteAgents.tsx
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 #: src/bundled/channels/ChannelsPage.tsx
+#: src/bundled/channels/MessagesSidebar.tsx
 #: src/bundled/channels/pins-panel.tsx
 #: src/bundled/emoji/GifPicker.tsx
 #: src/bundled/goose/tabs.tsx
@@ -20504,6 +21068,10 @@ msgstr "TypeSafe runs only in the desktop app"
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Unarchive"
 msgstr "Unarchive"
+
+#: src/bundled/builderlab/communities/HostedCommunities.tsx
+msgid "Unarchive {name}{where}?"
+msgstr "Unarchive {name}{where}?"
 
 #: src/bundled/channels/ChannelLifecycleActions.tsx
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
@@ -20726,6 +21294,14 @@ msgstr "Unread threads"
 msgid "Unreadable configuration"
 msgstr "Unreadable configuration"
 
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "Unreads"
+msgstr "Unreads"
+
+#: src/bundled/channels/SidebarViewMenus.tsx
+msgid "Unreads first"
+msgstr "Unreads first"
+
 #: src/bundled/docs/DocDocument.tsx
 #: src/bundled/docs/NewDocDocument.tsx
 msgid "Unsaved changes"
@@ -20847,6 +21423,10 @@ msgstr "Update failed: {0}"
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Update Marketplace"
 msgstr "Update Marketplace"
+
+#: src/app/PluginUpdates.tsx
+msgid "Update notices"
+msgstr "Update notices"
 
 #: src/features/updates/UpdateSettings.tsx
 msgid "Update now"
@@ -21092,6 +21672,10 @@ msgstr "Use lowercase letters, numbers, and single hyphens."
 msgid "Use model"
 msgstr "Use model"
 
+#: src/bundled/channels/CreateChannelDialog.tsx
+msgid "Use no template"
+msgstr "Use no template"
+
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 msgid "Use only letters, numbers, hyphen, or underscore."
 msgstr "Use only letters, numbers, hyphen, or underscore."
@@ -21175,6 +21759,16 @@ msgstr "Verify the code on your phone"
 #: src/features/agents/AgentConfigHistory.tsx
 msgid "Version"
 msgstr "Version"
+
+#. placeholder {0}: status.version
+#: src/features/updates/UpdateSettings.tsx
+msgid "Version {0} is older than your installed version. Buzz will restart."
+msgstr "Version {0} is older than your installed version. Buzz will restart."
+
+#. placeholder {0}: status.version
+#: src/features/updates/UpdateSettings.tsx
+msgid "Version {0} is ready to install. Buzz will restart."
+msgstr "Version {0} is ready to install. Buzz will restart."
 
 #: src/features/updates/UpdateSettings.tsx
 msgid "Version {version}"
@@ -21437,6 +22031,10 @@ msgstr "Wait {waitMs}, render {renderMs}"
 msgid "Wait for compaction to finish, or interrupt it."
 msgstr "Wait for compaction to finish, or interrupt it."
 
+#: src/bundled/channels/CreateChannelDialog.tsx
+msgid "Wait for saved workspaces to load, then try again."
+msgstr "Wait for saved workspaces to load, then try again."
+
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "Wait for the picture to finish preparing"
 msgstr "Wait for the picture to finish preparing"
@@ -21468,6 +22066,10 @@ msgstr "Waiting for every agent"
 #: src/bundled/voice-notes/VoiceNoteRecorder.tsx
 msgid "Waiting for microphone…"
 msgstr "Waiting for microphone…"
+
+#: src/bundled/workflows/WorkflowDeletionNotices.tsx
+msgid "Waiting for saved configuration."
+msgstr "Waiting for saved configuration."
 
 #: src/app/NotificationSettings.tsx
 #: src/app/UnreadIndicatorSettings.tsx
@@ -21539,6 +22141,10 @@ msgstr "We found the key to your account."
 msgid "Webhook"
 msgstr "Webhook"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Webhook gateway:"
+msgstr "Webhook gateway:"
+
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
 msgid "Webhook ready"
 msgstr "Webhook ready"
@@ -21552,9 +22158,18 @@ msgstr "Webhook URL"
 msgid "Wednesday"
 msgstr "Wednesday"
 
+#: src/bundled/usage/DailyCostChart.tsx
+msgid "Week"
+msgstr "Week"
+
 #: src/bundled/workflows/workflowSchedule.ts
 msgid "Weekly"
 msgstr "Weekly"
+
+#: src/bundled/usage/DailyCostChart.tsx
+#: src/bundled/usage/UsagePage.tsx
+msgid "Weekly cost"
+msgstr "Weekly cost"
 
 #: src/features/identity/WelcomeBack.tsx
 msgid "Welcome back"
@@ -21627,6 +22242,10 @@ msgstr "When someone reacts to your messages, you’ll see it here."
 #: src/app/ShortcutSettings.tsx
 msgid "When the composer is empty, Up Arrow edits your most recent editable message instead of selecting messages."
 msgstr "When the composer is empty, Up Arrow edits your most recent editable message instead of selecting messages."
+
+#: src/app/ProfileSettings.tsx
+msgid "When this computer’s time zone differs from my profile"
+msgstr "When this computer’s time zone differs from my profile"
 
 #: src/app/PluginAccessReview.tsx
 msgid "When this plugin first manages a Codex chat that an earlier Buzz version started, that chat starts over once, without its earlier context; on another computer, it asks for a new session."
@@ -21874,6 +22493,10 @@ msgstr "Workspace defaults are unavailable."
 msgid "Workspace defaults changed. Close this dialog and review Workspace settings."
 msgstr "Workspace defaults changed. Close this dialog and review Workspace settings."
 
+#: src/bundled/channels/CreateChannelDialog.tsx
+msgid "Workspace defaults could not load."
+msgstr "Workspace defaults could not load."
+
 #: src/features/solo/workspace.ts
 msgid "Workspace defaults couldn’t load. Retry before starting the chat."
 msgstr "Workspace defaults couldn’t load. Retry before starting the chat."
@@ -21929,6 +22552,10 @@ msgstr "Worktree location: {worktreeLocation}"
 #: src/bundled/workflows/WorkflowForm.tsx
 msgid "Write a message…"
 msgstr "Write a message…"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Writes, copies, links and removes files with your account’s full access. It never writes through a link."
+msgstr "Writes, copies, links and removes files with your account’s full access. It never writes through a link."
 
 #: src/bundled/composer/lab/ComposerStateGallery.tsx
 msgid "Writing and sending are disabled in this conversation."
@@ -22100,6 +22727,15 @@ msgstr "You’re currently banned from {name}, so the leave was refused. It was 
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "You’re last"
 msgstr "You’re last"
+
+#. placeholder {0}: selected.label
+#: src/features/updates/UpdateSettings.tsx
+msgid "You're on the current version for {0}."
+msgstr "You're on the current version for {0}."
+
+#: src/features/updates/UpdateNotice.tsx
+msgid "You're on the current version for your update channel."
+msgstr "You're on the current version for your update channel."
 
 #: src/features/updates/UpdateNotice.tsx
 #: src/features/updates/UpdateSettings.tsx
@@ -22495,6 +23131,10 @@ msgstr "Your saved communities aren’t ready yet."
 #: src/bundled/github/AuthorSettings.tsx
 msgid "Your saved rules no longer parse, so no comment or review wakes your agents until you fix them."
 msgstr "Your saved rules no longer parse, so no comment or review wakes your agents until you fix them."
+
+#: src/features/federated-identity/CommunitySignIn.tsx
+msgid "Your saved sign-in doesn’t match how this server now signs you in. Sign in again."
+msgstr "Your saved sign-in doesn’t match how this server now signs you in. Sign in again."
 
 #: src/features/solo/ChatSettingsDialog.tsx
 msgid "Your settings have unsaved changes."

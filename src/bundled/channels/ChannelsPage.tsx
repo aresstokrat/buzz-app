@@ -3885,7 +3885,7 @@ function ChannelWorkspace({
                         ? [
                             {
                               id: "settings",
-                              label: "Channel settings",
+                              label: t`Channel settings`,
                               icon: <GearIcon size="1rem" />,
                               close: closeSettings,
                               content: settingsContent,

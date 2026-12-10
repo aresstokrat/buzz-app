@@ -7,6 +7,7 @@ const GROUP_MESSAGES: Record<string, ReturnType<typeof msg>> = {
   "Your agents": msg`Your agents`,
   "Other agents": msg`Other agents`,
   "Your other agents": msg`Your other agents`,
+  Archived: msg`Archived`,
 };
 const localizedGroupName = (name: string): string =>
   Object.hasOwn(GROUP_MESSAGES, name) && GROUP_MESSAGES[name]
@@ -2604,13 +2605,13 @@ export function ChannelMembersDialog({
           {showTabs && (
             <div className={styles.memberTabs} ref={memberTabs}>
               <Tabs
-                label="Member type"
+                label={t`Member type`}
                 variant="panel"
                 size="sm"
                 value={memberGroup ?? null}
                 items={presentGroups.map((group) => ({
                   value: group.name,
-                  label: `${group.name} · ${narrowed ? group.keys.length : group.count}`,
+                  label: `${localizedGroupName(group.name)} · ${narrowed ? group.keys.length : group.count}`,
                   panelId: `${presenceId}-${group.name}-page`,
                 }))}
                 onValueChange={(group) => {

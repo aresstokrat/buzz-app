@@ -119,10 +119,9 @@ const editorRows = (
     effective: bindings,
   }));
 // Only the chords are read from this; message ids stand in for the unused titles.
-const EDITOR_FORMAT_CHORDS = editorRows(
-  false,
-  (message) => message.id,
-).flatMap((row) => row.effective);
+const EDITOR_FORMAT_CHORDS = editorRows(false, (message) => message.id).flatMap(
+  (row) => row.effective,
+);
 /** Display labels for titles and owners registered by other owners; functional ids and plugin names stay as-is. */
 const SHORTCUT_LABELS = {
   "Focus message box": msg`Focus message box`,
@@ -144,15 +143,15 @@ const SHORTCUT_LABELS = {
   "Go back": msg`Go back`,
   "Go forward": msg`Go forward`,
   "Message formatting": msg`Message formatting`,
-  "Bold": msg`Bold`,
-  "Italic": msg`Italic`,
-  "Strikethrough": msg`Strikethrough`,
-  "Spoiler": msg`Spoiler`,
-  "Code": msg`Code`,
+  Bold: msg`Bold`,
+  Italic: msg`Italic`,
+  Strikethrough: msg`Strikethrough`,
+  Spoiler: msg`Spoiler`,
+  Code: msg`Code`,
   "Code block": msg`Code block`,
   "Bullet list": msg`Bullet list`,
   "Ordered list": msg`Ordered list`,
-  "Quote": msg`Quote`,
+  Quote: msg`Quote`,
   "Increase interface size": msg`Increase interface size`,
   "Decrease interface size": msg`Decrease interface size`,
   "Reset interface size": msg`Reset interface size`,
@@ -163,7 +162,6 @@ const shortLabel = (label: string): string =>
   Object.hasOwn(SHORTCUT_LABELS, label)
     ? i18n._(SHORTCUT_LABELS[label as keyof typeof SHORTCUT_LABELS])
     : label;
-
 
 /** Chords the message editor handles locally before the window dispatcher: undo/redo and line/document jumps. */
 const EDITOR_CHORDS: readonly KeyBinding[] = [
@@ -326,7 +324,9 @@ function useShortcutGroups({
           sortKey: pluginId,
           rows: contributed
             .filter((shortcut) => shortcut.pluginId === pluginId)
-            .map((shortcut) => row(shortcut.key, shortcut, label, false, "plugin")),
+            .map((shortcut) =>
+              row(shortcut.key, shortcut, label, false, "plugin"),
+            ),
         };
       })
       .sort(
@@ -347,8 +347,7 @@ function useShortcutGroups({
       id: "editor",
       label: t`Message formatting`,
       sortKey: "editor",
-      description:
-        t`Built into the message editor. These work while you type and can't be changed.`,
+      description: t`Built into the message editor. These work while you type and can't be changed.`,
       rows: editorRows(sendWithModEnter, t),
     },
   ];
@@ -518,7 +517,7 @@ export function ShortcutSettings({
       <div className="grid gap-5">
         <MessageKeyPreference
           title={t`Sending messages`}
-          label={`Require ${sendChord} to send`}
+          label={t`Require ${sendChord} to send`}
           description={t`Enter adds a new line. ${sendChord} sends your message.`}
           preference={sendKeyPreference}
         />
@@ -586,7 +585,9 @@ export function ShortcutSettings({
         </div>
         {error && (
           <div role="alert" className="grid gap-3 text-body-sm text-standard">
-            <p className="m-0" lang="en">{error}</p>
+            <p className="m-0" lang="en">
+              {error}
+            </p>
             <div>
               <Button type="button" onClick={bindings.retry}>
                 {t`Retry saving shortcuts`}
@@ -627,7 +628,9 @@ function MessageKeyPreference({
       </SettingsGroup>
       {error && (
         <div role="alert" className="grid gap-3 text-body-sm text-standard">
-          <p className="m-0" lang="en">{error}</p>
+          <p className="m-0" lang="en">
+            {error}
+          </p>
           <div>
             <Button type="button" onClick={() => change(checked)}>
               {t`Retry saving`}
@@ -699,12 +702,17 @@ function ShortcutRow({
             row.override ||
             sharedWith.length > 0 ? (
             <>
-              {row.readOnly && <span className="block">{t`Reserved by Buzz`}</span>}
+              {row.readOnly && (
+                <span className="block">{t`Reserved by Buzz`}</span>
+              )}
               {row.override && <span className="block">{t`Modified`}</span>}
               {sharedWith.length > 0 && (
                 <span className="block text-subtle">
                   {t`Also used by ${sharedWith
-                    .map((other) => `${other.origin === "host" ? shortLabel(other.title) : other.title} (${other.origin === "host" ? shortLabel(other.owner) : other.owner})`)
+                    .map(
+                      (other) =>
+                        `${other.origin === "host" ? shortLabel(other.title) : other.title} (${other.origin === "host" ? shortLabel(other.owner) : other.owner})`,
+                    )
                     .join(", ")}`}
                 </span>
               )}

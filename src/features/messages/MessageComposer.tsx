@@ -5241,7 +5241,7 @@ function Composer({
                 }
                 title={
                   replyHeld
-                    ? "Checking where replies go…"
+                    ? t`Checking where replies go…`
                     : editing.target
                       ? t`Save changes`
                       : compacting

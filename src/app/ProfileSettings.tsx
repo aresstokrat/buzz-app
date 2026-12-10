@@ -564,20 +564,20 @@ export function ProfileSettings({
               {community && (
                 <SettingsGroup>
                   <PreferenceRow
-                    title="When this computer’s time zone differs from my profile"
-                    subtitle="Applies to every community on this computer."
+                    title={t`When this computer’s time zone differs from my profile`}
+                    subtitle={t`Applies to every community on this computer.`}
                     trailing={
                       <Select
                         variant="compact"
-                        label="When this computer’s time zone differs from my profile"
+                        label={t`When this computer’s time zone differs from my profile`}
                         value={timeZonePreference}
                         groups={[
                           {
-                            label: "Time zone",
+                            label: t`Time zone`,
                             options: [
-                              { value: "always", label: "Always update" },
-                              { value: "ask", label: "Ask" },
-                              { value: "never", label: "Never" },
+                              { value: "always", label: t`Always update` },
+                              { value: "ask", label: t`Ask` },
+                              { value: "never", label: t`Never` },
                             ],
                           },
                         ]}

@@ -632,7 +632,7 @@ export function HostedCommunities({
                 disabled={busy || !local}
                 onClick={() =>
                   setConfirm({
-                    title: `Switch to this device’s identity${where}?`,
+                    title: t`Switch to this device’s identity${where}?`,
                     // kgoose revokes an unlinked key: binding it again answers 409.
                     // The client can't tell whether this device's key already was.
                     description: t`The key your account uses now will be permanently unlinked. It can never be linked to a Builderlab account again. If this device’s key was unlinked before, Builderlab refuses it too, and your account is left with no key.`,
@@ -936,7 +936,7 @@ export function HostedCommunities({
                                                 disabled={busy || !community.id}
                                                 onClick={() =>
                                                   setConfirm({
-                                                    title: `Unarchive ${name}${where}?`,
+                                                    title: t`Unarchive ${name}${where}?`,
                                                     description: t`This address will become connectable again. Connections closed during archival will not reconnect automatically.`,
                                                     action: t`Unarchive`,
                                                     run: () =>
@@ -968,7 +968,7 @@ export function HostedCommunities({
                                                     aria-hidden="true"
                                                   />
                                                 </MenuIcon>{" "}
-                                                Delete on the web
+                                                {t`Delete on the web`}
                                               </MenuLinkItem>
                                             </>
                                           ) : (
@@ -991,7 +991,7 @@ export function HostedCommunities({
                                                 disabled={busy || !community.id}
                                                 onClick={() =>
                                                   setConfirm({
-                                                    title: `Archive ${name}${where}?`,
+                                                    title: t`Archive ${name}${where}?`,
                                                     description: t`New and existing connections stop and the address stays reserved. Archiving can’t be undone from here without unarchiving, and the community keeps counting toward your quota — it isn’t deleted.`,
                                                     action: t`Archive`,
                                                     caution: "guarded",

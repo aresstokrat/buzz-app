@@ -1607,7 +1607,7 @@ export function ChannelInventory({
             >
               <MenuRadioItem value="starred" closeOnClick={false}>
                 <MenuIcon>★</MenuIcon>
-                Favorites
+                {t`Favorites`}
               </MenuRadioItem>
               {preferences.data?.sections.map((group) => (
                 <MenuRadioItem
@@ -3114,8 +3114,9 @@ export function ChannelInventory({
           !activityErrorDismissed && (
             <ToastNotice
               title={t`Couldn’t refresh recent activity`}
-              description="Recent sorting may be out of date."
+              description={t`Recent sorting may be out of date.`}
               tone="warning"
+              lang={i18n.locale}
               onDismiss={() => setActivityErrorDismissed(true)}
             >
               <Button

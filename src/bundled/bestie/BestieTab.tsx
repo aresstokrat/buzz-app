@@ -460,7 +460,7 @@ function FeatureSwitch({
                   // being read or can't be: its problem then says why.
                   checked && feature.timer && !agent.attentionEnabled
                   ? agent.attentionProblem
-                    ? `Paused: ${agent.attentionProblem.replace(/[^.!?]$/, "$&.")}`
+                    ? t`Paused: ${agent.attentionProblem.replace(/[^.!?]$/, "$&.")}`
                     : t`Paused: watches aren't running on this device. Turn on the Attention plugin.`
                   : feature.description
         }

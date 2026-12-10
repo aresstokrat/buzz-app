@@ -203,19 +203,15 @@ function hostDeclarations(
             key: "webhookGateway",
             signature:
               "Webhook gateway: the gateway a community advertises · create, update, list and delete your webhooks · signed as you",
-            title: "Webhook gateway:",
-            label: "Create, list and delete your webhooks in a community",
-            hint: "Buzz can create, update, list and delete your webhooks at the webhook gateway a community advertises, signed as you.",
+            title: msg`Webhook gateway:`,
+            label: msg`Create, list and delete your webhooks in a community`,
+            hint: msg`Buzz can create, update, list and delete your webhooks at the webhook gateway a community advertises, signed as you.`,
             icon: GlobeIcon,
             details: (
               <p className="m-0">
-                The plugin names one of your communities rather than an address,
-                and Buzz checks that it is one. A plugin that gets around that
-                check could name another relay. Buzz reads the relay's info for
-                its webhook gateway, then creates, updates, lists and deletes
-                your webhooks there, signing each request with your identity.
-                Settings the plugin sends, including a provider's secret, go to
-                the gateway.
+                {i18n._(
+                  msg`The plugin names one of your communities rather than an address, and Buzz checks that it is one. A plugin that gets around that check could name another relay. Buzz reads the relay's info for its webhook gateway, then creates, updates, lists and deletes your webhooks there, signing each request with your identity. Settings the plugin sends, including a provider's secret, go to the gateway.`,
+                )}
               </p>
             ),
           },
@@ -226,14 +222,15 @@ function hostDeclarations(
           {
             key: "deviceSettingWrites",
             signature: "Device settings: change Buzz's own preferences",
-            title: "Buzz settings:",
-            label: "Change Buzz settings on this device",
-            hint: "Can change Buzz's appearance, clock, name and conversation preferences, as if you changed them in Settings.",
+            title: msg`Buzz settings:`,
+            label: msg`Change Buzz settings on this device`,
+            hint: msg`Can change Buzz's appearance, clock, name and conversation preferences, as if you changed them in Settings.`,
             icon: GearIcon,
             details: (
               <p className="m-0">
-                These are the settings your agents can change for you. Every
-                plugin can read them; this lets the plugin change them too.
+                {i18n._(
+                  msg`These are the settings your agents can change for you. Every plugin can read them; this lets the plugin change them too.`,
+                )}
               </p>
             ),
           },
@@ -261,7 +258,7 @@ function hostDeclarations(
         signature: `Process ${process.id}: ${JSON.stringify([process.program, ...(process.args ?? [])])}${process.bundled ? " (bundled with Buzz)" : ""}${process.chosen ? " (any program the plugin names)" : ""} · artifact: ${JSON.stringify(process.artifact ?? null)} · managed: ${JSON.stringify(process.managed ? { ...process.managed, origins: manifest.host?.networkOrigins ?? [] } : null)} and any further arguments · stdin, full user access`,
         title: msg`Process ${process.id}:`,
         label: process.chosen
-          ? "Start any program the plugin names"
+          ? msg`Start any program the plugin names`
           : msg`Start ${program}`,
         hint: msg`Can start a background process with additional arguments, using your account’s full access.`,
         icon: TerminalWindowIcon,
@@ -269,9 +266,9 @@ function hostDeclarations(
           <>
             {process.chosen ? (
               <p className="mb-0 mt-1">
-                Starts a program the plugin names, by name on PATH or by its
-                path, with any arguments and standard input, using your
-                account’s full access.
+                {i18n._(
+                  msg`Starts a program the plugin names, by name on PATH or by its path, with any arguments and standard input, using your account’s full access.`,
+                )}
               </p>
             ) : (
               <ProgramDetails
@@ -302,14 +299,14 @@ function hostDeclarations(
             {process.managed && (
               <div className="mt-2 break-all">
                 <p className="m-0">
-                  Copy Buzz installs per version:{" "}
+                  {i18n._(msg`Copy Buzz installs per version:`)}{" "}
                   <code>
                     {process.managed.dir}/&lt;version&gt;/
                     {process.managed.entry ?? process.program}
                   </code>
                 </p>
                 <p className="m-0">
-                  Downloaded only from:{" "}
+                  {i18n._(msg`Downloaded only from:`)}{" "}
                   {manifest.host?.networkOrigins?.length
                     ? manifest.host.networkOrigins.map((origin, index) => (
                         <span key={origin}>
@@ -317,17 +314,17 @@ function hostDeclarations(
                           <code>{origin}</code>
                         </span>
                       ))
-                    : "none"}
+                    : i18n._(msg`none`)}
                 </p>
                 {!!process.managed.envFolders?.length && (
                   <p className="m-0">
-                    May read the folder these variables name:{" "}
+                    {i18n._(msg`May read the folder these variables name:`)}{" "}
                     <code>{process.managed.envFolders.join(", ")}</code>
                   </p>
                 )}
                 {!!process.managed.envPresence?.length && (
                   <p className="m-0">
-                    May check whether these variables are set:{" "}
+                    {i18n._(msg`May check whether these variables are set:`)}{" "}
                     <code>{process.managed.envPresence.join(", ")}</code>
                   </p>
                 )}
@@ -407,20 +404,22 @@ function hostDeclarations(
           {
             key: "fileWrites",
             signature: `File writes: write, copy, link and remove any file · private folders: ${JSON.stringify(manifest.host.privateFolders ?? [])} · full user access`,
-            title: "File writes:",
-            label: "Change your files",
-            hint: "Can write, copy, link and remove any file your account can, never through a link.",
+            title: msg`File writes:`,
+            label: msg`Change your files`,
+            hint: msg`Can write, copy, link and remove any file your account can, never through a link.`,
             icon: FolderOpenIcon,
             details: (
               <>
                 <p className="m-0">
-                  Writes, copies, links and removes files with your account’s
-                  full access. It never writes through a link.
+                  {i18n._(
+                    msg`Writes, copies, links and removes files with your account’s full access. It never writes through a link.`,
+                  )}
                 </p>
                 {!!manifest.host.privateFolders?.length && (
                   <p className="m-0">
-                    Fully manages, and may delete anything in, Buzz’s private
-                    folders{" "}
+                    {i18n._(
+                      msg`Fully manages, and may delete anything in, Buzz’s private folders`,
+                    )}{" "}
                     <code>{manifest.host.privateFolders.join(", ")}</code>.
                   </p>
                 )}
@@ -506,7 +505,7 @@ export function PluginBatchAccessReview({
             <PluginAccessReview
               manifest={manifest}
               declarationsOnly
-              declarationsLabel={`${manifest.name} declared scopes`}
+              declarationsLabel={t`${manifest.name} declared scopes`}
             />
           </section>
         ))}

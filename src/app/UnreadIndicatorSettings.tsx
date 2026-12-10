@@ -20,12 +20,12 @@ export function UnreadIndicatorSettings({
   const [checking, checkPermission] = usePermissionCheck(indicator.refresh);
   if (!indicator.available) return null;
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" lang={i18n.locale}>
       <InlineHeader title={t`Dock unread badge`} />
       <SettingsGroup>
         <SwitchPreferenceRow
-          label="Show a dot for other unread messages"
-          description="The badge counts Activity. This adds a dot for everything else."
+          label={t`Show a dot for other unread messages`}
+          description={t`The badge counts Activity. This adds a dot for everything else.`}
           checked={state.unreadDot}
           onCheckedChange={indicator.setUnreadDot}
         />
@@ -44,8 +44,8 @@ export function UnreadIndicatorSettings({
                   default: t`Allow notifications and badges to show the unread dot.`,
                   setup: t`Set up Dock badges to show the unread dot.`,
                   enabled: t`Buzz can show Dock badges.`,
-                  disabled: "Dock badges for Buzz are off in System Settings.",
-                  denied: "Notifications for Buzz are off in System Settings.",
+                  disabled: t`Dock badges for Buzz are off in System Settings.`,
+                  denied: t`Notifications for Buzz are off in System Settings.`,
                 }[state.permission]}
           </p>
         )}
@@ -66,7 +66,7 @@ export function UnreadIndicatorSettings({
             {(state.permission === "disabled" ||
               state.permission === "denied") && (
               <Button type="button" onClick={indicator.openSettings}>
-                Open System Settings
+                {t`Open System Settings`}
               </Button>
             )}
             <Button
@@ -81,7 +81,12 @@ export function UnreadIndicatorSettings({
         )}
       </SettingsGroup>
       {active && state.error && (
-        <ToastNotice title={t`Dock badge unavailable`} description={state.error} descriptionLang="en" lang={i18n.locale} />
+        <ToastNotice
+          title={t`Dock badge unavailable`}
+          description={state.error}
+          descriptionLang="en"
+          lang={i18n.locale}
+        />
       )}
     </div>
   );
