@@ -3,12 +3,12 @@ import { msg } from "@lingui/core/macro";
 import type { MessageDescriptor } from "@lingui/core";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { CircleNotchIcon } from "../../shared/design-system/icons/index";
-import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Checkbox } from "../../shared/design-system/ui/Checkbox";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
 import {
   FindCommunityError,
+  failureDetail,
   findCommunity,
   nativeRelayFetch,
   type FindFailure,
@@ -18,18 +18,21 @@ import {
 
 import { ACCOUNT_CONSENT } from "./account-consent";
 import { consentAsked } from "./join-policy";
-import { communityName } from "./community-name";
+import { FoundCommunityRow } from "./FoundCommunityRow";
 
 type State =
   | { status: "finding" }
   | { status: "found"; found: FoundCommunity; consentGiven: boolean }
-  | { status: "failed"; failure: FindFailure };
+  | { status: "failed"; failure: FindFailure; detail: string };
 
 /** What the user ticked on Join Community; an invite claim attests `adult`. */
 export type JoinConsent = Readonly<{ adult: boolean; agreed: boolean }>;
 
-/** Classified copy; raw transport errors are never shown. */
-const FAILURES: Record<FindFailure, { message: MessageDescriptor; retry: boolean }> = {
+/** Classified copy; the detail line under it comes from `failureDetail`. */
+const FAILURES: Record<
+  FindFailure,
+  { message: MessageDescriptor | string; retry: boolean }
+> = {
   unreachable: {
     message: msg`Could not reach the relay. Check your connection and try again.`,
     retry: true,
@@ -40,6 +43,15 @@ const FAILURES: Record<FindFailure, { message: MessageDescriptor; retry: boolean
   },
   "no-community": {
     message: msg`No community is set up at this address.`,
+    retry: false,
+  },
+  // A failure in Buzz itself: the connection may be fine.
+  unexpected: {
+    message: "Something went wrong in Buzz while looking up this community.",
+    retry: true,
+  },
+  blocked: {
+    message: "This relay is not allowed by this build’s relay policy.",
     retry: false,
   },
 };
@@ -139,15 +151,19 @@ export function FindCommunity({
       },
       (error: unknown) => {
         if (controller.signal.aborted) return;
+        const detail = failureDetail(error);
+        // The page shows `detail` too; the log also keeps the original error.
+        console.warn("[find-community] lookup failed", { host, detail }, error);
         setState({
           status: "failed",
           failure:
-            error instanceof FindCommunityError ? error.failure : "unreachable",
+            error instanceof FindCommunityError ? error.failure : "unexpected",
+          detail,
         });
       },
     );
     return () => controller.abort();
-  }, [url, request, state.status]);
+  }, [url, host, request, state.status]);
   const cancel = () => {
     // Nothing from this lookup may land after leaving, even if we stay mounted.
     inFlight.current?.abort();
@@ -189,9 +205,15 @@ export function FindCommunity({
     return (
       <>
         {heading(t`Couldn’t find community`)}
-        <p role="alert" className="text-body text-danger">
-          {t(message)}
-        </p>
+        <div className="flex flex-col gap-1">
+          <p role="alert" className="text-body text-danger">
+            {t(message)}
+          </p>
+          {/* A reference to quote to support; kept out of the alert so screen readers announce only the copy. */}
+          <p className="break-words font-mono text-caption text-subtle">
+            {state.detail}
+          </p>
+        </div>
         <div
           className="flex gap-3"
           data-onboarding-actions={onboarding ? "" : undefined}
@@ -213,7 +235,6 @@ export function FindCommunity({
     );
   }
   const { found, consentGiven: given } = state;
-  const name = communityName(found.name, found.host);
   const policy = found.policy;
   const { age: needsAge, agreement: needsAgreement } = consentAsked(
     policy,
@@ -223,20 +244,7 @@ export function FindCommunity({
   return (
     <>
       {heading(t`Join Community`)}
-      <div className="flex items-center gap-3 rounded-[var(--radius-row)] bg-surface-inset p-4">
-        <Avatar
-          alt=""
-          fallback={name}
-          fallbackSurface="panel"
-          src={found.icon}
-          shape="squircle"
-          size="large"
-        />
-        <div className="min-w-0 flex-1">
-          <p className="m-0 break-words text-body text-standard">{name}</p>
-          <p className="m-0 break-all text-body text-subtle">{found.url}</p>
-        </div>
-      </div>
+      <FoundCommunityRow found={found} address={found.url} />
       {(needsAge || needsAgreement) && (
         <div className="flex flex-col gap-3">
           {needsAge && (

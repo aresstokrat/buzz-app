@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import type { MessageDescriptor } from "@lingui/core";
 import { requestLeave, type LeaveOutcome } from "./api";
+import { RelayPolicyError } from "./destination";
 import type { PurgeFailure } from "./device-state";
 import type { Communities, Membership } from "./service";
 
@@ -181,6 +182,7 @@ export function deviceRemovalFailureText(
   name: string,
   error: unknown,
 ) {
+  if (error instanceof RelayPolicyError) return error.message;
   // Strip the trailing period before interpolation: the Lingui macro captures
   // the template values, and I18n._ prefers the descriptor's captured values
   // over call-time ones, so overriding an interpolated placeholder here would
@@ -230,6 +232,7 @@ export function leaveUnsettled(error: unknown) {
   return (
     error instanceof CommunityDepartureError &&
     error.phase === "relay" &&
+    !(error.reason instanceof RelayPolicyError) &&
     error.message !== OWNER_REFUSAL
   );
 }
@@ -239,6 +242,7 @@ export function leaveCommunityFailureText(
   name: string,
   error: unknown,
 ) {
+  if (error instanceof RelayPolicyError) return error.message;
   const reason = error instanceof Error ? error.message : "";
   if (reason === OWNER_REFUSAL)
     return t(msg`The relay owner can’t leave ${name}.`, { name });

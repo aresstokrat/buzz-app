@@ -63,12 +63,14 @@ import {
   claimProfileTranscript,
   claimTranscriptFocus,
   profileActivityViewKey,
+  profileTranscriptInvocation,
   profileTranscriptRequest,
   readerInputs,
   subscribeProfileTranscripts,
   profileAgentHint,
   profilePanelKey,
   profileTarget,
+  type TranscriptInvocation,
 } from "../../features/profiles/target";
 import { formatPublicKey } from "../../shared/identity/public-key";
 import { selectProfiles } from "../../features/relay/profile-selection";
@@ -118,8 +120,14 @@ function panelCommunity(scope: string | undefined, viewer: string | undefined) {
 
 /** The conversation the profile was opened from. Agents keep a Solo chat or
  * a DM as one conversation, so a message's thread there is not its own. */
-function openedFrom(session: RelaySession, context: PanelProps["context"]) {
+function openedFrom(
+  session: RelaySession,
+  context: PanelProps["context"],
+  invocation?: TranscriptInvocation,
+): AgentViewProps["conversation"] {
   if (!context) return undefined;
+  if (invocation?.channelId === context.channelId)
+    return { ...invocation, invocation: true };
   const kind = session.channels
     .list()
     .channels.find((item) => item.id === context.channelId)?.channelType;
@@ -166,7 +174,15 @@ export function ProfilePanel({
   const asked = useSyncExternalStore(subscribeProfileTranscripts, () =>
     activityKey ? profileTranscriptRequest(target) : undefined,
   );
-  const [held, setHeld] = useState<number>();
+  const contextPlace = context
+    ? JSON.stringify([context.channelId, context.rootId])
+    : undefined;
+  const [held, setHeld] = useState<{
+    opening: number;
+    activityKey: string | undefined;
+    contextPlace: string | undefined;
+    invocation: TranscriptInvocation | undefined;
+  }>();
   const [offered, setOffered] = useState(0);
   // The latest opening's message, until its transcript has shown it.
   const [focus, setFocus] = useState<{
@@ -176,9 +192,10 @@ export function ProfilePanel({
   }>();
   // biome-ignore lint/correctness/useExhaustiveDependencies: each new opening is claimed.
   useEffect(() => {
+    const invocation = profileTranscriptInvocation(target);
     const claimed = claimProfileTranscript(target);
     if (claimed === undefined) return;
-    setHeld(claimed);
+    setHeld({ opening: claimed, activityKey, contextPlace, invocation });
     const events = claimTranscriptFocus(claimed);
     // Claimed as it opens: presses and keys from here on are the reader's own.
     setFocus(events && { opening: claimed, events, inputs: readerInputs() });
@@ -195,7 +212,7 @@ export function ProfilePanel({
       },
     [focus],
   );
-  const pending = asked ?? held;
+  const pending = asked ?? held?.opening;
   const request =
     pending !== undefined && pending > offered ? pending : undefined;
   const initialTranscript = useMemo(
@@ -214,6 +231,13 @@ export function ProfilePanel({
   if (!pubkey) return <p>{t`Unsupported profile.`}</p>;
   if (connection.status !== "ready")
     return <p>{t`Connect to a community to view this profile.`}</p>;
+  const invocation =
+    asked !== undefined
+      ? profileTranscriptInvocation(target)
+      : held?.activityKey === activityKey && held?.contextPlace === contextPlace
+        ? held?.invocation
+        : undefined;
+  const conversation = openedFrom(connection.session, context, invocation);
   // An agent's activity opens a turn's conversation in this community, as a
   // link in this panel does: beside it when it sits in a pane.
   const openConversation = conversationOpener(
@@ -244,6 +268,7 @@ export function ProfilePanel({
           scope={panelCommunity(connection.scope, connection.viewer)}
           navigation={navigation}
           context={context}
+          conversation={conversation}
           openConversation={openConversation}
           close={close}
         />
@@ -258,6 +283,7 @@ export function ProfilePanel({
           pubkey={pubkey}
           agentHint={profileAgentHint(target) || !!activityKey}
           context={context}
+          conversation={conversation}
           navigation={navigation}
           agents={agents}
           communities={communities}
@@ -283,6 +309,7 @@ function OwnedAgentProfile({
   scope,
   navigation,
   context,
+  conversation,
   openConversation,
   close,
 }: {
@@ -298,6 +325,7 @@ function OwnedAgentProfile({
   scope: NavigationScope | undefined;
   navigation: Navigation | undefined;
   context: PanelProps["context"];
+  conversation: AgentViewProps["conversation"];
   openConversation: AgentViewProps["openConversation"];
   close(): void;
 }) {
@@ -368,7 +396,7 @@ function OwnedAgentProfile({
         openConversation={openConversation}
         openLink={context && openLink}
         canOpenLink={context && ((link) => context.canOpen(link))}
-        conversation={openedFrom(session, context)}
+        conversation={conversation}
         messageAction={(variant) => (
           <AgentMessageButton
             variant={variant}
@@ -406,6 +434,7 @@ function ProfileDetails({
   session,
   pubkey,
   context,
+  conversation,
   navigation,
   agents,
   communities,
@@ -424,6 +453,7 @@ function ProfileDetails({
   session: RelaySession;
   pubkey: string;
   context: PanelProps["context"];
+  conversation: AgentViewProps["conversation"];
   navigation: Navigation | undefined;
   scope: string | undefined;
   viewer: string | undefined;
@@ -494,7 +524,7 @@ function ProfileDetails({
             open: (url) => !!context?.open(url),
           },
           communities,
-          conversation: openedFrom(session, context),
+          conversation,
           initialTranscript,
           close,
           openVersionHistory:

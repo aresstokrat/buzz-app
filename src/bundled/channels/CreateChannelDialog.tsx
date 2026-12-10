@@ -238,9 +238,7 @@ function OpenCreateChannelDialog({
     templateSetup &&
     !unresolved &&
     ([
-      templateSetup.agents.length
-        ? t`Adds ${templateAgentList}`
-        : "",
+      templateSetup.agents.length ? t`Adds ${templateAgentList}` : "",
       templateSetup.canvas.trim() ? t`Starts the Canvas` : "",
     ]
       .filter(Boolean)
@@ -394,7 +392,7 @@ function OpenCreateChannelDialog({
                   </>
                 ) : null}
                 {starred
-                  ? t`Starred`
+                  ? "Favorites"
                   : (destination?.name ?? "saved workspace")}
               </>
             )}
@@ -582,8 +580,7 @@ function OpenCreateChannelDialog({
                   (unresolved && !checkingAgents) ||
                   (needsAgents && retrying) ? (
                     <>
-                      {t`Its agents can’t be checked right now, so they can’t be added. Retry, or choose None to create the channel without them.`}
-                      {" "}
+                      {t`Its agents can’t be checked right now, so they can’t be added. Retry, or choose None to create the channel without them.`}{" "}
                       <Button
                         ref={retryButton}
                         size="xs"

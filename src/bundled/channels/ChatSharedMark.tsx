@@ -8,7 +8,6 @@ import { ownSolo } from "../../features/solo/labels";
 import { avatarMedia } from "../../shared/avatar-source";
 import { UsersIcon } from "../../shared/design-system/icons";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
-import { IconButton } from "../../shared/design-system/ui/IconButton";
 
 /** Unknown classification is not evidence of a private conversation. Only a
  * verified current roster plus a known non-agent profile supplies Shared. */
@@ -85,39 +84,29 @@ export function SoloOwnerAvatar({
   );
 }
 
-/** Opens the chat's access list. The row's select button is described by it
- * through `soloSharedMarkId`. */
+/** Marks a chat shared with people. It is not a control: sharing opens from
+ * the row's menu or the chat's header. The row's select button is described by
+ * it through `soloSharedMarkId`. */
 export const soloSharedMarkId = (channelId: string) =>
   `solo-shared-${channelId}`;
 
 export function ChatSharedMark({
   session,
   channel,
-  onOpen,
 }: {
   session: RelaySession;
   channel: ChannelSummary | undefined;
-  onOpen(trigger: HTMLElement): void;
 }) {
   // Ownership is shown inside the chat, not as a mark on its row.
   const { t } = useLingui();
   const shared = useSharedWithPeople(session, channel);
   if (!channel || !shared) return null;
   return (
-    <>
-      <IconButton
-        data-solo-shared=""
-        variant="bare"
-        size="compact"
-        aria-label={t`Shared`}
-        title={t`Shared`}
-        aria-haspopup="dialog"
-        onClick={(event) => onOpen(event.currentTarget)}
-        icon={<UsersIcon size={16} aria-hidden="true" />}
-      />
+    <span data-solo-shared="">
+      <UsersIcon size={16} aria-hidden="true" />
       <span id={soloSharedMarkId(channel.id)} hidden>
         {t`Shared`}
       </span>
-    </>
+    </span>
   );
 }

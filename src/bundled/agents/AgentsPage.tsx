@@ -2,6 +2,10 @@ import { useLingui } from "@lingui/react/macro";
 import { msg, plural } from "@lingui/core/macro";
 import { i18n } from "../../features/localization/service";
 import { AISettingsIcon } from "../../features/agents/AISettings";
+import {
+  splitChecked,
+  useCheckedAtOpen,
+} from "../../features/search/checked-first";
 import { candidatesFor, onAutomatic } from "../../features/agents/recommended";
 import { visibleTeams } from "../../features/agents/visible-teams";
 import { profileKey } from "../../features/profiles/target";
@@ -147,6 +151,7 @@ import {
 } from "./routes";
 import { AgentCardCreate } from "./AgentCardCreate";
 import { writeClipboardText } from "../../shared/clipboard";
+import { relativeTimestamp } from "../../shared/relative-timestamp";
 import { buzzLinkTarget } from "../../features/navigation/buzz-links";
 import type { ConversationExtensions } from "../../features/conversation/contracts";
 
@@ -836,14 +841,14 @@ export function AgentsPage({
             value={tab}
             onValueChange={changeTab}
             items={TABS.map((tab) => ({
-          ...tab,
-          label:
-            tab.value === "yours"
-              ? t`Your agents`
-              : tab.value === "teams"
-                ? t`Your teams`
-                : t`Marketplace`,
-        }))}
+              ...tab,
+              label:
+                tab.value === "yours"
+                  ? t`Your agents`
+                  : tab.value === "teams"
+                    ? t`Your teams`
+                    : t`Marketplace`,
+            }))}
           />
           {tab !== "marketplace" &&
             toolbarAction &&
@@ -909,7 +914,7 @@ export function AgentsPage({
         }
       >
         <div className={styles.main}>
-          <Panel aria-label={t`Agents`}>
+          <Panel flat aria-label={t`Agents`}>
             <div className="flex h-full min-h-0 flex-col">
               <PanelHeader
                 title={
@@ -936,7 +941,7 @@ export function AgentsPage({
         {shared && tab === "marketplace" && (
           <aside className={styles.side}>
             {split.handle}
-            <Panel aria-label={t`Shared agent profile`}>
+            <Panel flat aria-label={t`Shared agent profile`}>
               <PanelWorkspace
                 value={shared.agent.id}
                 select={() => {}}
@@ -970,7 +975,7 @@ export function AgentsPage({
             hidden={tab !== "yours"}
           >
             {split.handle}
-            <Panel aria-label={t`Agent profile`}>
+            <Panel flat aria-label={t`Agent profile`}>
               <PanelWorkspace
                 focusOnMount={false}
                 adoptSelection={selected.pubkey}
@@ -1530,9 +1535,7 @@ function InventoryCard({
           <MenuSeparator />
         </>
       )}
-      {editable && (
-        <MenuItem onClick={onBuild}>{t`Open settings`}</MenuItem>
-      )}
+      {editable && <MenuItem onClick={onBuild}>{t`Open settings`}</MenuItem>}
       {editable && session && type?.exportShared && (
         <MenuItem onClick={() => setSharing(true)}>{t`Share`}</MenuItem>
       )}
@@ -1795,6 +1798,10 @@ function PeekIdentity({
 const host = (relay: string) => relay.replace(/^wss:\/\//, "");
 const sentence = (text: string) => text.replace(/\.?$/, ".");
 const LEGACY = "Buzz (Legacy)";
+const lastRun = (saved: string | undefined, now: number) => {
+  const at = Date.parse(saved ?? "");
+  return !Number.isNaN(at) && `Ran ${relativeTimestamp(at / 1000, now)}`;
+};
 
 /** The owner's teams with members `joinable` can add here: adding them gives
  * the team, which every community shares, its members here too. */
@@ -1848,7 +1855,9 @@ function teamPortNote({
     ...failed.map((member) => {
       const memberName = member.name;
       const memberError = member.error;
-      return sentence(i18n._(msg`Couldn't import ${memberName}: ${memberError}`));
+      return sentence(
+        i18n._(msg`Couldn't import ${memberName}: ${memberError}`),
+      );
     }),
     elsewhere.length &&
       i18n._(
@@ -1944,9 +1953,23 @@ function ImportAgents({
   const chooseType = (id: string, key: string) =>
     setChosenTypes((last) => new Map(last).set(id, key));
   const labels = publicKeyLabels(found?.agents.map((a) => a.pubkey) ?? []);
+  // One label per agent, so counting and showing them can't disagree.
+  const now = Date.now() / 1000;
+  const runs = new Map(
+    found?.agents.map((a) => [a.pubkey, lastRun(a.lastStarted, now)]),
+  );
   const named = new Map<string, number>();
   for (const agent of found?.agents ?? [])
-    named.set(agent.name, (named.get(agent.name) ?? 0) + 1);
+    for (const key of [agent.name, `${agent.name}\n${runs.get(agent.pubkey)}`])
+      named.set(key, (named.get(key) ?? 0) + 1);
+  // Its last run tells it apart unless another of its name ran then too.
+  const apart = (agent: PortableAgent) => {
+    const run = runs.get(agent.pubkey);
+    return (
+      (named.get(`${agent.name}\n${run}`) === 1 && run) ||
+      labels.get(agent.pubkey)
+    );
+  };
   const setPort = (pubkey: string, state?: "queued" | "done") =>
     setPorts((last) => {
       const next = new Map(last);
@@ -2156,27 +2179,27 @@ function ImportAgents({
             {teamsElsewhere.map(({ team, members: joining }) => {
               const teamName = team.name;
               return (
-              <ImportRow
-                key={team.id}
-                name={teamName}
-                detail={joining.map((member) => member.name).join(", ")}
-              >
-                <Button
-                  size="compact"
-                  variant="prominent"
-                  aria-label={t`Import team ${teamName}`}
-                  loading={pending === team.id}
-                  disabled={!!pending && pending !== team.id}
-                  onClick={(event) =>
-                    requestShared(event.currentTarget, {
-                      team,
-                      members: joining,
-                    })
-                  }
+                <ImportRow
+                  key={team.id}
+                  name={teamName}
+                  detail={joining.map((member) => member.name).join(", ")}
                 >
-                  {t`Import`}
-                </Button>
-              </ImportRow>
+                  <Button
+                    size="compact"
+                    variant="prominent"
+                    aria-label={t`Import team ${teamName}`}
+                    loading={pending === team.id}
+                    disabled={!!pending && pending !== team.id}
+                    onClick={(event) =>
+                      requestShared(event.currentTarget, {
+                        team,
+                        members: joining,
+                      })
+                    }
+                  >
+                    {t`Import`}
+                  </Button>
+                </ImportRow>
               );
             })}
             {found?.teams.map((team) => {
@@ -2224,67 +2247,63 @@ function ImportAgents({
             const name = agent.name;
             const source = host(agent.relay);
             return (
-            <AgentCard
-              key={agent.pubkey}
-              agent={agent}
-              community={agent.relay}
-              icon={
-                <TypeIcon
-                  type={types.find((item) => item.key === agent.type)}
-                />
-              }
-              detail={source}
-            >
-              {ports.get(agent.pubkey) === "done" ? (
-                <Imported name={name} />
-              ) : (
-                <Button
-                  size="compact"
-                  variant="prominent"
-                  aria-label={t`Import, ${name} from ${source}`}
-                  loading={ports.get(agent.pubkey) === "queued"}
-                  onClick={(event) => {
-                    requestShared(event.currentTarget, { agent });
-                  }}
-                >
-                  {t`Import`}
-                </Button>
-              )}
-            </AgentCard>
+              <AgentCard
+                key={agent.pubkey}
+                agent={agent}
+                community={agent.relay}
+                icon={
+                  <TypeIcon
+                    type={types.find((item) => item.key === agent.type)}
+                  />
+                }
+                detail={source}
+              >
+                {ports.get(agent.pubkey) === "done" ? (
+                  <Imported name={name} />
+                ) : (
+                  <Button
+                    size="compact"
+                    variant="prominent"
+                    aria-label={t`Import, ${name} from ${source}`}
+                    loading={ports.get(agent.pubkey) === "queued"}
+                    onClick={(event) => {
+                      requestShared(event.currentTarget, { agent });
+                    }}
+                  >
+                    {t`Import`}
+                  </Button>
+                )}
+              </AgentCard>
             );
           })}
           {found?.agents.map((agent) => {
             const name = agent.name;
             const typeTitle = typeFor(agent.pubkey)?.title ?? "";
             return (
-            <AgentCard
-              key={agent.pubkey}
-              agent={agent}
-              community={agent.relay || undefined}
-              detail={[
-                LEGACY,
-                // Its key tells it apart only from one of the same name.
-                named.get(name) !== 1 && labels.get(agent.pubkey),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            >
-              {ports.get(agent.pubkey) === "done" ? (
-                <Imported name={name} />
-              ) : (
-                <SplitButton
-                  size="sm"
-                  variant="prominent"
-                  aria-label={t`Import as ${typeTitle}, ${name}`}
-                  menuLabel={t`Choose a type for ${name}`}
-                  menu={typeMenu(agent.pubkey)}
-                  loading={ports.get(agent.pubkey) === "queued"}
-                  onClick={() => port(agent)}
-                >
-                  <ImportType type={typeFor(agent.pubkey)} />
-                </SplitButton>
-              )}
-            </AgentCard>
+              <AgentCard
+                key={agent.pubkey}
+                agent={agent}
+                community={agent.relay || undefined}
+                detail={[LEGACY, named.get(agent.name) !== 1 && apart(agent)]
+                  .filter(Boolean)
+                  .join(" · ")}
+              >
+                {ports.get(agent.pubkey) === "done" ? (
+                  <Imported name={name} />
+                ) : (
+                  <SplitButton
+                    size="sm"
+                    variant="prominent"
+                    aria-label={t`Import as ${typeTitle}, ${name}`}
+                    menuLabel={t`Choose a type for ${name}`}
+                    menu={typeMenu(agent.pubkey)}
+                    loading={ports.get(agent.pubkey) === "queued"}
+                    onClick={() => port(agent)}
+                  >
+                    <ImportType type={typeFor(agent.pubkey)} />
+                  </SplitButton>
+                )}
+              </AgentCard>
             );
           })}
         </section>
@@ -2483,9 +2502,7 @@ function ImportCommunity({
   const destinationName = destination?.name ?? "";
   const content =
     (direction === "From" ? t`From: ${name}` : t`To: ${name}`) +
-    (destination && name !== destination.name
-      ? t` · ${destinationName}`
-      : "");
+    (destination && name !== destination.name ? t` · ${destinationName}` : "");
   return (
     <Tooltip content={content}>
       <figure
@@ -2844,6 +2861,16 @@ function TeamEditor({
         !listed.some((item) => item.pubkey === agent.pubkey),
     ),
   ];
+  // Members when the editor opened, or a revert last applied, list first;
+  // checking one moves no row.
+  const membersAtOpen = new Set(
+    useCheckedAtOpen(members, String(opened?.revision ?? "")),
+  );
+  const ordered = splitChecked(
+    choices,
+    membersAtOpen,
+    (agent) => agent.pubkey,
+  ).flat();
   // What Save gets: members among these choices, ones the team already has,
   // and agents here in other communities.
   const kept = members.filter(
@@ -2864,7 +2891,9 @@ function TeamEditor({
   );
   const remoteNames = names(remote);
   const teamName = team?.name ?? "";
-  const deleteNote = team?.revision ? t`It's deleted on all your devices. ` : "";
+  const deleteNote = team?.revision
+    ? t`It's deleted on all your devices. `
+    : "";
   const deleteDescription =
     deleteNote +
     t`Its agents aren't deleted, but they stop getting its instructions. It can't be undone.`;
@@ -2966,7 +2995,7 @@ function TeamEditor({
       <Section title={t`Members`}>
         {choices.length ? (
           <div className="grid gap-2">
-            {choices.map((agent) => (
+            {ordered.map((agent) => (
               <Checkbox
                 key={agent.pubkey}
                 label={agent.name}
@@ -2985,9 +3014,7 @@ function TeamEditor({
             ))}
           </div>
         ) : (
-          <p className="m-0 text-body-sm text-secondary">
-            {t`No agents yet.`}
-          </p>
+          <p className="m-0 text-body-sm text-secondary">{t`No agents yet.`}</p>
         )}
         {away > 0 && (
           <p className="m-0 text-body-sm text-secondary">

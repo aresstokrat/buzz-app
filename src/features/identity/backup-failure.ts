@@ -70,6 +70,18 @@ export const BACKUP_FAILURES = {
     },
     retryable: false,
   },
+  // Upstream 1.0.15: the session is live but the issuer wants fresh
+  // credentials, which a same-session retry can’t give. New copy, not yet in
+  // the catalogs; wrapped so `lingui extract` picks the msgids up.
+  reauthentication_required: {
+    get cause() {
+      return msg`Sign in again to back up your key.`;
+    },
+    get message() {
+      return msg`Sign in again to back up your key. Your current session is still usable.`;
+    },
+    retryable: false,
+  },
   not_offered: fixed(
     () => msg`Builderlab doesn’t offer key backup for this account yet.`,
   ),

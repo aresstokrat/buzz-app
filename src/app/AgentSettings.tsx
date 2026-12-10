@@ -3,7 +3,11 @@ import type { MessageDescriptor } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
 import { useState, useSyncExternalStore } from "react";
 import type { PageNavigation } from "../features/navigation/service";
-import type { Agents } from "../features/agents/service";
+import type { Agents, RegisteredAgentType } from "../features/agents/service";
+import {
+  ContributionBoundary,
+  contributionKey,
+} from "../features/conversation/ContributionBoundary";
 import { AgentDefaults } from "../bundled/agents/AgentDefaults";
 import { AgentEnvironment } from "../bundled/agents/AgentEnvironment";
 import { BaseInstructions } from "../features/agents/BaseInstructions";
@@ -45,6 +49,8 @@ const delayLabel = (
         hours: minutes / 60,
       });
 const noSubscribe = () => () => {};
+const noTypes: readonly RegisteredAgentType[] = [];
+const emptyTypes = () => noTypes;
 
 export function AgentSettings({
   agents,
@@ -79,6 +85,11 @@ export function AgentSettings({
         );
     },
   );
+  const types = useSyncExternalStore(
+    agents?.subscribe ?? noSubscribe,
+    agents ? agents.types : emptyTypes,
+    agents ? agents.types : emptyTypes,
+  );
   const rememberAgents = useRememberAgentsPreference();
   const keepAwake = useKeepAwakePreference();
   const keepAwakeApplyError = useKeepAwakeApplyError();
@@ -110,6 +121,15 @@ export function AgentSettings({
             checked={rememberAgents}
             onCheckedChange={changeRememberAgents}
           />
+          {types.map((type) => {
+            const Behavior = type.Behavior;
+            if (!Behavior) return null;
+            return (
+              <ContributionBoundary key={contributionKey(type)} fallback={null}>
+                <Behavior active={active} />
+              </ContributionBoundary>
+            );
+          })}
           {keepAwakeAvailable && (
             <PreferenceRow
               title={t`Keep this Mac awake`}

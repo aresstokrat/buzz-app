@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { Navigation } from "../../features/navigation/controller";
-import { useChannelList } from "../../features/relay/react";
+import { useChannelRoster } from "../../features/relay/react";
 import type { RelaySession } from "../../features/relay/session";
 import { Button } from "../../shared/design-system/ui/Button";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
@@ -22,7 +22,7 @@ export function ProfileChannels({
   navigation: Navigation | undefined;
 }) {
   const { t } = useLingui();
-  const list = useChannelList(session.channels);
+  const list = useChannelRoster(session.channels);
   const channels = (
     list.status === "ready" || list.status === "error" ? list.channels : []
   ).filter(
@@ -82,7 +82,8 @@ export function ProfileChannels({
         {list.status === "ready" && !channels.length && (
           <p className={styles.channelNote}>
             {unclassifiedMembership
-              ? t`No matching channels with a known visible type; other memberships could not be classified.` + partialNote
+              ? t`No matching channels with a known visible type; other memberships could not be classified.` +
+                partialNote
               : list.coverage === "partial"
                 ? t`No matching channels in the loaded list; more channels may exist.`
                 : t`No channels found.`}

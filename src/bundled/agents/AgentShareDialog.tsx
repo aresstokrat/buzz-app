@@ -238,6 +238,8 @@ export function AgentShareDialog({
     | "failed"
   >();
   const [targets, setTargets] = useState<ShareTarget[]>([]);
+  // Each finished send lists who is still chosen first again.
+  const [sends, setSends] = useState(0);
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
   // The read failed; clearing it reads again.
@@ -493,17 +495,18 @@ export function AgentShareDialog({
       notify(t`Sent ${agentName} to ${deliveredNames}.`, "success");
     // What it couldn't reach stays chosen, to try again.
     setTargets(failed);
+    setSends((count) => count + 1);
+    // A search hides Chosen; clear it so who it couldn't reach shows.
+    if (failed.length) setQuery("");
     const failedNames = names(failed);
-    const sendFailure =
-      reasons.size === 1 ? [...reasons][0] : t`Try again.`;
+    const sendFailure = reasons.size === 1 ? [...reasons][0] : t`Try again.`;
     if (failed.length)
       setError(t`Couldn’t send to ${failedNames}. ${sendFailure}`);
     // Send gives way to Done once everyone is reached; focus follows it.
     requestAnimationFrame(() => primary.current?.focus());
   };
   const busy = !!pending;
-  const exportFormat =
-    format === "png" ? t`an agent card` : t`a JSON file`;
+  const exportFormat = format === "png" ? t`an agent card` : t`a JSON file`;
   return (
     <Dialog
       open
@@ -591,7 +594,7 @@ export function AgentShareDialog({
             disabled={busy || !definition}
             onClick={() => void send()}
           >
-            {t`Send`}
+            {`Send to ${targets.length}`}
           </Button>
         ) : (
           <Button
@@ -664,6 +667,7 @@ export function AgentShareDialog({
             session={session}
             query={query}
             chosen={targets}
+            sends={sends}
             disabled={busy || !definition}
             inputRef={search}
             onQueryChange={setQuery}

@@ -58,7 +58,9 @@ export function createSettingsTab(
         if (!remote)
           throw new Error(t`Agent not found in this Builderlab account.`);
         if (remote.status !== "Active")
-          throw new Error(t`Only Active agents can have their settings edited.`);
+          throw new Error(
+            t`Only Active agents can have their settings edited.`,
+          );
         setLoaded({
           agent: remote,
           subject: credential.account.subject,
@@ -73,7 +75,7 @@ export function createSettingsTab(
           if (!current.signal.aborted) setBusy(false);
         });
       return () => current.abort();
-    }, [pubkey, login, loaded]);
+    }, [pubkey, login, loaded, t]);
     return (
       <ModelSettings
         client={client}
@@ -93,7 +95,6 @@ export function createSettingsTab(
   return function Settings({
     agent,
     settingsSection,
-    settingsContent,
     settingsHost,
   }: AgentViewProps) {
     const { t } = useLingui();
@@ -133,38 +134,35 @@ export function createSettingsTab(
           />
         )}
         {settingsSection !== "identity" && (
-          <>
-            <SettingsGroup>
+          <SettingsGroup>
+            <PreferenceRow
+              title={t`Runtime`}
+              subtitle={
+                <>
+                  {t`Hosted and managed by `}
+                  <a
+                    className={inlineStyles.link}
+                    href={sessionSite(session)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Builderlab
+                  </a>
+                  .
+                </>
+              }
+            />
+            {signedIn && (
               <PreferenceRow
-                title={t`Runtime`}
-                subtitle={
-                  <>
-                    {t`Hosted and managed by `}
-                    <a
-                      className={inlineStyles.link}
-                      href={sessionSite(session)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Builderlab
-                    </a>
-                    .
-                  </>
-                }
+                title={t`Workspace`}
+                subtitle={t`Remote runtime shared with your other agents in this workspace by default. ${remoteDescription}`}
               />
-              {signedIn && (
-                <PreferenceRow
-                  title={t`Workspace`}
-                  subtitle={t`Remote runtime shared with your other agents in this workspace by default. ${remoteDescription}`}
-                />
-              )}
-              <PreferenceRow
-                title="Session scope"
-                subtitle={t`One session per thread`}
-              />
-            </SettingsGroup>
-            {settingsContent}
-          </>
+            )}
+            <PreferenceRow
+              title="Session scope"
+              subtitle={t`One session per thread`}
+            />
+          </SettingsGroup>
         )}
       </div>
     );

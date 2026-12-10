@@ -96,9 +96,9 @@ const editorRows = (
     },
     {
       title: t(msg`Send message`),
-      bindings: [
-        sendWithModEnter ? { key: "Enter", mod: true } : { key: "Enter" },
-      ],
+      bindings: sendWithModEnter
+        ? [{ key: "Enter", mod: true }]
+        : [{ key: "Enter" }, { key: "Enter", mod: true }],
     },
     {
       title: t(msg`New line`),
@@ -518,7 +518,7 @@ export function ShortcutSettings({
       <div className="grid gap-5">
         <MessageKeyPreference
           title={t`Sending messages`}
-          label={t`Send with ${sendChord}`}
+          label={`Require ${sendChord} to send`}
           description={t`Enter adds a new line. ${sendChord} sends your message.`}
           preference={sendKeyPreference}
         />

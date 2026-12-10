@@ -18,12 +18,17 @@ import {
   outsideMentionDetail,
   remoteMentionDetail,
 } from "./mention-candidates";
-import { outsideMentionReferences } from "../../features/messages/mention-admission";
+import {
+  directMessageAddsAgents,
+  FixedDirectMessage,
+  outsideMentionReferences,
+} from "../../features/messages/mention-admission";
 import { matchesMentionQuery, pendingMentionQuery } from "./mention-query";
 import {
   channelMember,
   continuedMention,
   matchingMentions,
+  withTeams,
 } from "./mention-ranking";
 import { resolveSpaceMention } from "./resolve-space-mention";
 import { SelectedMentionContext } from "../../features/messages/selected-mention-context";
@@ -97,6 +102,9 @@ export function MentionCompletion({
   const members = draftRoster?.map((p) => p.pubkey) ?? channel?.members ?? [];
   const memberKey = members.join(":");
   const parentAdmission = !!channel && channel.channelType !== "solo";
+  // A DM adds the agents tagged in it; its people stay references.
+  const fixed = useContext(FixedDirectMessage);
+  const addsAgents = directMessageAddsAgents(session, channel, fixed);
   // The shared budget is append-only for this query, including late teams and
   // directory people. Neither source may displace an already displayed choice.
   const shown = useRef<{
@@ -247,7 +255,11 @@ export function MentionCompletion({
                   ? parentAdmission
                     ? t`Adds to channel`
                     : t`Adds to chat`
-                  : outsideMentionDetail(channel, elsewhere),
+                  : outsideMentionDetail(
+                      channel,
+                      elsewhere,
+                      agent && addsAgents,
+                    ),
             ]
               .filter(Boolean)
               .join(" · ") ||
@@ -277,7 +289,10 @@ export function MentionCompletion({
                 shape={agent ? "squircle" : "circle"}
               />
             ),
-            edit: { mention: recipient },
+            // An agent tag stops a DM send whose profile check fails.
+            edit: {
+              mention: agent ? { ...recipient, agent: true } : recipient,
+            },
           };
         },
       ),
@@ -306,18 +321,17 @@ export function MentionCompletion({
         ? shown.current.ids
         : [];
     const known = new Set(ids);
-    // Reserve space for teams already ready at first publication. Once shown,
-    // the budget is append-only, regardless of which source arrives next.
-    const additions = ids.length
-      ? available.filter((item) => !known.has(item.id))
-      : [
-          ...available.slice(
-            0,
-            Math.min(matching.length, MENTION_ROWS - matchingTeams.length),
-          ),
-          ...available.slice(matching.length),
-        ];
-    const next = [...ids, ...additions.map((item) => item.id)].slice(
+    // Teams ready at first publication take their ranked place among the
+    // choices within the cap, so on a bare `@` they and your own agents lead.
+    // Once shown, the budget is append-only, regardless of which source
+    // arrives next; new rows keep that order among themselves.
+    const ranked = withTeams(
+      matching,
+      matchingTeams,
+      (team) => team.name,
+      query.query,
+    ).map((row) => ("team" in row ? row.team.id : row.choice.recipient.pubkey));
+    const next = [...ids, ...ranked.filter((id) => !known.has(id))].slice(
       0,
       MENTION_ROWS,
     );
@@ -364,6 +378,7 @@ export function MentionCompletion({
                     selected,
                     elsewhere: community?.joinable(),
                     teamNames: teams.readNames,
+                    fixed,
                   },
                   query.query,
                   signal,
@@ -380,8 +395,7 @@ export function MentionCompletion({
             ? {}
             : model.archives.status === "error"
               ? {
-                  status:
-                    t`Archive information unavailable. Retry to refresh.`,
+                  status: t`Archive information unavailable. Retry to refresh.`,
                 }
               : agents.status === "error" || agents.error
                 ? { status: t`Could not load agents. Retry to refresh.` }
@@ -393,8 +407,7 @@ export function MentionCompletion({
                       // a complete answer, not an error.
                       error
                       ? {
-                          status:
-                            t`Could not load some names. Retry to refresh.`,
+                          status: t`Could not load some names. Retry to refresh.`,
                         }
                       : model.directory.loading
                         ? { status: t`Searching community…` }
@@ -447,8 +460,11 @@ export function MentionCompletion({
     roster,
     inviteAgents,
     parentAdmission,
+    addsAgents,
     selected,
     community,
+    fixed,
+    t,
   ]);
   return null;
 }

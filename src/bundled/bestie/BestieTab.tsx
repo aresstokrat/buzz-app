@@ -456,9 +456,12 @@ function FeatureSwitch({
                 checked && timer?.value.type === "timer" && !timer.value.enabled
                 ? t`Paused in Attention. Turn ${featureTitle} off and on again to restart it.`
                 : // Attention reads off while no plugin shows it, as when the
-                  // Watching plugin is off.
+                  // Watching plugin is off, or while relay attention is still
+                  // being read or can't be: its problem then says why.
                   checked && feature.timer && !agent.attentionEnabled
-                  ? t`Paused: watches aren't running on this device. Turn on the Attention plugin.`
+                  ? agent.attentionProblem
+                    ? `Paused: ${agent.attentionProblem.replace(/[^.!?]$/, "$&.")}`
+                    : t`Paused: watches aren't running on this device. Turn on the Attention plugin.`
                   : feature.description
         }
         checked={checked}

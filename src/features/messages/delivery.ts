@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import type { ChannelMessage } from "../relay/contracts";
 import { i18n } from "../localization/service";
+import { OLD_EVENT_NOT_FOUND } from "../relay/outbox";
 
 export const DELIVERY_GRACE_MS = 10_000;
 export function deliveryFeedback(
@@ -15,10 +16,24 @@ export function deliveryFeedback(
       now < row.createdAt * 1000 + DELIVERY_GRACE_MS)
   )
     return undefined;
+  if (tooOldToRetry(row)) return TOO_OLD_TO_RETRY;
   const deliveryError = row.deliveryError;
   if (row.delivery === "failed")
     return i18n._(msg`Couldn’t send this message.`);
   return deliveryError
     ? i18n._(msg`Delivery not yet confirmed. ${deliveryError}`)
     : i18n._(msg`Delivery not yet confirmed.`);
+}
+
+export const TOO_OLD_TO_RETRY =
+  "This message is too old to retry. If it’s not in the conversation, send it again as a new message.";
+/** This device refused to resend a message the relay would refuse as too
+ * old and could not find, so every later Retry is refused the same way. The
+ * relay's own timestamp refusal is left retryable: it also covers a message
+ * signed by a clock running ahead, which the relay accepts later. */
+export function tooOldToRetry(
+  row: Pick<ChannelMessage, "delivery" | "deliveryError">,
+) {
+  if (row.delivery !== "failed" && row.delivery !== "unknown") return false;
+  return row.deliveryError?.includes(OLD_EVENT_NOT_FOUND) ?? false;
 }

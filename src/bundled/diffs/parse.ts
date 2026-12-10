@@ -1,10 +1,4 @@
-import { msg } from "@lingui/core/macro";
-import type { MessageDescriptor } from "@lingui/core";
-import { i18n } from "../../features/localization/service";
-import parser, {
-  type File as FileData,
-  type FileType as DiffType,
-} from "gitdiff-parser";
+import parser, { type File as FileData } from "gitdiff-parser";
 export type { File as FileData } from "gitdiff-parser";
 
 /** A path from a `---`/`+++` line without its timestamp or a/, b/ prefix. */
@@ -117,23 +111,3 @@ function consumesPatch(content: string, files: FileData[]): boolean {
     hunkIndex === hunks.length && (!changes || changeIndex === changes.length)
   );
 }
-
-export function fileLabel(file: FileData, fallback?: string): string {
-  const oldPath = file.oldPath === "/dev/null" ? undefined : file.oldPath;
-  const newPath = file.newPath === "/dev/null" ? undefined : file.newPath;
-  return oldPath && newPath && oldPath !== newPath
-    ? `${oldPath} → ${newPath}`
-    : newPath || oldPath || fallback || i18n._(msg`diff`);
-}
-export function diffType(file: FileData): DiffType {
-  return ["add", "copy", "delete", "rename"].includes(file.type)
-    ? file.type
-    : "modify";
-}
-export const labels: Record<DiffType, MessageDescriptor> = {
-  add: msg`New file`,
-  copy: msg`Copied`,
-  delete: msg`Deleted`,
-  modify: msg`Modified`,
-  rename: msg`Renamed`,
-};

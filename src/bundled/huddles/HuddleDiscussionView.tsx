@@ -6,9 +6,15 @@ import { ImageReviewStage } from "../../features/messages/ImageReviewStage";
 import { MessageRow } from "../../features/messages/MessageRow";
 import { Tabs } from "../../shared/design-system/ui/Tabs";
 import { Button } from "../../shared/design-system/ui/Button";
+import { IconButton } from "../../shared/design-system/ui/IconButton";
+import { PanelHeader } from "../../shared/design-system/ui/PanelHeader";
 
 import { EmptyState } from "../../shared/design-system/ui/EmptyState";
-import { ChatCircleIcon, FileTextIcon } from "../../shared/design-system/icons";
+import {
+  ArrowLeftIcon,
+  ChatCircleIcon,
+  FileTextIcon,
+} from "../../shared/design-system/icons";
 
 import styles from "./HuddleDiscussion.module.css";
 
@@ -19,6 +25,8 @@ export function HuddleDiscussionView({
   retry,
   recover,
   openLink,
+  openThread,
+  closeThread,
   allowImageCopy = true,
 }: {
   allowImageCopy?: boolean;
@@ -28,6 +36,8 @@ export function HuddleDiscussionView({
   older(): void;
   retry(): void;
   recover(id: string, dismiss?: boolean): void;
+  openThread?(id: string): void;
+  closeThread?(): void;
 }) {
   const { t } = useLingui();
   const panelId = useId();
@@ -41,13 +51,24 @@ export function HuddleDiscussionView({
   const log = useRef<HTMLDivElement>(null);
   const composerHost = useRef<HTMLDivElement>(null);
   const focusConversation = () => {
-    const editor = composerHost.current?.querySelector<HTMLElement>(
-      '[role="textbox"]:not([aria-disabled="true"]), textarea:not(:disabled)',
-    );
+    const editor = discussion.thread
+      ? null
+      : composerHost.current?.querySelector<HTMLElement>(
+          '[role="textbox"]:not([aria-disabled="true"]), textarea:not(:disabled)',
+        );
     (editor ?? log.current)?.focus({ preventScroll: true });
   };
+  const back = useRef<HTMLButtonElement>(null);
   const following = useRef(true);
   const newest = discussion.rows.at(-1)?.id;
+  const thread = discussion.thread;
+  const shownThread = useRef(thread);
+  useEffect(() => {
+    if (shownThread.current === thread) return;
+    shownThread.current = thread;
+    following.current = true;
+    (thread ? back : log).current?.focus({ preventScroll: true });
+  }, [thread]);
   useEffect(() => {
     if (newest && tab === "thread" && following.current)
       tail.current?.scrollIntoView({ block: "end" });
@@ -86,12 +107,27 @@ export function HuddleDiscussionView({
         hidden={tab !== "thread"}
         className={styles.thread}
       >
+        {thread && (
+          <PanelHeader
+            variant="compact"
+            title="Thread"
+            navigation={
+              <IconButton
+                ref={back}
+                size="toolbar"
+                aria-label="Back to Huddle chat"
+                onClick={closeThread}
+                icon={<ArrowLeftIcon size={18} aria-hidden="true" />}
+              />
+            }
+          />
+        )}
         <div
           ref={log}
           tabIndex={-1}
           className={styles.messages}
           role="log"
-          aria-label={t`Huddle messages`}
+          aria-label={thread ? t`Thread messages` : t`Huddle messages`}
           onScroll={(e) => {
             const el = e.currentTarget;
             following.current =
@@ -99,7 +135,9 @@ export function HuddleDiscussionView({
           }}
         >
           {discussion.historyLimited && (
-            <p className={styles.notice}>{t`Showing the latest 200 messages.`}</p>
+            <p
+              className={styles.notice}
+            >{t`Showing the latest 200 messages.`}</p>
           )}
           {discussion.hasMore && (
             <Button size="sm" onClick={older}>
@@ -112,7 +150,10 @@ export function HuddleDiscussionView({
                 {t`Loading conversation…`}
               </p>
             ) : discussion.status === "ready" && !discussion.error ? (
-              <EmptyState icon={<ChatCircleIcon />} title={t`No messages yet`} />
+              <EmptyState
+                icon={<ChatCircleIcon />}
+                title={t`No messages yet`}
+              />
             ) : null)}
           {discussion.rows.map((row) => (
             <div key={row.id}>
@@ -129,8 +170,8 @@ export function HuddleDiscussionView({
                   attachmentSeams: row.attachmentSeams ?? [],
                   mentionReferences: row.mentionReferences ?? [],
                   reactions: [],
-                  replyCount: 0,
-                  participants: [],
+                  replyCount: row.replyCount ?? 0,
+                  participants: row.participants ?? [],
                 }}
                 participantProfiles={
                   new Map(
@@ -172,7 +213,14 @@ export function HuddleDiscussionView({
                 }}
                 day={false}
                 retry={undefined}
+                startsThreads={false}
+                onOpenThread={
+                  thread || !openThread
+                    ? undefined
+                    : (_messageId, threadRootId) => openThread(threadRootId)
+                }
                 layout="thread"
+                smallAvatar
               />
               {["failed", "unknown"].includes(row.delivery) && (
                 <p role="status" className="text-secondary">
@@ -219,10 +267,11 @@ export function HuddleDiscussionView({
           </div>
         )}
         {discussion.writable ? (
-          <div ref={composerHost} className={styles.composer}>
+          <div ref={composerHost} className={styles.composer} hidden={!!thread}>
             {composer}
           </div>
         ) : (
+          !thread &&
           discussion.status === "ready" && (
             <p className={styles.notice}>
               {t`This Huddle conversation is read-only.`}

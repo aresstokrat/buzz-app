@@ -65,4 +65,5 @@ export const autocorrectSetting: DeviceSetting = {
           ),
   }),
   write: (value) => setMessageAutocorrectPreference(value as boolean),
+  subscribe,
 };

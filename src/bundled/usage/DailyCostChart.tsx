@@ -44,12 +44,15 @@ function segment(
   return `M${x},${y + height}V${y + r}Q${x},${y} ${x + r},${y}H${x + width - r}Q${x + width},${y} ${x + width},${y + r}V${y + height}Z`;
 }
 
-/** Cost per day, stacked by series, with each day's breakdown on hover. */
+/** Cost per day, or per week, stacked by series, with each one's breakdown
+ * on hover. */
 export function DailyCostChart({
   days,
+  weekly = false,
   series,
 }: {
   days: readonly Day[];
+  weekly?: boolean;
   series: readonly Series[];
 }) {
   const { t } = useLingui();
@@ -122,7 +125,7 @@ export function DailyCostChart({
             width={width}
             height={HEIGHT}
             role="img"
-            aria-label={t`Daily cost`}
+            aria-label={weekly ? "Weekly cost" : t`Daily cost`}
           >
             {y.ticks(4).map((tick) => (
               <g key={tick}>
@@ -248,16 +251,22 @@ export function DailyCostChart({
           aria-controls={table}
           onClick={() => setFigures((shown) => !shown)}
         >
-          {figures ? t`Hide daily figures` : t`Show daily figures`}
+          {weekly
+            ? `${figures ? "Hide" : "Show"} weekly figures`
+            : figures
+              ? t`Hide daily figures`
+              : t`Show daily figures`}
           <CaretDownIcon aria-hidden="true" />
         </Button>
       </div>
       {/* Screen readers have the table either way. */}
       <table id={table} className={figures ? styles.figures : "sr-only"}>
-        <caption className="sr-only">{t`Daily cost`}</caption>
+        <caption className="sr-only">
+          {weekly ? "Weekly cost" : t`Daily cost`}
+        </caption>
         <thead>
           <tr>
-            <th scope="col">{t`Day`}</th>
+            <th scope="col">{weekly ? "Week" : t`Day`}</th>
             {stacked &&
               series.map((line) => (
                 <th key={line.key} scope="col">

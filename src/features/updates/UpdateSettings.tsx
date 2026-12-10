@@ -14,7 +14,7 @@ import { ArrowsClockwiseIcon } from "../../shared/design-system/icons";
 import { Header } from "../../shared/design-system/ui/Header";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { Select } from "../../shared/design-system/ui/Select";
-import type { Updates } from "./updates";
+import { blockedUpdateMessage, type Updates } from "./updates";
 
 export function UpdateSettings({
   updates,
@@ -82,24 +82,44 @@ export function UpdateSettings({
     "installing",
   ].includes(status.state);
   const messages = {
-    idle: t`Check if a new version is available.`,
+    idle: selected
+      ? `Check for the current release on ${selected.label}.`
+      : t`Check if a new version is available.`,
     checking: t`Checking for updates…`,
     "up-to-date": selected
-      ? t`No newer version is available on ${selected.label}.`
+      ? `You're on the current version for ${selected.label}.`
       : t`You're on the latest version.`,
+    blocked:
+      status.state === "blocked" ? blockedUpdateMessage(status.version) : "",
     unavailable: t`Automatic updates aren't available on this build. Download the latest release manually.`,
     available: t`Preparing update…`,
     downloading: t`Downloading update…`,
-    installing: t`Installing update…`,
-    ready: t`Ready to install. Buzz will restart.`,
+    installing:
+      status.state === "installing"
+        ? {
+            checking: t`Checking for updates…`,
+            downloading: `Downloading ${status.version}…`,
+            installing: t`Installing update…`,
+          }[status.step]
+        : "",
+    ready:
+      status.state === "ready"
+        ? status.isOlder
+          ? `Version ${status.version} is older than your installed version. Buzz will restart.`
+          : `Version ${status.version} is ready to install. Buzz will restart.`
+        : "",
     error: "",
   };
   const label =
     status.state === "ready" || status.state === "installing"
-      ? t`Update now`
+      ? status.isOlder
+        ? "Install older version"
+        : t`Update now`
       : status.state === "error"
         ? t`Retry`
-        : status.state === "up-to-date" || status.state === "unavailable"
+        : status.state === "up-to-date" ||
+            status.state === "unavailable" ||
+            status.state === "blocked"
           ? t`Check again`
           : t`Check for updates`;
   return (
@@ -113,7 +133,7 @@ export function UpdateSettings({
               variant="preference"
               value={channel.selected}
               placeholder={t`Choose a channel`}
-              description={t`Changing channel does not install an update. Buzz keeps this version until your channel has a newer one.`}
+              description="Choose a channel, then check for updates. You decide when to install."
               lang={i18n.locale}
               error={channel.error}
               disabled={["available", "downloading", "installing"].includes(
@@ -153,7 +173,7 @@ export function UpdateSettings({
               disabled={channel.channels.length > 0 && !channel.selected}
               onClick={() =>
                 void (status.state === "ready"
-                  ? updates.installAndRelaunch()
+                  ? updates.installAndRelaunch(status)
                   : updates.checkForUpdate())
               }
             >

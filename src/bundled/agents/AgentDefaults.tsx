@@ -124,15 +124,8 @@ function ProviderDefaults({
     readiness === "attention"
       ? (state.attentionLabel ?? t`Set up ${title}`)
       : type.title;
-  // Known readiness states are presentation; unknown or plugin labels pass through.
-  const readinessWord =
-    readiness === "checking"
-      ? t`Checking`
-      : readiness === "ready"
-        ? t`Ready`
-        : readiness === "attention"
-          ? t`Needs attention`
-          : readiness;
+  // The readiness enum is an identity word: tests and selectors query it raw
+  // in the aria-label, so it stays EN here (identity keys stay EN).
   const Icon = type.icon;
   const DefaultControl = provider.DefaultControl;
   const select = () => {
@@ -188,7 +181,7 @@ function ProviderDefaults({
                 focusTarget.current = node;
               }}
               size="sm"
-              aria-label={`${label}, ${readinessWord}`}
+              aria-label={`${label}, ${readiness}`}
               aria-describedby={description["aria-describedby"]}
               aria-busy={checking || undefined}
               disabled={checking}

@@ -24,7 +24,7 @@ const icons = { chat: ChatCircleIcon, channel: HashIcon, dm: ChatsCircleIcon };
 
 export function WorkspaceNewMenu({
   scope,
-  workspace,
+  id,
   name,
   channelAvailable,
   dmAvailable,
@@ -32,7 +32,8 @@ export function WorkspaceNewMenu({
   choose,
 }: {
   scope: string;
-  workspace: string;
+  /** What the remembered action is saved under: a workspace, or Favorites. */
+  id: string;
   name: string;
   channelAvailable: boolean;
   dmAvailable: boolean;
@@ -40,7 +41,7 @@ export function WorkspaceNewMenu({
   choose: (action: WorkspaceNewAction, trigger: HTMLButtonElement) => void;
 }) {
   const { t } = useLingui();
-  const key = `workspace-new-action:${workspace}`;
+  const key = `workspace-new-action:${id}`;
   const [action, setAction] = useState<WorkspaceNewAction>(() => {
     const saved = readView<unknown>(scope, key, "chat");
     return saved === "channel" || saved === "dm" ? saved : "chat";

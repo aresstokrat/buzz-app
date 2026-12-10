@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { docKey, type Doc } from "./model";
+import { docKey, docTextBytes, MAX_DOC_BYTES, type Doc } from "./model";
 import { DocCreationUnconfirmed, type DocsWorkspace } from "./workspace";
 import { DotsThreeIcon } from "../../shared/design-system/icons";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
@@ -15,6 +15,7 @@ import { DocEditor, type DocEditorHandle } from "./DocEditor";
 import type { CreatedDoc, DocFocus } from "./DocDocument";
 import { DocSaveAction } from "./DocSaveAction";
 import { DocTitle } from "./DocTitle";
+import { DocImageNotice, useDocImages } from "./doc-images";
 import readerStyles from "./DocsPage.module.css";
 import styles from "./WorkingDocs.module.css";
 
@@ -52,6 +53,12 @@ export function NewDocDocument({
     doc: Doc;
     editAtStart: number;
   }>();
+  const { images, notice, temporarilyShown } = useDocImages({
+    session: workspace.session,
+    markdown,
+    channel: accepted?.doc.channel,
+    active,
+  });
   const pending = useRef(false);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
@@ -111,7 +118,12 @@ export function NewDocDocument({
           : selection
             ? { target: "body", ...selection }
             : undefined;
-      callbacks.current.onCreated({ doc, focus, source });
+      callbacks.current.onCreated({
+        doc,
+        focus,
+        source,
+        imagesShown: temporarilyShown,
+      });
     };
     // Creation replaces this editor. Wait again if typing resumed in flight.
     const remaining = AUTO_SAVE_IDLE_MS - (Date.now() - lastEditAt.current);
@@ -126,6 +138,7 @@ export function NewDocDocument({
     title,
     markdown,
     source,
+    temporarilyShown,
     workspace,
   ]);
   useEffect(() => {
@@ -134,9 +147,15 @@ export function NewDocDocument({
     window.addEventListener("beforeunload", prevent);
     return () => window.removeEventListener("beforeunload", prevent);
   }, [dirty]);
+  const oversized = useMemo(
+    () => docTextBytes(markdown) > MAX_DOC_BYTES,
+    [markdown],
+  );
+  const saveBlockedBySize = oversized && !attempt.current;
   const save = async () => {
     if (
       pending.current ||
+      saveBlockedBySize ||
       accepted ||
       (!dirty && !attempt.current) ||
       composing
@@ -176,6 +195,7 @@ export function NewDocDocument({
       !active ||
       !(title.trim() || markdown.trim()) ||
       accepted ||
+      oversized ||
       error ||
       composing ||
       linkOpen ||
@@ -187,7 +207,17 @@ export function NewDocDocument({
       AUTO_SAVE_IDLE_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [active, accepted, error, composing, linkOpen, busy, title, markdown]);
+  }, [
+    active,
+    accepted,
+    oversized,
+    error,
+    composing,
+    linkOpen,
+    busy,
+    title,
+    markdown,
+  ]);
   return (
     <article className={styles.documentPane} aria-label="New doc">
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: blank-space clicks extend the existing textbox hit area; keyboard users reach that textbox with Tab. */}
@@ -233,7 +263,7 @@ export function NewDocDocument({
             <span role="status">
               {busy
                 ? "Saving…"
-                : error
+                : oversized || error
                   ? "Save paused"
                   : saved
                     ? "Saved"
@@ -260,6 +290,7 @@ export function NewDocDocument({
           <DocSaveAction
             shown={!!error}
             loading={busy}
+            disabled={saveBlockedBySize}
             onClick={() => void save()}
           >
             Retry save
@@ -281,12 +312,20 @@ export function NewDocDocument({
             </MenuPopup>
           </MenuRoot>
         </div>
+        {oversized && (
+          <p role="alert">
+            This draft exceeds the {MAX_DOC_BYTES / 1024} KiB save limit.
+            Shorten it to resume saving.
+          </p>
+        )}
         {error && (
           <p role="alert">Auto-save is paused. Your draft is kept. {error}</p>
         )}
         <div ref={body} className={source ? styles.sourceBody : styles.stack}>
+          {notice && !source && <DocImageNotice {...notice} />}
           <DocEditor
             ref={editor}
+            images={images}
             value={markdown}
             editing
             disabled={false}
@@ -297,7 +336,7 @@ export function NewDocDocument({
             linkOpen={active && linkOpen}
             onLinkOpenChange={setLinkOpen}
             onSave={() => {
-              if (error) void save();
+              if (error && !saveBlockedBySize) void save();
             }}
             toolbarTarget={toolbarTarget}
             source={source}

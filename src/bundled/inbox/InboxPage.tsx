@@ -33,7 +33,7 @@ import {
 import { withMentionedIds } from "../../features/messages/PreviewText";
 import { activityConversation, useActivityMutes } from "./useActivityMutes";
 import {
-  useChannelList,
+  useChannelRoster,
   useProfileGeneration,
   useRelayConnection,
 } from "../../features/relay/react";
@@ -59,6 +59,7 @@ import {
   EnvelopeIcon,
   EnvelopeOpenIcon,
 } from "../../shared/design-system/icons";
+import { LoadStatusIndicator } from "../../shared/LoadStatusIndicator";
 import { useToastNotification } from "../../shared/design-system/ui/Toast";
 import {
   ContextMenuRoot,
@@ -282,6 +283,7 @@ export function InboxView({ tabs: Tabs, ...props }: InboxViewProps) {
       scope={props.session.scope}
       label={t`Activity`}
       icon={<BellIcon size="1rem" />}
+      navigation={props.navigation}
       // Opening reveals a conversation; reading is earned as it is seen.
       visits={false}
     >
@@ -305,7 +307,7 @@ function InboxList({
 }) {
   const { t } = useLingui();
   const previewId = useId();
-  const list = useChannelList(session.channels);
+  const list = useChannelRoster(session.channels);
   const muted = useActivityMutes(session);
   const inbox = useSyncExternalStore(
     session.unread.subscribeInbox,
@@ -991,9 +993,12 @@ function InboxList({
   useLayoutEffect(() => {
     if (!retryFocus.current) return;
     retryFocus.current = false;
-    if (failure || pending || document.activeElement !== document.body) return;
+    // Refresh leaves while its read runs: move focus in the commit that
+    // removes it, before the page falls back to its tab.
+    if (failure || document.activeElement !== document.body) return;
     focusToolbar();
-  }, [failure, pending, focusToolbar]);
+  });
+  const stale = inbox.freshness === "stale";
   const filtered =
     activity !== "all" || senderFilter !== "everyone" || unreadOnly;
   // Nothing unread anywhere: say so, rather than suggest a filter hid it.
@@ -1019,13 +1024,41 @@ function InboxList({
         }
         status={
           <div className={styles.refreshSlot}>
-            {loading && (
+            {failure ? (
+              <LoadStatusIndicator
+                key="failure"
+                className={styles.refreshIndicator}
+                state="error"
+                label={t`Retry activity`}
+                reason={failure}
+                pending={pending}
+                buttonRef={retryButton}
+                onRetry={retry}
+              />
+            ) : loading ? (
               <span
                 className={`${styles.refreshStatus} text-caption text-subtle`}
                 role="status"
               >
                 {t`Checking recent activity…`}
               </span>
+            ) : (
+              (stale || inbox.status === "idle" || feed.status === "idle") && (
+                <LoadStatusIndicator
+                  key="refresh"
+                  className={styles.refreshIndicator}
+                  state={stale ? "reconnecting" : "idle"}
+                  label={t`Refresh`}
+                  reason={
+                    stale
+                      ? "Reconnecting. Activity refreshes when the connection is back."
+                      : "Check recent activity"
+                  }
+                  pending={pending}
+                  buttonRef={retryButton}
+                  onRetry={() => refresh()}
+                />
+              )
             )}
           </div>
         }
@@ -1034,14 +1067,6 @@ function InboxList({
   );
   return (
     <div data-buzz-ui="" className={styles.page}>
-      {failure && (
-        <div className={styles.notice} role="alert">
-          <p className="text-body">{failure}</p>
-          <Button ref={retryButton} size="sm" loading={pending} onClick={retry}>
-            {t`Retry activity`}
-          </Button>
-        </div>
-      )}
       <div ref={workspace} className={styles.workspace}>
         <div className={styles.listPane}>
           {toolbar}
@@ -1062,38 +1087,6 @@ function InboxList({
               });
             }}
           >
-            {inbox.freshness === "stale" && !failure && (
-              <div className={styles.notice} role="status">
-                <span className="text-body text-subtle">
-                  {t`Showing retained activity.`}
-                </span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  loading={pending}
-                  onClick={() => refresh()}
-                >
-                  {t`Refresh`}
-                </Button>
-              </div>
-            )}
-            {(inbox.status === "idle" || feed.status === "idle") &&
-              !loading &&
-              !failure && (
-                <div className={styles.notice} role="status">
-                  <span className="text-body text-subtle">
-                    {t`Check recent activity.`}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    loading={pending}
-                    onClick={() => refresh()}
-                  >
-                    {t`Refresh`}
-                  </Button>
-                </div>
-              )}
             {!rows.length &&
               (inbox.status === "ready" || feed.status === "ready") &&
               !loading &&

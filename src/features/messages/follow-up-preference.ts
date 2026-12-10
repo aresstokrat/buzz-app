@@ -69,4 +69,5 @@ export const followUpBehaviorSetting: DeviceSetting = {
           ),
   }),
   write: (value) => setFollowUpBehaviorPreference(value as FollowUpBehavior),
+  subscribe,
 };

@@ -29,10 +29,11 @@ import { PairingPrompt } from "../features/credential-pairing/PairingPrompt";
 import { Dialog } from "../shared/design-system/ui/Dialog";
 import { UpdateNotice } from "../features/updates/UpdateNotice";
 import { UpdateAction } from "../features/updates/UpdateAction";
-import { PluginUpdates } from "./PluginUpdates";
+import { PluginUpdateAction, PluginUpdates } from "./PluginUpdates";
 import { RejectedLinkNotice } from "../features/navigation/RejectedLinkNotice";
 import { ExternalAuthorizationDialog } from "../features/agents/ExternalAuthorizationDialog";
 import { MediaMenuDownloadNotice } from "../features/messages/MediaDownloadAction";
+import { ReportMessageProvider } from "../features/messages/ReportMessageDialog";
 import { CreationReview } from "../bundled/agents/CreationReview";
 import { UpdateReview } from "../bundled/agents/UpdateReview";
 import { TeamUpdateReview } from "../bundled/agents/TeamUpdateReview";
@@ -40,6 +41,7 @@ import { AppOverlays } from "../features/pages/AppOverlays";
 import { QuickViews } from "../features/pages/QuickViews";
 import { InterruptedNotice } from "../features/agents/InterruptedNotice";
 import { ShellNotices } from "../features/notices/ShellNotices";
+import { MissedAlertsNotice } from "../features/notifications/MissedAlertsNotice";
 import {
   Activity,
   useCallback,
@@ -89,6 +91,8 @@ import {
   SignInEnding,
 } from "../features/federated-identity/LaunchSignIn";
 import { launchVisible, setLaunchReady, subscribeLaunch } from "./launch";
+import { usePluginNavigation } from "./shell/plugin-navigation";
+import type { RegisteredPage } from "../features/pages/service";
 import { AgentCompletionNotifications } from "../features/notifications/AgentCompletionNotifications";
 
 export function App({ services }: { services: AppServices }) {
@@ -132,6 +136,72 @@ export function App({ services }: { services: AppServices }) {
   );
 }
 
+const ARIA_MODAL_SELECTOR = '[aria-modal="true"]';
+const UNAVAILABLE_SELECTOR = '[hidden], [inert], [aria-hidden="true"]';
+const COMPANION_UNAVAILABLE_SELECTOR =
+  '[hidden], [inert], [aria-hidden="true"], [data-closing]';
+
+function isNativeModalDialog(element: Element): boolean {
+  if (element.tagName !== "DIALOG") return false;
+  try {
+    return element.matches(":modal");
+  } catch {
+    return false;
+  }
+}
+
+function isOpenModal(element: Element): boolean {
+  return (
+    isNativeModalDialog(element) ||
+    (element.matches(ARIA_MODAL_SELECTOR) &&
+      (element.tagName !== "DIALOG" || element.hasAttribute("open")))
+  );
+}
+
+/** True when any open modal (native `:modal` or ARIA, light DOM or open shadow root) covers the page. */
+function hasOpenModal(root: Document | ShadowRoot): boolean {
+  const start = root instanceof Document ? root.body : root;
+  if (!start) return false;
+  const stack: Element[] =
+    start instanceof Element ? [start] : [...start.children];
+  while (stack.length) {
+    const element = stack.pop();
+    if (!element || element.matches(UNAVAILABLE_SELECTOR)) continue;
+    if (isOpenModal(element)) return true;
+    if (element.shadowRoot && hasOpenModal(element.shadowRoot)) return true;
+    for (
+      let child = element.firstElementChild;
+      child;
+      child = child.nextElementSibling
+    )
+      stack.push(child);
+  }
+  return false;
+}
+
+function isOverlayPositioned(element: Element): boolean {
+  const position =
+    element.ownerDocument.defaultView?.getComputedStyle(element).position;
+  return position === "absolute" || position === "fixed";
+}
+
+/** True when an open companion panel has focus or floats over the page. */
+function hasBlockingCompanion(
+  doc: Document,
+  panel: HTMLElement | null,
+): boolean {
+  if (!panel?.isConnected || panel.closest(COMPANION_UNAVAILABLE_SELECTOR))
+    return false;
+  const container = panel.closest<HTMLElement>("[data-panel-dock]") ?? panel;
+  if (container.closest(COMPANION_UNAVAILABLE_SELECTOR)) return false;
+  const active = doc.activeElement;
+  if (active && container.contains(active)) return true;
+  return (
+    isOverlayPositioned(container) ||
+    (container !== panel && isOverlayPositioned(panel))
+  );
+}
+
 /** Settings sections open in the selected community's scope, as the sidebar does. */
 function selectedSettingsScope(services: AppServices) {
   const client = services.communities.snapshot();
@@ -156,7 +226,9 @@ function ConnectedApp({ services }: { services: AppServices }) {
           installRequests={services.pluginInstallRequests}
           navigation={services.navigation}
         >
-          <ConnectedAppContent services={services} />
+          <ReportMessageProvider relay={services.relay}>
+            <ConnectedAppContent services={services} />
+          </ReportMessageProvider>
         </PluginUpdates>
       </AgentsContext.Provider>
     </ToastProvider>
@@ -181,6 +253,8 @@ function Presented({
   );
   return children(resolve(presentation));
 }
+
+const noPages: readonly RegisteredPage[] = [];
 
 function ConnectedAppContent({ services }: { services: AppServices }) {
   const { t } = useLingui();
@@ -415,6 +489,12 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
     return () => services.notifications.setEntered(false);
   }, [entered, services]);
   const select = route.select;
+  const pageVisibleRef = useRef(false);
+  const mountedPagesRef = useRef(0);
+  const companionOpenRef = useRef(false);
+  const onPagePresentedChange = useCallback((presented: boolean) => {
+    mountedPagesRef.current += presented ? 1 : -1;
+  }, []);
   useEffect(
     () =>
       registerAppShortcuts(
@@ -424,10 +504,23 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
           void services.navigation.open({ version: 1, kind: "settings" });
         },
         true,
-        () => services.communities.reload(),
+        () => {
+          if (
+            pageVisibleRef.current &&
+            mountedPagesRef.current > 0 &&
+            !hasOpenModal(document) &&
+            !(
+              companionOpenRef.current &&
+              hasBlockingCompanion(document, launcher.panelRef.current)
+            ) &&
+            services.navigationHost.reload()
+          )
+            return;
+          services.communities.reload();
+        },
         services.shortcutBindings,
       ),
-    [services],
+    [services, launcher.panelRef],
   );
   // macOS Buzz → Check for Updates… checks and shows the result in Settings.
   // Behind a modal it does nothing, unless that modal is a navigation visit
@@ -506,6 +599,12 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         ]
       : []),
   ];
+  const pluginNavigation = usePluginNavigation({
+    plugins,
+    pages: startup === "ready" ? route.pages : noPages,
+    selected: workspace.selected,
+    onSelect: select,
+  });
   const presentation = workspace.page
     ? pagePresentation(workspace.page)
     : {
@@ -524,6 +623,24 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
   );
   // A page that presents its own failure in place stays on screen.
   const failedPage = route.state.status === "failed" && !route.state.presented;
+  // Navigation suspends covered/revoked visits; the shell additionally gates
+  // states navigation cannot see (launch, bootstrap, first-run, recovery,
+  // loading/failure cards, PageBoundary errors, open DOM modals, and focused
+  // or covering companion panels).
+  const pageVisible =
+    !launching &&
+    !restoring &&
+    !firstRun &&
+    !settings &&
+    !joinShown &&
+    startup === "ready" &&
+    !route.waiting &&
+    !((!route.state.ingress && !!route.failure) || failedPage) &&
+    !!workspace.page;
+  useLayoutEffect(() => {
+    pageVisibleRef.current = pageVisible;
+    companionOpenRef.current = !!selectedPanel;
+  }, [pageVisible, selectedPanel]);
   // A kept timeout keeps only a page that is drawn. If the deadline passed
   // while the host drew its loading state instead, report it as the host's own
   // failure, so its card and Retry show. Loading that starts later over a kept
@@ -933,6 +1050,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
           launchers={
             <>
               <UpdateAction updates={services.updates} />
+              <PluginUpdateAction />
               <PanelLaunchers
                 panels={launcher.available}
                 selected={selectedPanel}
@@ -943,7 +1061,10 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
           backdrop={<ShellBackdrops backdrops={services.backdrops} />}
           companion={companionPageKey ? undefined : companion}
           pages={startup === "ready" ? route.pages : []}
+          pluginPins={pluginNavigation.pins}
+          allPlugins={pluginNavigation.allPlugins}
           selected={workspace.selected}
+          settingsOpen={settings}
           navigationAttempt={workspace.attempt}
           onSelect={select}
           tone={presentation.tone}
@@ -960,6 +1081,10 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
             relay={services.relay}
           />
           <InterruptedNotice agents={services.agents} />
+          <MissedAlertsNotice
+            notifications={services.notifications}
+            onOpenSettings={() => openSettingsSection("notifications")}
+          />
           <ShellNotices notices={services.notices} plugins={plugins} />
           <MediaMenuDownloadNotice />
           <CreationReview agents={services.agents} />
@@ -997,6 +1122,9 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
                       <PageView
                         page={page}
                         navigation={request ?? retained}
+                        onPresentedChange={
+                          current && !hidden ? onPagePresentedChange : undefined
+                        }
                         companion={
                           key === companionPageKey ? companion : undefined
                         }

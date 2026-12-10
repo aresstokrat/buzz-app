@@ -887,7 +887,6 @@ export function createTabs({
     save,
     settingsHost,
     settingsSection,
-    settingsContent,
   }: AgentViewProps<Config>) {
     const { t } = useLingui();
     const form = useId();
@@ -1072,7 +1071,6 @@ export function createTabs({
           disabled={!changed || unusable(draft, listing.value)}
           dirty={changed}
         />
-        {settingsSection !== "identity" && settingsContent}
       </form>
     );
   }

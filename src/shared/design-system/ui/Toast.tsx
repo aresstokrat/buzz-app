@@ -490,7 +490,13 @@ export function useToastNotification() {
   return (
     title: string,
     tone: "success" | "error" | "info",
-    action?: { label: string; onClick(): void; timeout?: number },
+    action?: {
+      label: string;
+      onClick(): void;
+      timeout?: number;
+      /** Let people reach the action when the source is a modal. */
+      reachableOverModal?: boolean;
+    },
   ) => {
     // The card stays focusable while Sonner animates it out; act once.
     let acted = false;
@@ -500,6 +506,7 @@ export function useToastNotification() {
           <ToastCard
             title={title}
             tone={tone}
+            reachableOverModal={action?.reachableOverModal}
             onClose={() => {
               toast.dismiss(id);
             }}

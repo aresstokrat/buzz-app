@@ -1,8 +1,13 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import type { ComposerSession } from "./composer-session";
 import { canAddMembers } from "../channel-members/members";
+import {
+  addAgentsToDirectMessage,
+  directMessageAddsAgents,
+  FixedDirectMessage,
+} from "./mention-admission";
 import { communityHost } from "./community-host";
 import type { Agent, Agents } from "../agents/service";
 import { sameAgent } from "../agents/AgentManage";
@@ -46,7 +51,11 @@ export function useBringAgents(
   const channel =
     pending &&
     session.channels.list().channels.find((item) => item.id === channelId);
-  const canAdd = !!channel && canAddMembers(session, channel);
+  const fixed = useContext(FixedDirectMessage);
+  const dm = channel?.channelType === "dm";
+  const canAdd = dm
+    ? directMessageAddsAgents(session, channel, fixed)
+    : !!channel && canAddMembers(session, channel);
   const here =
     (pending &&
       communityHost(splitPartition(session.scope)?.communityOrigin ?? "")) ??
@@ -75,20 +84,41 @@ export function useBringAgents(
         }
       }
       check();
-      // Requested together, so they go to the relay together.
-      const results = await Promise.allSettled(
-        canAdd
-          ? request.agents
-              .filter((agent) => !added.has(agent.pubkey))
-              .map((agent) =>
-                session.memberAdditions
-                  .add(channelId, agent.pubkey)
-                  .then(() => added.add(agent.pubkey)),
-              )
-          : [],
-      );
-      const failed = results.find((result) => result.status === "rejected");
-      if (failed) throw failed.reason;
+      const adding = canAdd
+        ? request.agents
+            .map((agent) => agent.pubkey)
+            .filter((key) => !added.has(key))
+        : [];
+      if (dm && adding.length) {
+        // The relay takes only agents into a DM, and knows one as an agent
+        // once it has signed in here, which joining starts but doesn't await.
+        for (const agent of request.agents)
+          if (adding.includes(agent.pubkey))
+            await agents.ensure(agent.pubkey).catch((reason: unknown) => {
+              console.warn(`Agent ${agent.name} did not sign in`, reason);
+              throw new Error(`Couldn't reach ${agent.name} in ${here}. Retry`);
+            });
+        check();
+        // A DM takes them in one add.
+        await addAgentsToDirectMessage(
+          session,
+          channelId,
+          adding,
+          request.signal,
+        );
+        for (const key of adding) added.add(key);
+      } else {
+        // Requested together, so they go to the relay together.
+        const results = await Promise.allSettled(
+          adding.map((key) =>
+            session.memberAdditions
+              .add(channelId, key)
+              .then(() => added.add(key)),
+          ),
+        );
+        const failed = results.find((result) => result.status === "rejected");
+        if (failed) throw failed.reason;
+      }
       check();
       if (notes.length) setPending({ ...request, busy: false, reviewed: true });
       else request.finish([...added]);
@@ -153,7 +183,7 @@ export function useBringAgents(
             : t`Bring ${agentNames} into ${here}?`)
         }
         description={
-          pending && describe(pending.agents, canAdd, !!pending.reviewed, t)
+          pending && describe(pending.agents, canAdd, !!pending.reviewed, dm, t)
         }
         preventClose={!!pending?.busy}
         // Bringing an agent changes who is in the channel, so Enter starts on
@@ -220,6 +250,7 @@ function describe(
   agents: readonly Agent[],
   canAdd: boolean,
   reviewed: boolean,
+  dm: boolean,
   t: Translator,
 ) {
   const many = agents.length > 1;
@@ -255,6 +286,11 @@ function describe(
         : " " +
           t(
             msg`You cannot add people to this channel, so it will not be added to it.`,
-          ))
+          )) +
+    (!canAdd
+      ? ""
+      : dm
+        ? ` ${many ? "They" : "It"} also ${many ? "join" : "joins"} this DM and can read its earlier messages.`
+        : "")
   );
 }

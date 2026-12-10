@@ -52,6 +52,15 @@ export function recoveryMessage(code: string) {
     return i18n._(msg`Couldn’t copy the sign-in link. Try again.`);
   if (code === "reauthentication-required")
     return i18n._(msg`Your sign-in has expired. Sign in again to continue.`);
+  // Device-bound sign-in: the key on this computer, not the network.
+  if (code === "device-key-temporarily-unavailable")
+    return "Buzz can’t use this computer’s secure key right now. Try again in a moment.";
+  if (code === "device-key-unavailable")
+    return "This computer’s secure key for your sign-in is missing or can’t be used. Sign in again.";
+  if (code === "credential-mode-changed")
+    return "Your saved sign-in doesn’t match how this server now signs you in. Sign in again.";
+  if (code === "dpop-refused")
+    return "The server didn’t accept this computer’s sign-in. Sign in again.";
   return i18n._(msg`Sign-in did not finish. Try again.`);
 }
 
@@ -67,7 +76,8 @@ function savedSignInTrouble(state: SessionSnapshot | undefined) {
     );
   if (
     state.failure === "storage-busy" ||
-    state.failure === "storage-unavailable"
+    state.failure === "storage-unavailable" ||
+    state.failure === "device-key-temporarily-unavailable"
   )
     return recoveryMessage(state.failure);
   return undefined;
@@ -113,11 +123,14 @@ export function SavedSignInTrouble({
  * issuer again. */
 const ISSUER_REFUSALS = new Set([
   "adapter-refused",
+  "fresh-authentication-required",
   "grant-refused",
   "invalid-assertion",
+  "invalid-dpop-proof",
   "invalid-proof",
   "invalid-response",
   "response-too-large",
+  "sign-in-again",
 ]);
 
 const SIGN_IN_REQUIRED =

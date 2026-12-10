@@ -1,8 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type {
   WorkflowCapability,
   WorkflowDefinition,
+  WorkflowRun,
   WorkflowRunCursor,
   WorkflowReference,
 } from "../../features/workflows/types";
@@ -14,14 +15,25 @@ import { useClockFormat } from "../../shared/clock-preference";
 import { Button } from "../../shared/design-system/ui/Button";
 import { useWorkflowView } from "./useWorkflowView";
 
+/** A run with one of these statuses has not finished. */
+const UNFINISHED: ReadonlySet<WorkflowRun["status"]> = new Set([
+  "pending",
+  "running",
+  "waiting_approval",
+]);
+
 export function WorkflowRuns({
   capability,
   workflow,
   heading = true,
+  onInProgressChange,
 }: {
   capability: WorkflowCapability;
   workflow: WorkflowDefinition;
   heading?: boolean;
+  /** Whether the page on screen lists an unfinished run. History that is
+   * unread, failed, cleared or unavailable is unknown, and reports false. */
+  onInProgressChange?: (inProgress: boolean) => void;
 }) {
   const { t } = useLingui();
   const [cursor, setCursor] = useState<WorkflowRunCursor | undefined>();
@@ -39,6 +51,7 @@ export function WorkflowRuns({
       cursor={cursor}
       onPage={setCursor}
       heading={heading}
+      onInProgressChange={onInProgressChange}
     />
   );
 }
@@ -48,12 +61,14 @@ function RunPage({
   cursor,
   onPage,
   heading,
+  onInProgressChange,
 }: {
   capability: WorkflowCapability;
   workflow: WorkflowReference;
   cursor: WorkflowRunCursor | undefined;
   onPage: (cursor: WorkflowRunCursor | undefined) => void;
   heading: boolean;
+  onInProgressChange: ((inProgress: boolean) => void) | undefined;
 }) {
   const { t } = useLingui();
   useClockFormat();
@@ -63,6 +78,14 @@ function RunPage({
       [capability, workflow, cursor],
     ),
   );
+  // A refresh keeps the rows it is replacing on screen, so they still count.
+  const inProgress =
+    (snapshot?.status === "ready" || snapshot?.status === "loading") &&
+    snapshot.data.runs.some((run) => UNFINISHED.has(run.status));
+  useEffect(() => {
+    onInProgressChange?.(inProgress);
+    return () => onInProgressChange?.(false);
+  }, [inProgress, onInProgressChange]);
   if (!snapshot) return <p role="status">{t`Reading runs…`}</p>;
   return (
     <section aria-label={t`Workflow runs`} className="workflow-runs">
@@ -119,9 +142,7 @@ function RunPage({
             )}
             <details>
               <summary>{t`Run details and trace`}</summary>
-              <p className="text-mono-sm workflow-key">
-                {t`Run ID: ${runId}`}
-              </p>
+              <p className="text-mono-sm workflow-key">{t`Run ID: ${runId}`}</p>
               <pre className="text-mono workflow-trace">
                 {JSON.stringify(run.trace, null, 2)}
               </pre>

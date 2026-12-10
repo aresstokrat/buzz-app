@@ -427,7 +427,8 @@ function ConversationActions() {
       />
       <MenuPopup
         aria-label={actionsForLabel(state.channel.name)}
-        align="end"
+        side="right"
+        align="start"
         ref={(element) => {
           if (element) popup.current = element;
         }}

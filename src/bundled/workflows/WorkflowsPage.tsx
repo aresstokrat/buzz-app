@@ -10,7 +10,10 @@ import { useWorkflowAgentMentions } from "./useWorkflowAgentMentions";
 import type { RelayData } from "../../features/relay/service";
 import type { RelaySession } from "../../features/relay/session";
 import type { WorkflowDefinition } from "../../features/workflows/types";
-import { useChannelList, useRelayConnection } from "../../features/relay/react";
+import {
+  useChannelRoster,
+  useRelayConnection,
+} from "../../features/relay/react";
 import {
   ArrowsClockwiseIcon,
   LightningIcon,
@@ -59,7 +62,9 @@ export function WorkflowsPage({ relay }: { relay: RelayData }) {
         {connection.status === "error" && (
           <>
             <p role="alert">{connection.error}</p>
-            <Button onClick={() => relay.tryAgain()}>{t`Retry connection`}</Button>
+            <Button
+              onClick={() => relay.tryAgain()}
+            >{t`Retry connection`}</Button>
           </>
         )}
       </div>
@@ -70,7 +75,7 @@ export function WorkflowsPage({ relay }: { relay: RelayData }) {
 function WorkflowsPanel({ children }: { children: ReactNode }) {
   const { t } = useLingui();
   return (
-    <Panel aria-label={t`Workflows`}>
+    <Panel flat aria-label={t`Workflows`}>
       <div className="workflows-page text-body">{children}</div>
     </Panel>
   );
@@ -84,7 +89,7 @@ export function WorkflowCommunity({
 }) {
   const { t } = useLingui();
   const capability = session.workflows;
-  const channels = useChannelList(session.channels);
+  const channels = useChannelRoster(session.channels);
   const eligible = channels.channels.filter(
     (item) => !item.huddle && !item.metadataPending,
   );
@@ -197,7 +202,9 @@ export function WorkflowCommunity({
           t`You no longer have permission to delete this workflow. Refresh and try again.`,
         );
       if (!capability.availability.delete)
-        throw new Error(t`Workflow deletion is unavailable on this connection.`);
+        throw new Error(
+          t`Workflow deletion is unavailable on this connection.`,
+        );
       capability.delete(definition);
       setDeleteError(undefined);
     } catch (cause) {
@@ -300,7 +307,7 @@ export function WorkflowCommunity({
         {detail && (
           <aside className="workflows-side">
             {split.handle}
-            <Panel aria-label={t`Workflow details`}>
+            <Panel flat aria-label={t`Workflow details`}>
               <PanelWorkspace
                 focusOnMount={false}
                 adoptSelection={detail.key}

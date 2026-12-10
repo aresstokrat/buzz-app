@@ -1,6 +1,8 @@
+import { describeCalendar } from "../../features/agents/calendar";
 import { msg } from "@lingui/core/macro";
 import { i18n } from "../../features/localization/service";
 import {
+  nextOccurrence,
   timerSpent,
   timerState,
   type TimerState,
@@ -49,8 +51,9 @@ export function describe(
     // run, an edit or a rearm, only it knows when the timer runs next.
     const state = timerState(watch, saved, now);
     const spent = timerSpent(watch, state, now);
-    const interval =
-      watch.interval_secs % 3600 === 0
+    const interval = watch.schedule
+      ? undefined
+      : watch.interval_secs % 3600 === 0
         ? `${watch.interval_secs / 3600}h`
         : watch.interval_secs % 60 === 0
           ? `${watch.interval_secs / 60}m`
@@ -77,19 +80,19 @@ export function describe(
     // A one-shot shows the runner's deadline until it runs, since an interval
     // edit keeps that deadline, then its configured time as a record.
     const once = spent
-      ? when(watch.armed_at + watch.interval_secs)
+      ? when(nextOccurrence(watch, watch.armed_at))
       : fires
         ? next
         : i18n._(msg`expires before it runs`);
     const onceText = once ?? i18n._(msg`date out of range`);
-    const tail =
-      runnable && next
-        ? ` · ${overdue ? next : i18n._(msg`next ${next}`)}`
-        : "";
     const schedule =
       watch.max_occurrences === 1
         ? i18n._(msg`Once · ${onceText}`)
-        : i18n._(msg`Every ${interval}${runs}${tail}`);
+        : `${watch.schedule ? describeCalendar(watch.schedule) : `Every ${interval}`}${runs}${
+            runnable && next
+              ? ` · ${overdue ? next : i18n._(msg`next ${next}`)}`
+              : ""
+          }`;
     return { title: schedule, spent };
   }
   if (watch.type === "source")

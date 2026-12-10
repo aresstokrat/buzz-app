@@ -8,6 +8,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { RawDiff, scrollParent } from "./LazyDiffViewer";
+export { scrollParent };
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import {
@@ -61,19 +63,6 @@ function estimatedHeight(
   return lines * 20 + file.hunks.length * 32 + (hideHeader ? 0 : 60);
 }
 
-/** The element whose scrolling brings `element` into view; null for the
- * page itself. A panel may allow scrolling yet grow with its content and
- * leave the scrolling to its container, so only one that overflows counts. */
-export function scrollParent(element: HTMLElement) {
-  for (let at = element.parentElement; at; at = at.parentElement)
-    if (
-      at.scrollHeight > at.clientHeight &&
-      /auto|scroll|overlay/.test(getComputedStyle(at).overflowY)
-    )
-      return at;
-  return null;
-}
-
 /** Whether `element` has come within a screen of its scroll view. It stays
  * drawn after, so find and selection keep what was seen. Without
  * IntersectionObserver, as in tests, everything draws. */
@@ -118,22 +107,6 @@ function ReactFileDiff(props: ComponentProps<typeof PierreFileDiff>) {
   );
 }
 
-function RawDiff({ content }: { content: string }) {
-  const { t } = useLingui();
-  return (
-    // biome-ignore lint/a11y/useSemanticElements: Preserve keyboard-scrollable literal diff fallback.
-    <pre
-      className={styles.raw}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: The raw scrollport needs keyboard panning.
-      tabIndex={0}
-      role="region"
-      aria-label={t`Raw diff`}
-    >
-      {content}
-    </pre>
-  );
-}
-
 /** All three diff callers share this strict parse gate and readable fallback. */
 export function DiffViewer({
   content,
@@ -141,12 +114,14 @@ export function DiffViewer({
   filePath,
   viewType = "unified",
   visible = true,
+  hideFileHeader = false,
 }: {
   content: string;
   files: FileData[] | undefined;
   filePath?: string | undefined;
   viewType?: "unified" | "split";
   visible?: boolean | undefined;
+  hideFileHeader?: boolean;
 }) {
   const { t } = useLingui();
   if (!files) return <RawDiff content={content} />;
@@ -162,6 +137,7 @@ export function DiffViewer({
       filePath={filePath}
       viewType={viewType}
       visible={visible}
+      hideFileHeader={hideFileHeader}
     />
   );
 }
@@ -172,12 +148,14 @@ function ParsedDiff({
   filePath,
   viewType,
   visible,
+  hideFileHeader,
 }: {
   content: string;
   files: FileData[];
   filePath?: string | undefined;
   viewType: "unified" | "split";
   visible: boolean;
+  hideFileHeader: boolean;
 }) {
   const parsed = useMemo(() => {
     try {
@@ -243,9 +221,10 @@ function ParsedDiff({
           lines={files[index] as FileData}
           filePath={filePath}
           hideHeader={
-            parsed.length === 1 &&
-            filePath === file.name &&
-            file.type === "change"
+            hideFileHeader ||
+            (parsed.length === 1 &&
+              filePath === file.name &&
+              file.type === "change")
           }
           onFailure={() => setFailed(true)}
           themeType={themeType}

@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { communityDestination, enteredRelayOrigin } from "./destination";
+import { enteredRelayOrigin, resolveCommunity } from "./destination";
 import { i18n } from "../localization/service";
 
 export type InviteLink = Readonly<{
@@ -29,8 +29,8 @@ export function parseInviteLink(input: string): InviteLink | null {
     const relay = url.searchParams.getAll("relay");
     if (relay.length !== 1 || !relay[0]) return null;
     // Unlike the reference's broad URL parser, the target transport is HTTPS-only.
-    // Delegate origin validation to the same gate used by the manual join dialog.
-    const community = communityDestination(relay[0]).url;
+    // The relay policy is left to the join dialog, which says why it refuses.
+    const community = resolveCommunity(relay[0]).url;
     if (form !== "join") return { community, code: "" };
     const codes = url.searchParams.getAll("code");
     const receipts = url.searchParams.getAll("policy_receipt");
@@ -67,7 +67,7 @@ export function parsePastedInvite(input: string): InviteLink | null {
         !url.search &&
         !url.hash &&
         code.length <= 256
-        ? { community: communityDestination(url.origin).url, code }
+        ? { community: resolveCommunity(url.origin).url, code }
         : null;
     }
   } catch {

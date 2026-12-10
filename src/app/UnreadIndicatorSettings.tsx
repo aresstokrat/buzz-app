@@ -5,6 +5,7 @@ import { useLingui } from "@lingui/react/macro";
 import { useSyncExternalStore } from "react";
 import type { UnreadIndicator } from "../features/notifications/indicator";
 import { Button } from "../shared/design-system/ui/Button";
+import { SwitchPreferenceRow } from "../shared/design-system/ui/SwitchPreferenceRow";
 import { usePermissionCheck } from "./usePermissionCheck";
 
 export function UnreadIndicatorSettings({
@@ -21,25 +22,30 @@ export function UnreadIndicatorSettings({
   return (
     <div className="space-y-3">
       <InlineHeader title={t`Dock unread badge`} />
+      <SettingsGroup>
+        <SwitchPreferenceRow
+          label="Show a dot for other unread messages"
+          description="The badge counts Activity. This adds a dot for everything else."
+          checked={state.unreadDot}
+          onCheckedChange={indicator.setUnreadDot}
+        />
+      </SettingsGroup>
       <SettingsGroup layout="form">
-        <p className="text-body-sm text-subtle">
-          {state.permission === "unavailable"
-            ? t`Dock badges require a bundled macOS app and aren’t available from the development server.`
-            : t`Shows a dot for unread activity in the selected community. It doesn’t show a message count.`}
-        </p>
+        {state.permission === "unavailable" && (
+          <p className="text-body-sm text-subtle">
+            {t`Dock badges require a bundled macOS app and aren’t available from the development server.`}
+          </p>
+        )}
         {state.permission !== "unavailable" && (
           <p role="status" className="text-body-sm text-muted">
             {state.requesting
               ? t`Waiting for system permission…`
               : {
-                  default:
-                    t`Allow notifications and badges to show the unread dot.`,
+                  default: t`Allow notifications and badges to show the unread dot.`,
                   setup: t`Set up Dock badges to show the unread dot.`,
                   enabled: t`Buzz can show Dock badges.`,
-                  disabled:
-                    t`Dock badges are off. Turn them on in macOS System Settings.`,
-                  denied:
-                    t`Notifications are off. Turn them on in macOS System Settings.`,
+                  disabled: "Dock badges for Buzz are off in System Settings.",
+                  denied: "Notifications for Buzz are off in System Settings.",
                 }[state.permission]}
           </p>
         )}
@@ -55,6 +61,12 @@ export function UnreadIndicatorSettings({
                 {state.permission === "setup"
                   ? t`Set up Dock badges`
                   : t`Allow notifications and badges`}
+              </Button>
+            )}
+            {(state.permission === "disabled" ||
+              state.permission === "denied") && (
+              <Button type="button" onClick={indicator.openSettings}>
+                Open System Settings
               </Button>
             )}
             <Button

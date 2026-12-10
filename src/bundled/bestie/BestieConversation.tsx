@@ -39,7 +39,7 @@ import {
 import { LinkThreadTabContext } from "../../features/conversation/LinkLabelContext";
 import type { ConversationExtensions } from "../../features/conversation/contracts";
 import type { ConversationHostServices } from "../../features/conversation/ConversationHost";
-import { ForwardMessageProvider } from "../../features/messages/ForwardMessage";
+import { FixedDirectMessage } from "../../features/messages/mention-admission";
 import { useComposerWrites } from "../../features/messages/composer-writes";
 import { LayerReader } from "../../features/messages/LayerReader";
 import {
@@ -636,12 +636,10 @@ export function BestieConversation({
     />
   );
   return (
-    <ForwardMessageProvider
-      session={session}
-      scope={scope}
-      navigation={host.navigation}
-    >
-      <LinkThreadTabContext value={secondary.openLinkedThread}>
+    <LinkThreadTabContext value={secondary.openLinkedThread}>
+      {/* Bestie is a one-to-one chat: a tag here adds no one, and people
+          add to the DM itself. */}
+      <FixedDirectMessage value={channel.id}>
         <ConversationChannel
           session={session}
           scope={scope}
@@ -649,6 +647,7 @@ export function BestieConversation({
           channel={channel}
           channelName={channel.name || bestie}
           active
+          navigation={host.navigation}
           interactions={{
             onOpenLink: (url, origin) =>
               secondary.openConversationLink(channel.id, url, origin),
@@ -669,7 +668,7 @@ export function BestieConversation({
               className={`${panelStyles.frame} ${panelStyles.splitMotion}`}
             >
               <div className={panelStyles.page}>
-                <Panel>
+                <Panel flat>
                   <PanelWorkspace
                     main
                     label={t`Bestie conversation tabs`}
@@ -784,6 +783,7 @@ export function BestieConversation({
                                   <InlineThreadSheet
                                     key={inlineThread}
                                     session={session}
+                                    channelId={channel.id}
                                     channel={channel}
                                     rootId={inlineThread}
                                     messageId={inline?.inlineMessage}
@@ -816,7 +816,7 @@ export function BestieConversation({
                 resizeHandle={split.handle}
               >
                 {sideItems.length > 0 && (
-                  <Panel>
+                  <Panel flat joined>
                     <PanelWorkspace
                       label={t`Bestie panel tabs`}
                       items={sideItems}
@@ -854,7 +854,7 @@ export function BestieConversation({
             </span>
           </section>
         </ConversationChannel>
-      </LinkThreadTabContext>
-    </ForwardMessageProvider>
+      </FixedDirectMessage>
+    </LinkThreadTabContext>
   );
 }

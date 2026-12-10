@@ -4,18 +4,13 @@ import { i18n } from "../../../features/localization/service";
 import type { MessageDescriptor } from "@lingui/core";
 export const HOST_SUFFIX = "communities.buzz.xyz";
 export const VALID_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const ACKNOWLEDGEMENT_VERSION = 1;
-export const DELETION_PENDING_KEY = "buzz.hosted-community-deletion.v1";
 
 const MAX_RESPONSE_BYTES = 64 * 1024;
-const UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 export type Account = {
   email?: string;
   name?: string;
   expiresAt: string;
-  capabilities?: { can_delete_buzz_communities?: boolean };
 };
 export type ApiError = {
   code?: string;
@@ -32,19 +27,6 @@ export type Community = {
   owner_pubkey?: string;
   created_at?: string;
 };
-export type DeletionRequest = {
-  community_id: string;
-  host: string;
-  request_id: string;
-  acknowledgement_version: 1;
-};
-export type DeletionAttempt = "fresh" | "recovery";
-export type PendingDeletion = {
-  version: 1;
-  owner_pubkey: string;
-  backend_origin: string;
-  request: DeletionRequest;
-};
 export type Quota = { used: number; limit: number; canCreate: boolean };
 export type Reply = {
   error?: ApiError;
@@ -56,11 +38,6 @@ export type Reply = {
   quota_used?: number;
   quota_limit?: number;
   can_create?: boolean;
-  request_id?: string;
-  community_id?: string;
-  host?: string;
-  acknowledgement_version?: number;
-  status?: string;
 };
 type Body = Record<string, string | number>;
 
@@ -78,26 +55,12 @@ const messages: Record<string, MessageDescriptor> = {
   invalid_name: msg`Use lowercase letters, numbers, and hyphens.`,
   taken: msg`That Buzz address is already taken.`,
   limit_reached: msg`You've reached your community limit.`,
-  unauthorized:
-    msg`This Builderlab account can't manage Buzz identities right now. Try signing in again.`,
+  unauthorized: msg`This Builderlab account can't manage Buzz identities right now. Try signing in again.`,
   relay_unavailable: msg`Community provisioning is temporarily unavailable.`,
   identity_already_bound: msg`This Builderlab account already has a different Buzz identity. You may have used Buzz with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.`,
   pubkey_already_bound: msg`This Buzz identity is already connected to a different Builderlab account. You may have signed in with a different email before. Try that one. If that doesn’t work, contact support.`,
   not_owner: msg`Only the community owner can do that.`,
-  transferee_not_registered:
-    msg`That person needs a connected Buzz identity before you can transfer ownership to them.`,
-  invalid_request: msg`The deletion request is invalid.`,
-  confirmation_mismatch: msg`The host confirmation does not match exactly.`,
-  must_archive: msg`Archive the community before deleting it.`,
-  protected_target: msg`This community cannot be deleted.`,
-  deletion_conflict:
-    msg`This deletion conflicts with another community lifecycle change.`,
-  unsupported_acknowledgement_version:
-    msg`This deletion confirmation version is not supported.`,
-  acceptance_unknown:
-    msg`Deletion status is unknown. Keep this request and check its status; do not start a new deletion.`,
-  unknown:
-    msg`The deletion service returned an invalid response. Check deletion status before trying anything else.`,
+  transferee_not_registered: msg`That person needs a connected Buzz identity before you can transfer ownership to them.`,
 };
 
 /** What leads a failure's reference code, on its own line after the copy. */
@@ -145,7 +108,7 @@ export function quotaLimitMessage(limit?: number | null) {
 
 /** A Builderlab account backend: the development broker or the packaged-app adapter. */
 export type Backend = Readonly<{
-  /** Identifies this backend in persisted deletion requests. */
+  /** The hosted web console of this backend's account. */
   origin: string;
   auth(): Promise<Account | null>;
   send(
@@ -162,9 +125,8 @@ export class Unsupported extends Error {}
 
 /** The development broker's /api/builderlab routes keep the credential in Node. */
 export const broker: Backend = {
-  get origin() {
-    return window.location.origin;
-  },
+  // browser-host/builderlab.mjs always signs in to this deployment.
+  origin: "https://app.builderlab.xyz",
   async auth() {
     const response = await fetch("/api/builderlab/auth");
     const value = await response.json().catch(() => undefined);
@@ -245,8 +207,6 @@ export function createApi(backend: Backend) {
     signOut: () => backend.send("sign-out"),
     call: (action: string, body?: Body) =>
       backend.send(action, body).then(({ value }) => value as Reply),
-    admitDeletion: (request: DeletionRequest, attempt: DeletionAttempt) =>
-      admitDeletion(backend, request, attempt),
   };
 }
 export type Api = ReturnType<typeof createApi>;
@@ -290,245 +250,4 @@ export function quota(reply: Reply): Quota | null {
     typeof canCreate === "boolean"
     ? { used: used as number, limit: limit as number, canCreate }
     : null;
-}
-
-function exactKeys(value: object, expected: string[]) {
-  const keys = Object.keys(value).sort();
-  const sorted = [...expected].sort();
-  return (
-    keys.length === sorted.length &&
-    keys.every((key, index) => key === sorted[index])
-  );
-}
-
-function validDeletionRequest(value: unknown): value is DeletionRequest {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const request = value as Record<string, unknown>;
-  return (
-    exactKeys(request, [
-      "community_id",
-      "host",
-      "request_id",
-      "acknowledgement_version",
-    ]) &&
-    typeof request.community_id === "string" &&
-    request.community_id.length > 0 &&
-    request.community_id.length <= 200 &&
-    typeof request.host === "string" &&
-    request.host.length > 0 &&
-    request.host.length <= 253 &&
-    request.host === request.host.trim() &&
-    typeof request.request_id === "string" &&
-    UUID.test(request.request_id) &&
-    request.acknowledgement_version === ACKNOWLEDGEMENT_VERSION
-  );
-}
-
-export function makePendingDeletion(
-  ownerPubkey: string,
-  community: Community,
-  backendOrigin: string,
-): PendingDeletion {
-  if (
-    !/^[0-9a-f]{64}$/.test(ownerPubkey) ||
-    !community.id ||
-    !community.normalized_host
-  )
-    throw new Error("The community deletion target is incomplete");
-  return {
-    version: 1,
-    owner_pubkey: ownerPubkey,
-    backend_origin: backendOrigin,
-    request: {
-      community_id: community.id,
-      host: community.normalized_host,
-      request_id: crypto.randomUUID(),
-      acknowledgement_version: ACKNOWLEDGEMENT_VERSION,
-    },
-  };
-}
-
-function validPendingDeletion(value: unknown): value is PendingDeletion {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const pending = value as Record<string, unknown>;
-  try {
-    return (
-      exactKeys(pending, [
-        "version",
-        "owner_pubkey",
-        "backend_origin",
-        "request",
-      ]) &&
-      pending.version === 1 &&
-      typeof pending.owner_pubkey === "string" &&
-      /^[0-9a-f]{64}$/.test(pending.owner_pubkey) &&
-      typeof pending.backend_origin === "string" &&
-      pending.backend_origin === new URL(pending.backend_origin).origin &&
-      validDeletionRequest(pending.request)
-    );
-  } catch {
-    return false;
-  }
-}
-
-export function readPendingDeletion(): PendingDeletion | null {
-  let raw: string | null;
-  try {
-    raw = localStorage.getItem(DELETION_PENDING_KEY);
-  } catch {
-    return null;
-  }
-  if (!raw) return null;
-  try {
-    const value: unknown = JSON.parse(raw);
-    if (validPendingDeletion(value)) return value;
-  } catch {
-    // Invalid local data is not authority and is discarded below.
-  }
-  try {
-    localStorage.removeItem(DELETION_PENDING_KEY);
-  } catch {
-    // Invalid local data is never authority; an unavailable store is harmless here.
-  }
-  return null;
-}
-
-export function persistPendingDeletion(pending: PendingDeletion) {
-  const serialized = JSON.stringify(pending);
-  const current = readPendingDeletion();
-  if (current && JSON.stringify(current) !== serialized)
-    throw new Error("Another community deletion is already pending");
-  localStorage.setItem(DELETION_PENDING_KEY, serialized);
-  if (JSON.stringify(readPendingDeletion()) !== serialized)
-    throw new Error("The pending deletion could not be verified");
-}
-
-export function clearPendingDeletion(expected: PendingDeletion) {
-  const current = readPendingDeletion();
-  if (current && JSON.stringify(current) === JSON.stringify(expected)) {
-    try {
-      localStorage.removeItem(DELETION_PENDING_KEY);
-    } catch {
-      // A retained request can be checked again on reopen.
-    }
-  }
-}
-
-function matchesDeletion(reply: Reply, request: DeletionRequest) {
-  return (
-    reply.request_id === request.request_id &&
-    reply.community_id === request.community_id &&
-    reply.host === request.host &&
-    reply.acknowledgement_version === request.acknowledgement_version
-  );
-}
-
-const DEFINITIVE_DELETION_REJECTIONS = new Map([
-  ["missing_mapping", 400],
-  ["invalid_request", 400],
-  ["confirmation_mismatch", 400],
-  ["unsupported_acknowledgement_version", 400],
-  ["not_owner", 404],
-  ["must_archive", 409],
-  ["protected_target", 409],
-  ["deletion_conflict", 409],
-]);
-/**
- * Rejections that do not prove the saved UUID lacks a relay reservation: KGoose
- * preflights and the acknowledgement version, which the relay checks before its
- * UUID lookup. The rest are relay verdicts reached only after a known UUID would
- * have returned its stage (or, for protected_target, can never admit the host),
- * so they settle recovery as well.
- */
-const FRESH_ONLY_DELETION_REJECTIONS = new Set([
-  "missing_mapping",
-  "invalid_request",
-  "confirmation_mismatch",
-  "unsupported_acknowledgement_version",
-]);
-const DELETION_PROGRESS_STAGES = new Set([
-  "submitted",
-  "inventoried",
-  "approved",
-  "fenced",
-  "drained",
-  "bindings_removed",
-  "postgres_purged",
-  "cache_purged",
-  "logically_verified",
-  "retention_pending",
-]);
-
-class DefinitiveDeletionRejection extends ApiFailure {}
-
-export function isDefinitiveDeletionRejection(reason: unknown) {
-  return reason instanceof DefinitiveDeletionRejection;
-}
-
-/** A possible dispatch terminates only on a tuple-bound 202 stage or abort. */
-function deletionResult(
-  response: { status: number; value: Reply },
-  request: DeletionRequest,
-) {
-  const { status, value } = response;
-  if (
-    status === 202 &&
-    !value.error &&
-    DELETION_PROGRESS_STAGES.has(value.status ?? "") &&
-    matchesDeletion(value, request)
-  )
-    return value;
-  if (
-    status === 202 &&
-    !value.error &&
-    value.status === "aborted" &&
-    matchesDeletion(value, request)
-  ) {
-    const host = request.host;
-    throw new ApiFailure(
-      "deletion_aborted",
-      i18n._(
-        msg`Deletion of ${host} stopped. This community is not being deleted.`.id,
-        { host },
-      ),
-      value.correlation_id,
-    );
-  }
-  throw new ApiFailure(
-    "acceptance_unknown",
-    i18n._(messages.acceptance_unknown as MessageDescriptor),
-    value.correlation_id,
-  );
-}
-
-/** One same-UUID POST per explicit attempt; relay verdicts that prove no reservation also settle recovery. */
-async function admitDeletion(
-  backend: Backend,
-  request: DeletionRequest,
-  attempt: DeletionAttempt,
-) {
-  let response: { status: number; value: Reply };
-  try {
-    response = (await backend.send("delete", request)) as typeof response;
-  } catch {
-    throw new ApiFailure(
-      "acceptance_unknown",
-      i18n._(messages.acceptance_unknown as MessageDescriptor),
-    );
-  }
-  const code = response.value.error?.code ?? "";
-  const known = messages[code];
-  if (
-    DEFINITIVE_DELETION_REJECTIONS.get(code) === response.status &&
-    (attempt === "fresh" || !FRESH_ONLY_DELETION_REJECTIONS.has(code))
-  )
-    throw new DefinitiveDeletionRejection(
-      code,
-      known
-        ? i18n._(known)
-        : (response.value.error?.message ??
-          i18n._(msg`Could not start deletion.`)),
-      response.value.correlation_id,
-    );
-  return deletionResult(response, request);
 }

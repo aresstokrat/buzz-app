@@ -6,7 +6,7 @@ import type { PluginModule } from "../../plugins/api";
 import type { RelaySession } from "../../features/relay/session";
 import type { Reminder, Reminders } from "../../features/relay/reminders";
 import type { OpenTarget } from "../../features/navigation/targets";
-import { plainText } from "../../features/notifications/content";
+import { plainText } from "../../features/markdown/plain-text";
 import { CountBadge } from "../../shared/design-system/ui/CountBadge";
 import { AlarmIcon } from "../../shared/design-system/icons/index";
 import {
@@ -146,9 +146,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
               }
             : home;
           const channelName =
-            channel && channel.channelType !== "dm"
-              ? channel.name
-              : undefined;
+            channel && channel.channelType !== "dm" ? channel.name : undefined;
           const alert = (to: OpenTarget) =>
             notify.submit({
               sourceKey,
@@ -288,6 +286,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   ctx.conversation.registerMessageAction({
     id: "remind-me",
     title: i18n._(msg`Remind me`),
+    group: "primary",
     icon: () => <AlarmIcon size={16} aria-hidden="true" />,
     matches: (_message, session) => !!session.reminders,
     component: RemindDialog,

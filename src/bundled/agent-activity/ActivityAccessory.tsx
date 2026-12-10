@@ -50,7 +50,11 @@ import {
 import { currentActivity } from "./current-activity";
 import { messageWork } from "./message-activity";
 import type { ActivityTurn } from "../../features/agents/activity";
-import { workStop, type WorkStopAgents } from "../../features/agents/work-stop";
+import {
+  requestStopRoot,
+  workStop,
+  type WorkStopAgents,
+} from "../../features/agents/work-stop";
 import { useWorkStops } from "../../features/agents/use-work-stops";
 import {
   requestWork,
@@ -58,6 +62,7 @@ import {
 } from "../../features/agents/request-work";
 import {
   localWorkLabel,
+  localWorkMatchesThread,
   type WorkStep,
 } from "../../features/agents/local-activity";
 import {
@@ -68,7 +73,10 @@ import styles from "./ActivityAccessory.module.css";
 import messageStyles from "../../features/messages/Messages.module.css";
 import { avatarMedia } from "../../shared/avatar-source";
 import { AgentResponsePreview } from "../../features/messages/AgentResponsePreview";
-import { RemoteAgentHint } from "../../features/messages/RemoteAgentHint";
+import {
+  AgentOwnerHint,
+  RemoteAgentHint,
+} from "../../features/messages/RemoteAgentHint";
 import { remoteWorkDetail } from "../../features/agents/execution-location";
 
 const noSubscribe = () => () => {};
@@ -237,7 +245,7 @@ function MessageWork(
       return local.some(
         (work) =>
           !work.thread ||
-          work.threadRootId === (message?.threadRootId ?? messageId),
+          localWorkMatchesThread(work, message?.threadRootId ?? messageId),
       );
     if (!threadScoped) {
       if (local.length)
@@ -287,11 +295,13 @@ function MessageWork(
         working: entry.working,
         state: entry.state,
         reason: entry.reason,
+        ...(entry.detail ? { detail: entry.detail } : {}),
         ...(entry.step ? { step: entry.step } : {}),
         ...(entry.stoppable ? { stoppable: true } : {}),
         ...(entry.retryable ? { retryable: true } : {}),
         ...(entry.notice ? { notice: entry.notice } : {}),
         lifecycle: entry.lifecycle,
+        invocationRootId: entry.invocationRootId,
         records: entry.selected.records,
         turns: entry.turns,
       };
@@ -364,12 +374,23 @@ function MessageWork(
     >
       <AgentResponsePreview
         name={primary.name}
+        pubkey={primary.agent}
+        canOpenProfile={props.canOpen}
+        openProfile={props.open}
         bylineHint={
-          <RemoteAgentHint
-            session={session}
-            viewer={session.viewer}
-            pubkey={primary.agent}
-          />
+          <>
+            <RemoteAgentHint
+              session={session}
+              viewer={session.viewer}
+              pubkey={primary.agent}
+            />
+            <AgentOwnerHint
+              session={session}
+              viewer={session.viewer}
+              pubkey={primary.agent}
+              resolveName={resolveName}
+            />
+          </>
         }
         participants={bubble.map((entry) => ({
           id: entry.agent,
@@ -383,6 +404,14 @@ function MessageWork(
           <TypingReplacement
             // A settled outcome is not working, so it leaves the cue alone.
             shared={entry.working || entry.state === "waiting"}
+            requestId={
+              entry.lifecycle ||
+              entry.turns.some((turn) =>
+                turn.triggeringEventIds?.includes(messageId ?? ""),
+              )
+                ? messageId
+                : undefined
+            }
             key={entry.agent}
             {...props}
             agent={entry.agent}
@@ -410,11 +439,13 @@ type Entry = {
   working: boolean;
   state: RequestWork["state"];
   reason: string | undefined;
+  detail?: string;
   step?: WorkStep;
   stoppable?: boolean;
   retryable?: boolean;
   notice?: string;
   lifecycle: boolean;
+  invocationRootId: string | undefined;
   records: ReturnType<typeof activityRecords>;
   turns: readonly ActivityTurn[];
 };
@@ -438,6 +469,21 @@ function ActivityBubble({
     if (entries.length === 1 && !compact) setExpanded(false);
   }, [entries.length, compact]);
   const message = props.message;
+  const openActivity = (entry: Entry) => {
+    const target = profileActivityViewTarget(entry.agent);
+    return (
+      !!target &&
+      props.canOpen(target) &&
+      openProfileTranscript(
+        target,
+        props.open,
+        undefined,
+        entry.invocationRootId
+          ? { channelId: props.channelId, rootId: entry.invocationRootId }
+          : undefined,
+      )
+    );
+  };
   const controls = new Map(
     entries.flatMap((entry) => {
       const control =
@@ -447,7 +493,12 @@ function ActivityBubble({
           {
             channelId: props.channelId,
             messageId: message.id,
-            threadRootId: message.threadRootId ?? message.id,
+            threadRootId: requestStopRoot(
+              entry,
+              entry.records,
+              props.channelId,
+              message.threadRootId ?? message.id,
+            ),
           },
           props.session.agentActivity,
           agents,
@@ -721,12 +772,7 @@ function ActivityBubble({
                 aria-label={t`View activity for ${name}`}
                 disabled={!target || !props.canOpen(target)}
                 onClick={() => {
-                  if (
-                    target &&
-                    props.canOpen(target) &&
-                    openProfileTranscript(target, props.open)
-                  )
-                    setExpanded(false);
+                  if (openActivity(entry)) setExpanded(false);
                 }}
                 icon={
                   <ActivityAvatar
@@ -803,6 +849,16 @@ function ActivityBubble({
                 <span className={styles.action}>{stopAction(entry)}</span>
               ) : undefined}
             </NavigationCard>
+            {entry.lifecycle && entry.state === "error" && entry.detail && (
+              // The whole error, local to this device: the row and the
+              // channel show only a summary.
+              <details className={styles.errorDetail}>
+                <summary className="text-body-sm text-secondary">
+                  Details
+                </summary>
+                <pre>{entry.detail}</pre>
+              </details>
+            )}
           </div>
         );
       })}
@@ -856,9 +912,7 @@ function ActivityBubble({
             }
             if (single) {
               event.preventBaseUIHandler();
-              const target = profileActivityViewTarget(single.agent);
-              if (target && props.canOpen(target))
-                openProfileTranscript(target, props.open);
+              openActivity(single);
             }
           }}
           render={
@@ -964,11 +1018,14 @@ function TypingReplacement({
   message,
   messageLayout,
   agent,
+  requestId,
   shared = false,
 }: ComposerAccessoryProps & {
   agent: string;
+  requestId?: string | undefined;
   /** Only the live bubble shares its registration. It shows the agent working,
-   * so the conversation shows no second cue (presence). */
+   * so the conversation shows no second cue (presence) while this message is
+   * its latest. */
   shared?: boolean;
 }) {
   // A thread's root row has no thread root of its own, but its bubble shows in
@@ -982,6 +1039,9 @@ function TypingReplacement({
       threadRootId: shownIn,
       pubkey: agent,
       presence: shared,
+      requestId,
+      liveBubble: true,
+      messageId: message?.id,
     },
     shared,
   );

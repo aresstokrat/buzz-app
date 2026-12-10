@@ -79,4 +79,5 @@ export const threadPlacementSetting: DeviceSetting = {
           ),
   }),
   write: (value) => setThreadPlacementPreference(value as ThreadPlacement),
+  subscribe,
 };
