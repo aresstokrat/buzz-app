@@ -2848,6 +2848,7 @@ function PinnedLineMark({
   row: ChannelMessage;
   continuation?: boolean;
 }) {
+  const { t } = useLingui();
   const openPinned = useContext(OpenPinnedMessagesContext);
   const pins = usePinnedMessages(session, row.channelId);
   if (!pins.set.has(row.id)) return null;
@@ -2858,8 +2859,8 @@ function PinnedLineMark({
           size="xs"
           variant="glyph"
           data-message-pin=""
-          aria-label="View pinned messages"
-          title="View pinned messages"
+          aria-label={t`View pinned messages`}
+          title={t`View pinned messages`}
           icon={<PinIcon size={12} aria-hidden="true" />}
           onClick={(event) => {
             event.stopPropagation();

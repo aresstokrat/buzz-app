@@ -14304,6 +14304,14 @@ msgstr "Pin"
 msgid "Pin a message from its More menu to keep it here."
 msgstr "Pin a message from its More menu to keep it here."
 
+#: src/features/messages/MessageManagement.tsx
+msgid "Pin to channel"
+msgstr "Pin to channel"
+
+#: src/features/messages/MessageManagement.tsx
+msgid "Pin to DM"
+msgstr "Pin to DM"
+
 #: src/bundled/channels/pins-panel.tsx
 msgid "Pinned messages"
 msgstr "Pinned messages"
@@ -17474,6 +17482,7 @@ msgid "Send chips from the main window."
 msgstr "Send chips from the main window."
 
 #: src/bundled/feedback/FeedbackDialog.tsx
+#: src/bundled/feedback/index.tsx
 msgid "Send feedback"
 msgstr "Send feedback"
 
@@ -21278,6 +21287,14 @@ msgstr "Unnamed or malformed workflow"
 msgid "Unpin"
 msgstr "Unpin"
 
+#: src/features/messages/MessageManagement.tsx
+msgid "Unpin from channel"
+msgstr "Unpin from channel"
+
+#: src/features/messages/MessageManagement.tsx
+msgid "Unpin from DM"
+msgstr "Unpin from DM"
+
 #: src/app/shell/SearchChoices.tsx
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/inbox/InboxFilters.tsx
@@ -21943,6 +21960,11 @@ msgstr "View only"
 #: src/bundled/channels/MemberAdministration.tsx
 msgid "View owner profile"
 msgstr "View owner profile"
+
+#: src/bundled/channels/pins-panel.tsx
+#: src/features/messages/MessageRow.tsx
+msgid "View pinned messages"
+msgstr "View pinned messages"
 
 #: src/bundled/channels/MemberAdministration.tsx
 #: src/features/profiles/ProfilePeek.tsx

@@ -14304,6 +14304,14 @@ msgstr "Закрепить"
 msgid "Pin a message from its More menu to keep it here."
 msgstr "Закрепите сообщение из меню «Другие параметры», чтобы оно осталось здесь."
 
+#: src/features/messages/MessageManagement.tsx
+msgid "Pin to channel"
+msgstr "Закрепить в канале"
+
+#: src/features/messages/MessageManagement.tsx
+msgid "Pin to DM"
+msgstr "Закрепить в ЛС"
+
 #: src/bundled/channels/pins-panel.tsx
 msgid "Pinned messages"
 msgstr "Закреплённые сообщения"
@@ -17474,6 +17482,7 @@ msgid "Send chips from the main window."
 msgstr "Отправляйте плашки из главного окна."
 
 #: src/bundled/feedback/FeedbackDialog.tsx
+#: src/bundled/feedback/index.tsx
 msgid "Send feedback"
 msgstr "Отправить обратную связь"
 
@@ -21278,6 +21287,14 @@ msgstr "Workflow без названия или с ошибкой"
 msgid "Unpin"
 msgstr "Открепить"
 
+#: src/features/messages/MessageManagement.tsx
+msgid "Unpin from channel"
+msgstr "Открепить из канала"
+
+#: src/features/messages/MessageManagement.tsx
+msgid "Unpin from DM"
+msgstr "Открепить из ЛС"
+
 #: src/app/shell/SearchChoices.tsx
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/inbox/InboxFilters.tsx
@@ -21943,6 +21960,11 @@ msgstr "Только просмотр"
 #: src/bundled/channels/MemberAdministration.tsx
 msgid "View owner profile"
 msgstr "Посмотреть профиль владельца"
+
+#: src/bundled/channels/pins-panel.tsx
+#: src/features/messages/MessageRow.tsx
+msgid "View pinned messages"
+msgstr "Посмотреть закреплённые сообщения"
 
 #: src/bundled/channels/MemberAdministration.tsx
 #: src/features/profiles/ProfilePeek.tsx

@@ -692,7 +692,13 @@ function PinMessageItem({
       }}
     >
       <MenuIcon>{pins.set.has(row.id) ? <PinOffIcon /> : <PinIcon />}</MenuIcon>
-      {`${pins.set.has(row.id) ? "Unpin from" : "Pin to"} ${dm ? "DM" : "channel"}`}
+      {pins.set.has(row.id)
+        ? dm
+          ? t`Unpin from DM`
+          : t`Unpin from channel`
+        : dm
+          ? t`Pin to DM`
+          : t`Pin to channel`}
     </MenuItem>
   );
 }

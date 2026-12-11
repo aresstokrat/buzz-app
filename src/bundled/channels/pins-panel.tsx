@@ -1,4 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "../../features/localization/service";
 import {
   type ReactNode,
   useCallback,
@@ -349,7 +351,7 @@ export function registerPins(ctx: Context) {
     channelPlacement: "tab",
     tabIcon: () => <PinIcon size="1rem" />,
     channelMenu: {
-      label: "View pinned messages",
+      label: i18n._(msg`View pinned messages`),
       eligible: (channel, session) =>
         channel.channelType !== "solo" &&
         !channel.cached &&
