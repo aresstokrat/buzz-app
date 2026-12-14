@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import {
   type RefObject,
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -20,8 +21,12 @@ import { isBundledContribution } from "../../plugins/provenance";
 import styles from "./Channels.module.css";
 import { focusDock } from "./useCoveredByDock";
 
-const launcherOrder = (key: string) =>
-  key === "buzz.huddles/huddles" ? 2 : key === "buzz.github/object" ? 1 : 0;
+// Keep the PR shortcut beside the call control and Canvas beside the menu.
+const trailingLaunchers = [
+  "buzz.github/object",
+  "buzz.huddles/huddles",
+  "buzz.channels/canvas",
+];
 
 /** A retained side panel opening; it holds no DOM elements. */
 export type ChannelDrawerOpening = Readonly<{
@@ -146,9 +151,14 @@ export function useChannelPanels(
     if (target?.closest("[inert]")) focusUncovered.current = resolve;
     else target?.focus();
   };
+  const openerCanOpen = opener?.canOpen;
+  const canOpen = useCallback(
+    (target: string) => !!openerCanOpen?.(target),
+    [openerCanOpen],
+  );
   const openingContext = (opening: Opening): PanelContext => ({
     channelId: opening.context.channelId,
-    canOpen: (target) => !!opener?.canOpen(target),
+    canOpen,
     open: (target) =>
       activeOpening.current === opening &&
       !!(opening.panel.channelPlacement === "side"
@@ -163,8 +173,11 @@ export function useChannelPanels(
       <div className={styles.channelLaunchers}>
         {available
           .filter((panel) => panel.channelLauncher)
-          // Keep the PR shortcut beside the call control after plugin re-enable.
-          .sort((a, b) => launcherOrder(a.key) - launcherOrder(b.key))
+          .sort(
+            (a, b) =>
+              trailingLaunchers.indexOf(a.key) -
+              trailingLaunchers.indexOf(b.key),
+          )
           .map((panel) => {
             const Launcher = panel.channelLauncher;
             if (!Launcher) return null;
@@ -244,6 +257,7 @@ export function useChannelPanels(
         <PanelPane.Provider value="side">
           <PanelView
             panel={selected.panel}
+            opening={selected}
             target={selected.target}
             channelContext={context}
             context={openingContext(selected)}
@@ -261,6 +275,7 @@ export function useChannelPanels(
           <section aria-label={t`${panelTitle} drawer`}>
             <PanelView
               panel={selected.panel}
+              opening={selected}
               target={selected.target}
               channelContext={context}
               context={openingContext(selected)}

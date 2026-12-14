@@ -468,7 +468,11 @@ function ChannelSidebarItemCore({
   const row =
     sectionKey &&
     (channel.channelType === "stream" || channel.channelType === "forum") ? (
-      <TeamRowChannelGroup session={session} channelId={channel.id}>
+      <TeamRowChannelGroup
+        session={session}
+        channelId={channel.id}
+        tiled={tiled}
+      >
         {plainRow}
       </TeamRowChannelGroup>
     ) : (

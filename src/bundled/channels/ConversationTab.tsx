@@ -71,6 +71,8 @@ type ConversationTabProps = {
   onDifferentThread?: ((requested: string, kept: string) => void) | undefined;
   /** Where this conversation lives, when it can open there. */
   parent?: ThreadPanelProps["parent"];
+  /** A sheet drawn over this view's composer, such as an inline thread. */
+  sheet?: ReactNode;
 };
 /** Each secondary conversation retains its own editing and media-review scope. */
 export function ConversationTab({
@@ -97,6 +99,7 @@ export function ConversationTab({
   onResolvedRoot,
   onDifferentThread,
   parent,
+  sheet,
 }: ConversationTabProps) {
   const { t } = useLingui();
   const channelName = channel.name;
@@ -224,6 +227,7 @@ export function ConversationTab({
                   parent={parent}
                 />
               </PassMainDraft>
+              {sheet}
               <LayerReader channelId={channel.id} />
             </ComposerScopeProvider>
           ) : (
@@ -293,6 +297,7 @@ export function ConversationTab({
                   </MainComposer>
                 </SoloColumn>
               )}
+              {sheet}
             </ComposerScopeProvider>
           )}
         </section>

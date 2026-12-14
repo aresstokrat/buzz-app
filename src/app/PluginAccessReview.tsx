@@ -63,6 +63,35 @@ function ProgramDetails({
   );
 }
 
+type CommandArtifact = NonNullable<
+  NonNullable<
+    NonNullable<PluginManifest["host"]>["commands"]
+  >[number]["artifact"]
+>;
+
+function ExecutableArtifactDetails({
+  artifact,
+}: {
+  artifact: CommandArtifact;
+}) {
+  const { t } = useLingui();
+  return (
+    <div className="mt-2 break-all">
+      <p className="m-0">
+        {t`Executable artifact:`} <code>{artifact.path}</code>
+      </p>
+      <p className="m-0">
+        SHA-256: <code>{artifact.sha256}</code>
+      </p>
+      {artifact.siblings?.map((sibling) => (
+        <p className="m-0" key={sibling.name}>
+          Sibling <code>{sibling.name}</code>: <code>{sibling.sha256}</code>
+        </p>
+      ))}
+    </div>
+  );
+}
+
 function hostDeclarations(
   manifest: PluginManifest,
   types: readonly RegisteredAgentType[],
@@ -125,7 +154,7 @@ function hostDeclarations(
       const program = command.program;
       return {
         key: `command:${command.id}`,
-        signature: `Command ${command.id}: ${JSON.stringify([program, ...command.args])} · input: ${command.maxInputBytes === undefined ? "none" : `up to ${command.maxInputBytes} bytes`} · output: up to ${command.maxOutputBytes ?? 4096} bytes`,
+        signature: `Command ${command.id}: ${JSON.stringify([program, ...command.args])} · artifact: ${JSON.stringify(command.artifact ?? null)} · input: ${command.maxInputBytes === undefined ? "none" : `up to ${command.maxInputBytes} bytes`} · output: up to ${command.maxOutputBytes ?? 4096} bytes`,
         title: msg`Command ${command.id}:`,
         label: msg`Run ${program}`,
         hint: msg`Run a program on your computer.`,
@@ -133,6 +162,13 @@ function hostDeclarations(
         details: (
           <>
             <ProgramDetails program={program} args={command.args} />
+            {command.artifact ? (
+              <ExecutableArtifactDetails artifact={command.artifact} />
+            ) : (
+              <p className="mb-0 mt-2">
+                Buzz resolves the program without an executable hash pin.
+              </p>
+            )}
             <p className="mb-0 mt-2">
               {command.maxInputBytes === undefined
                 ? i18n._(msg`Input: none`)
@@ -280,21 +316,7 @@ function hostDeclarations(
               <p className="mb-0 mt-2">{i18n._(msg`Bundled with Buzz.`)}</p>
             )}
             {process.artifact && (
-              <div className="mt-2 break-all">
-                <p className="m-0">
-                  {i18n._(msg`Executable artifact:`)}{" "}
-                  <code>{process.artifact.path}</code>
-                </p>
-                <p className="m-0">
-                  SHA-256: <code>{process.artifact.sha256}</code>
-                </p>
-                {process.artifact.siblings?.map((sibling) => (
-                  <p className="m-0" key={sibling.name}>
-                    Sibling <code>{sibling.name}</code>:{" "}
-                    <code>{sibling.sha256}</code>
-                  </p>
-                ))}
-              </div>
+              <ExecutableArtifactDetails artifact={process.artifact} />
             )}
             {process.managed && (
               <div className="mt-2 break-all">

@@ -125,10 +125,10 @@ for (const variant of [
     await expect(title).toHaveAttribute("aria-current", "page");
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     const actions = header.getByRole("button", { name: "Actions for Work" });
-    const newTaskItem = page.getByRole("menuitem", { name: "New task" });
+    const createItem = page.getByRole("menuitem", { name: "New doc" });
     await actions.focus();
     await page.keyboard.press("Enter");
-    await expect(newTaskItem).toBeFocused();
+    await expect(createItem).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(title).not.toHaveAttribute("aria-current", "page");
     await toggle.click();
@@ -140,8 +140,8 @@ for (const variant of [
     await expect(
       page.getByRole("menuitem", { name: "Workspace settings" }),
     ).toBeVisible();
-    // The menu offers New task at each width.
-    await expect(newTaskItem).toBeVisible();
+    // The menu offers the create action at each width.
+    await expect(createItem).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(title).not.toHaveAttribute("aria-current", "page");
     await title.focus();
@@ -566,6 +566,10 @@ test("collapsing a workspace waits for its rename save before hiding the editor"
   const work = sidebar(page).locator('summary[aria-label="Work"]');
   const workspace = work.locator("..");
   await expect(workspace).toHaveAttribute("open");
+  // Leaving the empty new chat removes its row above Alpha. Select Alpha first
+  // so the double-click lands on a row that has stopped moving.
+  await row(page, alpha).click();
+  await expect(row(page, alpha)).toHaveAttribute("aria-current", "page");
   let release;
   let started;
   const gate = new Promise((resolve) => {

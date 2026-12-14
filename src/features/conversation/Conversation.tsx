@@ -162,9 +162,10 @@ export function ConversationActionProviders({
   session,
   scope,
   navigation,
+  extensions,
   renderDialogs = false,
   children,
-}: Pick<Conversation, "session" | "scope"> & {
+}: Pick<Conversation, "session" | "scope" | "extensions"> & {
   navigation?: Navigation | undefined;
   renderDialogs?: boolean | undefined;
   children: ReactNode;
@@ -174,6 +175,7 @@ export function ConversationActionProviders({
       session={session}
       scope={scope}
       navigation={navigation}
+      extensions={extensions}
       renderDialog={renderDialogs}
     >
       {children}
@@ -221,6 +223,7 @@ export function ConversationChannel(props: ChannelProps) {
         session={session}
         scope={scope}
         navigation={navigation}
+        extensions={extensions}
         renderDialogs={props.renderDialogs}
       >
         {children}

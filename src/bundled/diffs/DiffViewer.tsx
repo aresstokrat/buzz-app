@@ -115,6 +115,7 @@ export function DiffViewer({
   viewType = "unified",
   visible = true,
   hideFileHeader = false,
+  splitLabels,
 }: {
   content: string;
   files: FileData[] | undefined;
@@ -122,6 +123,7 @@ export function DiffViewer({
   viewType?: "unified" | "split";
   visible?: boolean | undefined;
   hideFileHeader?: boolean;
+  splitLabels?: Readonly<{ old: string; new: string }> | undefined;
 }) {
   const { t } = useLingui();
   if (!files) return <RawDiff content={content} />;
@@ -138,6 +140,7 @@ export function DiffViewer({
       viewType={viewType}
       visible={visible}
       hideFileHeader={hideFileHeader}
+      splitLabels={splitLabels}
     />
   );
 }
@@ -149,6 +152,7 @@ function ParsedDiff({
   viewType,
   visible,
   hideFileHeader,
+  splitLabels,
 }: {
   content: string;
   files: FileData[];
@@ -156,6 +160,7 @@ function ParsedDiff({
   viewType: "unified" | "split";
   visible: boolean;
   hideFileHeader: boolean;
+  splitLabels: Readonly<{ old: string; new: string }> | undefined;
 }) {
   const parsed = useMemo(() => {
     try {
@@ -229,6 +234,7 @@ function ParsedDiff({
           onFailure={() => setFailed(true)}
           themeType={themeType}
           viewType={viewType}
+          splitLabels={splitLabels}
           visible={visible}
         />
       ))}
@@ -244,6 +250,7 @@ function PierreFile({
   onFailure,
   themeType,
   viewType,
+  splitLabels,
   visible,
 }: {
   file: FileDiffMetadata;
@@ -254,6 +261,7 @@ function PierreFile({
   onFailure: () => void;
   themeType: "light" | "dark";
   viewType: "unified" | "split";
+  splitLabels: Readonly<{ old: string; new: string }> | undefined;
   visible: boolean;
 }) {
   const { t } = useLingui();
@@ -278,7 +286,9 @@ function PierreFile({
         code.setAttribute("role", "region");
         code.setAttribute(
           "aria-label",
-          `${file.name} ${viewType === "split" ? (index === 0 ? t`old code` : t`new code`) : t`code`}`,
+          (viewType === "split" &&
+            (index === 0 ? splitLabels?.old : splitLabels?.new)) ||
+            `${file.name} ${viewType === "split" ? (index === 0 ? t`old code` : t`new code`) : t`code`}`,
         );
       }
       if (
@@ -292,7 +302,7 @@ function PierreFile({
         });
       }
     },
-    [file.lang, file.name, viewType, t],
+    [file.lang, file.name, viewType, splitLabels, t],
   );
   return (
     <section

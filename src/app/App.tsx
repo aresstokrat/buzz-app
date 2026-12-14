@@ -1248,6 +1248,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
                       shortcutBindings={services.shortcutBindings}
                       notifications={services.notifications}
                       updates={services.updates}
+                      installSchedule={services.installSchedule}
                       navigation={request}
                       installRequests={services.pluginInstallRequests}
                       navigationPane

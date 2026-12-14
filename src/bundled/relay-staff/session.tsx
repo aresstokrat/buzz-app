@@ -37,6 +37,7 @@ const READ_ROUTES = new Set<StaffRequest["route"]>([
   "searchMembers",
   "getMember",
   "getEvent",
+  "listBackfills",
 ]);
 class StaffReadFailure extends Error {
   constructor(readonly failure: StaffFailure) {

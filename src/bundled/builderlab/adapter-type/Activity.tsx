@@ -5,6 +5,7 @@ import { msg } from "@lingui/core/macro";
 import {
   type ComponentType,
   type ReactNode,
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -151,33 +152,34 @@ function ActivityFeed({
     activity.snapshot,
     activity.snapshot,
   );
+  // A stable resolver and the snapshot's own records array let the transcript
+  // cache answer; the scope already limits it to this agent's records.
+  const name = useCallback(
+    (pubkey: string) => resolve(pubkey, "") || undefined,
+    [resolve],
+  );
   const transcript = useMemo(() => {
     const transcript = activityTranscript(
-      snapshot.records.filter((record) => record.agent === agent.pubkey),
+      snapshot.records,
       { agent: agent.pubkey, channelId },
-      (pubkey) => resolve(pubkey, "") || undefined,
+      name,
     );
+    // The first retained row of each of this agent's turns.
+    const retainedTurns = new Map<string, (typeof snapshot.turns)[number]>();
+    for (const row of snapshot.turns)
+      if (row.agent === agent.pubkey && !retainedTurns.has(row.turnId))
+        retainedTurns.set(row.turnId, row);
     return {
       turns: transcript.turns.flatMap((turn): TranscriptTurn[] => {
         if (channelId && !inConversation(turn, channelId, rootId)) return [];
-        const retained = snapshot.turns.find(
-          (row) => row.agent === agent.pubkey && row.turnId === turn.turnId,
-        );
+        const retained = retainedTurns.get(turn.turnId);
         return [
           retained?.outcome ? { ...turn, outcome: retained.outcome } : turn,
         ];
       }),
     };
-  }, [
-    snapshot.records,
-    snapshot.turns,
-    agent.pubkey,
-    resolve,
-    channelId,
-    rootId,
-  ]);
-  if (snapshot.status === "unavailable")
-    return <Note>{t(UNAVAILABLE)}</Note>;
+  }, [snapshot.records, snapshot.turns, agent.pubkey, name, channelId, rootId]);
+  if (snapshot.status === "unavailable") return <Note>{t(UNAVAILABLE)}</Note>;
   if (snapshot.status === "disabled")
     return (
       <Note>

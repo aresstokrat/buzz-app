@@ -95,6 +95,7 @@ export function CanvasView({
     <LoadingRegion
       pending={!loaded && !readError}
       label={t`Loading Canvas…`}
+      statusVisibility={loaded ? "screen-reader" : "visible"}
       feedback={
         readError ? (
           <div className={styles.failure}>

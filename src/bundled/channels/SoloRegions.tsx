@@ -724,4 +724,5 @@ const destinationUi = {
   Disclosure: SoloDisclosure,
   ChannelGroup: RegionChannelGroup,
   headerMenuActions: true as const,
+  headerCreateAction: true as const,
 };

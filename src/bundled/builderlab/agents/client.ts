@@ -13,7 +13,9 @@ import type {
 import {
   IDENTITY_ALREADY_BOUND,
   PUBKEY_ALREADY_BOUND,
+  ApiFailure,
 } from "../communities/api";
+import type { LinkOutcomes } from "../link-outcomes";
 import { managementTimestamp } from "../management-date";
 import {
   sessionTarget,
@@ -164,6 +166,8 @@ export function createAgentClient(
   // Without native identity (the dev viewer), owner proofs come from the
   // dev broker, which has no binding signer, so linking is skipped.
   owner: OwnerIdentity | null = nativeIdentityEnabled() ? nativeOwner : null,
+  /** Told how each link attempt ended, for the sign-in it ran as. */
+  outcomes?: Pick<LinkOutcomes, "settled">,
 ) {
   /** The sign-in's credential, once its permissions are fresh and allow
    * remote agents. Stop is urgent: it acts on the permissions already known. */
@@ -314,9 +318,11 @@ export function createAgentClient(
     if (response.status >= 200 && response.status < 300 && result && !code)
       return result;
     if (typeof code === "string" && Object.hasOwn(LINK_ERRORS, code))
-      throw new Error(i18n._(LINK_ERRORS[code]!));
-    const detail =
-      typeof code === "string" ? code : `HTTP ${response.status}`;
+      throw new ApiFailure(
+        code,
+        i18n._(LINK_ERRORS[code] ?? "Could not link your Buzz identity."),
+      );
+    const detail = typeof code === "string" ? code : `HTTP ${response.status}`;
     throw new Error(
       i18n._(
         msg`Could not link your Buzz identity to Builderlab (${detail}).`.id,
@@ -335,9 +341,17 @@ export function createAgentClient(
     const credential = session.credential();
     const running = linking.get(credential);
     if (running) return running;
-    const done = bind(owner, signal).finally(() => {
-      if (linking.get(credential) === done) linking.delete(credential);
-    });
+    const done = bind(owner, signal)
+      .then(
+        () => outcomes?.settled(credential),
+        (error: unknown) => {
+          outcomes?.settled(credential, error);
+          throw error;
+        },
+      )
+      .finally(() => {
+        if (linking.get(credential) === done) linking.delete(credential);
+      });
     linking.set(credential, done);
     return done;
   }
@@ -360,8 +374,7 @@ export function createAgentClient(
       return;
     }
     // Never replace another key's binding; unlinking is the account owner's choice.
-    if (bound)
-      throw new Error(i18n._(LINK_ERRORS.identity_already_bound!));
+    if (bound) throw new Error(i18n._(LINK_ERRORS.identity_already_bound!));
     const challenge = await identityRequest(
       "challenge",
       { origin: expected },
@@ -418,8 +431,7 @@ export function createAgentClient(
     );
     if (![1, "ACTIVE"].includes(resultStatus(result.status))) {
       const status =
-        typeof result.status === "string" ||
-        typeof result.status === "number"
+        typeof result.status === "string" || typeof result.status === "number"
           ? String(result.status)
           : "no status";
       throw new Error(
@@ -660,8 +672,7 @@ export function createAgentClient(
       signal: AbortSignal,
     ): Promise<void> {
       const agentName = profile.name.trim();
-      if (!AGENT_NAME.test(agentName))
-        throw new Error(i18n._(INVALID_NAME));
+      if (!AGENT_NAME.test(agentName)) throw new Error(i18n._(INVALID_NAME));
       await request(
         "update-agent-profile",
         {
@@ -737,8 +748,7 @@ export function createAgentClient(
     ): Promise<RemoteAgent & Readonly<{ picture?: string }>> {
       signal.throwIfAborted();
       const agentName = name.trim();
-      if (!AGENT_NAME.test(agentName))
-        throw new Error(i18n._(INVALID_NAME));
+      if (!AGENT_NAME.test(agentName)) throw new Error(i18n._(INVALID_NAME));
       const credential = await remoteCredential(signal);
       const { account } = credential;
       // The server this account is on, read with it.
@@ -834,9 +844,7 @@ export function createAgentClient(
         signal,
       );
       if (![1, "SUCCESS"].includes(resultStatus(result.status)))
-        throw new Error(
-          i18n._(msg`Builderlab did not return an agent list.`),
-        );
+        throw new Error(i18n._(msg`Builderlab did not return an agent list.`));
       // Protobuf JSON can omit an empty repeated field.
       const agents = result.agents ?? [];
       if (

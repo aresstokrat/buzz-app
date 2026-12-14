@@ -1,5 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "../../features/localization/service";
+import { threadClaims } from "../../features/pages/message-link";
 import type { PluginModule } from "../../plugins/api";
 import { InboxBadge } from "./InboxBadge";
 import { InboxPage } from "./InboxPage";
@@ -16,6 +17,7 @@ export const inject = [
 export const apply: PluginModule["apply"] = (ctx) => {
   const relay = ctx.relay;
   const navigator = ctx.navigation;
+  const threads = threadClaims(ctx.pages, navigator);
   // Slack's chords for jumping to a filtered Activity view, including from the composer.
   const open = (
     id: string,
@@ -60,6 +62,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         navigator={navigator}
         tabs={ctx.conversation.ui.Tabs}
         navigation={navigation}
+        threads={threads}
       />
     ),
     preview: ({ close }) => (

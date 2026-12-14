@@ -349,6 +349,7 @@ export function registerPins(ctx: Context) {
     matches: () => false,
     channelLauncher: (props) => <Launcher {...props} relay={ctx.relay} />,
     channelPlacement: "tab",
+    inline: false,
     tabIcon: () => <PinIcon size="1rem" />,
     channelMenu: {
       label: i18n._(msg`View pinned messages`),

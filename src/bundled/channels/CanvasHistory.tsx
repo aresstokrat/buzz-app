@@ -25,7 +25,6 @@ import { selectProfiles } from "../../features/relay/profile-selection";
 import { publicKeyLabels } from "../../shared/identity/public-key";
 import { Checkbox } from "../../shared/design-system/ui/Checkbox";
 import { Button } from "../../shared/design-system/ui/Button";
-import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Radio, RadioGroup } from "../../shared/design-system/ui/RadioGroup";
@@ -40,12 +39,13 @@ export function CanvasHistory({
   head,
   busy,
   loaded,
-  dirty,
   refreshHead,
   retryHead,
   comparisonRef,
   retryRef,
-  restore,
+  onUseRevision,
+  initialRequest,
+  initialRevision,
   readOnly = false,
 }: {
   canvas: ChannelCanvas;
@@ -55,14 +55,15 @@ export function CanvasHistory({
   busy: boolean;
   /** `head` is loaded and the latest read of it succeeded. */
   loaded: boolean;
-  dirty: boolean;
   readOnly?: boolean;
   refreshHead(): Promise<void>;
   /** Retries a failed head read from `retryRef`, which keeps focus. */
   retryHead(): void;
   comparisonRef?: Ref<HTMLDivElement>;
   retryRef?: Ref<HTMLButtonElement>;
-  restore(revision: RelayEvent): Promise<void>;
+  initialRequest?: Promise<CanvasHistoryPage> | undefined;
+  initialRevision?: string | undefined;
+  onUseRevision(revision: RelayEvent, trigger: HTMLButtonElement): void;
 }) {
   const { t } = useLingui();
   const [page, setPage] = useState<CanvasHistoryPage>();
@@ -71,12 +72,8 @@ export function CanvasHistory({
   const [error, setError] = useState("");
   const [full, setFull] = useState(false);
   const [notice, setNotice] = useState("");
-  const [confirm, setConfirm] = useState(false);
-  const proceed = useRef<HTMLButtonElement>(null);
-  const restoreButton = useRef<HTMLButtonElement>(null);
   const generation = useRef(0);
   const refreshButton = useRef<HTMLButtonElement>(null);
-  const attempted = useRef(false);
   const rows = useRef<HTMLDivElement>(null);
   const focusRevision = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -113,12 +110,16 @@ export function CanvasHistory({
     void queries.ensure(ids, "background").catch(() => {});
   }, [queries, ids, profileGeneration]);
   const load = useCallback(
-    async (cursor?: CanvasHistoryCursor) => {
+    async (
+      cursor?: CanvasHistoryCursor,
+      request?: Promise<CanvasHistoryPage>,
+      revision?: string,
+    ) => {
       const current = ++generation.current;
       setLoading(true);
       setError("");
       try {
-        const result = await canvas.history(channelId, cursor);
+        const result = await (request ?? canvas.history(channelId, cursor));
         if (current !== generation.current) return;
         setPage((previous) => ({
           ...result,
@@ -134,8 +135,9 @@ export function CanvasHistory({
         if (!cursor)
           setSelected(
             (previous) =>
-              result.revisions.find((row) => row.id === previous?.id) ??
-              result.revisions[0],
+              result.revisions.find(
+                (row) => row.id === (revision ?? previous?.id),
+              ) ?? result.revisions[0],
           );
         const loadedCount = result.revisions.length;
         setNotice(
@@ -152,15 +154,15 @@ export function CanvasHistory({
         if (current === generation.current) setLoading(false);
       }
     },
-    [canvas, channelId],
+    [canvas, channelId, t],
   );
   useEffect(() => {
-    void load();
+    void load(undefined, initialRequest, initialRevision);
     return () => {
       generation.current++;
     };
     // This panel is keyed by the owning channel/session and mounted lazily.
-  }, [load]);
+  }, [load, initialRequest, initialRevision]);
   // A head read that has failed stays failed through its retry, so Retry
   // keeps its place and focus until a read lands.
   const [headFailed, setHeadFailed] = useState(false);
@@ -181,43 +183,6 @@ export function CanvasHistory({
   const tooLarge =
     selected &&
     new TextEncoder().encode(selected.content).length > LIVE_CANVAS_BYTES;
-  const apply = async () => {
-    if (!selected || readOnly) return;
-    const current = ++generation.current;
-    attempted.current = true;
-    try {
-      await restore(selected);
-      if (current !== generation.current) return;
-      setNotice(t`Version restored as a new revision.`);
-    } catch (reason) {
-      if (current !== generation.current) return;
-      setError(reason instanceof Error ? reason.message : String(reason));
-    }
-    setConfirm(false);
-    setLoading(true);
-    // Even an error can follow an accepted publication. Reconcile without
-    // clearing its outcome or automatically retrying the write.
-    try {
-      const result = await canvas.history(channelId);
-      if (current !== generation.current) return;
-      setPage(result);
-      setSelected(
-        (previous) =>
-          result.revisions.find((row) => row.id === previous?.id) ??
-          result.revisions[0],
-      );
-    } catch (reason) {
-      const reasonText = String(reason);
-      const failure = t`History refresh failed: ${reasonText}`;
-      if (current === generation.current)
-        setError(
-          (previous) =>
-            previous ? `${previous} ${failure}` : failure,
-        );
-    } finally {
-      if (current === generation.current) setLoading(false);
-    }
-  };
   return (
     <div className={styles.stack}>
       <div className={styles.actions}>
@@ -247,7 +212,8 @@ export function CanvasHistory({
               >
                 {page.revisions.map((event) => {
                   const authorName =
-                    profiles.get(event.pubkey)?.name ?? labels.get(event.pubkey);
+                    profiles.get(event.pubkey)?.name ??
+                    labels.get(event.pubkey);
                   const revisionId = event.id.slice(0, 8);
                   return (
                     <Radio
@@ -336,7 +302,6 @@ export function CanvasHistory({
           )}
           <div className={styles.actions}>
             <Button
-              ref={restoreButton}
               variant="prominent"
               disabled={
                 readOnly ||
@@ -347,52 +312,13 @@ export function CanvasHistory({
                 selected.id === head?.id ||
                 !!tooLarge
               }
-              onClick={() => {
-                setError("");
-                attempted.current = false;
-                setConfirm(true);
-              }}
+              onClick={(event) => onUseRevision(selected, event.currentTarget)}
             >
               {t`Restore this version`}
             </Button>
           </div>
         </>
       )}
-      <Dialog
-        size="compact"
-        open={confirm}
-        onOpenChange={setConfirm}
-        title={t`Restore this version?`}
-        description={t`This publishes the selected version as a new Canvas revision. Existing history is kept.`}
-        initialFocus={proceed}
-        finalFocus={() =>
-          attempted.current ? refreshButton.current : restoreButton.current
-        }
-        preventClose={busy}
-        dismissOnOutsideClick
-        actions={
-          <>
-            <Button disabled={busy} onClick={() => setConfirm(false)}>
-              {t`Cancel`}
-            </Button>
-            <Button
-              ref={proceed}
-              variant="prominent"
-              loading={busy}
-              disabled={readOnly}
-              onClick={() => void apply()}
-            >
-              {t`Restore version`}
-            </Button>
-          </>
-        }
-      >
-        {dirty && (
-          <p>
-            {t`Your unsaved draft will be kept separately. Copy any edits you want to keep before reloading the restored Canvas.`}
-          </p>
-        )}
-      </Dialog>
     </div>
   );
 }

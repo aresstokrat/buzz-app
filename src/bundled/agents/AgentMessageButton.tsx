@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
-import { canMessageAgent } from "../../features/agents/choices";
+import { agentUnavailable } from "../../features/agents/choices";
 import { newMessageTarget } from "../../features/channel-navigation/routes";
 import {
   directMessageWith,
@@ -76,9 +76,8 @@ export function AgentMessageButton({
       const choices = session.agentChoices.snapshot();
       if (
         !existing &&
-        !choices.identities.some(
-          (agent) => canMessageAgent(agent) && agent.pubkey === pubkey,
-        )
+        (!choices.identities.some((agent) => agent.pubkey === pubkey) ||
+          agentUnavailable(session, pubkey))
       )
         throw new Error(
           choices.error ??
