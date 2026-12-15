@@ -12140,12 +12140,17 @@ msgstr "Новый канал"
 
 #: src/app/shell/NewMenu.tsx
 #: src/app/shell/SearchResults.tsx
+#: src/bundled/channels/ChannelInventory.tsx
 #: src/bundled/channels/SoloInventory.tsx
 #: src/bundled/channels/SoloWorkspaces.tsx
 #: src/bundled/channels/WorkspaceNewMenu.tsx
 #: src/features/solo/SoloPresentation.tsx
 msgid "New chat"
 msgstr "Новый чат"
+
+#: src/bundled/channels/ChannelInventory.tsx
+msgid "New chat · Unsent draft"
+msgstr "Новый чат · Неотправленный черновик"
 
 #: src/app/shell/PageSearch.tsx
 msgid "New chat already has an unsent draft"
@@ -17855,6 +17860,10 @@ msgstr "Показать меньше чатов в {name}"
 msgid "Show full content"
 msgstr "Показать полный контент"
 
+#: src/bundled/github/LinkSettings.tsx
+msgid "Show GitHub cards"
+msgstr "Показывать карточки GitHub"
+
 #: src/features/messages/FileAttachment.tsx
 msgid "Show in Finder"
 msgstr "Показать в Finder"
@@ -17901,6 +17910,10 @@ msgstr "Показать следующую вкладку"
 #: src/app/AppearanceSettings.tsx
 msgid "Show people by"
 msgstr "Показывать людей по"
+
+#: src/bundled/github/LinkSettings.tsx
+msgid "Show preview cards below messages with GitHub links. This applies to your viewing in all communities on this device."
+msgstr "Показывать карточки предпросмотра под сообщениями со ссылками на GitHub. Действует для просмотра во всех сообществах на этом устройстве."
 
 #: src/app/ShortcutSettings.tsx
 msgid "Show previous tab"
@@ -21192,6 +21205,7 @@ msgstr "Несохранённые изменения черновика буд�
 msgid "Unsaved Settings changes will be discarded when you continue."
 msgstr "Несохранённые изменения настроек будут потеряны при продолжении."
 
+#: src/bundled/channels/ChannelInventory.tsx
 #: src/bundled/channels/SoloInventory.tsx
 msgid "Unsent draft"
 msgstr "Неотправленный черновик"
