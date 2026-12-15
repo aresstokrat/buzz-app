@@ -454,16 +454,6 @@ msgstr "{0} непрочитано. Помечено непрочитанным"
 msgid "{0} unread. Marked unread on this device only"
 msgstr "{0} непрочитано. Помечено непрочитанным только на этом устройстве"
 
-#. placeholder {0}: channel.name
-#: src/features/direct-messages/RecipientPicker.tsx
-msgid "{0}, channel"
-msgstr "{0}, канал"
-
-#. placeholder {0}: channel.name
-#: src/features/direct-messages/RecipientPicker.tsx
-msgid "{0}, private channel"
-msgstr "{0}, частный канал"
-
 #. placeholder {0}: listed(names)
 #: src/features/messages/attachment-draft.ts
 msgid "{0}: {reason}"
@@ -1378,10 +1368,6 @@ msgstr "{skipped, plural, one {# пропущено} few {# пропущено} 
 #: src/app/ClientMetricsPanel.tsx
 msgid "{skipped} opens not timed: no visible messages to paint."
 msgstr "{skipped} открытий без замера: нет видимых сообщений для отрисовки."
-
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "{snoozeTitle}: {sender}"
-msgstr "{snoozeTitle}: {sender}"
 
 #: src/app/ManagedPlugins.tsx
 msgid "{source} recommends a different version of this plugin."
@@ -3849,7 +3835,6 @@ msgstr "Не удаётся подключиться"
 #: src/bundled/bestie/PrivateChannels.tsx
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 #: src/bundled/channels/CanvasEditor.tsx
-#: src/bundled/channels/CanvasHistory.tsx
 #: src/bundled/channels/ChannelDetailsEditor.tsx
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
@@ -3870,7 +3855,6 @@ msgstr "Не удаётся подключиться"
 #: src/bundled/pairing/PairingSettings.tsx
 #: src/bundled/relay-staff/Operators.tsx
 #: src/bundled/relay-staff/Restrictions.tsx
-#: src/bundled/reminders/RemindDialog.tsx
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 #: src/bundled/watching/Tab.tsx
 #: src/bundled/watching/WatchRow.tsx
@@ -3921,10 +3905,6 @@ msgstr "Отменить загрузку голосовой заметки"
 #: src/bundled/relay-staff/Reports.tsx
 msgid "Cancel rejected: {failure}"
 msgstr "Отмена отклонена: {failure}"
-
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "Cancel reminder"
-msgstr "Отменить напоминание"
 
 #: src/bundled/channels/SoloChatName.tsx
 msgid "Cancel rename"
@@ -3986,14 +3966,6 @@ msgstr "Canvas недоступен, пока соединение восста�
 #: src/bundled/channels/CanvasEditor.tsx
 msgid "Canvas Markdown"
 msgstr "Markdown Canvas"
-
-#: src/bundled/channels/CanvasEditor.tsx
-msgid "Canvas views"
-msgstr "Виды Canvas"
-
-#: src/bundled/channels/CanvasEditor.tsx
-msgid "Canvas was restored. Your unsaved draft is kept. Copy any edits you want to keep before reloading the saved Canvas."
-msgstr "Canvas восстановлен. Несохранённый черновик сохранён. Скопируйте правки, которые хотите оставить, перед перезагрузкой сохранённого Canvas."
 
 #: src/bundled/channels/RelayTimings.tsx
 msgid "Capture timings"
@@ -4663,10 +4635,6 @@ msgstr "Выберите канал"
 msgid "Choose a channel before editing."
 msgstr "Выберите канал, прежде чем редактировать."
 
-#: src/features/updates/UpdateSettings.tsx
-msgid "Choose a channel, then check for updates. You decide when to install."
-msgstr "Выберите канал, затем проверьте обновления. Вы решаете, когда устанавливать."
-
 #: src/bundled/channels/ChannelsPage.tsx
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "Choose a community"
@@ -4708,10 +4676,6 @@ msgstr "Выберите подключённое сообщество, чтоб
 #: src/features/user-status/StatusEditor.tsx
 msgid "Choose a date and time in the future."
 msgstr "Выберите будущую дату и время."
-
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "Choose a date."
-msgstr "Выберите дату."
 
 #: src/app/shell/SearchResults.tsx
 msgid "Choose a day"
@@ -4775,10 +4739,6 @@ msgstr "Выберите звук, чтобы послушать его."
 #: src/features/user-status/StatusEditor.tsx
 msgid "Choose a status emoji"
 msgstr "Выбрать эмодзи статуса"
-
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "Choose a time."
-msgstr "Выберите время."
 
 #: src/bundled/workflows/editor-model.ts
 msgid "Choose a trigger."
@@ -4904,10 +4864,6 @@ msgstr "Выберите модель"
 msgid "Choose plugins"
 msgstr "Выбрать плагины"
 
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "Choose Remind me from any message's menu to bring it back here when it matters."
-msgstr "Выберите «Напомнить мне» в меню любого сообщения, чтобы вернуться к нему, когда это важно."
-
 #: src/app/CommunityRepositoriesSettings.tsx
 msgid "Choose repositories folder"
 msgstr "Выбрать папку репозиториев"
@@ -4932,10 +4888,6 @@ msgstr "Выберите идентичность в Buzz для восстан�
 #: src/bundled/builderlab/adapter-type/ModelSettings.tsx
 msgid "Choose thinking"
 msgstr "Выбрать уровень размышлений"
-
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "Choose when to be reminded about this message."
-msgstr "Выберите, когда напомнить об этом сообщении."
 
 #: src/features/solo/WorkspaceControl.tsx
 msgid "Choose workspace"
@@ -5507,7 +5459,6 @@ msgstr "При запросе завершите вход в браузере."
 msgid "completed"
 msgstr "выполнен"
 
-#: src/bundled/reminders/RemindersPage.tsx
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Completed"
 msgstr "Выполнено"
@@ -5625,10 +5576,6 @@ msgstr "Подключитесь к сообществу, чтобы просм�
 #: src/bundled/workflows/WorkflowsPage.tsx
 msgid "Connect to a community to browse workflows."
 msgstr "Подключитесь к сообществу, чтобы просматривать workflow."
-
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "Connect to a community to see your reminders."
-msgstr "Подключитесь к сообществу, чтобы видеть свои напоминания."
 
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Connect to a community to view this profile."
@@ -7195,10 +7142,6 @@ msgstr "Свой цвет фона"
 msgid "Custom cron"
 msgstr "Свой cron"
 
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "Custom date & time"
-msgstr "Своя дата и время"
-
 #: src/features/user-status/StatusEditor.tsx
 msgid "Custom date and time"
 msgstr "Своя дата и время"
@@ -7882,10 +7825,6 @@ msgstr "Не будить"
 msgid "Done"
 msgstr "Готово"
 
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "Done {doneWhen}"
-msgstr "Готово {doneWhen}"
-
 #: src/features/profiles/AvatarEditor.tsx
 msgid "down"
 msgstr "вниз"
@@ -8120,7 +8059,6 @@ msgstr "Каждый: медиана / максимум"
 msgid "Earlier reply unavailable in loaded history."
 msgstr "Более ранний ответ недоступен в загруженной истории."
 
-#: src/bundled/channels/CanvasEditor.tsx
 #: src/bundled/channels/ChannelSettingsPanel.tsx
 #: src/bundled/channels/ChannelTemplateSettings.tsx
 #: src/features/agents/ActivityTranscript.tsx
@@ -8450,17 +8388,9 @@ msgstr "Введите имя для вашего профиля в сообще
 msgid "Enter a number from {MIN_FONT_SIZE} to {MAX_FONT_SIZE}."
 msgstr "Введите число от {MIN_FONT_SIZE} до {MAX_FONT_SIZE}."
 
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "Enter a valid date."
-msgstr "Введите корректную дату."
-
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Enter a valid npub that starts with npub1."
 msgstr "Введите корректный npub, начинающийся с npub1."
-
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "Enter a valid time."
-msgstr "Введите корректное время."
 
 #: src/bundled/workflows/workflowConditionExpression.ts
 msgid "Enter a value or remove this condition."
@@ -9479,7 +9409,6 @@ msgstr "Скрыть недельные цифры"
 msgid "Hiding conversation…"
 msgstr "Скрытие диалога…"
 
-#: src/bundled/channels/CanvasEditor.tsx
 #: src/features/agents/AgentConfigHistory.tsx
 msgid "History"
 msgstr "История"
@@ -9487,10 +9416,6 @@ msgstr "История"
 #: src/bundled/workflows/WorkflowRuns.tsx
 msgid "History cleared. Refresh to read it again."
 msgstr "История очищена. Обновите, чтобы перечитать её."
-
-#: src/bundled/channels/CanvasHistory.tsx
-msgid "History refresh failed: {reasonText}"
-msgstr "Не удалось обновить историю: {reasonText}"
 
 #: src/features/messages/ChannelTimeline.tsx
 msgid "History window limit reached"
@@ -9713,6 +9638,7 @@ msgid "image"
 msgstr "изображение"
 
 #: src/features/messages/MediaReviewViewer.tsx
+#: src/features/messages/MessageAttachments.tsx
 #: src/features/profiles/AvatarEditor.tsx
 msgid "Image"
 msgstr "Изображение"
@@ -9902,17 +9828,14 @@ msgstr "В {regionTitle}"
 msgid "In #{channel}"
 msgstr "В #{channel}"
 
-#: src/bundled/reminders/RemindDialog.tsx
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "In 1 hour"
 msgstr "Через час"
 
-#: src/bundled/reminders/RemindDialog.tsx
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "In 3 hours"
 msgstr "Через 3 часа"
 
-#: src/bundled/reminders/RemindDialog.tsx
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "In 30 minutes"
 msgstr "Через 30 минут"
@@ -10289,10 +10212,6 @@ msgstr "Оно закреплено сверху в Buzz, а ваш личный
 #: src/features/messages/ComposerFormattingTools.tsx
 msgid "Italic"
 msgstr "Курсив"
-
-#: src/features/messages/MessageAttachments.tsx
-msgid "item"
-msgstr "элемент"
 
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Its agents aren't deleted, but they stop getting its instructions. It can't be undone."
@@ -10989,10 +10908,6 @@ msgstr "Загрузка недавних диалогов…"
 #: src/bundled/mentions/MentionCompletion.tsx
 msgid "Loading recipients…"
 msgstr "Загрузка получателей…"
-
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "Loading reminders…"
-msgstr "Загрузка напоминаний…"
 
 #: src/bundled/repos/ResourcePicker.tsx
 msgid "Loading repositories…"
@@ -12312,20 +12227,6 @@ msgstr "Новое горячее сочетание для: {0}"
 msgid "New Solo chats"
 msgstr "Новые Solo-чаты"
 
-#: src/features/channel-navigation/RegionChannelGroup.tsx
-#: src/features/channel-navigation/WorkspaceComposition.tsx
-msgid "New task"
-msgstr "Новая задача"
-
-#. placeholder {0}: channel.name
-#: src/features/channel-navigation/RegionChannelGroup.tsx
-msgid "New task in {0}"
-msgstr "Новая задача в {0}"
-
-#: src/features/channel-navigation/WorkspaceComposition.tsx
-msgid "New task in {title}"
-msgstr "Новая задача в {title}"
-
 #: src/bundled/agents/AgentsPage.tsx
 msgid "New team"
 msgstr "Новая команда"
@@ -12382,7 +12283,6 @@ msgstr "Следующее изображение"
 msgid "Next media"
 msgstr "Следующее медиа"
 
-#: src/bundled/reminders/RemindDialog.tsx
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "Next Monday at 9am"
 msgstr "В понедельник в 9:00"
@@ -12829,10 +12729,6 @@ msgstr "Нет недавней активности в этом предста�
 msgid "No recent activity yet."
 msgstr "Пока нет недавней активности."
 
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "No reminders yet"
-msgstr "Напоминаний пока нет"
-
 #: src/bundled/relay-staff/Reports.tsx
 msgid "No reports found."
 msgstr "Жалобы не найдены."
@@ -13062,7 +12958,6 @@ msgstr "Ещё не добавлены"
 msgid "Note"
 msgstr "Заметка"
 
-#: src/bundled/reminders/RemindDialog.tsx
 #: src/features/messages/ForwardMessage.tsx
 msgid "Note (optional)"
 msgstr "Заметка (необязательно)"
@@ -13537,14 +13432,6 @@ msgstr "Откройте Claude Code в терминале, чтобы увид�
 msgid "Open conversation"
 msgstr "Открыть диалог"
 
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "Open conversation · {context}"
-msgstr "Открыть диалог · {context}"
-
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "Open conversation: {conversationTarget}"
-msgstr "Открыть диалог: {conversationTarget}"
-
 #: src/bundled/watching/Activity.tsx
 msgid "Open destination {name}"
 msgstr "Открыть целевой {name}"
@@ -13641,10 +13528,6 @@ msgstr "Открыть упоминания в «Активности»"
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "Open message"
 msgstr "Открыть сообщение"
-
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "Open message from {sender}"
-msgstr "Открыть сообщение от {sender}"
 
 #: src/app/shell/AppShell.tsx
 msgid "Open New menu"
@@ -13910,7 +13793,6 @@ msgid "Output: up to {0} bytes"
 msgstr "Вывод: до {0} байт"
 
 #: src/bundled/reminders/model.ts
-#: src/bundled/reminders/RemindersPage.tsx
 msgid "Overdue"
 msgstr "Просрочено"
 
@@ -15338,7 +15220,6 @@ msgid "Remember mentioned agents"
 msgstr "Запоминать упомянутых агентов"
 
 #: src/bundled/reminders/index.tsx
-#: src/bundled/reminders/RemindDialog.tsx
 msgid "Remind me"
 msgstr "Напомнить мне"
 
@@ -15350,10 +15231,6 @@ msgstr "Напомнить снова"
 msgid "Reminder"
 msgstr "Напоминание"
 
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "Reminder date"
-msgstr "Дата напоминания"
-
 #: src/bundled/reminders/index.tsx
 msgid "Reminder due"
 msgstr "Пора напомнить"
@@ -15363,15 +15240,6 @@ msgid "Reminder due · #{channelName}"
 msgstr "Напоминание · #{channelName}"
 
 #: src/bundled/reminders/index.tsx
-msgid "Reminder set"
-msgstr "Напоминание поставлено"
-
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "Reminder time"
-msgstr "Время напоминания"
-
-#: src/bundled/reminders/index.tsx
-#: src/bundled/reminders/RemindersPage.tsx
 msgid "Reminders"
 msgstr "Напоминания"
 
@@ -15519,48 +15387,14 @@ msgstr "Убрать из Bestie"
 msgid "Remove Ask {0}"
 msgstr "Убрать «Спросить {0}»"
 
-#: src/app/shell/SearchResults.tsx
-msgid "Remove author {label}"
-msgstr "Убрать автора {label}"
-
-#: src/app/shell/SearchResults.tsx
-msgid "Remove author {name}"
-msgstr "Убрать автора {name}"
-
-#: src/app/shell/SearchResults.tsx
-msgid "Remove author me"
-msgstr "Убрать автора «я»"
-
 #: src/bundled/agents/AgentIdentityDialog.tsx
 #: src/features/profiles/AvatarEditor.tsx
 msgid "Remove avatar"
 msgstr "Убрать аватар"
 
-#. placeholder {0}: channel.name
-#. placeholder {0}: found.name
-#: src/app/shell/SearchResults.tsx
-msgid "Remove channel {0}"
-msgstr "Убрать канал {0}"
-
-#: src/app/shell/SearchResults.tsx
-msgid "Remove channel {name}"
-msgstr "Убрать канал {name}"
-
 #: src/app/CommunityDepartureSettings.tsx
 msgid "Remove community from Buzz on this device or leave community completely."
 msgstr "Удалите сообщество из Buzz на этом устройстве или полностью покиньте сообщество."
-
-#: src/app/shell/SearchResults.tsx
-msgid "Remove conversation with {label}"
-msgstr "Убрать диалог с {label}"
-
-#: src/app/shell/SearchResults.tsx
-msgid "Remove conversation with {name}"
-msgstr "Убрать диалог с {name}"
-
-#: src/app/shell/SearchResults.tsx
-msgid "Remove date {operand}"
-msgstr "Убрать дату {operand}"
 
 #. placeholder {0}: recipient.name
 #. placeholder {1}: recipient.pubkey.slice(0, 8)
@@ -16093,14 +15927,6 @@ msgstr "Восстановить эту идентичность"
 msgid "Restore this version"
 msgstr "Восстановить эту версию"
 
-#: src/bundled/channels/CanvasHistory.tsx
-msgid "Restore this version?"
-msgstr "Восстановить эту версию?"
-
-#: src/bundled/channels/CanvasHistory.tsx
-msgid "Restore version"
-msgstr "Восстановить версию"
-
 #: src/features/identity/KeyRestore.tsx
 msgid "Restore your key"
 msgstr "Восстановить ваш ключ"
@@ -16381,10 +16207,6 @@ msgstr "Повторить реакцию"
 #: src/bundled/channels/UnreadBadge.tsx
 msgid "Retry read sync"
 msgstr "Повторить синхронизацию прочтения"
-
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "Retry reminders"
-msgstr "Повторить напоминания"
 
 #: src/bundled/relay-staff/Reports.tsx
 msgid "Retry reopen"
@@ -16882,6 +16704,7 @@ msgstr "Суббота"
 #: src/bundled/agents/AgentDetails.tsx
 #: src/bundled/agents/AgentsPage.tsx
 #: src/bundled/agents/TeamUpdateReview.tsx
+#: src/bundled/channels/CanvasEditor.tsx
 #: src/bundled/github/AuthorSettings.tsx
 #: src/bundled/goose/tabs.tsx
 #: src/bundled/mesh-compute/MeshAgentTab.tsx
@@ -17579,10 +17402,6 @@ msgstr "Отправленное сообщение в {title}"
 msgid "Sent messages could not be loaded."
 msgstr "Не удалось загрузить отправленные сообщения."
 
-#: src/features/drafts-sent/DraftsSentPage.tsx
-msgid "Sent to {destination}."
-msgstr "Отправлено в {destination}."
-
 #: src/bundled/relay-staff/Reports.tsx
 msgid "Sent verbatim to the affected user and posted publicly in the room."
 msgstr "Отправляется дословно затронутому пользователю и публикуется в комнате."
@@ -17656,7 +17475,7 @@ msgstr "Задана в конфигурации relay; отсюда снять 
 msgid "Set it up after it is made."
 msgstr "Настройте это после создания."
 
-#: src/bundled/reminders/RemindDialog.tsx
+#: src/bundled/reminders/RemindersPage.tsx
 msgid "Set reminder"
 msgstr "Поставить напоминание"
 
@@ -17852,10 +17671,6 @@ msgstr "Общие устройства"
 msgid "Shared in {channel}"
 msgstr "Поделено в {channel}"
 
-#: src/bundled/channels/CanvasEditor.tsx
-msgid "Shared Markdown for this channel. Saves and restores check the loaded revision on supporting relays."
-msgstr "Общий Markdown этого канала. Сохранение и восстановление проверяют загруженную ревизию на поддерживающих relay."
-
 #: src/bundled/mesh-compute/CommunityMesh.tsx
 msgid "Shared memory"
 msgstr "Общая память"
@@ -17991,7 +17806,6 @@ msgstr "Показать клавиатурные сочетания"
 #: src/bundled/channels/pins-panel.tsx
 #: src/features/agents/BaseInstructions.tsx
 #: src/features/messages/DetailsMessage.tsx
-#: src/features/messages/ForwardedMessage.tsx
 msgid "Show less"
 msgstr "Показать меньше"
 
@@ -18100,10 +17914,6 @@ msgstr "Показываю то, что удалось прочитать ран
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "Showing your latest {SENT_LIMIT} messages."
 msgstr "Показаны ваши последние {SENT_LIMIT} сообщений."
-
-#: src/bundled/channels/CanvasEditor.tsx
-msgid "Showing your unsaved local draft. Open History to view saved versions."
-msgstr "Показывается ваш несохранённый локальный черновик. Откройте «Историю», чтобы посмотреть сохранённые версии."
 
 #: src/features/communities/CommunityPicker.tsx
 msgid "Shown as {leavingLocalName} on this device"
@@ -18491,10 +18301,6 @@ msgstr "Некоторые резервные копии не удалось в�
 #: src/app/LanguageSettings.tsx
 msgid "Some parts of Buzz are not translated yet."
 msgstr "Часть интерфейса Buzz ещё не переведена."
-
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "Some reminders could not be loaded."
-msgstr "Некоторые напоминания не удалось загрузить."
 
 #: src/features/communities/departure.ts
 msgid "Some saved data couldn’t be cleared."
@@ -19204,10 +19010,6 @@ msgstr "Этот агент больше недоступен. Выберите 
 msgid "That Buzz address is already taken."
 msgstr "Этот адрес Buzz уже занят."
 
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "That date has passed. Choose a later date."
-msgstr "Эта дата прошла. Выберите более позднюю дату."
-
 #: src/features/identity/KeyImport.tsx
 msgid "That doesn’t look like a valid nsec. Paste an nsec1 key."
 msgstr "Это не похоже на корректный nsec. Вставьте ключ nsec1."
@@ -19235,14 +19037,6 @@ msgstr "У этого человека должна быть подключён�
 #: src/app/shell/SearchFilterGuide.tsx
 msgid "That phrase"
 msgstr "Эта фраза"
-
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "That time has passed. Choose a later time."
-msgstr "Это время уже прошло. Выберите более позднее время."
-
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "That time is skipped by daylight saving. The reminder will be set for {shiftedDue}."
-msgstr "Это время пропускается из-за перехода на летнее время. Напоминание будет поставлено на {shiftedDue}."
 
 #: src/bundled/pairing/PairingSettings.tsx
 msgid "The account was sent, but your phone hasn’t confirmed. It may already be paired."
@@ -19507,10 +19301,6 @@ msgstr "Предыдущая ревизия — некорректная кон�
 msgid "The proposed settings match the saved settings."
 msgstr "Предложенные настройки совпадают с сохранёнными."
 
-#: src/bundled/agents/AgentSettingsHost.tsx
-msgid "The provider changes when you save settings. Your agent will continue the conversation in Buzz."
-msgstr "Провайдер изменится при сохранении настроек. Агент продолжит разговор в Buzz."
-
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "The recipient has reached their community limit."
 msgstr "У получателя достигнут лимит сообществ."
@@ -19571,14 +19361,6 @@ msgstr "Relay вернул максимум; может быть ещё"
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
 msgid "The relay’s HTTP address is unavailable from this host. Send requests to "
 msgstr "HTTP-адрес relay недоступен с этого хоста. Отправляйте запросы на "
-
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "The reminder could not be saved. Try again."
-msgstr "Напоминание не удалось сохранить. Попробуйте ещё раз."
-
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "The reminder could not be updated. Try again."
-msgstr "Напоминание не удалось обновить. Попробуйте ещё раз."
 
 #: src/app/PluginImport.tsx
 msgid "the repository default"
@@ -20358,10 +20140,6 @@ msgstr "Этот частный secret показывается один раз 
 msgid "This private webhook secret cannot be recovered. Copy and store it before continuing, or explicitly leave it behind."
 msgstr "Этот частный secret webhook невозможно восстановить. Скопируйте и сохраните его, прежде чем продолжать, или явно продолжайте без него."
 
-#: src/bundled/channels/CanvasHistory.tsx
-msgid "This publishes the selected version as a new Canvas revision. Existing history is kept."
-msgstr "Это опубликует выбранную версию как новую ревизию Canvas. Существующая история сохраняется."
-
 #: src/bundled/github/SubmitReview.tsx
 msgid "This pull request {state}."
 msgstr "Этот pull request {state}."
@@ -20722,7 +20500,6 @@ msgstr "Кому: {name}"
 #: src/app/shell/SearchFilterGuide.tsx
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/reminders/model.ts
-#: src/bundled/reminders/RemindersPage.tsx
 #: src/bundled/usage/UsagePage.tsx
 #: src/features/user-status/status-duration.ts
 #: src/shared/datetime.ts
@@ -20755,7 +20532,6 @@ msgstr "Токены/с (среднее)"
 msgid "Tomorrow"
 msgstr "Завтра"
 
-#: src/bundled/reminders/RemindDialog.tsx
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "Tomorrow at 9am"
 msgstr "Завтра в 9:00"
@@ -21032,14 +20808,6 @@ msgstr "Введите вопрос для {0}."
 #: src/bundled/terminal/TerminalSettings.tsx
 msgid "Type an installed font family name. For Nerd Fonts, use a Mono variant for cell alignment."
 msgstr "Введите имя установленного семейства шрифта. Для Nerd Fonts используйте вариант Mono для выравнивания ячеек."
-
-#: src/app/shell/SearchResults.tsx
-msgid "Type at least {PREFIX_SEARCH_MIN_CHARS} characters in the last word to search messages."
-msgstr "Введите не менее {PREFIX_SEARCH_MIN_CHARS} символов в последнем слове, чтобы искать сообщения."
-
-#: src/app/shell/SearchResults.tsx
-msgid "Type at least {PREFIX_SEARCH_MIN_CHARS} characters to search messages."
-msgstr "Введите не менее {PREFIX_SEARCH_MIN_CHARS} символов, чтобы искать сообщения."
 
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/agents/AgentShareRecipients.tsx
@@ -21392,10 +21160,6 @@ msgstr "До 20 папок."
 #: src/app/PluginImport.tsx
 msgid "Up to date"
 msgstr "Актуально"
-
-#: src/bundled/reminders/RemindersPage.tsx
-msgid "Upcoming"
-msgstr "Ближайшие"
 
 #: src/app/AgentPluginRequests.tsx
 #: src/app/ManagedPlugins.tsx
@@ -21802,10 +21566,6 @@ msgstr "Версия {version}"
 msgid "Version count unavailable"
 msgstr "Количество версий недоступно"
 
-#: src/bundled/channels/CanvasHistory.tsx
-msgid "Version restored as a new revision."
-msgstr "Версия восстановлена как новая ревизия."
-
 #: src/app/AppearanceSettings.tsx
 msgid "Vibe level"
 msgstr "Уровень вайба"
@@ -21819,6 +21579,7 @@ msgid "video"
 msgstr "видео"
 
 #: src/features/messages/MediaReviewViewer.tsx
+#: src/features/messages/MessageAttachments.tsx
 msgid "Video"
 msgstr "Видео"
 
@@ -21855,7 +21616,6 @@ msgid "Video volume controls"
 msgstr "Управление громкостью видео"
 
 #: src/bundled/agents/AgentShareDialog.tsx
-#: src/bundled/channels/CanvasEditor.tsx
 #: src/bundled/channels/useSoloShare.ts
 #: src/bundled/huddles/HuddleCard.tsx
 msgid "View"
@@ -21902,15 +21662,6 @@ msgstr "Просмотр агента"
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "View agent activity: {participants}"
 msgstr "Показать активность агентов: {participants}"
-
-#. placeholder {0}: group.length
-#: src/features/messages/MessageAttachments.tsx
-msgid "View all {0} {mediaLabel}, starting at item 4"
-msgstr "Все {0} {mediaLabel}, начиная с элемента 4"
-
-#: src/features/messages/MessageAttachments.tsx
-msgid "View all {groupSize} {mediaLabel}, starting at {itemLabel} 4"
-msgstr "Все {groupSize} {mediaLabel}, начиная с {itemLabel} 4"
 
 #: src/bundled/github/PullChecklist.tsx
 msgid "View all checks"
@@ -22204,10 +21955,6 @@ msgstr "Стоимость в неделю"
 msgid "Welcome back"
 msgstr "С возвращением"
 
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "What do you want to follow up on?"
-msgstr "По какому вопросу вы хотите напоминание?"
-
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "What does this workflow do?"
 msgstr "Что делает этот workflow?"
@@ -22231,10 +21978,6 @@ msgstr "Какой будет наш первый побочный квест?"
 #: src/features/user-status/StatusEditor.tsx
 msgid "What's your status?"
 msgstr "Каков ваш статус?"
-
-#: src/bundled/reminders/RemindDialog.tsx
-msgid "When"
-msgstr "Когда"
 
 #: src/bundled/workflows/workflowCardPresentation.ts
 msgid "When a diff is posted"
@@ -23212,10 +22955,6 @@ msgstr "Ваше несохранённое изменение {agentName} бу�
 #: src/bundled/agents/AgentTabs.tsx
 msgid "Your unsaved changes will be lost if you switch tabs."
 msgstr "Несохранённые изменения будут потеряны при переключении вкладок."
-
-#: src/bundled/channels/CanvasHistory.tsx
-msgid "Your unsaved draft will be kept separately. Copy any edits you want to keep before reloading the restored Canvas."
-msgstr "Ваш несохранённый черновик сохранится отдельно. Скопируйте правки, которые хотите оставить, перед перезагрузкой восстановленного Canvas."
 
 #. placeholder {0}: describe(draft, group)
 #: src/bundled/claude-code/tabs.tsx
