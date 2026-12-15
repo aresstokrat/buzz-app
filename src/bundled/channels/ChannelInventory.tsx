@@ -2233,15 +2233,15 @@ export function ChannelInventory({
     if (actionsChannel && actionsMenuContent !== undefined) {
       lastActionsMenu.current = {
         channelId: actionsChannel.id,
-        label: `Actions for ${actionsChannel.name}`,
+        label: t`Actions for ${actionsChannel.name}`,
         content: actionsMenuContent,
       };
     }
-  }, [actionsChannel, actionsMenuContent]);
+  }, [actionsChannel, actionsMenuContent, t]);
   const activeActionsMenu = actionsChannel
     ? {
         channelId: actionsChannel.id,
-        label: `Actions for ${actionsChannel.name}`,
+        label: t`Actions for ${actionsChannel.name}`,
         content: actionsMenuContent,
       }
     : lastActionsMenu.current;
@@ -2249,7 +2249,7 @@ export function ChannelInventory({
     contextChannel && contextRowMenu
       ? {
           channelId: contextChannel.id,
-          label: `Actions for ${contextChannel.name}`,
+          label: t`Actions for ${contextChannel.name}`,
           anchor: contextRowMenu.anchor,
           content: contextMenuContent,
         }

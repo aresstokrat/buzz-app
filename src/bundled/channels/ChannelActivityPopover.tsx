@@ -493,7 +493,7 @@ function SharedActivityPopover({ host }: { host: ActivityPopoverHost }) {
             size="wide"
             padding="list"
             aria-label={
-              entry ? t`Activity in ${entry.channelName}` : "Channel activity"
+              entry ? t`Activity in ${entry.channelName}` : t`Channel activity`
             }
             finalFocus={() => !handoff.current}
           >

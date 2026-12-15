@@ -640,7 +640,7 @@ export function HostedCommunities({
                   setConfirm({
                     title: t`Switch to this device’s identity${where}?`,
                     description: canUnpair
-                      ? "Unpair the account’s current key and connect this device’s identity. To return to your old key, unpair the replacement first. After the waiting period, re-pair the old key and approve its local agents. Hosted agents are kept. If connecting this device fails, the account will remain unpaired."
+                      ? t`Unpair the account’s current key and connect this device’s identity. To return to your old key, unpair the replacement first. After the waiting period, re-pair the old key and approve its local agents. Hosted agents are kept. If connecting this device fails, the account will remain unpaired.`
                       : t`The key your account uses now will be permanently unlinked. It can never be linked to a Builderlab account again. If this device’s key was unlinked before, Builderlab refuses it too, and your account is left with no key.`,
                     caution: canUnpair ? "guarded" : "permanent",
                     action: t`Switch identity`,

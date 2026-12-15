@@ -323,6 +323,7 @@ export function FileAttachment({
 function ExtraAction({ action }: { action: FileCardAction }) {
   const { copied, pending, copy, status } = useCopyFeedback();
   const notify = useToastNotification();
+  const { t } = useLingui();
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -341,7 +342,7 @@ function ExtraAction({ action }: { action: FileCardAction }) {
         void copy(() => writeActionText(text, request, current)).then(
           (result) => {
             if (result === "failed" && current())
-              notify("Couldn’t copy. Try again.", "error");
+              notify(t`Couldn’t copy. Try again.`, "error");
           },
         );
       }

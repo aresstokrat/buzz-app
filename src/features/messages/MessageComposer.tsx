@@ -5842,7 +5842,7 @@ function Composer({
                     <Checkbox
                       variant="toolbar"
                       size="sm"
-                      label="Also send to channel"
+                      label={t`Also send to channel`}
                       checked={alsoSendToChannel}
                       disabled={editingDisabled || sendPending}
                       onCheckedChange={setAlsoSendToChannel}

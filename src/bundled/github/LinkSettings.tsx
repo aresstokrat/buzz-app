@@ -22,7 +22,7 @@ export function LinkSettings({ active }: { active(): boolean }) {
           label={t`Open GitHub links in Buzz`}
           description={
             browser
-              ? "Off while Open links in your browser is on in Appearance."
+              ? t`Off while Open links in your browser is on in Appearance.`
               : t`Open supported GitHub links in a side panel. Turn off to use your browser. This applies to all communities on this device.`
           }
           checked={enabled && !browser}

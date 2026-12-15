@@ -26,6 +26,7 @@ export function ChannelUnarchiveButton({
   unarchive(trigger: HTMLElement): void;
 }) {
   const offer = useLifecycleOffer(session, channel);
+  const { t } = useLingui();
   return (
     offer?.canUnarchive &&
     session.channelLifecycle.available && (
@@ -35,7 +36,7 @@ export function ChannelUnarchiveButton({
         variant="prominent"
         onClick={(event) => unarchive(event.currentTarget)}
       >
-        Unarchive
+        {t`Unarchive`}
       </Button>
     )
   );

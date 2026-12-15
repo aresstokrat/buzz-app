@@ -343,8 +343,7 @@ export function WorkflowForm({
             ) : state.trigger.on === "webhook" ? (
               !webhook && (
                 <p className="text-body-sm text-subtle">
-                  Save to get this webhook’s URL and secret. The secret is shown
-                  only once.
+                  {t`Save to get this webhook’s URL and secret. The secret is shown only once.`}
                 </p>
               )
             ) : (

@@ -1596,7 +1596,7 @@ function InboxList({
                 size="compact"
                 aria-label={
                   shownIdentity &&
-                  `Actions for ${shownIdentity.sender} in ${shownIdentity.context}`
+                  t`Actions for ${shownIdentity.sender} in ${shownIdentity.context}`
                 }
                 anchor={menu?.anchor}
               >

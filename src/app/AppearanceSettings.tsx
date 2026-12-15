@@ -609,8 +609,8 @@ export function AppearanceSettings({
               }
             />
             <SwitchPreferenceRow
-              label="Open links in your browser"
-              description="Web links that would open in a Buzz panel, such as GitHub pages and apps, open in your default browser instead. Buzz message links still open here."
+              label={t`Open links in your browser`}
+              description={t`Web links that would open in a Buzz panel, such as GitHub pages and apps, open in your default browser instead. Buzz message links still open here.`}
               checked={linksInBrowser.enabled}
               onCheckedChange={setOpenLinksInBrowser}
             />
@@ -624,7 +624,7 @@ export function AppearanceSettings({
             )}
             <SwitchPreferenceRow
               label={t`Disable formatting while typing`}
-              description="Bold, code, lists and other Markdown stay as plain characters until you send. Pasted text arrives without formatting, and the formatting toolbar and shortcuts are turned off."
+              description={t`Bold, code, lists and other Markdown stay as plain characters until you send. Pasted text arrives without formatting, and the formatting toolbar and shortcuts are turned off.`}
               checked={markdownAsTyped.enabled}
               onCheckedChange={setMarkdownAsTypedPreference}
             />

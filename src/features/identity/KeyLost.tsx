@@ -67,11 +67,7 @@ export function KeyLost({
           {t`Check another device where you’re signed in to Buzz, or look for a backup. Without a copy or a usable backup, we can’t recover your key.`}
         </p>
         <p className="mt-2 text-body text-subtle">
-          Starting over replaces the key linked to your Builderlab account. Your
-          profile, messages, and community access won’t carry over. Your old
-          content won’t be deleted. The new key will be backed up to your
-          Builderlab account automatically. Your backup provider can use that
-          copy to restore this key, including anywhere else you use it.
+          {t`Starting over replaces the key linked to your Builderlab account. Your profile, messages, and community access won’t carry over. Your old content won’t be deleted. The new key will be backed up to your Builderlab account automatically. Your backup provider can use that copy to restore this key, including anywhere else you use it.`}
         </p>
       </div>
       {(owned === undefined || owned.length > 0) && (
@@ -102,26 +98,26 @@ export function KeyLost({
         icon={<WarningCircleIcon size={16} aria-hidden="true" />}
         title={
           mode === "reversible"
-            ? "Your old key will be unpaired"
+            ? t`Your old key will be unpaired`
             : mode === "permanent"
               ? t`Your old key can’t be linked again`
               : mode === "unavailable"
-                ? "Starting over is unavailable"
-                : "Checking identity actions…"
+                ? t`Starting over is unavailable`
+                : t`Checking identity actions…`
         }
         subtitle={
           mode === "reversible"
-            ? "To return to your old key, unpair the replacement first. After the waiting period, re-pair the old key and approve its local agents."
+            ? t`To return to your old key, unpair the replacement first. After the waiting period, re-pair the old key and approve its local agents.`
             : mode === "permanent"
               ? t`Starting over permanently unlinks your old key.`
               : mode === "unavailable"
-                ? "This sign-in method doesn’t support reversible unpairing yet. Restore your key or contact your provider."
-                : "Wait for the account check before starting over."
+                ? t`This sign-in method doesn’t support reversible unpairing yet. Restore your key or contact your provider.`
+                : t`Wait for the account check before starting over.`
         }
       />
       {failed && (
         <div role="alert">
-          <p>Could not check the consequences for this account.</p>
+          <p>{t`Could not check the consequences for this account.`}</p>
           <Button onClick={() => setAttempt((value) => value + 1)}>
             {t`Check again`}
           </Button>

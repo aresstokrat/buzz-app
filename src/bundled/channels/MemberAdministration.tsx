@@ -49,7 +49,7 @@ export function memberAccessLabel(role: MemberChange["expectedRole"]) {
     member: i18n._(msg`Participating`),
     bot: i18n._(msg`Participating`),
     guest: i18n._(msg`Viewing only`),
-    writer: "Posting only",
+    writer: i18n._(msg`Posting only`),
     unknown: i18n._(msg`Unconfirmed access`),
     none: i18n._(msg`No access`),
     absent: i18n._(msg`No access`),
