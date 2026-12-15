@@ -220,7 +220,7 @@ export function MediaContextMenu({
                       if (native) return copyNativeImage(target.source);
                       if (!target.image)
                         return Promise.reject(new Error("Image unavailable"));
-                      return copyImageToClipboard(target.image);
+                      return copyImageToClipboard(target.image, target.source);
                     },
                     t`Image copied`,
                     t`Couldn’t copy image. Try again.`,

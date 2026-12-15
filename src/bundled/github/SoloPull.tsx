@@ -16,6 +16,7 @@ import { linksSolo, writeLink, type SoloPulls } from "./solo-pull";
 import { describePull, pullTone, stateIcons } from "./pull-state-view";
 import styles from "./GitHub.module.css";
 import { useOpenGitHubLinksInBuzz } from "./link-preference";
+import { useOpenLinksInBrowser } from "../../features/browser/link-preference";
 
 /** A Solo chat's linked pull request in place of its chat icon. */
 export function SoloPullIcon({
@@ -78,7 +79,9 @@ export function SessionPullLauncher({
   canOpen(target: string): boolean;
 }) {
   const { t } = useLingui();
-  const inBuzz = useOpenGitHubLinksInBuzz();
+  const githubInBuzz = useOpenGitHubLinksInBuzz();
+  const browser = useOpenLinksInBrowser().enabled;
+  const inBuzz = githubInBuzz && !browser;
   const pull = useSoloPull(pulls, channelId);
   if (!pull) return null;
   const description = describePull(pull).toLowerCase();

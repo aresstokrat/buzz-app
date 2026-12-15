@@ -173,6 +173,7 @@ export function HuddleDiscussionView({
                   replyCount: row.replyCount ?? 0,
                   participants: row.participants ?? [],
                 }}
+                communityOrigin={discussion.communityOrigin}
                 participantProfiles={
                   new Map(
                     Object.entries(row.mentionNames ?? {}).map(

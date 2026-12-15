@@ -25,6 +25,7 @@ import { PhotoMasonry } from "./PhotoMasonry";
 import { tileRatio } from "./tile-ratio";
 import styles from "./Messages.module.css";
 import { briefOf, quietBriefs } from "./live-media";
+import type { MediaSize } from "../relay/transport";
 
 type Attachment = ChannelMessage["attachments"][number];
 /** How a group draws its items: each in its own frame, as square tiles in a
@@ -214,7 +215,7 @@ export function MessageAttachments({
   forwarded?: boolean;
   session?: RelaySession | undefined;
   extensions?: ConversationExtensions | undefined;
-  media(url: string, size?: "small"): string | undefined;
+  media(url: string, size?: MediaSize): string | undefined;
   onOpenLink(url: string): boolean;
   canOpenLink?: ((target: string) => boolean) | undefined;
   /** The channel is saved for offline reading. */
@@ -293,6 +294,7 @@ export function MessageAttachments({
         session={session}
         attachment={{ ...attachment, url }}
         source={source}
+        preview={attachmentMedia(url, "medium")}
         thumbnail={thumbnail}
         cached={cached}
         compact={tile !== "list"}

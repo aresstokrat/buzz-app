@@ -250,7 +250,7 @@ function Editor({
     }
   }
 
-  const preview = image && session.media(image.url);
+  const preview = image && session.media(image.url, "emoji");
   const uploadError =
     error instanceof File ? (
       <FfmpegInstall

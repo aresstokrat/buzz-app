@@ -1,3 +1,4 @@
+import type { MediaSize } from "../../features/relay/transport";
 import { msg } from "@lingui/core/macro";
 import { i18n } from "../../features/localization/service";
 import { forwardTerminalKey as forwardHostKey } from "../../features/shortcuts/terminal-key-event";
@@ -226,7 +227,7 @@ export function mountEmojiMart({
   searchSelection: { current: EmojiSearchSelection | undefined };
   searchChange(value: string): void;
   entries: readonly CustomEmoji[];
-  media(url: string): string | undefined;
+  media(url: string, size?: MediaSize): string | undefined;
   /** Return false when the host rejects the insertion; it then does not count. */
   select(value: string, customEmoji?: string): unknown;
   close(): void;
@@ -240,7 +241,7 @@ export function mountEmojiMart({
       ? "bottom"
       : "none";
   const entriesSig = entries
-    .map(({ shortcode, url }) => `${shortcode}=${media(url) ?? ""}`)
+    .map(({ shortcode, url }) => `${shortcode}=${media(url, "emoji") ?? ""}`)
     .join("\0");
   const cacheKey = [
     scope,
@@ -291,7 +292,7 @@ export function mountEmojiMart({
     disposed: false,
   };
   const emojis = entries.flatMap(({ shortcode, url }) => {
-    const src = media(url);
+    const src = media(url, "emoji");
     if (!src) return [];
     const id = customEmojiId(scope, shortcode);
     const literal = `:${shortcode}:`;

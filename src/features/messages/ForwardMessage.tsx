@@ -52,6 +52,7 @@ import type { Navigation } from "../navigation/controller";
 import type { OpenTarget } from "../navigation/targets";
 import type { ChannelMessage, ChannelSummary } from "../relay/contracts";
 import type { OutgoingEvent } from "../relay/outbox";
+import { buzzOpenUrl } from "../navigation/buzz-links";
 import { splitPartition } from "../relay/partition";
 import type { RelaySession } from "../relay/session";
 import styles from "./ForwardMessage.module.css";
@@ -549,7 +550,9 @@ function ForwardMessageDialog({
   const forwardCopy = useCopyFeedback();
   const linkCopy = useCopyFeedback();
   const copyLink = async () => {
-    const link = `buzz://message?${new URLSearchParams({ channel: source.channelId, id: source.forward })}`;
+    const buzz = `buzz://message?${new URLSearchParams({ channel: source.channelId, id: source.forward })}`;
+    const link =
+      buzzOpenUrl(buzz, splitPartition(scope)?.communityOrigin) ?? buzz;
     if ((await linkCopy.copy(() => writeClipboardText(link))) === "failed")
       setError(t`Couldn’t copy the link. Try again.`);
   };

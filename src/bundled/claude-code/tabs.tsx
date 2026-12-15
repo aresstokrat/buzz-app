@@ -15,6 +15,7 @@ import {
 import { ProviderDialogActions } from "../../features/agents/ProviderDialogActions";
 // Claude's provider controls, New agent choices, and agent settings.
 import {
+  type ComponentType,
   Fragment,
   type ReactNode,
   useContext,
@@ -903,16 +904,45 @@ export function createTabs({
     );
   }
 
+  // `onSavingChange` is optional: a ready form without it still shows, its
+  // save untold.
+  const ReadyForm: ComponentType<{
+    setup: ClaudeSetup;
+    onSaved?: (() => void) | undefined;
+    onSavingChange?: ((saving: boolean) => void) | undefined;
+  }> = SignedIn;
+  /** Whether a Sign in again has yet to be shown ended: its dialog can go
+   * while it runs, and the next one says how. */
+  let signInUnseen = false;
+
   function ProviderDialogBody({ onClose }: { onClose(): void }) {
     const { t } = useLingui();
     const state = useSetupCatalog();
     const status = state.status;
-    const ready = status?.state === "ready" && !state.checking;
+    // A sign-in takes the dialog over even while Claude reads as ready: one
+    // whose sign-in expired still reads as signed in, so an auth that signs
+    // in interactively (`auth.signIn`) offers Sign in again there.
+    const reconnecting = state.running === "sign-in";
+    const ready = status?.state === "ready" && !state.checking && !reconnecting;
     const signingIn =
-      state.running === "sign-in" ||
-      (status?.state === "signed-out" && !state.running);
+      reconnecting || (status?.state === "signed-out" && !state.running);
     // Credentials pasted here, not an interactive sign-in.
     const keyEntry = !setup.auth.signIn;
+    const again = !!setup.auth.signIn && status?.state === "ready";
+    // Whether this dialog says how a Sign in again ended: one it started, or
+    // one no dialog has shown ended. Claude reads as ready before and after,
+    // so nothing else tells its end from its start.
+    const [tellsSignIn, setTellsSignIn] = useState(signInUnseen);
+    const ended =
+      tellsSignIn && ready && !state.running ? state.signIn : undefined;
+    const settled = !state.running && !state.checking;
+    useEffect(() => {
+      if (settled) signInUnseen = false;
+    }, [settled]);
+    // A save from the ready-only form, which Sign in again waits for: the
+    // sign-in would hide the form over it, and the save's end would close
+    // the dialog over the sign-in.
+    const [saving, setSaving] = useState(false);
     const line =
       !status || state.checking
         ? t`Checking Claude…`
@@ -924,7 +954,11 @@ export function createTabs({
               ? t`Claude ${status.version} ${claudeTextOf(t, setup.auth.needs)}.`
               : status.state === "error"
                 ? status.message
-                : undefined;
+                : ended === "done"
+                  ? "Signed in again. Claude agents use the new sign-in from their next turn."
+                  : ended === "failed"
+                    ? "The sign-in didn't finish, so Claude keeps the sign-in it had."
+                    : undefined;
     const action =
       status?.state === "missing"
         ? ({ step: "install", label: t`Install integration` } as const)
@@ -946,6 +980,18 @@ export function createTabs({
       const active = document.activeElement;
       if (!active || active === document.body) done.current?.focus();
     }, [refreshing]);
+    // So does a sign-in's end, which removes the controls it showed.
+    const reconnected = useRef(false);
+    useEffect(() => {
+      if (reconnecting) {
+        reconnected.current = true;
+        return;
+      }
+      if (!reconnected.current) return;
+      reconnected.current = false;
+      const active = document.activeElement;
+      if (!active || active === document.body) done.current?.focus();
+    }, [reconnecting]);
     const latestOutputLine = state.output
       .replaceAll("\r", "\n")
       .split("\n")
@@ -959,7 +1005,7 @@ export function createTabs({
             {state.notice}
           </p>
         )}
-        <div className="grid gap-2" hidden={ready}>
+        <div className="grid gap-2" hidden={ready && !ended}>
           {/* A key's own form takes the dialog over: it says what is missing. */}
           {!state.running && !(keyEntry && status?.state === "signed-out") && (
             <p
@@ -989,7 +1035,8 @@ export function createTabs({
               {t`Downloads Buzz's own copy of Claude (about 250 MB) and keeps it on the latest release. Your own installation of Claude will be unaffected, and uses the same settings.`}
             </p>
           )}
-          {state.output && state.running !== "install" && (
+          {/* A sign-in that worked needs none of what it printed. */}
+          {state.output && state.running !== "install" && ended !== "done" && (
             <div
               role="log"
               aria-label={t`Setup output`}
@@ -1007,9 +1054,17 @@ export function createTabs({
         </div>
         {/* Kept through a routine check, so a paste or save goes on. Saving
             the key closes the dialog while the key is all it edits; once it
-            has other settings, saving should leave it open. */}
+            has other settings, saving should leave it open. A sign-in hides
+            it, with what was typed, so nothing else is saved meanwhile, and
+            waits for a save the form tells of. */}
         {status?.state === "ready" && (
-          <SignedIn setup={setup} onSaved={onClose} />
+          <div className="contents" hidden={reconnecting}>
+            <ReadyForm
+              setup={setup}
+              onSaved={onClose}
+              onSavingChange={setSaving}
+            />
+          </div>
         )}
         <ProviderDialogActions>
           {refreshing && (
@@ -1027,6 +1082,23 @@ export function createTabs({
               onClick={() => void setup.check()}
             >
               Refresh
+            </Button>
+          )}
+          {/* Stays through its own sign-in, so focus does too. */}
+          {again && (
+            <Button
+              loading={reconnecting}
+              disabled={
+                !reconnecting && (!!state.running || state.checking || saving)
+              }
+              focusableWhenDisabled
+              onClick={() => {
+                signInUnseen = true;
+                setTellsSignIn(true);
+                void setup.run("sign-in");
+              }}
+            >
+              Sign in again
             </Button>
           )}
           <Button

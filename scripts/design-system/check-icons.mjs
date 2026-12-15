@@ -29,6 +29,7 @@ const nonIconDependencies = new Set([
   "@lingui/format-po",
   "@lingui/react",
   "@lingui/vite-plugin",
+  "@marcbachmann/cel-js", // Evaluates webhook expressions for local previews.
   "@modelcontextprotocol/client", // The Pi host's client for agents' MCP servers.
   "@modelcontextprotocol/server", // The standalone Buzz MCP server.
   "@noble/curves",
