@@ -1341,6 +1341,10 @@ msgstr "{sectionName}: {gapText}"
 msgid "{sectionName}: No revisions returned."
 msgstr "{sectionName}: No revisions returned."
 
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "{selectedName} becomes the owner of this {place} and you'll become an admin. They can change your role, remove you or delete the {place}. Only an owner can make you an owner again."
+msgstr "{selectedName} becomes the owner of this {place} and you'll become an admin. They can change your role, remove you or delete the {place}. Only an owner can make you an owner again."
+
 #: src/bundled/inbox/InboxRow.tsx
 msgid "{sender} reacted with {emojiNames} to your message:"
 msgstr "{sender} reacted with {emojiNames} to your message:"
@@ -1779,11 +1783,20 @@ msgstr "Action ID"
 msgid "Actions"
 msgstr "Actions"
 
+#. placeholder {0}: actionsChannel.name
 #. placeholder {0}: channel.name
+#. placeholder {0}: contextChannel.name
+#: src/bundled/channels/ChannelInventory.tsx
 #: src/bundled/channels/ChannelSidebarItem.tsx
 #: src/features/channel-navigation/RegionChannelGroup.tsx
 msgid "Actions for {0}"
 msgstr "Actions for {0}"
+
+#. placeholder {0}: shownIdentity.sender
+#. placeholder {1}: shownIdentity.context
+#: src/bundled/inbox/InboxPage.tsx
+msgid "Actions for {0} in {1}"
+msgstr "Actions for {0} in {1}"
 
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Actions for {label}"
@@ -2217,6 +2230,10 @@ msgstr "Admin"
 msgid "Admins can invite people and remove members."
 msgstr "Admins can invite people and remove members."
 
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Admins can manage this {place} and its members."
+msgstr "Admins can manage this {place} and its members."
+
 #: src/bundled/workflows/WorkflowConditions.tsx
 msgid "Advanced"
 msgstr "Advanced"
@@ -2608,6 +2625,10 @@ msgstr "Already staff as {staffRole}. Change their role on their row."
 #: src/bundled/agents/AgentDetails.tsx
 msgid "Also in {0}, where it stays."
 msgstr "Also in {0}, where it stays."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Also send to channel"
+msgstr "Also send to channel"
 
 #. placeholder {0}: sharedWith .map( (other) => `${other.origin === "host" ? shortLabel(other.title) : other.title} (${other.origin === "host" ? shortLabel(other.owner) : other.owner})`, ) .join(", ")
 #: src/app/ShortcutSettings.tsx
@@ -3369,6 +3390,10 @@ msgstr "body: sees a comment’s first 1,000 characters, the most a wake quotes.
 msgid "Bold"
 msgstr "Bold"
 
+#: src/app/AppearanceSettings.tsx
+msgid "Bold, code, lists and other Markdown stay as plain characters until you send. Pasted text arrives without formatting, and the formatting toolbar and shortcuts are turned off."
+msgstr "Bold, code, lists and other Markdown stay as plain characters until you send. Pasted text arrives without formatting, and the formatting toolbar and shortcuts are turned off."
+
 #: src/bundled/mesh-compute/index.tsx
 msgid "Bound compute community"
 msgstr "Bound compute community"
@@ -3991,6 +4016,13 @@ msgstr "Change accepted by the relay."
 msgid "Change access"
 msgstr "Change access"
 
+#. placeholder {0}: memberAccessLabel(selection.expectedRole)
+#. placeholder {1}: memberAccessLabel(selection.role)
+#. placeholder {2}: selection.role === "admin" ? t`Admins can manage this ${place} and its members.` : selection.role === "writer" ? t`They can post in this ${place} but can't read it.` : t`This changes what they can do in this ${place}.`
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "Change access from {0} to {1}. {2}"
+msgstr "Change access from {0} to {1}. {2}"
+
 #. placeholder {0}: memberAccessLabel(selection.role)
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Change access to {0}?"
@@ -4106,6 +4138,10 @@ msgstr "Channel actions"
 #: src/bundled/channels/ChannelLifecycleMenu.tsx
 msgid "Channel actions unavailable on this connection"
 msgstr "Channel actions unavailable on this connection"
+
+#: src/bundled/channels/ChannelActivityPopover.tsx
+msgid "Channel activity"
+msgstr "Channel activity"
 
 #: src/features/messages/MessageComposer.tsx
 msgid "Channel archived: {channelName}"
@@ -4498,6 +4534,10 @@ msgstr "Checking for updates..."
 #: src/features/updates/UpdateSettings.tsx
 msgid "Checking for updates…"
 msgstr "Checking for updates…"
+
+#: src/features/identity/KeyLost.tsx
+msgid "Checking identity actions…"
+msgstr "Checking identity actions…"
 
 #: src/bundled/inbox/InboxPage.tsx
 #: src/bundled/inbox/InboxPreview.tsx
@@ -6063,6 +6103,10 @@ msgstr "Could not check GIF availability."
 msgid "Could not check that address."
 msgstr "Could not check that address."
 
+#: src/features/identity/KeyLost.tsx
+msgid "Could not check the consequences for this account."
+msgstr "Could not check the consequences for this account."
+
 #: src/bundled/repos/ResourcePicker.tsx
 msgid "Could not check this item. Choose it again to retry."
 msgstr "Could not check this item. Choose it again to retry."
@@ -6535,6 +6579,10 @@ msgstr "Couldn’t copy. Try again from the message menu."
 #: src/features/messages/ForwardMessage.tsx
 msgid "Couldn't copy. Try again, or use Forward."
 msgstr "Couldn't copy. Try again, or use Forward."
+
+#: src/features/messages/FileAttachment.tsx
+msgid "Couldn’t copy. Try again."
+msgstr "Couldn’t copy. Try again."
 
 #: src/bundled/huddles/HuddleLauncher.tsx
 msgid "Couldn’t copy. You can copy this link manually: {link}"
@@ -13045,6 +13093,10 @@ msgstr "Of the prompts with cache counts"
 msgid "Off"
 msgstr "Off"
 
+#: src/bundled/github/LinkSettings.tsx
+msgid "Off while Open links in your browser is on in Appearance."
+msgstr "Off while Open links in your browser is on in Appearance."
+
 #: src/app/shell/ProfileButton.tsx
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Offline"
@@ -13498,6 +13550,10 @@ msgstr "Open link"
 #: src/bundled/github/SoloPull.tsx
 msgid "Open linked {description}"
 msgstr "Open linked {description}"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Open links in your browser"
+msgstr "Open links in your browser"
 
 #: src/bundled/inbox/index.tsx
 msgid "Open mentions in Activity"
@@ -14326,6 +14382,10 @@ msgstr "Post only"
 #: src/bundled/channels/useSoloShare.ts
 msgid "Posting chat link…"
 msgstr "Posting chat link…"
+
+#: src/bundled/channels/MemberAdministration.tsx
+msgid "Posting only"
+msgstr "Posting only"
 
 #: src/bundled/emoji/GifPicker.tsx
 msgid "Powered by KLIPY"
@@ -16763,6 +16823,10 @@ msgstr "Save temporary plugin files"
 msgid "Save this workflow enabled?"
 msgstr "Save this workflow enabled?"
 
+#: src/bundled/workflows/WorkflowForm.tsx
+msgid "Save to get this webhook’s URL and secret. The secret is shown only once."
+msgstr "Save to get this webhook’s URL and secret. The secret is shown only once."
+
 #: src/bundled/goose/tabs.tsx
 msgid "Save to goose"
 msgstr "Save to goose"
@@ -18537,8 +18601,16 @@ msgid "Starting download…"
 msgstr "Starting download…"
 
 #: src/features/identity/KeyLost.tsx
+msgid "Starting over is unavailable"
+msgstr "Starting over is unavailable"
+
+#: src/features/identity/KeyLost.tsx
 msgid "Starting over permanently unlinks your old key."
 msgstr "Starting over permanently unlinks your old key."
+
+#: src/features/identity/KeyLost.tsx
+msgid "Starting over replaces the key linked to your Builderlab account. Your profile, messages, and community access won’t carry over. Your old content won’t be deleted. The new key will be backed up to your Builderlab account automatically. Your backup provider can use that copy to restore this key, including anywhere else you use it."
+msgstr "Starting over replaces the key linked to your Builderlab account. Your profile, messages, and community access won’t carry over. Your old content won’t be deleted. The new key will be backed up to your Builderlab account automatically. Your backup provider can use that copy to restore this key, including anywhere else you use it."
 
 #: src/bundled/mesh-compute/MeshCreateSetup.tsx
 msgid "Starting shared compute. You can create your agent while setup continues."
@@ -19490,6 +19562,10 @@ msgstr "They are in {other}. Bringing them here adds the same agents."
 msgid "They are now in this community. Send your message, or keep your draft."
 msgstr "They are now in this community. Send your message, or keep your draft."
 
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "They can post in this {place} but can't read it."
+msgstr "They can post in this {place} but can't read it."
+
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "They lose access to this community until they are invited again."
 msgstr "They lose access to this community until they are invited again."
@@ -19669,6 +19745,10 @@ msgstr "This Canvas is too large or too complex to render, so it is shown as Mar
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "This changes the chat from Private to View only and posts its link in {chosenChannelName}. "
 msgstr "This changes the chat from Private to View only and posts its link in {chosenChannelName}. "
+
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "This changes what they can do in this {place}."
+msgstr "This changes what they can do in this {place}."
 
 #: src/bundled/channels/ChannelInventory.tsx
 msgid "this channel"
@@ -20215,6 +20295,10 @@ msgstr "This sends a leave request to the community’s relay, then removes {lea
 msgid "This session"
 msgstr "This session"
 
+#: src/features/identity/KeyLost.tsx
+msgid "This sign-in method doesn’t support reversible unpairing yet. Restore your key or contact your provider."
+msgstr "This sign-in method doesn’t support reversible unpairing yet. Restore your key or contact your provider."
+
 #: src/features/messages/follow-up-message.ts
 msgid "This Solo chat or its recipients are no longer available."
 msgstr "This Solo chat or its recipients are no longer available."
@@ -20450,6 +20534,10 @@ msgstr "To add an agent, mention it in the chat."
 #: src/bundled/agents/AgentDetails.tsx
 msgid "to change its settings."
 msgstr "to change its settings."
+
+#: src/features/identity/KeyLost.tsx
+msgid "To return to your old key, unpair the replacement first. After the waiting period, re-pair the old key and approve its local agents."
+msgstr "To return to your old key, unpair the replacement first. After the waiting period, re-pair the old key and approve its local agents."
 
 #: src/bundled/builderlab/adapter-type/Activity.tsx
 msgid "to see activity."
@@ -20824,6 +20912,7 @@ msgid "TypeSafe runs only in the desktop app"
 msgstr "TypeSafe runs only in the desktop app"
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
+#: src/bundled/channels/ChannelLifecycleActions.tsx
 msgid "Unarchive"
 msgstr "Unarchive"
 
@@ -21024,6 +21113,10 @@ msgstr "Unnamed member"
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Unnamed or malformed workflow"
 msgstr "Unnamed or malformed workflow"
+
+#: src/bundled/builderlab/communities/HostedCommunities.tsx
+msgid "Unpair the account’s current key and connect this device’s identity. To return to your old key, unpair the replacement first. After the waiting period, re-pair the old key and approve its local agents. Hosted agents are kept. If connecting this device fails, the account will remain unpaired."
+msgstr "Unpair the account’s current key and connect this device’s identity. To return to your old key, unpair the replacement first. After the waiting period, re-pair the old key and approve its local agents. Hosted agents are kept. If connecting this device fails, the account will remain unpaired."
 
 #: src/features/messages/MessageManagement.tsx
 msgid "Unpin"
@@ -21789,6 +21882,10 @@ msgstr "Wait for compaction to finish, or interrupt it."
 msgid "Wait for saved workspaces to load, then try again."
 msgstr "Wait for saved workspaces to load, then try again."
 
+#: src/features/identity/KeyLost.tsx
+msgid "Wait for the account check before starting over."
+msgstr "Wait for the account check before starting over."
+
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "Wait for the picture to finish preparing"
 msgstr "Wait for the picture to finish preparing"
@@ -21889,6 +21986,10 @@ msgstr "We found backups, but none contains the key linked to your account. Ente
 #: src/features/identity/WelcomeBack.tsx
 msgid "We found the key to your account."
 msgstr "We found the key to your account."
+
+#: src/app/AppearanceSettings.tsx
+msgid "Web links that would open in a Buzz panel, such as GitHub pages and apps, open in your default browser instead. Buzz message links still open here."
+msgstr "Web links that would open in a Buzz panel, such as GitHub pages and apps, open in your default browser instead. Buzz message links still open here."
 
 #: src/bundled/workflows/WorkflowForm.tsx
 #: src/bundled/workflows/WorkflowLanding.tsx
@@ -22794,6 +22895,10 @@ msgstr "Your next rabbit hole has a plus-one."
 #: src/features/identity/KeyLost.tsx
 msgid "Your old key can’t be linked again"
 msgstr "Your old key can’t be linked again"
+
+#: src/features/identity/KeyLost.tsx
+msgid "Your old key will be unpaired"
+msgstr "Your old key will be unpaired"
 
 #: src/features/federated-identity/LaunchSignIn.tsx
 msgid "your organization"
