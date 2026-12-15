@@ -67,7 +67,7 @@ export function useMemberSearch(
       cancel();
       abort.abort();
     };
-  }, [session, request, text, enabled]);
+  }, [session, request, text, enabled, t]);
   const visible = result.text === text && enabled;
   return {
     people: visible ? result.people : noPeople,

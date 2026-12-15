@@ -38,8 +38,7 @@ export function CommunityRepositoriesSettings({
     } catch {
       return {
         value: "",
-        error:
-          t`Couldn’t read the repositories folder on this device. Try again.`,
+        error: t`Couldn’t read the repositories folder on this device. Try again.`,
       };
     }
   }, [community, t, viewer]);

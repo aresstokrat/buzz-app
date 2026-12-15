@@ -28,8 +28,12 @@ it("renders the complete notifications surface in Russian (ru-RU)", async () => 
   ctx.effect(() => () => runtime.dispose());
   const platform = {
     label: "Browser",
-    permission: vi.fn(async (): Promise<NotificationPermissionState> => "default"),
-    requestPermission: vi.fn(async (): Promise<NotificationPermissionState> => "default"),
+    permission: vi.fn(
+      async (): Promise<NotificationPermissionState> => "default",
+    ),
+    requestPermission: vi.fn(
+      async (): Promise<NotificationPermissionState> => "default",
+    ),
     show: vi.fn(async () => {}),
     dispose() {},
   };

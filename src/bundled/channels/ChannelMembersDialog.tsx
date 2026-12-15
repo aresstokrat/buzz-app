@@ -166,9 +166,9 @@ const additionRoles = [
   },
   {
     role: "writer",
-    label: "Post only",
-    action: "Add with post-only access",
-    description: "Send messages, reply, and react. Can't read the channel.",
+    label: msg`Post only`,
+    action: msg`Add with post-only access`,
+    description: msg`Send messages, reply, and react. Can't read the channel.`,
   },
   {
     role: "admin",
@@ -2549,7 +2549,8 @@ export function ChannelMembersDialog({
               ? `${selectedName} becomes the owner of this ${place} and you'll become an admin. They can change your role, remove you or delete the ${place}. Only an owner can make you an owner again.`
               : selectedAddition?.description
                 ? t(selectedAddition.description)
-                : `Change access from ${memberAccessLabel(selection.expectedRole)} to ${memberAccessLabel(selection.role)}. ${selection.role === "admin" ? `Admins can manage this ${place} and its members.` : selection.role === "writer" ? `They can post in this ${place} but can't read it.` : `This changes what they can do in this ${place}.`}`
+                : `Change access from ${memberAccessLabel(selection.expectedRole)} to ${memberAccessLabel(selection.role)}. ${selection.role === "admin" ? `Admins can manage this ${place} and its members.` : selection.role === "writer" ? `They can post in this ${place} but can't read it.` : `This changes what they can do in this ${place}.`}`}
+            `
           </p>
         )
       ) : (

@@ -47,7 +47,7 @@ export function DraftSettings({
   ttlSeconds?: number | undefined;
   finalFocus?: ComponentProps<typeof Dialog>["finalFocus"];
   location?: string | undefined;
-  save(canvas: string, ttlSeconds?: number, name?: string): void | false;
+  save(canvas: string, ttlSeconds?: number, name?: string): undefined | false;
   close(): void;
 }) {
   const { t } = useLingui();
@@ -189,7 +189,9 @@ export function DraftSettings({
           if (next !== undefined) setTemporaryTtl(next);
         }}
       />
-      {error && <p role="alert">{typeof error === "string" ? error : t(error)}</p>}
+      {error && (
+        <p role="alert">{typeof error === "string" ? error : t(error)}</p>
+      )}
       {!loaded && error && (
         <Button onClick={() => setAttempt((value) => value + 1)}>
           {t`Retry settings`}

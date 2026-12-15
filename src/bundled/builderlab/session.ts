@@ -364,8 +364,7 @@ export function createNativeSession(
     },
     async ensureSignedIn(signal) {
       signal.throwIfAborted();
-      if (disposed)
-        throw new Error(i18n._(msg`Builderlab session is closed.`));
+      if (disposed) throw new Error(i18n._(msg`Builderlab session is closed.`));
       if (credential) return;
       await new Promise<void>((resolve, reject) => {
         const cleanup = () => {

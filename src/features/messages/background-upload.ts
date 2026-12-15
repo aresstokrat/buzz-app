@@ -15,11 +15,13 @@ import {
 const recoveryNotice = (recovery: boolean | "conflict", to: string) =>
   recovery === "conflict"
     ? i18n._(
-        msg`Failed send to ${to} was kept because its draft changed. Clear that draft, then retry recovery before leaving this session.`.id,
+        msg`Failed send to ${to} was kept because its draft changed. Clear that draft, then retry recovery before leaving this session.`
+          .id,
         { to },
       )
     : i18n._(
-        msg`Could not restore the failed send to ${to}. Retry recovery before leaving this session.`.id,
+        msg`Could not restore the failed send to ${to}. Retry recovery before leaving this session.`
+          .id,
         { to },
       );
 
@@ -186,10 +188,9 @@ export function sendInBackground(
         const destinationName = destination.name;
         failure = {
           title: uploaded
-            ? i18n._(
-                msg`Message to ${destinationName} failed to send`.id,
-                { destinationName },
-              )
+            ? i18n._(msg`Message to ${destinationName} failed to send`.id, {
+                destinationName,
+              })
             : i18n._(msg`Upload to ${destinationName} failed`.id, {
                 destinationName,
               }),

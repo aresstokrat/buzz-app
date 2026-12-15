@@ -211,7 +211,8 @@ export function ClientMetricsPanel() {
               <Swatch className={WAIT} /> {t`Wait: disk read or server request`}
             </span>
             <span className="flex items-center gap-1.5">
-              <Swatch className={RENDER} /> {t`Render: rows in memory to on screen`}
+              <Swatch className={RENDER} />{" "}
+              {t`Render: rows in memory to on screen`}
             </span>
           </p>
           <ul className="m-0 list-none space-y-6 p-0">
@@ -244,9 +245,7 @@ export function ClientMetricsPanel() {
               <Stat label={t`Connected`} value={ms(first.authMs)} />
               <Stat
                 label={
-                  firstRoutes
-                    ? t`All ${firstRoutes} settled`
-                    : t`All settled`
+                  firstRoutes ? t`All ${firstRoutes} settled` : t`All settled`
                 }
                 value={ms(first.coverageMs)}
               />

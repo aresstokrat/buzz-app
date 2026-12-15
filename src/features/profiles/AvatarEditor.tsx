@@ -705,7 +705,10 @@ function AvatarDraft({
             onClose={() => setCustomColorOpen(false)}
           />
         ) : (
-          <fieldset className={styles.swatches} aria-label={t`Avatar background`}>
+          <fieldset
+            className={styles.swatches}
+            aria-label={t`Avatar background`}
+          >
             {colors.map((swatch) => (
               <button
                 key={swatch}

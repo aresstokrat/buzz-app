@@ -92,8 +92,7 @@ export function PairingPrompt({
     <AlertDialog
       title={
         <>
-          <strong>{client}</strong>{" "}
-          {t`wants to use Buzz as you on`}{" "}
+          <strong>{client}</strong> {t`wants to use Buzz as you on`}{" "}
           <strong>{relay}</strong>
         </>
       }

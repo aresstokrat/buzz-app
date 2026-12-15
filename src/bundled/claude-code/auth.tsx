@@ -53,10 +53,10 @@ const ownAuthMessages: Record<string, MessageDescriptor> = {
 const ownAuthText = (
   t: (message: MessageDescriptor) => string,
   text: string,
-): string =>
-  Object.hasOwn(ownAuthMessages, text)
-    ? t(ownAuthMessages[text]!)
-    : text;
+): string => {
+  const message = ownAuthMessages[text];
+  return message ? t(message) : text;
+};
 
 /** Runs one process as a setup step, its output shown; throws unless it
  * succeeds. */
@@ -475,7 +475,9 @@ export function SignIn({
     <div className="grid gap-3">
       {/* Settings puts the introduction in its shared page header. */}
       {variant !== "dialog" && (
-        <p className="m-0 text-body-sm text-secondary">{ownAuthText(t, KEY_ONCE)}</p>
+        <p className="m-0 text-body-sm text-secondary">
+          {ownAuthText(t, KEY_ONCE)}
+        </p>
       )}
       <KeyForm
         setup={setup}

@@ -24,9 +24,7 @@ export function DefaultLifetimeSettings({ scope }: { scope: string }) {
         description={t`Chats you start with New chat in this community begin with this lifetime. You can change it in a chat’s settings.`}
         value={ttlSeconds === undefined ? "ongoing" : String(ttlSeconds)}
         valueLabel={
-          ttlSeconds === undefined
-            ? t`Ongoing`
-            : t`Temporary, ${duration}`
+          ttlSeconds === undefined ? t`Ongoing` : t`Temporary, ${duration}`
         }
         error={
           saveFailed

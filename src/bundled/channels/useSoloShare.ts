@@ -130,7 +130,7 @@ export function useSoloShare({
       controller.abort();
       signal?.removeEventListener("abort", cancelled);
     };
-  }, [enabled, session, channelId, rosterReload, signal]);
+  }, [enabled, session, channelId, rosterReload, signal, t]);
   const profileGeneration = useProfileGeneration(session.profiles);
   const memberKeys =
     enabled && rosterState === "ready" && !source?.cached

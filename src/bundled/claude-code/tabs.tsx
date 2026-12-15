@@ -280,9 +280,7 @@ function ClaudeSignIn({
       </Button>
       <Dialog
         open={open}
-        title={
-          missing || outdated ? t`Claude integration` : t`Set up Claude`
-        }
+        title={missing || outdated ? t`Claude integration` : t`Set up Claude`}
         onOpenChange={(next) => {
           setOpen(next);
           if (!next) void setup.cancel();
@@ -875,7 +873,9 @@ export function createTabs({
               })(),
             }))}
             effort={saved.effort ?? ""}
-            effortLabel={saved.effort ? effortLabel(saved.effort) : t`Automatic`}
+            effortLabel={
+              saved.effort ? effortLabel(saved.effort) : t`Automatic`
+            }
             onEffortChange={(model, effort) => {
               defaults.save({ model, effort }).then(
                 () => setError(""),
@@ -1581,9 +1581,7 @@ export function createTabs({
               ...msg`{0} · {1} thinking`,
               values: {
                 "0": model,
-                "1": config.effort
-                  ? effortLabel(config.effort)
-                  : t`Automatic`,
+                "1": config.effort ? effortLabel(config.effort) : t`Automatic`,
               },
             });
       }
@@ -1659,7 +1657,13 @@ export function createTabs({
           defaultLabel={
             remote
               ? t`Target default`
-              : claudeTextOf(t, providerDefaultLabel(providerDefaults.model, setupState.models))
+              : claudeTextOf(
+                  t,
+                  providerDefaultLabel(
+                    providerDefaults.model,
+                    setupState.models,
+                  ),
+                )
           }
           defaultDescription={
             remote
@@ -1735,7 +1739,7 @@ export function createTabs({
         )}
         {unavailable && (
           <p className="m-0 text-body-sm text-muted">
-              {t`Your edits stay in this form. You can save them, including Workspace changes, when configuration is available again.`}
+            {t`Your edits stay in this form. You can save them, including Workspace changes, when configuration is available again.`}
           </p>
         )}
         {error && (

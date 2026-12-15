@@ -480,8 +480,7 @@ function SoloDraftEditor({
     );
     try {
       if (typeof name !== "string") {
-        if (mounted.current)
-          setError(chatNameUnverified);
+        if (mounted.current) setError(chatNameUnverified);
         return;
       }
       const errors = detailsDraftErrors({
@@ -1057,7 +1056,9 @@ function SoloDraftEditor({
             : t`Solo preferences or channel creation are unavailable. Your draft is saved.`}
         </p>
       )}
-      {error && <p role="alert">{typeof error === "string" ? error : t(error)}</p>}
+      {error && (
+        <p role="alert">{typeof error === "string" ? error : t(error)}</p>
+      )}
     </div>
   );
   const header = readSoloDraftHeader(owner, {

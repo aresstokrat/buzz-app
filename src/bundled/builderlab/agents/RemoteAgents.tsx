@@ -208,7 +208,7 @@ function AgentList({
       refresh.current = () => {};
       window.removeEventListener("focus", focus);
     };
-  }, [client]);
+  }, [client, t]);
   return (
     <section
       data-buzz-ui=""
@@ -352,10 +352,7 @@ function AgentRow({
                 />
               }
             />
-            <MenuPopup
-              align="end"
-              aria-label={t`More actions for ${name}`}
-            >
+            <MenuPopup align="end" aria-label={t`More actions for ${name}`}>
               {saved && openAgent && (
                 <MenuItem
                   onClick={() => {

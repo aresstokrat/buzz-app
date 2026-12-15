@@ -131,9 +131,7 @@ export async function prepareAttachment(
                     value
                       ? resolve(value)
                       : reject(
-                          new Error(
-                            i18n._(msg`Image preparation failed.`),
-                          ),
+                          new Error(i18n._(msg`Image preparation failed.`)),
                         ),
                   target,
                   0.95,

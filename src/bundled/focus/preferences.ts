@@ -82,9 +82,7 @@ export function createPreferences(
           JSON.stringify(current),
         );
       } catch {
-        error = i18n._(
-          msg`Focus settings could not be saved on this device.`,
-        );
+        error = i18n._(msg`Focus settings could not be saved on this device.`);
       }
       notify();
     },

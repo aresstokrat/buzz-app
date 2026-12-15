@@ -233,7 +233,12 @@ export function CommunityPicker({
         return;
       }
       notify(
-        departureFailureText(t, communityActionLabel(membership), intent, error),
+        departureFailureText(
+          t,
+          communityActionLabel(membership),
+          intent,
+          error,
+        ),
         "error",
       );
       setLeaving(null);
@@ -277,9 +282,7 @@ export function CommunityPicker({
     (membership) =>
       membership.id !== client.selected && unread.get(membership.id)?.unread,
   );
-  const leavingName = leaving
-    ? communityDefaultName(leaving.membership)
-    : "";
+  const leavingName = leaving ? communityDefaultName(leaving.membership) : "";
   const leavingLocalName = leaving?.membership.localName ?? "";
   return (
     <>

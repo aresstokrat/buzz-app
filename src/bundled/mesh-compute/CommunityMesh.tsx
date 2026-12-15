@@ -153,7 +153,8 @@ export function CommunityMesh({
           <ul aria-label={t`Shared devices`} className={styles.devices}>
             {shared.map((device) => {
               const picture = profiles.get(device.memberPubkey)?.picture;
-              const vramGb = device.vramGb == null ? null : Math.round(device.vramGb);
+              const vramGb =
+                device.vramGb == null ? null : Math.round(device.vramGb);
               return (
                 <li key={device.key} className={styles.device}>
                   <Avatar
@@ -182,9 +183,7 @@ export function CommunityMesh({
                   <p
                     className={`m-0 text-body-sm text-secondary ${styles.deviceMemory}`}
                   >
-                    {vramGb == null
-                      ? t`Not reported`
-                      : t`${vramGb} GB`}
+                    {vramGb == null ? t`Not reported` : t`${vramGb} GB`}
                   </p>
                 </li>
               );

@@ -1228,6 +1228,7 @@ export function createTabs({
               groups={[
                 {
                   label: "",
+                  // biome-ignore lint/style/noNonNullAssertion: SCOPES is a non-empty const scope list.
                   options: SCOPES[0]!.options.map((option) => ({
                     ...option,
                     label:

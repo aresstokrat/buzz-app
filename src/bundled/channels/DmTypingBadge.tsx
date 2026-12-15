@@ -31,7 +31,8 @@ export function formatTypingLabel(names: readonly string[]) {
     });
   const others = names.length - 2;
   return i18n._(
-    msg`${first}, ${second}, and {others, plural, one {# other is typing...} other {# others are typing...}}`.id,
+    msg`${first}, ${second}, and {others, plural, one {# other is typing...} other {# others are typing...}}`
+      .id,
     { first, second, others },
   );
 }

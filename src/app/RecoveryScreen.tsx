@@ -13,7 +13,10 @@ export function RecoveryScreen({ plugins }: { plugins: PluginManager }) {
   if (configuration.status !== "recovery") return null;
   const { reason, canReset } = configuration;
   return (
-    <section lang={i18n.locale} className="rounded-3xl border border-line bg-surface p-8 shadow-surface">
+    <section
+      lang={i18n.locale}
+      className="rounded-3xl border border-line bg-surface p-8 shadow-surface"
+    >
       <h1>{t`Couldn’t open Buzz`}</h1>
       <p>{t`Buzz couldn’t read its plugin configuration.`}</p>
       <details>
@@ -42,7 +45,11 @@ export function RecoveryScreen({ plugins }: { plugins: PluginManager }) {
           {t`If retrying does not help, restart Buzz. Share the error details with the Buzz team if it still cannot open.`}
         </p>
       )}
-      {error && <p role="alert" lang="en">{error}</p>}
+      {error && (
+        <p role="alert" lang="en">
+          {error}
+        </p>
+      )}
     </section>
   );
 }

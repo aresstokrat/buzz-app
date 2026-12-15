@@ -296,13 +296,14 @@ export const apply: PluginModule["apply"] = (ctx) => {
       ctx.relay.snapshot,
     );
     const [status, setStatus] = useState<MeshStatus | null>(null);
-    const [error, setError] = useState<string | { widgetReason: string } | null>(null);
+    const [error, setError] = useState<
+      string | { widgetReason: string } | null
+    >(null);
     useEffect(() => {
       let active = true;
       if (isTauri() && status?.sharing)
         void openWidget().catch((reason) => {
-          if (active && !disposed)
-            setError({ widgetReason: String(reason) });
+          if (active && !disposed) setError({ widgetReason: String(reason) });
         });
       return () => {
         active = false;
@@ -570,7 +571,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
     const errorText =
       error === null || typeof error === "string"
         ? error
-        : i18n._({ ...WIDGET_OPEN_ERROR, values: { reason: error.widgetReason } });
+        : i18n._({
+            ...WIDGET_OPEN_ERROR,
+            values: { reason: error.widgetReason },
+          });
     if (setupOnly)
       return (
         <MeshCreateSetup
@@ -826,8 +830,14 @@ function shareStatus(
     return i18n._({ ...msg`Starting {model}…`, values: { model } });
   if (phase === "ready")
     return status.modelReady
-      ? i18n._({ ...msg`Sharing {model} with {where}.`, values: { model, where } })
-      : i18n._({ ...msg`Preparing {model} — not serving yet.`, values: { model } });
+      ? i18n._({
+          ...msg`Sharing {model} with {where}.`,
+          values: { model, where },
+        })
+      : i18n._({
+          ...msg`Preparing {model} — not serving yet.`,
+          values: { model },
+        });
   return i18n._({ ...msg`Selected for sharing: {model}`, values: { model } });
 }
 

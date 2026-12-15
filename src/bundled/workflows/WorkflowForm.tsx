@@ -390,9 +390,7 @@ export function WorkflowForm({
               }
               label={
                 <span className="workflow-node-copy">
-                  <span className="text-caption text-subtle">
-                    {t`TRIGGER`}
-                  </span>
+                  <span className="text-caption text-subtle">{t`TRIGGER`}</span>
                   <span className="text-label">{triggerLabel}</span>
                 </span>
               }
@@ -476,9 +474,7 @@ export function WorkflowForm({
             if (!open) onSelect(null);
           }}
           title={
-            selectedStep
-              ? t`Step ${stepNumber} settings`
-              : t`Trigger settings`
+            selectedStep ? t`Step ${stepNumber} settings` : t`Trigger settings`
           }
           placement="right"
           finalFocus={() => inspectorReturnFocus.current}
@@ -493,16 +489,17 @@ export function WorkflowForm({
         <aside
           className="workflow-inspector"
           aria-label={
-            selectedStep
-              ? t`Step ${stepNumber} settings`
-              : t`Trigger settings`
+            selectedStep ? t`Step ${stepNumber} settings` : t`Trigger settings`
           }
         >
           {inspector}
         </aside>
       ) : (
         overview && (
-          <aside className="workflow-inspector" aria-label={t`Workflow settings`}>
+          <aside
+            className="workflow-inspector"
+            aria-label={t`Workflow settings`}
+          >
             {overview}
           </aside>
         )
@@ -629,7 +626,10 @@ function StepFields({
                     }
                   />
                 </Field>
-                <Field label={t`Step timeout (optional)`} error={error("timeout")}>
+                <Field
+                  label={t`Step timeout (optional)`}
+                  error={error("timeout")}
+                >
                   <Input
                     id={`${id}-timeout`}
                     value={step.timeoutSecs ?? ""}

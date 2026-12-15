@@ -71,11 +71,7 @@ export function SettingsSidebar({
         </NavigationSection>
       )}
       {groups.map((group) => (
-        <NavigationSection
-          key={group.id}
-          label={group.label}
-          lang={group.lang}
-        >
+        <NavigationSection key={group.id} label={group.label} lang={group.lang}>
           {group.sections.map(section)}
         </NavigationSection>
       ))}

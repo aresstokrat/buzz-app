@@ -45,7 +45,9 @@ export function followUpMessage(
         .list()
         .channels.find((row) => row.id === message.channelId);
       if (!channel || channel.archived || channel.readOnly)
-        throw new Error(i18n._(msg`This chat is no longer available for sending.`));
+        throw new Error(
+          i18n._(msg`This chat is no longer available for sending.`),
+        );
       if (
         !ownSolo(channel, session.viewer) ||
         message.recipients.some(
@@ -57,7 +59,9 @@ export function followUpMessage(
         )
       )
         throw new Error(
-          i18n._(msg`This Solo chat or its recipients are no longer available.`),
+          i18n._(
+            msg`This Solo chat or its recipients are no longer available.`,
+          ),
         );
       return sendWithOwnerMentions(
         session,

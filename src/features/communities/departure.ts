@@ -165,7 +165,10 @@ export function leftCommunityText(
 ) {
   const settled =
     outcome === "already-absent"
-      ? t(msg`You were no longer a member of ${name}, so it was removed from this device.`, { name })
+      ? t(
+          msg`You were no longer a member of ${name}, so it was removed from this device.`,
+          { name },
+        )
       : outcome === "access-revoked"
         ? t(
             msg`You’re currently banned from ${name}, so the leave was refused. It was removed from this device and can be added again by its URL if access is restored.`,

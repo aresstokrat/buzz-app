@@ -62,7 +62,7 @@ export function MermaidDiagram({
       live = false;
       diagram?.destroy();
     };
-  }, [code, expanded]);
+  }, [code, expanded, t]);
   const message = failure?.code === code ? failure.message : undefined;
   return (
     <>

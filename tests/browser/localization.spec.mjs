@@ -16,9 +16,7 @@ const openSettings = async (page, names) => {
     .click();
 };
 const closeSettings = async (page, label) => {
-  await page
-    .getByRole("button", { name: label, exact: true })
-    .click();
+  await page.getByRole("button", { name: label, exact: true }).click();
 };
 
 test("Language starts from the browser locale, marks translated copy, and saves a choice", async ({
@@ -60,18 +58,16 @@ test("Language starts from the browser locale, marks translated copy, and saves 
   expect(await lang(picker)).toBe("ru-RU");
   await picker.click();
   const popup = page.getByRole("listbox");
-  expect(
-    await lang(popup.getByText("Язык приложения", { exact: true })),
-  ).toBe("ru-RU");
+  expect(await lang(popup.getByText("Язык приложения", { exact: true }))).toBe(
+    "ru-RU",
+  );
   const english = popup.getByRole("option", {
     name: "English (United States)",
     exact: true,
   });
   expect(await lang(english)).toBe("en-US");
   expect(
-    await lang(
-      popup.getByRole("option", { name: "Русский", exact: true }),
-    ),
+    await lang(popup.getByRole("option", { name: "Русский", exact: true })),
   ).toBe("ru-RU");
   await english.click();
   expect(
@@ -118,9 +114,7 @@ test("unsaved language recovery survives leaving Settings", async ({
     };
   });
   await page.getByRole("combobox", { name: "App language" }).click();
-  await page
-    .getByRole("option", { name: "Русский", exact: true })
-    .click();
+  await page.getByRole("option", { name: "Русский", exact: true }).click();
   const notice = page.getByRole("dialog", {
     name: "Язык не сохранён",
     exact: true,

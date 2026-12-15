@@ -34,7 +34,9 @@ export const previewFailures = {
   withheld: i18n._(
     msg`Private channel. You aren’t a member, it no longer exists, or the link is from another community.`,
   ),
-  "not-found": i18n._(msg`This message isn’t available. It may have been deleted.`),
+  "not-found": i18n._(
+    msg`This message isn’t available. It may have been deleted.`,
+  ),
   unavailable: i18n._(msg`Couldn’t load this preview.`),
 } as const;
 type FoundChannel = Extract<ChannelReference, { state: "found" }>;
@@ -145,8 +147,7 @@ function PreviewContent({
       void session.profiles.ensure([authorId], "background").catch(() => {});
   }, [session, authorId, profileGeneration]);
   if (!ready || !message) {
-    if (!stopped || looking)
-      return <span role="status">{t(loading)}</span>;
+    if (!stopped || looking) return <span role="status">{t(loading)}</span>;
     // The card stops at any failed read, as navigation does at a failed root.
     const reason =
       threadFailure(snapshot, true) ??
@@ -220,9 +221,7 @@ function PreviewContent({
       </span>
       <span className={styles.message}>
         {messagePreviewText(message.content) ||
-          (message.attachments.length
-            ? t`Attachment`
-            : t`Empty message`)}
+          (message.attachments.length ? t`Attachment` : t`Empty message`)}
       </span>
     </>
   );

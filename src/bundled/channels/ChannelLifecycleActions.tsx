@@ -103,9 +103,7 @@ export function ChannelLifecycleActions({
           }
         >
           <ArchiveIcon size={16} aria-hidden="true" />
-          {permissions.canUnarchive
-            ? t`Unarchive ${noun}`
-            : t`Archive ${noun}`}
+          {permissions.canUnarchive ? t`Unarchive ${noun}` : t`Archive ${noun}`}
         </Button>
       )}
       {permissions.canDelete && (

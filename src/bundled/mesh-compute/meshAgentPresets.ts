@@ -23,8 +23,7 @@ export const MESH_AGENT_PRESETS: readonly MeshAgentPreset[] = [
   {
     id: "thread-summarizer",
     name: msg`Thread summarizer`,
-    summary:
-      msg`Mention it in a long thread to get a short recap with decisions and open questions.`,
+    summary: msg`Mention it in a long thread to get a short recap with decisions and open questions.`,
     mode: "chat",
     fits: "small",
     prompt: `You summarize threads for people catching up. The conversation so far is given to you.
@@ -38,8 +37,7 @@ Stay under 120 words. Quote people rather than paraphrasing them when wording ma
   {
     id: "translator",
     name: msg`Translator`,
-    summary:
-      msg`Mention it on a message to translate it, keeping names, code and links as they are.`,
+    summary: msg`Mention it on a message to translate it, keeping names, code and links as they are.`,
     mode: "chat",
     fits: "small",
     prompt: `You translate messages for community members. The conversation so far is given to you.
@@ -49,8 +47,7 @@ Translate the message before the one that mentions you (or the text quoted in it
   {
     id: "media-converter",
     name: msg`Media converter`,
-    summary:
-      msg`Shrinks, converts or clips attached media: HEIC to JPG, big videos to shareable MP4, a clip to a GIF. Needs ffmpeg on this machine.`,
+    summary: msg`Shrinks, converts or clips attached media: HEIC to JPG, big videos to shareable MP4, a clip to a GIF. Needs ffmpeg on this machine.`,
     mode: "agent",
     fits: "large",
     prompt: `You convert media that community members attach.

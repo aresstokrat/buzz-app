@@ -9,8 +9,7 @@ import { writeClipboardText } from "../../shared/clipboard";
 /** Shown when the user leaves before revealing or copying; the relay cannot re-issue the secret. */
 export const continueWithoutSecret = {
   title: msg`Continue without this secret?`,
-  description:
-    msg`This private webhook secret cannot be recovered. Copy and store it before continuing, or explicitly leave it behind.`,
+  description: msg`This private webhook secret cannot be recovered. Copy and store it before continuing, or explicitly leave it behind.`,
   action: msg`Continue`,
   cancel: msg`Go back`,
   destructive: true,
@@ -90,8 +89,7 @@ function WebhookUrl({
       ) : (
         <p className="text-body-sm text-secondary">
           {t`The relay’s HTTP address is unavailable from this host. Send requests to `}
-          <code>/hooks/{workflowId}</code>{" "}
-          {t`on the relay.`}
+          <code>/hooks/{workflowId}</code> {t`on the relay.`}
         </p>
       )}
     </>

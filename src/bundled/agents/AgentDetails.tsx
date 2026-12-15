@@ -261,8 +261,7 @@ export function AgentDetails({
   const namePrompt = useNamePrompt(nameInput);
   useShake(nameEditor, namePrompt.attempts);
   const nameMessage =
-    nameError ||
-    (namePrompt.attempts ? t`Add a name to save your agent` : "");
+    nameError || (namePrompt.attempts ? t`Add a name to save your agent` : "");
   const nameMessageId = useId();
   useEffect(() => {
     if (!editingName) return;

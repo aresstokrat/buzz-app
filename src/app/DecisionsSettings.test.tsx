@@ -464,9 +464,7 @@ it("keeps a tag-like provider label literal, with exactly one link, and plain te
       },
     ]);
   const originalLocale = i18n.locale;
-  const consoleError = vi
-    .spyOn(console, "error")
-    .mockImplementation(() => {});
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   try {
     // Every check below is English: pin EN deterministically first.
     act(() => i18n.activate("en-US"));

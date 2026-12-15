@@ -24,13 +24,11 @@ const soloAccess = Object.freeze({
 });
 const readOnlyAccess = Object.freeze({
   title: i18n._(msg`Channel access`),
-  label: (name: string) =>
-    i18n._(msg`Channel access for ${name}`.id, { name }),
+  label: (name: string) => i18n._(msg`Channel access for ${name}`.id, { name }),
 });
 const manageAccess = Object.freeze({
   title: i18n._(msg`Manage members`),
-  label: (name: string) =>
-    i18n._(msg`Manage members of ${name}`.id, { name }),
+  label: (name: string) => i18n._(msg`Manage members of ${name}`.id, { name }),
 });
 
 /** What the viewer can do in a conversation's access dialog: its title, and

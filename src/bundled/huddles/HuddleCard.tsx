@@ -136,7 +136,11 @@ export function HuddleCard({
       </div>
       <div className={styles.details}>
         <strong>
-          {finished ? t`Huddle ended` : active ? t`Huddle in progress` : "Huddle"}
+          {finished
+            ? t`Huddle ended`
+            : active
+              ? t`Huddle in progress`
+              : "Huddle"}
         </strong>
         <div className={`${styles.summary} text-secondary`}>
           {(active || endedAt !== undefined) && (

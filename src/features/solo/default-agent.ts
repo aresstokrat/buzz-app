@@ -185,9 +185,7 @@ export async function chooseDefaultAgent(
       }
     }
     throw new Error(
-      i18n._(
-        msg`Your bestie couldn't be saved to your account. Try again.`,
-      ),
+      i18n._(msg`Your bestie couldn't be saved to your account. Try again.`),
     );
   }
   failedChoices.delete(account);

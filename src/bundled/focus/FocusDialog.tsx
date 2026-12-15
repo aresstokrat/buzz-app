@@ -24,12 +24,10 @@ import {
 import type { Focus } from "./state";
 import styles from "./Focus.module.css";
 
-const focusDurations: readonly (
-  readonly [Duration, string | MessageDescriptor]
-)[] = [
-  ...focusLengths,
-  ["custom", msg`Custom`],
-];
+const focusDurations: readonly (readonly [
+  Duration,
+  string | MessageDescriptor,
+])[] = [...focusLengths, ["custom", msg`Custom`]];
 type Duration = FocusLength | "custom";
 /** Start Focus for a preset; the shortcut and the dialog share it. */
 export function startFocus(focus: Focus, length: FocusLength) {
@@ -111,9 +109,7 @@ export function FocusDialog({
   const durationLabel =
     focusDurations.find(([value]) => value === duration)?.[1] ?? "";
   const durationText =
-    typeof durationLabel === "string"
-      ? durationLabel
-      : t(durationLabel);
+    typeof durationLabel === "string" ? durationLabel : t(durationLabel);
   return (
     <Dialog
       size="compact"
@@ -147,9 +143,7 @@ export function FocusDialog({
       {!on && (
         <div className={styles.fields}>
           <div className={styles.section}>
-            <span className="text-label-sm text-subtle">
-              {t`Duration`}
-            </span>
+            <span className="text-label-sm text-subtle">{t`Duration`}</span>
             <MenuRoot>
               <MenuTrigger
                 aria-label={t`Duration: ${durationText}`}

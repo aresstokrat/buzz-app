@@ -233,8 +233,8 @@ export function useBringAgents(
             {pending.error} {t`Your draft is kept.`}
             {brought.length
               ? brought.length > 1
-                ? " " + t`${broughtNames} are now in ${here}.`
-                : " " + t`${broughtNames} is now in ${here}.`
+                ? ` ${t`${broughtNames} are now in ${here}.`}`
+                : ` ${t`${broughtNames} is now in ${here}.`}`
               : ""}
           </p>
         ) : null}

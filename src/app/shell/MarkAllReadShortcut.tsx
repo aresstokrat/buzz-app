@@ -71,7 +71,7 @@ export function MarkAllReadShortcut({
           .channels.some(({ id }) => channelHasUnread(session.unread, id)),
       run: () => setAsking({ unread: session.unread, name }),
     });
-  }, [shortcuts, session, name]);
+  }, [shortcuts, session, name, t]);
   if (!asking) return null;
   const close = () => setAsking(undefined);
   const askingName = asking.name;

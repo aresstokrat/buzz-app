@@ -168,7 +168,7 @@ export function WorkflowConditions({
                 )}
               </div>
             );
-            })}
+          })}
           {fields.some(
             (field) => !rows.some((row) => row.field === field.value),
           ) && (

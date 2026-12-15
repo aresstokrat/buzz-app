@@ -308,6 +308,7 @@ function AppShellContent({
     creationInNavigation,
     pluginPins,
     allPlugins,
+    t,
   ]);
   return (
     <div

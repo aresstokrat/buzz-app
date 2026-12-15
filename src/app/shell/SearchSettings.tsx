@@ -148,7 +148,7 @@ export function useSearchSettings({
           if (!Number.isFinite(rank)) return [];
           return [
             {
-              key: "search-section-" + section.id,
+              key: `search-section-${section.id}`,
               label: section.label,
               detail: group.label,
               icon: section.icon ?? GearIcon,
@@ -170,7 +170,7 @@ export function useSearchSettings({
       (wordRank(`${entry.keywords} settings`, needle) ?? Infinity) + 1,
     );
     if (!Number.isFinite(rank)) return [];
-    const key = "search-setting-" + entry.id;
+    const key = `search-setting-${entry.id}`;
     return [
       {
         ...controlDestination(
@@ -253,7 +253,7 @@ export function useSearchSettings({
             const blocked =
               pluginState.busy ||
               (!plugin.enabled && restricted && access !== "allowed");
-            const key = "search-plugin-" + plugin.manifest.id;
+            const key = `search-plugin-${plugin.manifest.id}`;
             const failure =
               plugin.error ??
               (pluginState.activation[plugin.manifest.id]?.revision ===

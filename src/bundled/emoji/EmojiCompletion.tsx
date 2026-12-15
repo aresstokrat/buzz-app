@@ -234,6 +234,6 @@ export function EmojiCompletion({
       unsubscribe();
       if (withdraw) withdraw();
     };
-  }, [session, scope, query.query, publish, catalog, attempt]);
+  }, [session, scope, query.query, publish, catalog, attempt, t]);
   return null;
 }

@@ -56,7 +56,11 @@ function triggerPresentation(trigger: UnknownRecord | null): {
         emoji: null,
       };
     case "schedule":
-      return { icon: "schedule", label: i18n._(msg`On a schedule`), emoji: null };
+      return {
+        icon: "schedule",
+        label: i18n._(msg`On a schedule`),
+        emoji: null,
+      };
     case "webhook":
       return {
         icon: "webhook",

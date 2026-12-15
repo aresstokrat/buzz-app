@@ -506,8 +506,11 @@ export class SoloNavigationService extends Service implements SoloNavigation {
               writeView(scope, key, title);
             }
             const saved =
-              this.titles.get(cacheKey) ?? readView(scope, key, i18n._(msg`Plugin chats`));
-            return typeof saved === "string" ? saved : i18n._(msg`Plugin chats`);
+              this.titles.get(cacheKey) ??
+              readView(scope, key, i18n._(msg`Plugin chats`));
+            return typeof saved === "string"
+              ? saved
+              : i18n._(msg`Plugin chats`);
           },
           (label) => pluginForRegionLabel(label)?.enabled === false,
         );

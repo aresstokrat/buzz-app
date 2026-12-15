@@ -221,9 +221,7 @@ function ReviewRow({ review }: { review: Checklist["review"] }) {
     );
   return (
     <Row tone="neutral" label={t`Review`}>
-      {review.waiting.length
-        ? t`Waiting on ${waiting}`
-        : t`Not required`}
+      {review.waiting.length ? t`Waiting on ${waiting}` : t`Not required`}
     </Row>
   );
 }
@@ -233,15 +231,31 @@ function MergeRow({ pull, action }: { pull: Checklist; action?: ReactNode }) {
   const base = <span className={styles.branchLabel}>{pull.base}</span>;
   const [tone, text]: [Tone, ReactNode] = (() => {
     if (pull.queued)
-      return ["pending", <>{t`Queued for merge into `}{base}</>];
+      return [
+        "pending",
+        <>
+          {t`Queued for merge into `}
+          {base}
+        </>,
+      ];
     switch (pull.merge) {
       case "CLEAN":
       case "HAS_HOOKS":
-        return ["success", <>{t`Ready to merge into `}{base}</>];
+        return [
+          "success",
+          <>
+            {t`Ready to merge into `}
+            {base}
+          </>,
+        ];
       case "UNSTABLE":
         return [
           "success",
-          <>{t`Can merge into `}{base}{t`; optional checks failed`}</>,
+          <>
+            {t`Can merge into `}
+            {base}
+            {t`; optional checks failed`}
+          </>,
         ];
       case "BLOCKED":
         return [
@@ -254,9 +268,21 @@ function MergeRow({ pull, action }: { pull: Checklist; action?: ReactNode }) {
           </>,
         ];
       case "BEHIND":
-        return ["pending", <>{t`Behind `}{base}</>];
+        return [
+          "pending",
+          <>
+            {t`Behind `}
+            {base}
+          </>,
+        ];
       case "DIRTY":
-        return ["failure", <>{t`Conflicts with `}{base}</>];
+        return [
+          "failure",
+          <>
+            {t`Conflicts with `}
+            {base}
+          </>,
+        ];
       case "DRAFT":
         return ["neutral", t`Draft, so it can’t merge yet`];
       default:
@@ -651,7 +677,10 @@ export function PullChecklist({
                     one: "# unresolved in the latest 100",
                     other: "# unresolved in the latest 100",
                   })
-                : plural(unresolved, { one: "# unresolved", other: "# unresolved" })}
+                : plural(unresolved, {
+                    one: "# unresolved",
+                    other: "# unresolved",
+                  })}
             </a>
           ) : (
             t`None unresolved`

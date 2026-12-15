@@ -48,9 +48,7 @@ export function ReactionTool({
     <span className="contents" data-reaction-tool="">
       <ContributionBoundary
         key={contributionKey(tool)}
-        fallback={
-          <span role="status">{t`Reactions unavailable`}</span>
-        }
+        fallback={<span role="status">{t`Reactions unavailable`}</span>}
       >
         <OwnedReactionTool
           key={messageViewKey(props.session, props.scope, props.messageId)}

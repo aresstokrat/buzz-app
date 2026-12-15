@@ -126,7 +126,7 @@ function ReadyNewMenu({
       ...(["chat", "channel", "dm"] as const).map((kind) =>
         commands.registerHost({
           id: `new.${kind}`,
-          title: actions[kind].label,
+          title: t(actions[kind].label),
           forPlugins: true,
           when: () => !latest.current.disabled(kind),
           run: () => latest.current.run(kind, false),
@@ -143,7 +143,7 @@ function ReadyNewMenu({
     return () => {
       for (const remove of removes) remove();
     };
-  }, [commands]);
+  }, [commands, t]);
   const controls = (
     <MenuTrigger
       render={

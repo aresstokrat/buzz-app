@@ -59,10 +59,8 @@ const LABELS: Record<Action, MessageDescriptor> = {
   delete: msg`Delete message`,
 };
 
-export const STAFF_COPY =
-  msg`Relay staff can't be banned or timed out. Remove their staff role first.`;
-export const UNSUPPORTED_ACTIONS =
-  msg`This relay doesn't support direct actions yet.`;
+export const STAFF_COPY = msg`Relay staff can't be banned or timed out. Remove their staff role first.`;
+export const UNSUPPORTED_ACTIONS = msg`This relay doesn't support direct actions yet.`;
 
 export function directFailure(i18n: I18n, failure: StaffFailure) {
   if (failure.code === "target_is_staff") return i18n._(STAFF_COPY);
@@ -210,11 +208,7 @@ type Problems = Partial<
 >;
 
 /** What each field still needs before the action can be reviewed. */
-function validate(
-  i18n: I18n,
-  draft: Draft,
-  eventId: string | null,
-): Problems {
+function validate(i18n: I18n, draft: Draft, eventId: string | null): Problems {
   const secs = Number(draft.secs);
   return {
     ...(draft.action === "delete" && !eventId
@@ -277,9 +271,7 @@ function LookupFailure({
 function MemberState({ member }: { member: MemberDetailDto }) {
   const { t } = useLingui();
   const role = member.role;
-  const mutedUntil = member.mutedUntil
-    ? absoluteTime(member.mutedUntil)
-    : null;
+  const mutedUntil = member.mutedUntil ? absoluteTime(member.mutedUntil) : null;
   const facts = [
     role === null ? t`Not on the community roster` : t`Role: ${role}`,
     member.banned ? t`Currently banned` : null,
@@ -297,9 +289,7 @@ function EventPreview({ event }: { event: EventPreviewDto }) {
       <Person pubkey={event.authorPubkey} />
       <p className="whitespace-pre-wrap break-words">{event.content}</p>
       {event.deletedAt && (
-        <p className="text-secondary">
-          {t`Already deleted ${deletedAt}.`}
-        </p>
+        <p className="text-secondary">{t`Already deleted ${deletedAt}.`}</p>
       )}
     </div>
   );
@@ -542,7 +532,10 @@ function ConfirmStep({ readOnly = false }: { readOnly?: boolean }) {
       )}
       {member && <MemberState member={member} />}
       {preview && <EventPreview event={preview} />}
-      <p>{t`Reason: `}{intent.reason ?? t`(none)}`}</p>
+      <p>
+        {t`Reason: `}
+        {intent.reason ?? t`(none)}`}
+      </p>
       {c.pending && (
         <p className="text-secondary" role="status">
           {t`Accepted; the relay is still applying it. Retry to check.`}

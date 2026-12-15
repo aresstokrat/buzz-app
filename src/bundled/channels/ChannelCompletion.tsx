@@ -246,6 +246,7 @@ export function ChannelCompletion({
     partial,
     error,
     retrySearch,
+    t,
   ]);
   return null;
 }

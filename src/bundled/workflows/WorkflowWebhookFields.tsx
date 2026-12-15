@@ -66,41 +66,42 @@ export function WorkflowWebhookFields({
           const ordinal = index + 1;
           return (
             <div className="workflow-header-row" key={header.id}>
-            <Field label={t`Header ${ordinal} name`}>
-              <Input
+              <Field label={t`Header ${ordinal} name`}>
+                <Input
+                  disabled={disabled}
+                  value={header.name}
+                  onValueChange={(name) =>
+                    update({
+                      headers: headers.map((item, i) =>
+                        i === index ? { ...item, name } : item,
+                      ),
+                    })
+                  }
+                />
+              </Field>
+              <Field label={t`Header ${ordinal} value`}>
+                <Input
+                  disabled={disabled}
+                  value={header.value}
+                  onValueChange={(value) =>
+                    update({
+                      headers: headers.map((item, i) =>
+                        i === index ? { ...item, value } : item,
+                      ),
+                    })
+                  }
+                />
+              </Field>
+              <IconButton
+                aria-label={t`Remove header ${ordinal}`}
+                icon={<TrashIcon size={16} aria-hidden="true" />}
                 disabled={disabled}
-                value={header.name}
-                onValueChange={(name) =>
-                  update({
-                    headers: headers.map((item, i) =>
-                      i === index ? { ...item, name } : item,
-                    ),
-                  })
+                onClick={() =>
+                  update({ headers: headers.filter((_, i) => i !== index) })
                 }
               />
-            </Field>
-            <Field label={t`Header ${ordinal} value`}>
-              <Input
-                disabled={disabled}
-                value={header.value}
-                onValueChange={(value) =>
-                  update({
-                    headers: headers.map((item, i) =>
-                      i === index ? { ...item, value } : item,
-                    ),
-                  })
-                }
-              />
-            </Field>
-            <IconButton
-              aria-label={t`Remove header ${ordinal}`}
-              icon={<TrashIcon size={16} aria-hidden="true" />}
-              disabled={disabled}
-              onClick={() =>
-                update({ headers: headers.filter((_, i) => i !== index) })
-              }
-            />
-            </div>);
+            </div>
+          );
         })}
         {headersError && (
           <p className="text-danger" role="alert">

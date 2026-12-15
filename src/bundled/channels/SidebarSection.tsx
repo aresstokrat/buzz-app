@@ -287,7 +287,7 @@ export function SidebarSection({
           </MenuPopup>
         </MenuRoot>
       ),
-    [inSubnav, menuOpen, showMenu, title, workspace],
+    [inSubnav, menuOpen, showMenu, title, workspace, t],
   );
   const headingActions = (
     <>

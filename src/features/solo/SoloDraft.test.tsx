@@ -746,7 +746,7 @@ it("a newer draft the composer couldn't save still keeps a refused prompt out of
 it.each([
   [
     "en-US",
-    "Couldn't start \"Audit\": Channel creation rejected. Your message is back in New chat, but its settings and workspace could not be saved on this device.",
+    'Couldn\'t start "Audit": Channel creation rejected. Your message is back in New chat, but its settings and workspace could not be saved on this device.',
   ],
   [
     "ru-RU",
@@ -775,10 +775,7 @@ it.each([
     await waitFor(() => expect(onStarted).toHaveBeenCalledOnce());
     first.unmount();
     render(view());
-    const storage = failingViewWrites([
-      "solo:settings",
-      "solo:new-project",
-    ]);
+    const storage = failingViewWrites(["solo:settings", "solo:new-project"]);
     const originalLocale = i18n.locale;
     try {
       if (locale !== "en-US") {
@@ -788,10 +785,7 @@ it.each([
       }
       await refuse();
       await waitFor(() =>
-        expect(onFailed).toHaveBeenCalledWith(
-          expect.any(String),
-          expected,
-        ),
+        expect(onFailed).toHaveBeenCalledWith(expect.any(String), expected),
       );
       expect(screen.getByRole("textbox")).toHaveTextContent("Audit the flow");
       expect(readView("test", "solo:settings", null)).toBeNull();
@@ -2601,11 +2595,7 @@ it("refuses an unavailable inherited agent with one translated alert", async () 
             status: "ready",
             channels: roster.channels.map((channel) => ({
               ...channel,
-              members: [
-                ...(channel.members ?? []),
-                mentioned,
-                inherited,
-              ],
+              members: [...(channel.members ?? []), mentioned, inherited],
             })),
           };
         }
@@ -2643,9 +2633,7 @@ it("refuses an unavailable inherited agent with one translated alert", async () 
   try {
     // Barrier: the actual first mounted preload COMPLETED with the distinct
     // inherited agent — the resolved result, not the call.
-    await waitFor(() =>
-      expect(observedSetups[0]?.agents).toEqual([inherited]),
-    );
+    await waitFor(() => expect(observedSetups[0]?.agents).toEqual([inherited]));
     expect(loadSpy.mock.calls[0]?.[1]).toBe("work");
     expect(observedSetups[0]).toMatchObject({ projectId: "work" });
     // The real projection caches on stable input identity: repeated reads
@@ -2680,9 +2668,9 @@ it("refuses an unavailable inherited agent with one translated alert", async () 
     );
     // The guard's no-arg recheck is the only send-side roster check: exactly
     // one over the baseline, on the frozen real projection.
-    expect(
-      refreshTrace.filter((source) => source === "send").length,
-    ).toBe(sendRefreshBase + 1);
+    expect(refreshTrace.filter((source) => source === "send").length).toBe(
+      sendRefreshBase + 1,
+    );
     const alert = screen.getByRole("alert");
     act(() => {
       i18n.activate("ru-RU");
@@ -2693,9 +2681,9 @@ it("refuses an unavailable inherited agent with one translated alert", async () 
       "В чатах Solo можно использовать только доступных вам агентов. Проверьте упоминания и настройки рабочей области по умолчанию.",
     );
     // Re-rendering the alert in Russian retranslates; it does not recheck.
-    expect(
-      refreshTrace.filter((source) => source === "send").length,
-    ).toBe(sendRefreshBase + 1);
+    expect(refreshTrace.filter((source) => source === "send").length).toBe(
+      sendRefreshBase + 1,
+    );
     for (const operation of [
       f.channelWrites.start,
       f.channelWrites.create,
@@ -2739,9 +2727,7 @@ it("reports a failed draft-settings save with one translated alert, open", async
       setItem.call(this, name, value);
     });
   try {
-    render(
-      <SoloDraft session={f.session} scope="test" onStarted={vi.fn()} />,
-    );
+    render(<SoloDraft session={f.session} scope="test" onStarted={vi.fn()} />);
     await user.click(screen.getByRole("button", { name: "Chat settings" }));
     const name = screen.getByRole("textbox", { name: /^Chat name/ });
     await waitFor(() => expect(name).toBeEnabled());
@@ -2784,9 +2770,7 @@ it("reports a failed draft-settings save with one translated alert, open", async
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
     await waitFor(() =>
-      expect(
-        screen.queryByRole("button", { name: "Save changes" }),
-      ).toBeNull(),
+      expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull(),
     );
     expect(readView("test", "solo:settings", null)).toEqual({
       canvas: "",

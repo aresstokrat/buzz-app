@@ -219,5 +219,3 @@ it.each(["Escape", "Close"])(
     expect(screen.queryByRole("button")).toBeNull();
   },
 );
-
-

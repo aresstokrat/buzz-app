@@ -83,8 +83,7 @@ export function ExternalIdentityAuthorization({ viewer }: { viewer: string }) {
       if (attempt === copyAttempt.current)
         setCopyStatus({
           proof,
-          message:
-            t`Couldn’t copy. Select the ownership proof and copy it manually.`,
+          message: t`Couldn’t copy. Select the ownership proof and copy it manually.`,
         });
     }
   }

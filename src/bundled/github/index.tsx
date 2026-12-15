@@ -628,9 +628,7 @@ function ObjectPanel({
           target="_blank"
           rel="noreferrer"
         >
-          {typeof result === "object"
-            ? result.title
-            : i18n._(labels.pull)}{" "}
+          {typeof result === "object" ? result.title : i18n._(labels.pull)}{" "}
           <span className={styles.titleNumber}>{reference.label}</span>
         </a>
       ) : (

@@ -372,8 +372,7 @@ export function WorkflowChannel({
   // Unreadable YAML keeps the editor's own "Correct the YAML" reason.
   else if (archivedEnabled && draftFields?.editable)
     blocked = t`${archivedReason} Turn this workflow off to save it.`;
-  if (!snapshot)
-    return <p role="status">{t`Reading configurations…`}</p>;
+  if (!snapshot) return <p role="status">{t`Reading configurations…`}</p>;
   const ChannelIcon = channelIcon(channel);
   return (
     <section aria-label={t`Workflows in ${channelName}`}>
@@ -381,9 +380,7 @@ export function WorkflowChannel({
         <p role="status">{t`Reading configurations…`}</p>
       )}
       {snapshot.status === "idle" && (
-        <p role="status">
-          {t`Configurations cleared. Refresh to read again.`}
-        </p>
+        <p role="status">{t`Configurations cleared. Refresh to read again.`}</p>
       )}
       {snapshot.status === "unavailable" && (
         <p role="status">{t`Workflow definitions are unavailable.`}</p>
@@ -395,9 +392,7 @@ export function WorkflowChannel({
         </p>
       )}
       {snapshot.data.partial && (
-        <p className="text-secondary">
-          {t`This is a bounded, partial list.`}
-        </p>
+        <p className="text-secondary">{t`This is a bounded, partial list.`}</p>
       )}
       {!capability.availability.save && (
         <p role="status" className="text-secondary">
@@ -563,9 +558,7 @@ export function WorkflowChannel({
                 </p>
                 {draft.original && (
                   <details>
-                    <summary>
-                      {t`Configuration details`}
-                    </summary>
+                    <summary>{t`Configuration details`}</summary>
                     <p className="text-mono-sm workflow-key">
                       {t`Owner: ${originalOwner}`}
                     </p>

@@ -4,8 +4,7 @@ import { msg } from "@lingui/core/macro";
 import { i18n } from "../localization/service";
 
 export function cleanEncodedJpeg(bytes: Uint8Array): Blob {
-  const invalid = () =>
-    new Error(i18n._(msg`Image container is malformed.`));
+  const invalid = () => new Error(i18n._(msg`Image container is malformed.`));
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw invalid();
   const parts: BlobPart[] = [bytes.slice(0, 2)];
   let offset = 2;

@@ -220,9 +220,10 @@ function ChannelGeneralAccessEditor({
       : access === "view-only"
         ? EyeIcon
         : LockIcon;
-  const participation = choice && choice.joinRole === "guest"
-    ? t`only be able to view`
-    : t`be able to participate`;
+  const participation =
+    choice && choice.joinRole === "guest"
+      ? t`only be able to view`
+      : t`be able to participate`;
   async function choose(value: string) {
     if (locked || !shown) return;
     const option = Object.values(generalAccessOptions).find(
@@ -365,7 +366,9 @@ function ChannelGeneralAccessEditor({
                     {
                       ...generalAccessOptions["view-only"],
                       label: t(generalAccessOptions["view-only"].label),
-                      description: t(generalAccessOptions["view-only"].description),
+                      description: t(
+                        generalAccessOptions["view-only"].description,
+                      ),
                       leading: <EyeIcon size={20} />,
                     },
                   ].filter(

@@ -12,8 +12,7 @@ import {
 } from "../../features/relay-staff/contract";
 import { describe, type Tracked } from "./session";
 
-export const UNSUPPORTED_BROWSING =
-  msg`This relay doesn't support community browsing yet.`;
+export const UNSUPPORTED_BROWSING = msg`This relay doesn't support community browsing yet.`;
 
 /** A community as a row knows it. `id` is null when its source was removed. */
 export type CommunityRef = { id: string; host: string };
@@ -280,8 +279,7 @@ export const containsSecretKey = (text: string) =>
   /nsec1[02-9ac-hj-np-z]{6,}/i.test(text);
 
 /** Shown wherever `containsSecretKey` refuses an input. */
-export const SECRET_KEY_WARNING =
-  msg`That looks like a private key. Never paste it here.`;
+export const SECRET_KEY_WARNING = msg`That looks like a private key. Never paste it here.`;
 
 /** Hex, `note1…` or `nevent1…` (optionally `nostr:`-prefixed) as a hex event ID. */
 export function eventIdInput(text: string): string | null {

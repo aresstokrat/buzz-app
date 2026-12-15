@@ -204,9 +204,7 @@ export function formatItemTimestamp(
         : date.getFullYear() === now.getFullYear()
           ? f.shortWeekdayMonthDay.format(date)
           : f.shortMonthDayYear.format(date);
-  return withTime
-    ? `${dayLabel} ${i18n._(msg`at`)} ${time}`
-    : dayLabel;
+  return withTime ? `${dayLabel} ${i18n._(msg`at`)} ${time}` : dayLabel;
 }
 
 /** The complete date and time, such as a timestamp's hover text:

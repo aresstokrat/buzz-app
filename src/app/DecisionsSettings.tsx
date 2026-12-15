@@ -164,7 +164,8 @@ export function DecisionsSettings({
               No decision provider is turned on. Turn one on in{" "}
               <SettingsSectionLink section="plugins" open={onSection}>
                 {t`Manage plugins`}
-              </SettingsSectionLink>.
+              </SettingsSectionLink>
+              .
             </Trans>
           </p>
         </I18nProvider>
@@ -340,11 +341,15 @@ export function DecisionsSettings({
                           {/* The label is raw plugin data. A non-string value is
                               rendered as a literal React node; a raw string would
                               pass through the rich renderer's tag parse. */}
-                          {<>{shown.label}</>} settings are unavailable. You can turn its
-                          plugin off in{" "}
-                          <SettingsSectionLink section="plugins" open={onSection}>
+                          {shown.label} settings are unavailable. You can turn
+                          its plugin off in{" "}
+                          <SettingsSectionLink
+                            section="plugins"
+                            open={onSection}
+                          >
                             {t`Manage plugins`}
-                          </SettingsSectionLink>.
+                          </SettingsSectionLink>
+                          .
                         </Trans>
                       </p>
                     </I18nProvider>

@@ -2041,7 +2041,7 @@ it.each([
       await edit();
       fireEvent.click(saveChanges());
       const main = await screen.findByText(
-        prefixed ? "Workspace and Canvas saved. " + body : body,
+        prefixed ? `Workspace and Canvas saved. ${body}` : body,
       );
       expect(screen.getAllByRole("alert")).toHaveLength(1);
       expect(h.canvas.save).toHaveBeenCalledTimes(canvasSaves);

@@ -94,9 +94,10 @@ it("translates host Settings labels and marks only them Russian", async () => {
     name: "English (United States)",
   });
   const russian = await screen.findByRole("option", { name: "Русский" });
-  expect(
-    english.closest(".buzz-select-popup"),
-  ).toHaveAttribute("lang", "ru-RU");
+  expect(english.closest(".buzz-select-popup")).toHaveAttribute(
+    "lang",
+    "ru-RU",
+  );
   expect(english).toHaveAttribute("lang", "en-US");
   expect(russian).toHaveAttribute("lang", "ru-RU");
 });
@@ -122,9 +123,9 @@ it("shows a retry when the choice cannot be saved", async () => {
   // The notice renders in the toast viewport, outside the section's `lang`;
   // its card declares the language and the button inherits it.
   expect(
-    screen.getByRole("button", { name: "Повторить сохранение языка" }).closest(
-      "[lang]",
-    ),
+    screen
+      .getByRole("button", { name: "Повторить сохранение языка" })
+      .closest("[lang]"),
   ).toHaveAttribute("lang", "ru-RU");
 
   write.mockRestore();
@@ -142,10 +143,9 @@ it("keeps English metadata on untranslated sections after switching", () => {
   renderSettings();
   const appearance = screen.getByRole("button", { name: "Оформление" });
   expect(appearance).toHaveAttribute("lang", "ru-RU");
-  expect(screen.getByRole("button", { name: "Управление плагинами" })).toHaveAttribute(
-    "lang",
-    "ru-RU",
-  );
+  expect(
+    screen.getByRole("button", { name: "Управление плагинами" }),
+  ).toHaveAttribute("lang", "ru-RU");
   const groups = screen
     .getAllByRole("button")
     .map((item) => item.closest("section[lang]"))

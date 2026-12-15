@@ -145,8 +145,8 @@ function GetTheApp({
   stores: readonly Store[];
 }) {
   const { t } = useLingui();
-  const storeNote = stores.length ? "" : " " + t`from its app store`;
-  const asEmail = email ? " " + t`as ${email}` : "";
+  const storeNote = stores.length ? "" : ` ${t`from its app store`}`;
+  const asEmail = email ? ` ${t`as ${email}`}` : "";
   return (
     <section aria-labelledby="mobile-app-title" className="min-w-0">
       <h2 id="mobile-app-title" className="mt-0 mb-2 text-label">

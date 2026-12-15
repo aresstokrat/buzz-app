@@ -27,7 +27,8 @@ export function dmLabel(
     dmNamedParticipants(participants, profiles).map((key) =>
       resolve(
         key,
-        profiles.get(key)?.name ?? formatPublicKey(key) ??
+        profiles.get(key)?.name ??
+          formatPublicKey(key) ??
           i18n._(msg`Unknown person`),
         participants,
       ),

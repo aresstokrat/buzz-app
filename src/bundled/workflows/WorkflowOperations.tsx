@@ -17,15 +17,13 @@ export const messages = {
     pending: msg`Saving configuration…`,
     succeeded: msg`Configuration saved.`,
     rejected: msg`Configuration was not saved.`,
-    unknown:
-      msg`Save response was lost. Check the saved configuration before trying again.`,
+    unknown: msg`Save response was lost. Check the saved configuration before trying again.`,
   },
   trigger: {
     pending: msg`Requesting a run…`,
     succeeded: msg`Run requested. Inspect run history for its result.`,
     rejected: msg`Failed to trigger workflow`,
-    unknown:
-      msg`The run may have started, but its response was lost. Checking configuration or dismissing this notice cannot confirm a run.`,
+    unknown: msg`The run may have started, but its response was lost. Checking configuration or dismissing this notice cannot confirm a run.`,
   },
 } as const;
 
@@ -66,7 +64,10 @@ export function WorkflowOperations({
   };
   if (!operations.length && !acknowledge) return null;
   return (
-    <section aria-label={t`Workflow operations`} className="workflow-operations">
+    <section
+      aria-label={t`Workflow operations`}
+      className="workflow-operations"
+    >
       <h3 className="text-heading">{t`Recent activity`}</h3>
       {error && !acknowledge && <p role="alert">{error}</p>}
       {operations.map((operation) => {

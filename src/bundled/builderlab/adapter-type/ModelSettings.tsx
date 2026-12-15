@@ -35,12 +35,9 @@ import { effortLabel, modelChoice } from "./models";
 
 const statuses = {
   "setup-required": msg`Choose a model and thinking level to finish setup.`,
-  "model-unavailable":
-    msg`The saved model is no longer available. Choose another model and thinking level.`,
-  "effort-unsupported":
-    msg`The saved thinking level is no longer supported. Choose a supported level.`,
-  unknown:
-    msg`The server has not confirmed the saved model selection. Choose a model and thinking level.`,
+  "model-unavailable": msg`The saved model is no longer available. Choose another model and thinking level.`,
+  "effort-unsupported": msg`The saved thinking level is no longer supported. Choose a supported level.`,
+  unknown: msg`The server has not confirmed the saved model selection. Choose a model and thinking level.`,
 };
 const message = (
   reason: unknown,
@@ -53,8 +50,7 @@ const message = (
       : t(msg`Could not load model settings.`);
 const accessDenied = (reason: unknown) =>
   reason instanceof Error && "status" in reason && reason.status === 403;
-const accountMismatchMessage =
-  msg`Sign in to the Builderlab account that loaded these settings.`;
+const accountMismatchMessage = msg`Sign in to the Builderlab account that loaded these settings.`;
 
 export function ModelSettings({
   client,

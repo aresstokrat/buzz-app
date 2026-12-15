@@ -37,11 +37,7 @@ function SidebarBoundaryError({
   const { t } = useLingui();
   return (
     <div className="shell-sidebar-default">
-      <SidebarFrame
-        label={t`Sidebar`}
-        header={header}
-        panelId={panelId}
-      >
+      <SidebarFrame label={t`Sidebar`} header={header} panelId={panelId}>
         <SidebarList>
           <p role="alert">{t`Conversations couldn’t open.`}</p>
           <Button onClick={onRetry}>{t`Retry sidebar`}</Button>

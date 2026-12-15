@@ -328,9 +328,7 @@ export function ChannelDetailsEditor({
           if (!open) requestClose();
         }}
         dismissOnOutsideClick
-        title={
-          confirmDiscard ? t`Discard changes?` : t`Edit channel details`
-        }
+        title={confirmDiscard ? t`Discard changes?` : t`Edit channel details`}
         description={
           confirmDiscard
             ? t`Your channel details have unsaved changes.`

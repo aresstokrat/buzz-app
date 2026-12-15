@@ -458,7 +458,7 @@ function MessageWork(
   const focusAfterRetry = () =>
     section.current
       ?.querySelector<HTMLButtonElement>(
-        '[data-activity-controls] button[data-activity-summary]',
+        "[data-activity-controls] button[data-activity-summary]",
       )
       ?.focus();
   const retained = useRef<Entry[]>([]);
@@ -711,12 +711,8 @@ function ActivityBubble({
       queueMicrotask(onRetried);
     } catch (error) {
       const name = entry.name;
-      const detail =
-        error instanceof Error ? error.message : String(error);
-      notify(
-        t`Couldn’t retry ${name}. ${detail}`,
-        "error",
-      );
+      const detail = error instanceof Error ? error.message : String(error);
+      notify(t`Couldn’t retry ${name}. ${detail}`, "error");
     }
   };
   const trigger = useRef<HTMLButtonElement>(null);

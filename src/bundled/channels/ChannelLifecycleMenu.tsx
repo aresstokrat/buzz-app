@@ -89,9 +89,7 @@ export function ChannelLifecycleMenu({
               <MenuIcon>
                 <ArchiveIcon size={14} />
               </MenuIcon>
-              {state.canUnarchive
-                ? t`Unarchive ${noun}`
-                : t`Archive ${noun}`}
+              {state.canUnarchive ? t`Unarchive ${noun}` : t`Archive ${noun}`}
             </MenuItem>
           )}
           {state.canDelete && (

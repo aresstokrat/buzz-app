@@ -21,7 +21,7 @@ test.use({
 
 test.skip(
   process.env.BUZZ_RU_MANUAL_ENTRY !== "1",
-  "manual RU entry: run with $env:BUZZ_RU_MANUAL_ENTRY = \"1\" and --debug",
+  'manual RU entry: run with $env:BUZZ_RU_MANUAL_ENTRY = "1" and --debug',
 );
 
 test("RU manual entry holds both composers for the Inspector", async ({

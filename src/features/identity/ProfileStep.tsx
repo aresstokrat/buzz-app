@@ -120,5 +120,7 @@ function publishFailure(host: string, error: unknown) {
     );
   return error instanceof Error
     ? error.message
-    : i18n._(msg`Could not reach the relay. Check your connection and try again.`);
+    : i18n._(
+        msg`Could not reach the relay. Check your connection and try again.`,
+      );
 }

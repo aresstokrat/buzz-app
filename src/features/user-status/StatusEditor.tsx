@@ -141,7 +141,9 @@ export function StatusEditor({
   const durationLabel =
     duration === "custom"
       ? t`Custom date and time`
-      : (presetLabel ? t(presetLabel) : "");
+      : presetLabel
+        ? t(presetLabel)
+        : "";
   async function submit(clear = false) {
     if (working.current) return;
     const expiresAt =

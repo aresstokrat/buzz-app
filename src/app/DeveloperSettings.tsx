@@ -81,7 +81,7 @@ export function DeveloperSettings() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [t]);
   async function saveLevel(value: string) {
     if (!isLogLevel(value)) return;
     setSaving(true);

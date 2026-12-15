@@ -523,15 +523,9 @@ function UnavailableHarnessChoices({
         finalFocus={false}
       >
         <PopoverDescription id={description}>
-          {source?.remote ? (
-            <>
-              {t`This agent runs on ${sourceTitle}. You can’t switch it to a local harness yet. To run locally, create a new agent.`}
-            </>
-          ) : (
-            <>
-              {t`This agent runs on your device. You can’t switch it to ${hostedTitle} yet. To run hosted, create a new ${hostedTitle} agent.`}
-            </>
-          )}
+          {source?.remote
+            ? t`This agent runs on ${sourceTitle}. You can’t switch it to a local harness yet. To run locally, create a new agent.`
+            : t`This agent runs on your device. You can’t switch it to ${hostedTitle} yet. To run hosted, create a new ${hostedTitle} agent.`}
         </PopoverDescription>
       </PopoverPopup>
     </PopoverRoot>

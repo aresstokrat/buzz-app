@@ -125,9 +125,9 @@ export function AgentCardAttachment({
               ref={trigger}
               variant="prominent"
               size="sm"
-              aria-label={failed
-                ? t`Try again: ${agentName}`
-                : t`Add agent: ${agentName}`}
+              aria-label={
+                failed ? t`Try again: ${agentName}` : t`Add agent: ${agentName}`
+              }
               aria-haspopup="dialog"
               disabled={!shared && !failed}
               onClick={() => {

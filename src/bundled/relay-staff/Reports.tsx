@@ -92,7 +92,10 @@ function Target({ report }: { report: ReportDto }) {
         <PersonName pubkey={report.targetAuthorPubkey} />
       </>
     ) : (
-      <>{t`message `}{report.target.slice(0, 12)}…</>
+      <>
+        {t`message `}
+        {report.target.slice(0, 12)}…
+      </>
     );
   return kind === "pubkey" ? (
     <PersonName pubkey={report.target} />
@@ -187,8 +190,10 @@ export function Reports({ communityId }: { communityId?: string }) {
                         {report.reportType || t`Report`}
                       </span>
                       <span className="block truncate text-caption text-secondary">
-                        {t`reporter: `}<PersonName pubkey={report.reporterPubkey} />{" "}
-                        · {t`target: `}<Target report={report} />
+                        {t`reporter: `}
+                        <PersonName pubkey={report.reporterPubkey} /> ·{" "}
+                        {t`target: `}
+                        <Target report={report} />
                       </span>
                       <span className="flex items-center gap-1.5 text-caption text-secondary">
                         {report.status}
@@ -277,7 +282,7 @@ function ReportDetail({
         : t`Your reopen went through, but the report has since been ${now}.`,
       "success",
     );
-  }, [reopened, detail, notify]);
+  }, [reopened, detail, notify, t]);
   useWrite<CancelRequest>(`cancel ${id}`, (outcome) => {
     // A cancel proves the action it names landed and was undone; on `open`
     // the relay would reject that request id. Release the held resolve only
@@ -395,9 +400,7 @@ function ReportFields({ report }: { report: ReportDetailDto }) {
             <p className="text-caption font-semibold text-secondary">
               {t`Reported message`}
               {report.message.deletedAt && (
-                <span className="ml-1.5 text-danger">
-                  {t`(deleted)`}
-                </span>
+                <span className="ml-1.5 text-danger">{t`(deleted)`}</span>
               )}
             </p>
             <Row label={t`Author`}>

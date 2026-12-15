@@ -136,7 +136,7 @@ const OwnedTool = memo(function OwnedTool({
       live = false;
       release?.();
     };
-  }, [tool, registry]);
+  }, [tool, registry, t]);
   const opener = useTargetOpener(registry, tool);
   const Tool = tool.component;
   // A host that cannot attach withholds capture, so capture tools hide.

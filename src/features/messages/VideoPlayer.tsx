@@ -407,9 +407,7 @@ export function VideoControls({
                       size="sm"
                       variant="avatar"
                       aria-label={t`Seek to ${markerLabelText}, ${markerAuthor}`}
-                      title={
-                        t`${markerLabelText} · ${markerAuthor}: ${markerText}`
-                      }
+                      title={t`${markerLabelText} · ${markerAuthor}: ${markerText}`}
                       onClick={() => {
                         seek(marker.seconds);
                         onMarker?.(marker.id, marker.seconds);

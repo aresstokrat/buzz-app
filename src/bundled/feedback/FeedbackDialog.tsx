@@ -120,7 +120,7 @@ function FeedbackForConnection({
     return () => {
       active = false;
     };
-  }, [outbox]);
+  }, [outbox, t]);
   const available =
     hydrated &&
     connection.status === "ready" &&
@@ -228,7 +228,9 @@ function FeedbackForConnection({
         !uploadController.current?.signal.aborted
       )
         setError(
-          reason instanceof Error ? reason.message : t`Could not send feedback.`,
+          reason instanceof Error
+            ? reason.message
+            : t`Could not send feedback.`,
         );
     } finally {
       if (active.current && currentAttempt === attempt.current) {
@@ -294,7 +296,7 @@ function FeedbackForConnection({
     pending?.delivery === "accepted" || pending?.delivery === "seen";
   const failureDetail =
     pending && pending.delivery === "failed"
-      ? pending.error ?? t`Retry to send.`
+      ? (pending.error ?? t`Retry to send.`)
       : "";
   const imageName = image?.name ?? "";
   return (

@@ -197,7 +197,9 @@ export async function applySharedChannelDetails(
         !sameLabels(base.labels ?? [], expected.labels ?? []))
     )
       throw new Error(
-        i18n._(msg`Channel settings changed. Reload details before continuing.`),
+        i18n._(
+          msg`Channel settings changed. Reload details before continuing.`,
+        ),
       );
     await details.save(base, draft, signal);
   }

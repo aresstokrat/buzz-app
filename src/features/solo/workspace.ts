@@ -90,9 +90,7 @@ function instructions(value: Workspace) {
 export function workspaceCanvas(input: Workspace): string {
   const value = validateWorkspace(input);
   if (new TextEncoder().encode(value.canvas).length > LIVE_CANVAS_BYTES)
-    throw new Error(
-      i18n._(msg`Keep Canvas below ${LIVE_CANVAS_LIMIT}.`),
-    );
+    throw new Error(i18n._(msg`Keep Canvas below ${LIVE_CANVAS_LIMIT}.`));
   if (!value.folders.length) return value.canvas;
   const metadata = JSON.stringify({
     folders: value.folders,

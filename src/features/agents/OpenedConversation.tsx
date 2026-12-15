@@ -302,10 +302,7 @@ export function OpenedConversation({
                     className="text-label-sm"
                   />
                   <span className="block text-body-sm text-subtle">
-                    {[
-                      status,
-                      lastActive && t`Last active ${lastActive}`,
-                    ]
+                    {[status, lastActive && t`Last active ${lastActive}`]
                       .filter(Boolean)
                       .join(" · ") || t`${harness} session`}
                   </span>

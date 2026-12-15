@@ -7,8 +7,7 @@ const text = (b: Uint8Array, a: number, z: number) =>
   String.fromCharCode(...b.subarray(a, z));
 const view = (b: Uint8Array) =>
   new DataView(b.buffer, b.byteOffset, b.byteLength);
-const invalid = () =>
-  new Error(i18n._(msg`Image container is malformed.`));
+const invalid = () => new Error(i18n._(msg`Image container is malformed.`));
 type Chunk = { kind: string; payload: Uint8Array; raw: Uint8Array };
 
 export function pngChunks(bytes: Uint8Array): Chunk[] {

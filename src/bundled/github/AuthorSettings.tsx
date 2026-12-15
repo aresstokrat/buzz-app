@@ -167,15 +167,13 @@ function Account({ gh }: { gh: GitHubCli | undefined }) {
   const login = !isAnswerError && answer ? answer.login : "";
   return (
     <p className="m-0 text-body-sm text-subtle">
-      {!gh ? (
-        t`Your GitHub account is the one gh is signed in to in the desktop app.`
-      ) : !answer ? (
-        t`Checking which GitHub account gh is signed in to…`
-      ) : isAnswerError ? (
-        t`gh couldn’t read your GitHub account: ${errorMessage}`
-      ) : (
-        t`Signed in to GitHub as ${login} through gh.`
-      )}
+      {!gh
+        ? t`Your GitHub account is the one gh is signed in to in the desktop app.`
+        : !answer
+          ? t`Checking which GitHub account gh is signed in to…`
+          : isAnswerError
+            ? t`gh couldn’t read your GitHub account: ${errorMessage}`
+            : t`Signed in to GitHub as ${login} through gh.`}
     </p>
   );
 }

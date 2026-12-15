@@ -116,7 +116,7 @@ export function useChannelLabels(
         });
         return result;
       }),
-    [roster, profiles, resolveName, nameCandidates],
+    [roster, profiles, resolveName, nameCandidates, t],
   );
   const labelledChannels = useMemo(() => joined.filter(listed), [joined]);
   // The agents each DM's name leaves out, keyed by channel, for its row.

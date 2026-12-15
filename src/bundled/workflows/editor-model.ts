@@ -23,18 +23,25 @@ export type WorkflowDraftIssue = {
 /** Draft shape validation is not relay authorization or a promise of execution. */
 export function draftIssue(yaml: string): WorkflowDraftIssue | null {
   if (new TextEncoder().encode(yaml).length > 24_000)
-    return { message: i18n._(msg`The draft is too large (24,000 bytes maximum).`) };
+    return {
+      message: i18n._(msg`The draft is too large (24,000 bytes maximum).`),
+    };
   try {
     const doc = parseDocument(yaml);
     if (doc.errors.length)
       return {
-        message: i18n._(msg`The YAML cannot be parsed. Correct it before saving.`),
+        message: i18n._(
+          msg`The YAML cannot be parsed. Correct it before saving.`,
+        ),
       };
     if (!isMap(doc.contents))
       return { message: i18n._(msg`The definition must be a YAML object.`) };
     const data = doc.toJS() as Record<string, unknown>;
     if (typeof data.name !== "string" || !data.name.trim())
-      return { field: "name", message: i18n._(msg`Give this workflow a name.`) };
+      return {
+        field: "name",
+        message: i18n._(msg`Give this workflow a name.`),
+      };
     if (data.enabled !== undefined && typeof data.enabled !== "boolean")
       return { message: i18n._(msg`enabled must be true or false.`) };
     if (
@@ -46,7 +53,8 @@ export function draftIssue(yaml: string): WorkflowDraftIssue | null {
       return { message: i18n._(msg`Choose a trigger.`) };
     if (!Array.isArray(data.steps) || !data.steps.length)
       return { message: i18n._(msg`Add at least one step.`) };
-    if (data.steps.length > 100) return { message: i18n._(msg`Use at most 100 steps.`) };
+    if (data.steps.length > 100)
+      return { message: i18n._(msg`Use at most 100 steps.`) };
     const ids = new Set<string>();
     for (const [stepIndex, step] of data.steps.entries()) {
       if (
@@ -119,7 +127,9 @@ export function draftIssue(yaml: string): WorkflowDraftIssue | null {
     return null;
   } catch {
     return {
-      message: i18n._(msg`The YAML cannot be parsed. Correct it before saving.`),
+      message: i18n._(
+        msg`The YAML cannot be parsed. Correct it before saving.`,
+      ),
     };
   }
 }
@@ -191,7 +201,9 @@ export function deletionStatus(
       msg`Couldn't delete this workflow. Review the delivery details.`,
     );
   if (confirmedDeletion(operation, snapshot))
-    return i18n._(msg`Saved workflow deleted. Work already running may continue.`);
+    return i18n._(
+      msg`Saved workflow deleted. Work already running may continue.`,
+    );
   if (snapshot?.status === "loading") return i18n._(msg`Checking deletion…`);
   if (
     snapshot?.status === "ready" &&

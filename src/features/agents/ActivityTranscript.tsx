@@ -995,7 +995,9 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
   const permissionOptions = item.permission
     ? item.permission.options.join(", ")
     : "";
-  const status = Object.hasOwn(STATUS, item.status) ? STATUS[item.status] : undefined;
+  const status = Object.hasOwn(STATUS, item.status)
+    ? STATUS[item.status]
+    : undefined;
   const path = toolPath(item);
   const label = toolLabel(item);
   const failedChildren =
@@ -1010,7 +1012,9 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
         <>
           {status && <span className={styles.status}>{t(status)} </span>}
           <span className={`text-body ${styles.subject}`}>
-            {label.known ? t(ACTION_WORDS[label.kind]) : label.action || t`Tool`}
+            {label.known
+              ? t(ACTION_WORDS[label.kind])
+              : label.action || t`Tool`}
           </span>
           {label.detail && <span className={styles.path}> {label.detail}</span>}
           {failedChildren > 0 && (

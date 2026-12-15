@@ -911,130 +911,126 @@ export function HostedCommunities({
                                   detail={url ?? undefined}
                                   status={archived ? t`Archived` : undefined}
                                   actions={
-                                    <>
-                                      <MenuRoot>
-                                        <MenuTrigger
-                                          render={
-                                            <IconButton
-                                              ref={(button) => {
-                                                if (!url) return;
-                                                if (button)
-                                                  rowActions.current.set(
-                                                    url,
-                                                    button,
-                                                  );
-                                                else
-                                                  rowActions.current.delete(
-                                                    url,
-                                                  );
-                                              }}
-                                              variant="bare"
-                                              size="sm"
-                                              shape="row-end"
-                                              aria-label={t`More actions for ${name}`}
-                                              icon={<DotsThreeIcon size={18} />}
-                                            />
-                                          }
-                                        />
-                                        <MenuPopup
-                                          align="end"
-                                          aria-label={t`More actions for ${name}`}
-                                        >
-                                          {!archived && url && ready && (
+                                    <MenuRoot>
+                                      <MenuTrigger
+                                        render={
+                                          <IconButton
+                                            ref={(button) => {
+                                              if (!url) return;
+                                              if (button)
+                                                rowActions.current.set(
+                                                  url,
+                                                  button,
+                                                );
+                                              else
+                                                rowActions.current.delete(url);
+                                            }}
+                                            variant="bare"
+                                            size="sm"
+                                            shape="row-end"
+                                            aria-label={t`More actions for ${name}`}
+                                            icon={<DotsThreeIcon size={18} />}
+                                          />
+                                        }
+                                      />
+                                      <MenuPopup
+                                        align="end"
+                                        aria-label={t`More actions for ${name}`}
+                                      >
+                                        {!archived && url && ready && (
+                                          <MenuItem
+                                            disabled={busy}
+                                            onClick={() => void copy(url)}
+                                          >
+                                            {t`Copy address`}
+                                          </MenuItem>
+                                        )}
+                                        {archived ? (
+                                          <>
                                             <MenuItem
-                                              disabled={busy}
-                                              onClick={() => void copy(url)}
+                                              disabled={busy || !community.id}
+                                              onClick={() =>
+                                                setConfirm({
+                                                  title: t`Unarchive ${name}${where}?`,
+                                                  description: t`This address will become connectable again. Connections closed during archival will not reconnect automatically.`,
+                                                  action: t`Unarchive`,
+                                                  run: () =>
+                                                    mutate(
+                                                      "unarchive",
+                                                      community,
+                                                      t`Could not unarchive the community.`,
+                                                    ),
+                                                })
+                                              }
                                             >
-                                              {t`Copy address`}
+                                              <MenuIcon>
+                                                <BoxArrowUpIcon
+                                                  size={16}
+                                                  aria-hidden="true"
+                                                />
+                                              </MenuIcon>{" "}
+                                              {t`Unarchive`}
                                             </MenuItem>
-                                          )}
-                                          {archived ? (
-                                            <>
-                                              <MenuItem
-                                                disabled={busy || !community.id}
-                                                onClick={() =>
-                                                  setConfirm({
-                                                    title: t`Unarchive ${name}${where}?`,
-                                                    description: t`This address will become connectable again. Connections closed during archival will not reconnect automatically.`,
-                                                    action: t`Unarchive`,
-                                                    run: () =>
-                                                      mutate(
-                                                        "unarchive",
-                                                        community,
-                                                        t`Could not unarchive the community.`,
-                                                      ),
-                                                  })
-                                                }
-                                              >
-                                                <MenuIcon>
-                                                  <BoxArrowUpIcon
-                                                    size={16}
-                                                    aria-hidden="true"
-                                                  />
-                                                </MenuIcon>{" "}
-                                                {t`Unarchive`}
-                                              </MenuItem>
-                                              <MenuLinkItem
-                                                href={deleteOnWeb}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                closeOnClick
-                                              >
-                                                <MenuIcon>
-                                                  <ArrowSquareOutIcon
-                                                    size={16}
-                                                    aria-hidden="true"
-                                                  />
-                                                </MenuIcon>{" "}
-                                                {t`Delete on the web`}
-                                              </MenuLinkItem>
-                                            </>
-                                          ) : (
-                                            <>
-                                              <MenuItem
-                                                disabled={busy || !community.id}
-                                                onClick={() =>
-                                                  setTransfer(community)
-                                                }
-                                              >
-                                                <MenuIcon>
-                                                  <ArrowsLeftRightIcon
-                                                    size={16}
-                                                    aria-hidden="true"
-                                                  />
-                                                </MenuIcon>{" "}
-                                                {t`Transfer ownership`}
-                                              </MenuItem>
-                                              <MenuItem
-                                                disabled={busy || !community.id}
-                                                onClick={() =>
-                                                  setConfirm({
-                                                    title: t`Archive ${name}${where}?`,
-                                                    description: t`New and existing connections stop and the address stays reserved. Archiving can’t be undone from here without unarchiving, and the community keeps counting toward your quota — it isn’t deleted.`,
-                                                    action: t`Archive`,
-                                                    caution: "guarded",
-                                                    run: () =>
-                                                      mutate(
-                                                        "archive",
-                                                        community,
-                                                        t`Could not archive the community.`,
-                                                      ),
-                                                  })
-                                                }
-                                              >
-                                                <MenuIcon>
-                                                  <ArchiveIcon
-                                                    size={16}
-                                                    aria-hidden="true"
-                                                  />
-                                                </MenuIcon>{" "}
-                                                {t`Archive`}
-                                              </MenuItem>
-                                            </>
-                                          )}
-                                        </MenuPopup>
-                                      </MenuRoot>
-                                    </>
+                                            <MenuLinkItem
+                                              href={deleteOnWeb}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              closeOnClick
+                                            >
+                                              <MenuIcon>
+                                                <ArrowSquareOutIcon
+                                                  size={16}
+                                                  aria-hidden="true"
+                                                />
+                                              </MenuIcon>{" "}
+                                              {t`Delete on the web`}
+                                            </MenuLinkItem>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <MenuItem
+                                              disabled={busy || !community.id}
+                                              onClick={() =>
+                                                setTransfer(community)
+                                              }
+                                            >
+                                              <MenuIcon>
+                                                <ArrowsLeftRightIcon
+                                                  size={16}
+                                                  aria-hidden="true"
+                                                />
+                                              </MenuIcon>{" "}
+                                              {t`Transfer ownership`}
+                                            </MenuItem>
+                                            <MenuItem
+                                              disabled={busy || !community.id}
+                                              onClick={() =>
+                                                setConfirm({
+                                                  title: t`Archive ${name}${where}?`,
+                                                  description: t`New and existing connections stop and the address stays reserved. Archiving can’t be undone from here without unarchiving, and the community keeps counting toward your quota — it isn’t deleted.`,
+                                                  action: t`Archive`,
+                                                  caution: "guarded",
+                                                  run: () =>
+                                                    mutate(
+                                                      "archive",
+                                                      community,
+                                                      t`Could not archive the community.`,
+                                                    ),
+                                                })
+                                              }
+                                            >
+                                              <MenuIcon>
+                                                <ArchiveIcon
+                                                  size={16}
+                                                  aria-hidden="true"
+                                                />
+                                              </MenuIcon>{" "}
+                                              {t`Archive`}
+                                            </MenuItem>
+                                          </>
+                                        )}
+                                      </MenuPopup>
+                                    </MenuRoot>
                                   }
                                 />
                               </li>

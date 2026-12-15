@@ -90,9 +90,7 @@ export function builderlabType(
         "AbortError",
       );
     if (!agent)
-      throw new Error(
-        i18n._(msg`Agent not found in this Builderlab account.`),
-      );
+      throw new Error(i18n._(msg`Agent not found in this Builderlab account.`));
     return remember(pubkey, agent.id);
   }
   /** The signed-in account's listing of the agent, with its instructions.
@@ -109,9 +107,7 @@ export function builderlabType(
         "AbortError",
       );
     if (!agent)
-      throw new Error(
-        i18n._(msg`Agent not found in this Builderlab account.`),
-      );
+      throw new Error(i18n._(msg`Agent not found in this Builderlab account.`));
     return agent;
   }
   /** Runs an operation on the server it started on: a selection that moves
@@ -152,7 +148,9 @@ export function builderlabType(
         ?.supportedReasoningEfforts.includes(draft.reasoningEffort)
     )
       throw new Error(
-        i18n._(msg`Choose a model and thinking level offered in the model catalog.`),
+        i18n._(
+          msg`Choose a model and thinking level offered in the model catalog.`,
+        ),
       );
     return draft;
   }

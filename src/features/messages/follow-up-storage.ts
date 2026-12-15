@@ -119,9 +119,7 @@ export function followUpStorage(scope: string) {
     sending(id: string, sending: boolean) {
       const saved = readView<unknown>(scope, key(id), null);
       if (!valid(saved))
-        throw new Error(
-          i18n._(msg`The saved queued message is unavailable.`),
-        );
+        throw new Error(i18n._(msg`The saved queued message is unavailable.`));
       if (
         !writeView(scope, key(id), { ...saved, sending: sending || undefined })
       )

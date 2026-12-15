@@ -197,8 +197,7 @@ export function RegionConversation(props: SoloConversationProps) {
                     if (!active()) return;
                     try {
                       void Promise.resolve(action.onSelect()).catch(() => {
-                        if (active())
-                          setError({ kind: "owned-action-failed" });
+                        if (active()) setError({ kind: "owned-action-failed" });
                       });
                     } catch {
                       setError({ kind: "owned-action-failed" });

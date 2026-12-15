@@ -300,7 +300,7 @@ export function EmojiPicker({
       },
     );
     return () => controller.abort();
-  }, [community, gifDiscoveryRequested, gifAvailability, gifRequests]);
+  }, [community, gifDiscoveryRequested, gifAvailability, gifRequests, t]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt explicitly retries a failed lazy import.
   useLayoutEffect(() => {
     if (!open || disabled || tab !== "emoji" || !host || !perLine) return;

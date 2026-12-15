@@ -181,10 +181,7 @@ export function settingsSections(
             sections: [
               label(profile),
               ...cards
-                .filter(
-                  (card) =>
-                    card.personal && !card.group && !card.section,
-                )
+                .filter((card) => card.personal && !card.group && !card.section)
                 .map((card) => section(card, ChatCircleIcon)),
             ],
           },

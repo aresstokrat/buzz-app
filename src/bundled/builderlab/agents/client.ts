@@ -377,7 +377,7 @@ export function createAgentClient(
       return;
     }
     // Never replace another key's binding; unlinking is the account owner's choice.
-    if (bound) throw new Error(i18n._(LINK_ERRORS.identity_already_bound!));
+    if (bound) throw new Error(i18n._(IDENTITY_ALREADY_BOUND));
     const challenge = await identityRequest(
       "challenge",
       { origin: expected },

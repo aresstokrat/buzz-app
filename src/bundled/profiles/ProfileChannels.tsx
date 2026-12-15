@@ -46,7 +46,7 @@ export function ProfileChannels({
     );
   const partialNote =
     list.coverage === "partial"
-      ? " " + t`More channels may exist outside the loaded list.`
+      ? ` ${t`More channels may exist outside the loaded list.`}`
       : "";
   return (
     <section aria-label={t`Channels`} className="flex flex-col gap-2">

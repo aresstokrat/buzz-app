@@ -197,8 +197,7 @@ export function createWatchComponents({
     const labelTitle = label.text;
     const agentName = agent.name;
     const deliversName = watch.channel ? name(watch.channel) : "";
-    const channelCount =
-      watch.type === "event" ? watch.channels.length : 0;
+    const channelCount = watch.type === "event" ? watch.channels.length : 0;
     const eventScope =
       watch.type === "event"
         ? watch.channels === "all"
@@ -584,8 +583,8 @@ export function createWatchComponents({
                         ? label.text
                         : watch.type === "event"
                           ? watch.classifier
-                              ? t`New messages in ${eventScope}, filtered for relevance.`
-                              : t`New messages in ${eventScope}.`
+                            ? t`New messages in ${eventScope}, filtered for relevance.`
+                            : t`New messages in ${eventScope}.`
                           : `${description.title}. ${watch.prompt}`,
                     )}
                 {!shown?.details && label.url && (

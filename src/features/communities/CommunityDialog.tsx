@@ -296,7 +296,10 @@ export function CommunityDialog({
         const entered = parsePastedInvite(url);
         if (!entered)
           throw new Error(
-            pastedInviteError(url, t`Enter a community address or invite link.`),
+            pastedInviteError(
+              url,
+              t`Enter a community address or invite link.`,
+            ),
           );
         const next = communityDestination(entered.community);
         // A pasted invite link carries its code the way an opened invite does.

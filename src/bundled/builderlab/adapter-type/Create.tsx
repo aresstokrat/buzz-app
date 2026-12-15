@@ -52,7 +52,9 @@ export function creationConfig(value: unknown): CreationConfig {
     typeof config.subject !== "string"
   )
     throw new Error(
-      i18n._(msg`Choose a model and thinking level and check the instructions.`),
+      i18n._(
+        msg`Choose a model and thinking level and check the instructions.`,
+      ),
     );
   return config as CreationConfig;
 }

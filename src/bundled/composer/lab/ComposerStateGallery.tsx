@@ -43,7 +43,9 @@ function ValidationError() {
     messages: {
       ...props.session.messages,
       send: () => {
-        throw new Error(t`Example delivery failed. Your message is still here.`);
+        throw new Error(
+          t`Example delivery failed. Your message is still here.`,
+        );
       },
     },
   } as typeof props.session;

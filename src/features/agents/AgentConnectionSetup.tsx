@@ -430,7 +430,10 @@ export function AgentConnectionForm({
   };
   const candidateName = candidate.name;
   return (
-    <section aria-label={t`Agent connection setup`} data-agent-connection-setup="">
+    <section
+      aria-label={t`Agent connection setup`}
+      data-agent-connection-setup=""
+    >
       <div className={messages.message}>
         <div className={messages.messageBody}>
           <div className="w-full max-w-xl">

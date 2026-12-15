@@ -76,8 +76,7 @@ function createAttentionComponents({
       action.run(async () => {
         const focused = document.activeElement;
         const expected = agent.attention[slug];
-        if (!expected)
-          throw new Error(t`This interest no longer exists.`);
+        if (!expected) throw new Error(t`This interest no longer exists.`);
         const id = slug.slice("interest/".length);
         const watches = Object.values(agent.attention).filter(
           (object) =>
@@ -417,9 +416,7 @@ function createAttentionComponents({
           <section className="attention-interest" aria-label={t`Stray watches`}>
             <h4 className="text-label">{t`Stray watches`}</h4>
             <p className="text-body-sm text-subtle">
-              {
-                t`These saved watches have no matching Interest. Remove them and create watches under an Interest.`
-              }
+              {t`These saved watches have no matching Interest. Remove them and create watches under an Interest.`}
             </p>
             {orphans.map((object) => {
               const slug = object.slug;
@@ -609,9 +606,7 @@ function createAttentionComponents({
               ({ value }) => value.type === "event" && value.classifier,
             ) && (
               <p className="text-body-sm text-secondary">
-                {
-                  t`This device can't run message filters, so every message in these channels wakes the agent.`
-                }
+                {t`This device can't run message filters, so every message in these channels wakes the agent.`}
               </p>
             )}
           {agent && here ? (

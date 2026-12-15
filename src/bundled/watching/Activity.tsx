@@ -66,7 +66,9 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
       <span className="attention-destination-label">
         {prefixText}
         {h(channelIcon(summary), { size: 16, "aria-hidden": true })}
-        <span className="attention-channel-name">{root ? t`${name} thread` : name}</span>
+        <span className="attention-channel-name">
+          {root ? t`${name} thread` : name}
+        </span>
       </span>
     );
     const at = scope?.lastIndexOf(":") ?? -1;
@@ -343,7 +345,10 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
           </span>
           <CaretRightIcon size={16} aria-hidden={true} />
         </summary>
-        <ol className="attention-timeline" aria-label={t`Activity for ${label}`}>
+        <ol
+          className="attention-timeline"
+          aria-label={t`Activity for ${label}`}
+        >
           {(history?.events?.length
             ? [...history.events].reverse()
             : history?.output

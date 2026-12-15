@@ -82,7 +82,8 @@ export function transferAttachmentDraft(
   }
   const from = handoffs.get(source),
     to = handoffs.get(target);
-  if (!from || !to) throw new Error(i18n._(msg`Attachment upload handoff unavailable`));
+  if (!from || !to)
+    throw new Error(i18n._(msg`Attachment upload handoff unavailable`));
   to.receive(from.take());
 }
 

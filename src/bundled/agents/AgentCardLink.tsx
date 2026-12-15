@@ -138,22 +138,19 @@ export function AgentCardLink({
   const read = useSyncExternalStore(subscribe, snapshot, snapshot);
   const card = read?.state === "read" ? read.card : undefined;
   const offer = useContext(LinkPreviewContext);
-  const preview = useMemo(
-    () => {
-      if (!card) return undefined;
-      const name = card.name;
-      return {
-        label: t`${name} agent card`,
-        render: (open: (target: string) => boolean) => (
-          <AgentCardLinkPreview
-            card={card}
-            onAdd={() => open(addToBuzzLink(id))}
-          />
-        ),
-      };
-    },
-    [card, id],
-  );
+  const preview = useMemo(() => {
+    if (!card) return undefined;
+    const name = card.name;
+    return {
+      label: t`${name} agent card`,
+      render: (open: (target: string) => boolean) => (
+        <AgentCardLinkPreview
+          card={card}
+          onAdd={() => open(addToBuzzLink(id))}
+        />
+      ),
+    };
+  }, [card, id, t]);
   useEffect(() => {
     if (!offer || !preview) return;
     offer(preview);

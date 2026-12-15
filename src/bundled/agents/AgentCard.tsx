@@ -201,8 +201,7 @@ export function TeamCard({
       <span className={`${styles.name} text-label`}>{name}</span>
       <span className={styles.detail}>
         <span className={styles.detailText}>
-          {members.map((member) => member.name).join(", ") ||
-            t`No members`}
+          {members.map((member) => member.name).join(", ") || t`No members`}
         </span>
       </span>
     </SurfaceButton>

@@ -907,7 +907,9 @@ function createQueue(session: RelaySession) {
               row.id === entry.channelId && (!row.readOnly || row.cached),
           )
       )
-        throw new Error(i18n._(msg`This chat is no longer available for sending.`));
+        throw new Error(
+          i18n._(msg`This chat is no longer available for sending.`),
+        );
       if (entry.message) restore();
       if (entry.message && (!storage || storageError))
         throw new Error(

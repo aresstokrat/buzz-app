@@ -262,7 +262,7 @@ function Members({
       {readError && (
         <p role="alert" className="m-0 text-body-sm">
           {readError}
-          {members ? " " + t`The list below may be out of date.` : ""}
+          {members ? ` ${t`The list below may be out of date.`}` : ""}
         </p>
       )}
     </>

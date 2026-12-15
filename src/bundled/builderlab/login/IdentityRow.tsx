@@ -42,9 +42,7 @@ export function BuilderlabIdentityRow({
           }}
         >
           <span className="whitespace-normal">
-            {state.status === "signed-in"
-              ? t`Connected to`
-              : t`Connect to`}{" "}
+            {state.status === "signed-in" ? t`Connected to` : t`Connect to`}{" "}
             <BuilderlabLogoIcon
               className="inline-block size-3 align-middle"
               aria-hidden="true"

@@ -78,13 +78,9 @@ export function formatDurationSecondsVerbose(totalSeconds: number): string {
   if (weeks > 0) parts.push(plural(weeks, { one: "# week", other: "# weeks" }));
   if (days > 0) parts.push(plural(days, { one: "# day", other: "# days" }));
   if (hours > 0) parts.push(plural(hours, { one: "# hour", other: "# hours" }));
-  if (
-    minutes > 0
-  )
+  if (minutes > 0)
     parts.push(plural(minutes, { one: "# minute", other: "# minutes" }));
-  if (
-    seconds > 0
-  )
+  if (seconds > 0)
     parts.push(plural(seconds, { one: "# second", other: "# seconds" }));
 
   return parts.join(" ");

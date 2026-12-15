@@ -307,7 +307,11 @@ function ToastCard({
             {title}
           </div>
           {description && (
-            <p id={descriptionId} className="text-body-sm" lang={descriptionLang}>
+            <p
+              id={descriptionId}
+              className="text-body-sm"
+              lang={descriptionLang}
+            >
               {description}
             </p>
           )}

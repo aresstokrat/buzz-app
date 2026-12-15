@@ -248,20 +248,17 @@ export function useTeamMentions(
         const consequence = !outside
           ? ""
           : channel?.channelType === "dm"
-            ? i18n._(
-                msg`${outside} not in DM · Will not be notified`.id,
-                { outside },
-              )
+            ? i18n._(msg`${outside} not in DM · Will not be notified`.id, {
+                outside,
+              })
             : inviteAgents
               ? channel && channel.channelType !== "solo"
-                ? i18n._(
-                    msg`Adds ${outside} to channel when you send`.id,
-                    { outside },
-                  )
-                : i18n._(
-                    msg`Adds ${outside} to chat when you send`.id,
-                    { outside },
-                  )
+                ? i18n._(msg`Adds ${outside} to channel when you send`.id, {
+                    outside,
+                  })
+                : i18n._(msg`Adds ${outside} to chat when you send`.id, {
+                    outside,
+                  })
               : i18n._(msg`${outside} not in channel`.id, { outside });
         return {
           id: `team:${value.id}`,

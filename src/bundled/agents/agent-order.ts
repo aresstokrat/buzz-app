@@ -52,7 +52,9 @@ export function useAgentOrder(
     setError(
       saved
         ? ""
-        : i18n._(msg`The agent order couldn't be saved on this device. Try again.`),
+        : i18n._(
+            msg`The agent order couldn't be saved on this device. Try again.`,
+          ),
     );
     return saved;
   };
