@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   useCallback,
   useEffect,
@@ -496,6 +497,7 @@ function WebhookUrl({
   url: string;
   copyText: Services["host"]["writeClipboardText"];
 }) {
+  const { t } = useLingui();
   const { copied, failed, copy, status } = useCopyFeedback({
     reportsRefusal: true,
   });
@@ -504,7 +506,7 @@ function WebhookUrl({
     <>
       <div className={styles.url}>
         <Input
-          aria-label="Webhook URL"
+          aria-label={t`Webhook URL`}
           value={url}
           readOnly
           onFocus={(event) => event.currentTarget.select()}
@@ -512,17 +514,17 @@ function WebhookUrl({
         {copyText && (
           <Button
             variant="subtle"
-            aria-label="Copy webhook URL"
+            aria-label={t`Copy webhook URL`}
             onClick={() => void copy(() => copyText(url))}
           >
-            <CopyLabel label="Copy" copied={copied} failed={failed} />
+            <CopyLabel label={t`Copy`} copied={copied} failed={failed} />
           </Button>
         )}
         {copyText && status}
       </div>
       {failed && (
         <p role="alert" className={styles.error}>
-          Couldn't copy. Select the URL and copy it.
+          {t`Couldn’t copy. Select the URL and copy it.`}
         </p>
       )}
     </>

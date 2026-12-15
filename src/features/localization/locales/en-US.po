@@ -5860,6 +5860,7 @@ msgstr "Copied"
 
 #: src/app/CommunityAddress.tsx
 #: src/bundled/profiles/ProfilePublicMetadata.tsx
+#: src/bundled/webhooks/WebhookSettings.tsx
 msgid "Copy"
 msgstr "Copy"
 
@@ -5929,6 +5930,7 @@ msgstr "Copy key"
 #: src/bundled/huddles/HuddleLauncher.tsx
 #: src/bundled/moderation/CommunityAdmin.tsx
 #: src/features/conversation/MessageLink.tsx
+#: src/features/messages/ComposerLinkMenu.tsx
 #: src/features/messages/ForwardMessage.tsx
 #: src/features/messages/MessageActionBar.tsx
 msgid "Copy link"
@@ -5992,6 +5994,10 @@ msgstr "Copy URL"
 #: src/features/messages/MediaContextMenu.tsx
 msgid "Copy video URL"
 msgstr "Copy video URL"
+
+#: src/bundled/webhooks/WebhookSettings.tsx
+msgid "Copy webhook URL"
+msgstr "Copy webhook URL"
 
 #: src/bundled/channels/CreateChannelDialog.tsx
 msgid "Copy workspace instructions to the shared Canvas"
@@ -6528,6 +6534,7 @@ msgstr "Couldn’t copy the link."
 msgid "Couldn’t copy the link. Try again from the link menu."
 msgstr "Couldn’t copy the link. Try again from the link menu."
 
+#: src/features/messages/ComposerLinkMenu.tsx
 #: src/features/messages/ForwardMessage.tsx
 msgid "Couldn’t copy the link. Try again."
 msgstr "Couldn’t copy the link. Try again."
@@ -6567,6 +6574,10 @@ msgstr "Couldn’t copy URL. Try again."
 #: src/app/ExternalIdentityAuthorization.tsx
 msgid "Couldn’t copy. Select the ownership proof and copy it manually."
 msgstr "Couldn’t copy. Select the ownership proof and copy it manually."
+
+#: src/bundled/webhooks/WebhookSettings.tsx
+msgid "Couldn’t copy. Select the URL and copy it."
+msgstr "Couldn’t copy. Select the URL and copy it."
 
 #: src/bundled/pairing/PairingSettings.tsx
 msgid "Couldn’t copy. Try again"
@@ -10651,6 +10662,7 @@ msgstr "Link"
 #: src/bundled/channels/ChannelMembersDialog.tsx
 #: src/bundled/huddles/HuddleLauncher.tsx
 #: src/features/conversation/MessageLink.tsx
+#: src/features/messages/ComposerLinkMenu.tsx
 msgid "Link copied"
 msgstr "Link copied"
 
@@ -13523,6 +13535,7 @@ msgstr "Open in"
 
 #: src/features/browser/BrowserHostView.tsx
 #: src/features/conversation/MessageLink.tsx
+#: src/features/messages/ComposerLinkMenu.tsx
 msgid "Open in browser"
 msgstr "Open in browser"
 
@@ -13544,6 +13557,7 @@ msgstr "Open in main view"
 
 #: src/features/conversation/BuzzLinkPreview.tsx
 #: src/features/conversation/MessageLink.tsx
+#: src/features/messages/ComposerLinkMenu.tsx
 msgid "Open link"
 msgstr "Open link"
 
@@ -22004,6 +22018,7 @@ msgstr "Webhook gateway:"
 msgid "Webhook ready"
 msgstr "Webhook ready"
 
+#: src/bundled/webhooks/WebhookSettings.tsx
 #: src/bundled/workflows/WorkflowWebhookFields.tsx
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
 msgid "Webhook URL"

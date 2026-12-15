@@ -5860,6 +5860,7 @@ msgstr "Скопировано"
 
 #: src/app/CommunityAddress.tsx
 #: src/bundled/profiles/ProfilePublicMetadata.tsx
+#: src/bundled/webhooks/WebhookSettings.tsx
 msgid "Copy"
 msgstr "Копировать"
 
@@ -5929,6 +5930,7 @@ msgstr "Скопировать ключ"
 #: src/bundled/huddles/HuddleLauncher.tsx
 #: src/bundled/moderation/CommunityAdmin.tsx
 #: src/features/conversation/MessageLink.tsx
+#: src/features/messages/ComposerLinkMenu.tsx
 #: src/features/messages/ForwardMessage.tsx
 #: src/features/messages/MessageActionBar.tsx
 msgid "Copy link"
@@ -5992,6 +5994,10 @@ msgstr "Скопировать URL"
 #: src/features/messages/MediaContextMenu.tsx
 msgid "Copy video URL"
 msgstr "Скопировать URL видео"
+
+#: src/bundled/webhooks/WebhookSettings.tsx
+msgid "Copy webhook URL"
+msgstr "Копировать URL webhook"
 
 #: src/bundled/channels/CreateChannelDialog.tsx
 msgid "Copy workspace instructions to the shared Canvas"
@@ -6528,6 +6534,7 @@ msgstr "Не удалось скопировать ссылку."
 msgid "Couldn’t copy the link. Try again from the link menu."
 msgstr "Не удалось скопировать ссылку. Попробуйте ещё раз из меню ссылки."
 
+#: src/features/messages/ComposerLinkMenu.tsx
 #: src/features/messages/ForwardMessage.tsx
 msgid "Couldn’t copy the link. Try again."
 msgstr "Не удалось скопировать ссылку. Попробуйте ещё раз."
@@ -6567,6 +6574,10 @@ msgstr "Не удалось скопировать URL. Попробуйте е�
 #: src/app/ExternalIdentityAuthorization.tsx
 msgid "Couldn’t copy. Select the ownership proof and copy it manually."
 msgstr "Не удалось скопировать. Выделите доказательство владения и скопируйте вручную."
+
+#: src/bundled/webhooks/WebhookSettings.tsx
+msgid "Couldn’t copy. Select the URL and copy it."
+msgstr "Не удалось скопировать. Выделите URL и скопируйте его."
 
 #: src/bundled/pairing/PairingSettings.tsx
 msgid "Couldn’t copy. Try again"
@@ -10651,6 +10662,7 @@ msgstr "Ссылка"
 #: src/bundled/channels/ChannelMembersDialog.tsx
 #: src/bundled/huddles/HuddleLauncher.tsx
 #: src/features/conversation/MessageLink.tsx
+#: src/features/messages/ComposerLinkMenu.tsx
 msgid "Link copied"
 msgstr "Ссылка скопирована"
 
@@ -13523,6 +13535,7 @@ msgstr "Открывать в"
 
 #: src/features/browser/BrowserHostView.tsx
 #: src/features/conversation/MessageLink.tsx
+#: src/features/messages/ComposerLinkMenu.tsx
 msgid "Open in browser"
 msgstr "Открыть в браузере"
 
@@ -13544,6 +13557,7 @@ msgstr "Открыть в основном виде"
 
 #: src/features/conversation/BuzzLinkPreview.tsx
 #: src/features/conversation/MessageLink.tsx
+#: src/features/messages/ComposerLinkMenu.tsx
 msgid "Open link"
 msgstr "Открыть ссылку"
 
@@ -22004,6 +22018,7 @@ msgstr "Шлюз webhook:"
 msgid "Webhook ready"
 msgstr "Webhook готов"
 
+#: src/bundled/webhooks/WebhookSettings.tsx
 #: src/bundled/workflows/WorkflowWebhookFields.tsx
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
 msgid "Webhook URL"
