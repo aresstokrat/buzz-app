@@ -481,9 +481,9 @@ export function MentionPicker({
                 </Button>
               </>
             )}
-                {agentsLoading && !candidates.length && (
-                  <p role="status">{t`Loading agents…`}</p>
-                )}
+            {agentsLoading && !candidates.length && (
+              <p role="status">{t`Loading agents…`}</p>
+            )}
             {agentsFailed && (
               <Button
                 type="button"
@@ -647,7 +647,7 @@ export function MentionPicker({
                   />
                 );
               })}
-                  {empty && <p>{t`No matching channel members.`}</p>}
+              {empty && <p>{t`No matching channel members.`}</p>}
               {audience?.named && (
                 <p className="text-caption text-subtle">
                   {t`Your message tags ${audienceNames}, so picks here add or remove tags.`}

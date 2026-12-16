@@ -285,6 +285,7 @@ export function Tabs<Value extends string>({
               {item.onClose && (
                 <IconButton
                   size="xs"
+                  data-tab-close=""
                   aria-label={t`Close ${tabName} tab`}
                   title={t`Close tab`}
                   onClick={item.onClose}

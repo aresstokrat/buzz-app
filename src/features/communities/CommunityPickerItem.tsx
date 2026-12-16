@@ -356,8 +356,8 @@ export function CommunityPickerItem({
 const unreadLabel = ({ unread, attention }: CommunityUnread) =>
   attention > 0
     ? attention === 1
-      ? i18n._(msg`, {attention} item needs you`, { attention })
-      : i18n._(msg`, {attention} items need you`, { attention })
+      ? i18n._(msg`, {attention} item needs you`.id, { attention })
+      : i18n._(msg`, {attention} items need you`.id, { attention })
     : unread
       ? i18n._(msg`, unread`)
       : "";

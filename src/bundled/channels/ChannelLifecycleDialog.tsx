@@ -29,9 +29,7 @@ export const lifecycleNoun = (
 export const lifecycleFocusFallback = (trigger: HTMLElement) =>
   trigger
     .closest("[data-panel-workspace]")
-    ?.querySelector<HTMLElement>(
-      'button[aria-label="Close Channel settings tab"]',
-    ) ??
+    ?.querySelector<HTMLElement>("button[data-tab-close]") ??
   trigger.closest("aside")?.querySelector<HTMLElement>("button") ??
   undefined;
 

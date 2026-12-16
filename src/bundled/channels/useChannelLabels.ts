@@ -78,6 +78,7 @@ export function useChannelLabels(
         profiles: typeof profiles;
         resolveName: typeof resolveName;
         nameCandidates: typeof nameCandidates;
+        t: typeof t;
       }
     >(),
   );
@@ -91,7 +92,8 @@ export function useChannelLabels(
         if (
           previous?.profiles === profiles &&
           previous.resolveName === resolveName &&
-          previous.nameCandidates === nameCandidates
+          previous.nameCandidates === nameCandidates &&
+          previous.t === t
         )
           return previous.channel;
         const name = channel.participants.length
@@ -113,6 +115,7 @@ export function useChannelLabels(
           profiles,
           resolveName,
           nameCandidates,
+          t,
         });
         return result;
       }),

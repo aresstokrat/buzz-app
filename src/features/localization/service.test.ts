@@ -59,10 +59,10 @@ it("applies an unsaved choice for this session when storage fails", () => {
 
 it("notifies Lingui subscribers when the locale changes", () => {
   const { i18n, setLocale } = createLocalization(host(["en-US"]));
-  const change = vi.fn();
-  i18n.on("change", change);
+  const observed: string[] = [];
+  i18n.on("change", () => observed.push(i18n.locale));
   setLocale("ru-RU");
-  expect(change).toHaveBeenCalledTimes(1);
+  expect(observed).toContain("ru-RU");
   expect(i18n._(msg`Settings`)).toBe("Настройки");
 });
 

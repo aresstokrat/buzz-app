@@ -455,9 +455,7 @@ function MessageWork(
   const section = useRef<HTMLElement>(null);
   const focusAfterRetry = () =>
     section.current
-      ?.querySelector<HTMLButtonElement>(
-        'button[aria-label^="View agent activity:"]',
-      )
+      ?.querySelector<HTMLButtonElement>("button[data-activity-summary]")
       ?.focus();
   const retained = useRef<Entry[]>([]);
   const [leaving, setLeaving] = useState<Entry[] | null>(null);
