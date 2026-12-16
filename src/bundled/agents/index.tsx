@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "../../features/localization/service";
 import type { PluginModule } from "../../plugins/api";
+import type { Page } from "../../features/pages/service";
 import { registerAttention } from "../../features/agents/attention-command";
 import { registerDiscovery } from "../../features/agents/attention-discovery";
 import { registerDecideTool } from "../../features/decisions/agent-tool";
@@ -97,9 +98,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
     className: inlineStyles.link,
     component: ({ url }) => <AgentCardLink url={url} reads={cardReads} />,
   });
-  ctx.pages.register({
+  // The title resolves at registration, so PageSearch would otherwise match
+  // the startup language's name forever. Re-register on a language change.
+  const page: Omit<Page, "title"> = {
     id: "agents",
-    title: i18n._(msg`Agents`),
     layout: "workspace",
     primary: true,
     route: {
@@ -116,5 +118,16 @@ export const apply: PluginModule["apply"] = (ctx) => {
         {...(navigation ? { navigation } : {})}
       />
     ),
+  };
+  let remove: (() => void) | undefined;
+  const show = () => {
+    remove?.();
+    remove = ctx.pages.register({ ...page, title: i18n._(msg`Agents`) });
+  };
+  show();
+  const off = i18n.on("change", show);
+  ctx.effect(() => () => {
+    off();
+    remove?.();
   });
 };

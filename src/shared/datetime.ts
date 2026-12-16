@@ -7,7 +7,8 @@
  * current locale and the system time zone, checked again after yielding, so a
  * running app follows language changes without re-resolving for every row in
  * one render batch.
- * Clock times follow the hour cycle and seconds chosen in Appearance settings.
+ * Clock times follow the hour cycle and seconds chosen in Appearance settings;
+ * System keeps the device's own hour cycle, whatever the app's date locale is.
  */
 
 import { clockHourCycle, clockPreference } from "./clock-preference";
@@ -43,7 +44,8 @@ function dateFormats() {
   )
     return formats;
   const locale = i18n.locale;
-  const { timeZone } = new Intl.DateTimeFormat().resolvedOptions();
+  const { timeZone, hourCycle: deviceHourCycle } =
+    new Intl.DateTimeFormat().resolvedOptions();
   if (
     formats?.locale !== locale ||
     formats.timeZone !== timeZone ||
@@ -52,7 +54,12 @@ function dateFormats() {
   ) {
     const format = (options: Intl.DateTimeFormatOptions) =>
       new Intl.DateTimeFormat(locale, options);
-    const clock = hourCycle ? { hourCycle } : {};
+    // The System clock setting promises the device's own format. The browser
+    // host has no native hour-cycle reading, so the device locale's resolved
+    // cycle stands in for it; the translated app locale supplies date words,
+    // never the clock's 12-/24-hour choice. An explicit h12/h23 choice or the
+    // desktop's native reading already arrives as `hourCycle`.
+    const clock = { hourCycle: hourCycle ?? deviceHourCycle };
     formats = {
       locale,
       timeZone,

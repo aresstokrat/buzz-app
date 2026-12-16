@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "../../features/localization/service";
 import { threadClaims } from "../../features/pages/message-link";
+import type { Page } from "../../features/pages/service";
 import type { PluginModule } from "../../plugins/api";
 import { InboxBadge } from "./InboxBadge";
 import { InboxPage } from "./InboxPage";
@@ -49,9 +50,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
   open("open-dms", i18n._(msg`Open DMs in Activity`), "k", 50, {
     activity: "dms",
   });
-  ctx.pages.register({
+  // The title resolves at registration, so PageSearch would otherwise match
+  // the startup language's name forever. Re-register on a language change.
+  const page: Omit<Page, "title"> = {
     id: "inbox",
-    title: i18n._(msg`Activity`),
     layout: "workspace",
     primary: true,
     route: { version: 1, validate: isInboxRoute },
@@ -68,5 +70,16 @@ export const apply: PluginModule["apply"] = (ctx) => {
     preview: ({ close }) => (
       <InboxPreview relay={relay} navigator={navigator} close={close} />
     ),
+  };
+  let remove: (() => void) | undefined;
+  const show = () => {
+    remove?.();
+    remove = ctx.pages.register({ ...page, title: i18n._(msg`Activity`) });
+  };
+  show();
+  const off = i18n.on("change", show);
+  ctx.effect(() => () => {
+    off();
+    remove?.();
   });
 };
