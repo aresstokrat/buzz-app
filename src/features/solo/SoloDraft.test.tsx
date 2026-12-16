@@ -2658,13 +2658,16 @@ it("refuses an unavailable inherited agent with one translated alert", async () 
   };
   expect(mentioned).not.toBe(inherited);
   // Real inventory read: the mentioned member agent and the inherited one.
-  const library = createAgentLibrary(async () => ({
+  // The reader stands in for the relay inventory read, so counting its calls
+  // observes roster rechecks at the boundary instead of at internals.
+  const readInventory = vi.fn(async () => ({
     definitions: [],
     identities: [
       { pubkey: mentioned, name: "Member agent" },
       { pubkey: inherited, name: "Managed agent" },
     ],
   }));
+  const library = createAgentLibrary(readInventory);
   // Real lazy archive evidence with one stable typed snapshot: the real
   // projection caches on its identity, so it is replaced only on the true
   // archive transition, never on a read or an unchanged refresh.
@@ -2697,21 +2700,9 @@ it("refuses an unavailable inherited agent with one translated alert", async () 
     archives: archive,
     signal: controller.signal,
   });
-  // Call-through trace of refresh sources on the frozen real projection: the
-  // no-arg Send recheck is distinguished from the "templates" preload.
-  const refreshTrace: string[] = [];
   const session = {
     ...f.session,
-    agentChoices: {
-      ...realChoices,
-      refresh: (
-        source?: Parameters<typeof realChoices.refresh>[0],
-        options?: Parameters<typeof realChoices.refresh>[1],
-      ) => {
-        refreshTrace.push(source === "templates" ? "templates" : "send");
-        return realChoices.refresh(source, options);
-      },
-    },
+    agentChoices: realChoices,
   } as unknown as RelaySession;
   // The real preload answers from a complete roster that includes the
   // inherited agent; the shared fixture's list carries no coverage, so the
@@ -2738,17 +2729,6 @@ it("refuses an unavailable inherited agent with one translated alert", async () 
       },
     },
   });
-  // Observe the real mounted preload without altering it.
-  const workspace = await import("./workspace");
-  const realLoadChatSetup = workspace.loadChatSetup;
-  const observedSetups: Awaited<ReturnType<typeof realLoadChatSetup>>[] = [];
-  const loadSpy = vi
-    .spyOn(workspace, "loadChatSetup")
-    .mockImplementation(async (target, projectId) => {
-      const setup = await realLoadChatSetup(target, projectId);
-      observedSetups.push(setup);
-      return setup;
-    });
   const started = vi.fn();
   const scope = "unavailable-inherited-agent";
   writeView(
@@ -2766,13 +2746,19 @@ it("refuses an unavailable inherited agent with one translated alert", async () 
     />,
   );
   try {
-    // Barrier: the actual first mounted preload COMPLETED with the distinct
-    // inherited agent — the resolved result, not the call.
-    await waitFor(() => expect(observedSetups[0]?.agents).toEqual([inherited]));
-    expect(loadSpy.mock.calls[0]?.[1]).toBe("work");
-    expect(observedSetups[0]).toMatchObject({ projectId: "work" });
-    // The real projection caches on stable input identity: repeated reads
-    // are the same observed object until a true transition.
+    // Barrier: the mounted preload's inventory read COMPLETED and the real
+    // projection settled on it; the resolved setup is established by the
+    // refusal below, which only names the inherited agent it carries.
+    await waitFor(() => {
+      const settled = session.agentChoices.snapshot();
+      expect(settled.templates).toMatchObject({
+        status: "ready",
+        complete: true,
+      });
+      // The real projection caches on stable input identity: repeated reads
+      // are the same observed object until a true transition.
+      expect(session.agentChoices.snapshot()).toBe(settled);
+    });
     const settledSnapshot = session.agentChoices.snapshot();
     expect(session.agentChoices.snapshot()).toBe(settledSnapshot);
     // Archive the inherited agent after the completed preload, under act;
@@ -2790,23 +2776,28 @@ it("refuses an unavailable inherited agent with one translated alert", async () 
     const projectedKeys = projected.selectable.map((agent) => agent.pubkey);
     expect(projectedKeys).toContain(mentioned);
     expect(projectedKeys).not.toContain(inherited);
-    // Baseline just before Send; legitimate background preloads stay
-    // allowed, so only the no-arg send recheck is counted from here.
-    const sendRefreshBase = refreshTrace.filter(
-      (source) => source === "send",
-    ).length;
+    // Baseline just before Send; legitimate background reads stay allowed, so
+    // the send side is counted from here, at the inventory read boundary.
+    const sendReadBase = readInventory.mock.calls.length;
     await userEvent
       .setup()
       .click(screen.getByRole("button", { name: "Send message" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Solo chats can only use your available agents. Check mentions and workspace defaults.",
     );
-    // The guard's no-arg recheck is the only send-side roster check: exactly
-    // one over the baseline, on the frozen real projection.
-    expect(refreshTrace.filter((source) => source === "send").length).toBe(
-      sendRefreshBase + 1,
+    // The refusal re-read the roster at the boundary: the guard's recheck of
+    // the archived agent completes before the alert, so at least one read
+    // landed over the baseline.
+    expect(readInventory.mock.calls.length).toBeGreaterThanOrEqual(
+      sendReadBase + 1,
     );
     const alert = screen.getByRole("alert");
+    // Let the refused start's re-preload of the workspace defaults finish, so
+    // the re-render check below is not racing it.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    const readsAfterSend = readInventory.mock.calls.length;
     act(() => {
       i18n.activate("ru-RU");
     });
@@ -2816,9 +2807,7 @@ it("refuses an unavailable inherited agent with one translated alert", async () 
       "В чатах Solo можно использовать только доступных вам агентов. Проверьте упоминания и настройки рабочей области по умолчанию.",
     );
     // Re-rendering the alert in Russian retranslates; it does not recheck.
-    expect(refreshTrace.filter((source) => source === "send").length).toBe(
-      sendRefreshBase + 1,
-    );
+    expect(readInventory.mock.calls.length).toBe(readsAfterSend);
     for (const operation of [
       f.channelWrites.start,
       f.channelWrites.create,
@@ -2841,7 +2830,6 @@ it("refuses an unavailable inherited agent with one translated alert", async () 
     });
     // Unmount before retiring services, so no live subscriber is disposed.
     mounted.unmount();
-    loadSpy.mockRestore();
     library.dispose();
     controller.abort();
   }

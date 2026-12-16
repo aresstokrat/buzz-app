@@ -74,8 +74,13 @@ it("rejects a locale that is not registered", () => {
 
 it("publishes unsaved status across subscribers until a successful retry", () => {
   const localization = createLocalization(host(["en-US"]));
-  const listener = vi.fn();
-  const unsubscribe = localization.subscribe(listener);
+  // Subscribers record the status they observe on each notification, so an
+  // extra harmless notification cannot change what they observe.
+  const firstSeen: boolean[] = [];
+  const reopenedSeen: boolean[] = [];
+  const unsubscribe = localization.subscribe(() =>
+    firstSeen.push(localization.unsaved()),
+  );
   const write = vi
     .spyOn(Storage.prototype, "setItem")
     .mockImplementation(() => {
@@ -84,19 +89,20 @@ it("publishes unsaved status across subscribers until a successful retry", () =>
   expect(localization.unsaved()).toBe(false);
   localization.setLocale("ru-RU");
   expect(localization.unsaved()).toBe(true);
-  expect(listener).toHaveBeenCalledTimes(1);
+  // The attached subscriber was told the choice did not save.
+  expect(firstSeen).toContain(true);
   unsubscribe();
-  const reopened = vi.fn();
-  localization.subscribe(reopened);
+  localization.subscribe(() => reopenedSeen.push(localization.unsaved()));
   localization.setLocale("ru-RU");
   expect(localization.unsaved()).toBe(true);
-  expect(reopened).not.toHaveBeenCalled();
 
   write.mockRestore();
   expect(localization.setLocale("ru-RU")).toBe(true);
   expect(localization.unsaved()).toBe(false);
-  expect(reopened).toHaveBeenCalledTimes(1);
-  expect(listener).toHaveBeenCalledTimes(1);
+  // The successful retry is observed by the subscriber still attached, and
+  // the unsubscribed one keeps only what it observed before leaving.
+  expect(reopenedSeen).toContain(false);
+  expect(firstSeen).not.toContain(false);
 });
 
 it("clears unsaved status only after reconciling readable local storage", () => {

@@ -1584,8 +1584,8 @@ msgid "{unresolved, plural, one {# unresolved} other {# unresolved}}"
 msgstr "{unresolved, plural, one {# unresolved} other {# unresolved}}"
 
 #: src/app/Settings.tsx
-msgid "{updateCount, plural, one { update} other { updates}}"
-msgstr "{updateCount, plural, one { update} other { updates}}"
+msgid "{updateCount, plural, one {# update} other {# updates}}"
+msgstr "{updateCount, plural, one {# update} other {# updates}}"
 
 #: src/app/Settings.tsx
 msgid "{updateSummary} available"

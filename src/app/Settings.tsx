@@ -1549,8 +1549,8 @@ export function Settings({
   ]);
   const updateCount = installedUpdateIds.size;
   const updateSummary = plural(updateCount, {
-    one: " update",
-    other: " updates",
+    one: "# update",
+    other: "# updates",
   });
   const updateLabel = updateCount
     ? t`${updateSummary} available`
