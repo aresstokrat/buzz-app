@@ -101,7 +101,7 @@ it.each(MESH_AGENT_PRESETS)(
       },
     });
     expect(await screen.findByRole("status")).toHaveTextContent(
-      `${preset.name} created`,
+      `${i18n._(preset.name)} created`,
     );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   },

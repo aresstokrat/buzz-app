@@ -10,14 +10,17 @@ import {
   removedFromDeviceText,
 } from "./departure";
 
-/** Compiles message sources as en-US, substituting placeholder values. */
+/** Compiles message sources as en-US, substituting placeholder values.
+ * The macro stores the readable source in `message` and a generated hash in
+ * `id`; the source is what an en-US lookup falls back to, so it is what this
+ * helper must render. */
 const en = (
   message: MessageDescriptor,
   values?: Record<string, unknown>,
 ): string =>
   Object.entries(values ?? {}).reduce(
     (text, [key, value]) => text.split(`{${key}}`).join(String(value)),
-    message.id,
+    message.message ?? message.id,
   );
 
 const api = vi.hoisted(() => ({ requestLeave: vi.fn() }));
