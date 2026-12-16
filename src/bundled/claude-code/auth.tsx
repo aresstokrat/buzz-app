@@ -13,9 +13,11 @@
 // (`turn-errors.ts`): it says only how they are recovered (`turnRecovery`).
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { type ComponentType, type ReactNode, useEffect, useState } from "react";
+import { I18nProvider } from "@lingui/react";
 import { msg } from "@lingui/core/macro";
 import type { MessageDescriptor } from "@lingui/core";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { i18n } from "../../features/localization/service";
 import { ClaudeSettings, type ClaudeConnection } from "./ClaudeSettings";
 import { ApiKeyForm } from "../../features/settings/ApiKeyForm";
 import inlineStyles from "../../shared/InlineReference.module.css";
@@ -574,19 +576,21 @@ export function Missing({
   return (
     <p className="m-0 text-body-sm text-secondary">
       {openSettings ? (
-        <Trans>
-          Claude is missing an API key. Head to{" "}
-          <button
-            type="button"
-            className={inlineStyles.link}
-            onClick={openSettings}
-          >
-            {t`Settings`}
-          </button>{" "}
-          to add one.
-        </Trans>
+        <I18nProvider i18n={i18n}>
+          <Trans>
+            Claude is missing an API key. Head to{" "}
+            <button
+              type="button"
+              className={inlineStyles.link}
+              onClick={openSettings}
+            >
+              {t`Settings`}
+            </button>{" "}
+            to add one.
+          </Trans>
+        </I18nProvider>
       ) : (
-        "Add one in Settings → Claude."
+        t`Add one in Settings → Claude.`
       )}
     </p>
   );
