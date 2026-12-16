@@ -29,7 +29,7 @@ import {
 } from "../../shared/design-system/ui/Menu";
 import {
   ChatCircleIcon,
-  FolderSimpleIcon,
+  Cube3dSphereIcon,
   HashIcon,
   PlusIcon,
   UserCircleIcon,
@@ -201,7 +201,7 @@ function ReadyNewMenu({
             onClick={startWorkspace}
           >
             <MenuIcon>
-              <FolderSimpleIcon size={16} />
+              <Cube3dSphereIcon size={16} />
             </MenuIcon>
             {t`New workspace`}
           </MenuItem>

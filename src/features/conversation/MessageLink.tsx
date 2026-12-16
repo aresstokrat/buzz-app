@@ -44,6 +44,7 @@ import {
   parseBuzzLink,
   isBuzzLink,
 } from "../navigation/buzz-links";
+import { isPrimaryModifiedClick } from "../navigation/use-open-modified-external-links";
 import { splitPartition } from "../relay/partition";
 import { safeLinkUrl } from "../relay/message-content";
 import { canonicalDetailsName } from "../relay/channel-details-protocol";
@@ -343,8 +344,8 @@ export function MessageLink({
         openInternal();
         return;
       }
-      // Tauri's automatic external-link opener skips Command-clicks.
-      if (external && event.metaKey && event.button === 0 && isTauri()) {
+      // Tauri's automatic external-link opener skips primary-modified clicks.
+      if (external && isPrimaryModifiedClick(event) && isTauri()) {
         event.preventDefault();
         setNotice(undefined);
         void invoke("plugin:opener|open_url", { url }).catch(() => {

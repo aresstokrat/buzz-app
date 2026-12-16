@@ -1,8 +1,7 @@
-import { useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 import {
   communityActionLabel,
-  communityDefaultName,
+  communityName,
 } from "../features/communities/names";
 import { communityDestination } from "../features/communities/destination";
 import type { Communities, Membership } from "../features/communities/service";
@@ -36,7 +35,6 @@ export function CommunityDepartureSettings({
   onRemoved(): void;
   onPending?: (pending: boolean) => void;
 }) {
-  const { t } = useLingui();
   const notify = useToastNotification();
   const [intent, setIntent] = useState<Intent | null>(null);
   const [pending, setPending] = useState(false);
@@ -45,8 +43,6 @@ export function CommunityDepartureSettings({
   const completed = useRef(false);
   const removeButton = useRef<HTMLButtonElement>(null);
   const leaveButton = useRef<HTMLButtonElement>(null);
-  const communityName = communityDefaultName(community);
-  const localName = community.localName;
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -67,7 +63,6 @@ export function CommunityDepartureSettings({
         if (communities.snapshot().viewer === viewer)
           notify(
             leftCommunityText(
-              t,
               communityActionLabel(community),
               result.outcome,
               result.residue.length > 0,
@@ -79,7 +74,6 @@ export function CommunityDepartureSettings({
         if (communities.snapshot().viewer === viewer)
           notify(
             removedFromDeviceText(
-              t,
               communityActionLabel(community),
               result.residue.length > 0,
             ),
@@ -98,19 +92,16 @@ export function CommunityDepartureSettings({
       notify(
         intent === "remove"
           ? deviceRemovalFailureText(
-              t,
               communityActionLabel(community),
               departure?.reason ?? error,
             )
           : departure?.phase === "device"
             ? leaveCleanupFailureText(
-                t,
                 communityActionLabel(community),
                 departure.reason,
                 departure.outcome,
               )
             : leaveCommunityFailureText(
-                t,
                 communityActionLabel(community),
                 departure?.reason ?? error,
               ),
@@ -129,13 +120,13 @@ export function CommunityDepartureSettings({
     <section aria-labelledby="leave-community-title">
       <Header
         id="leave-community-title"
-        title={t`Leave or remove`}
-        subtitle={t`Remove community from Buzz on this device or leave community completely.`}
+        title="Leave or remove"
+        subtitle="Remove community from Buzz on this device or leave community completely."
       />
       <SettingsGroup>
         <PreferenceRow
-          title={t`Remove from this device`}
-          subtitle={t`Removes community connection and data from Buzz on this device only. Your membership won't change.`}
+          title="Remove from this device"
+          subtitle="Removes community connection and data from Buzz on this device only. Your membership won't change."
           trailing={
             <Button
               ref={removeButton}
@@ -143,13 +134,13 @@ export function CommunityDepartureSettings({
               disabled={pending}
               onClick={() => setIntent("remove")}
             >
-              {t`Remove from this device`}
+              Remove from this device
             </Button>
           }
         />
         <PreferenceRow
-          title={t`Leave community`}
-          subtitle={t`Ends your membership and removes community from this device. Rejoining may require a new invite.`}
+          title="Leave community"
+          subtitle="Ends your membership and removes community from this device. Rejoining may require a new invite."
           trailing={
             <Button
               ref={leaveButton}
@@ -158,7 +149,7 @@ export function CommunityDepartureSettings({
               disabled={pending}
               onClick={() => setIntent("leave")}
             >
-              {t`Leave community`}
+              Leave community
             </Button>
           }
         />
@@ -167,13 +158,13 @@ export function CommunityDepartureSettings({
         <AlertDialog
           title={
             intent === "leave"
-              ? t`Leave ${communityName}?`
-              : t`Remove ${communityName} from this device?`
+              ? `Leave ${communityName(community)}?`
+              : `Remove ${communityName(community)} from this device?`
           }
           description={
             intent === "leave"
-              ? t`This will send a leave request to the community’s relay and remove it from this device. You may need a new invite to rejoin.`
-              : t`The community connection and any saved drafts or data will be removed from Buzz on this device.`
+              ? "This will send a leave request to the community’s relay and remove it from this device. You may need a new invite to rejoin."
+              : "The community connection and any saved drafts or data will be removed from Buzz on this device."
           }
           pending={pending}
           finalFocus={() =>
@@ -187,7 +178,7 @@ export function CommunityDepartureSettings({
           actions={
             <>
               <Button disabled={pending} onClick={() => setIntent(null)}>
-                {t`Cancel`}
+                Cancel
               </Button>
               <Button
                 variant={intent === "leave" ? "destructive" : "prominent"}
@@ -195,22 +186,15 @@ export function CommunityDepartureSettings({
                 onClick={() => void run()}
               >
                 {intent === "leave"
-                  ? t`Leave community`
-                  : t`Remove from this device`}
+                  ? "Leave community"
+                  : "Remove from this device"}
               </Button>
             </>
           }
         >
-          <div className="min-w-0 space-y-2 text-body-sm">
-            {localName && localName !== communityName && (
-              <p className="text-muted">
-                {t`Shown as ${localName} on this device`}
-              </p>
-            )}
-            <p className="break-all">
-              {communityDestination(community.id).url}
-            </p>
-          </div>
+          <p className="min-w-0 break-all text-body-sm">
+            {communityDestination(community.id).url}
+          </p>
         </AlertDialog>
       )}
     </section>

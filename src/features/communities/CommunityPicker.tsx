@@ -1,4 +1,3 @@
-import { useLingui } from "@lingui/react/macro";
 import {
   type CollisionDetection,
   DndContext,
@@ -56,8 +55,8 @@ import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
 import styles from "./Communities.module.css";
 import {
   communityName,
-  communityDefaultName,
   communityActionLabel,
+  communitySwitcherLabels,
 } from "./names";
 import { useCommunityRole } from "./useCommunityRole";
 import type {
@@ -120,7 +119,6 @@ export function CommunityPicker({
   /** Menu destinations (Invites, hosting) open through the host's navigation. */
   onOpenTarget?: ((target: OpenTarget) => void) | undefined;
 } & SwitcherState) {
-  const { t } = useLingui();
   const [localOpen, setLocalOpen] = useState(false);
   const switcherOpen = open ?? localOpen;
   const setSwitcherOpen = onOpenChange ?? setLocalOpen;
@@ -233,12 +231,7 @@ export function CommunityPicker({
         return;
       }
       notify(
-        departureFailureText(
-          t,
-          communityActionLabel(membership),
-          intent,
-          error,
-        ),
+        departureFailureText(communityActionLabel(membership), intent, error),
         "error",
       );
       setLeaving(null);
@@ -260,17 +253,12 @@ export function CommunityPicker({
         );
       }
     }
-    notify(...departedText(t, communityActionLabel(membership), result));
+    notify(...departedText(communityActionLabel(membership), result));
     setLeaving(null);
   };
   const active = client.memberships.find(
     (membership) => membership.id === client.selected,
   );
-  const current = active
-    ? communityName(active)
-    : client.memberships.length === 0
-      ? t`Communities`
-      : t`Personal space`;
   const dragging = client.memberships.find(
     (membership) => membership.id === draggingId,
   );
@@ -278,15 +266,16 @@ export function CommunityPicker({
     unreads?.subscribe ?? noSubscription,
     () => unreads?.snapshot() ?? noUnreads,
   );
+  const labels = communitySwitcherLabels(client.memberships);
+  const label = (membership: Membership) =>
+    labels.get(membership.id) ?? communityName(membership);
   const elsewhere = client.memberships.some(
     (membership) =>
       membership.id !== client.selected && unread.get(membership.id)?.unread,
   );
-  const leavingName = leaving ? communityDefaultName(leaving.membership) : "";
-  const leavingLocalName = leaving?.membership.localName ?? "";
   return (
     <>
-      <nav aria-label={t`Communities`} className={styles.picker}>
+      <nav aria-label="Communities" className={styles.picker}>
         <PopoverRoot
           open={switcherOpen}
           onOpenChange={(next, details) => {
@@ -303,11 +292,14 @@ export function CommunityPicker({
                 size="md"
                 variant="avatar"
                 shape="round"
-                aria-label={
-                  t`Community switcher: ${current}` +
-                  (elsewhere ? ", unread in other communities" : "")
+                aria-label={`Community switcher: ${active ? label(active) : client.memberships.length === 0 ? "Communities" : "Personal space"}${elsewhere ? ", unread in other communities" : ""}`}
+                title={
+                  active
+                    ? label(active)
+                    : client.memberships.length === 0
+                      ? "Communities"
+                      : "Personal space"
                 }
-                title={current}
                 icon={
                   <span className={styles.trigger}>
                     {active ? (
@@ -315,7 +307,7 @@ export function CommunityPicker({
                         size="small"
                         shape="squircle"
                         alt=""
-                        fallback={communityName(active)}
+                        fallback={label(active)}
                         src={active.publishedIcon ?? active.icon}
                       />
                     ) : (
@@ -331,7 +323,7 @@ export function CommunityPicker({
           />
           <PopoverPopup
             ref={popupRef}
-            aria-label={t`Switch community`}
+            aria-label="Switch community"
             onKeyDown={(event) => {
               if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key))
                 return;
@@ -357,6 +349,7 @@ export function CommunityPicker({
             }}
             side="right"
             align="end"
+            size="fit"
             padding="list"
             finalFocus={() =>
               joining || leaving
@@ -367,7 +360,7 @@ export function CommunityPicker({
             }
           >
             <NavigationItem
-              label={t`Personal space`}
+              label="Personal space"
               selected={client.selected === null}
               aria-current={client.selected === null ? "true" : undefined}
               icon={<GlobeIcon size={20} />}
@@ -394,6 +387,7 @@ export function CommunityPicker({
                   <CommunityPickerItem
                     key={membership.id}
                     membership={membership}
+                    label={label(membership)}
                     index={index}
                     move={
                       all.length > 1
@@ -462,10 +456,10 @@ export function CommunityPicker({
                         size="small"
                         shape="squircle"
                         alt=""
-                        fallback={communityName(dragging)}
+                        fallback={label(dragging)}
                         src={dragging.publishedIcon ?? dragging.icon}
                       />
-                      <span>{communityName(dragging)}</span>
+                      <span>{label(dragging)}</span>
                     </div>
                   )}
                 </DragOverlay>,
@@ -494,7 +488,7 @@ export function CommunityPicker({
               </>
             )}
             <NavigationItem
-              label={t`Join a community`}
+              label="Join a community"
               icon={<UsersPlusIcon size={20} />}
               onClick={() => {
                 setSwitcherOpen(false);
@@ -504,7 +498,7 @@ export function CommunityPicker({
             />
             {onOpenTarget && hostedAvailable && (
               <NavigationItem
-                label={t`Create community`}
+                label="Create community"
                 icon={<PlusIcon size={20} />}
                 onClick={() => {
                   navigated.current = true;
@@ -556,13 +550,13 @@ export function CommunityPicker({
         <AlertDialog
           title={
             leaving.intent === "leave"
-              ? t`Leave ${leavingName}?`
-              : t`Couldn’t leave ${leavingName}`
+              ? `Leave ${communityName(leaving.membership)}?`
+              : `Couldn’t leave ${communityName(leaving.membership)}`
           }
           description={
             leaving.intent === "leave"
-              ? t`This sends a leave request to the community’s relay, then removes ${leavingName} from this device along with its saved drafts and reading positions. Rejoining may need a new invite.`
-              : t`Its relay didn’t confirm the leave, so you may still be a member. You can remove ${leavingName} from this device instead, along with its saved drafts and reading positions. This doesn’t change your membership.`
+              ? `This sends a leave request to the community’s relay, then removes ${communityName(leaving.membership)} from this device along with its saved drafts and reading positions. Rejoining may need a new invite.`
+              : `Its relay didn’t confirm the leave, so you may still be a member. You can remove ${communityName(leaving.membership)} from this device instead, along with its saved drafts and reading positions. This doesn’t change your membership.`
           }
           pending={leaving.pending}
           onClose={() => setLeaving(null)}
@@ -575,7 +569,7 @@ export function CommunityPicker({
                 disabled={leaving.pending}
                 onClick={() => setLeaving(null)}
               >
-                {t`Cancel`}
+                Cancel
               </Button>
               <Button
                 variant={
@@ -585,24 +579,15 @@ export function CommunityPicker({
                 onClick={() => void depart()}
               >
                 {leaving.intent === "leave"
-                  ? t`Leave community`
-                  : t`Remove from this device`}
+                  ? "Leave community"
+                  : "Remove from this device"}
               </Button>
             </>
           }
         >
-          <div className="min-w-0 space-y-2 text-body-sm">
-            {leaving.membership.localName &&
-              leaving.membership.localName !==
-                communityDefaultName(leaving.membership) && (
-                <p className="text-muted">
-                  {t`Shown as ${leavingLocalName} on this device`}
-                </p>
-              )}
-            <p className="break-all">
-              {communityDestination(leaving.membership.id).url}
-            </p>
-          </div>
+          <p className="min-w-0 break-all text-body-sm">
+            {communityDestination(leaving.membership.id).url}
+          </p>
         </AlertDialog>
       )}
     </>

@@ -1,15 +1,10 @@
-import { useLingui } from "@lingui/react/macro";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { CommunityDialog } from "../features/communities/CommunityDialog";
 import { CommunityRepositoriesSettings } from "./CommunityRepositoriesSettings";
 import { DefaultLifetimeSettings } from "../features/solo/DefaultLifetimeSettings";
 import { relayPartition } from "../features/relay/partition";
 import type { Communities, Membership } from "../features/communities/service";
 import { communityDestination } from "../features/communities/destination";
-import {
-  COMMUNITY_NAME_MAX_LENGTH,
-  communityDefaultName,
-} from "../features/communities/names";
 import { Header } from "../shared/design-system/ui/Header";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { Field } from "../shared/design-system/ui/Field";
@@ -27,7 +22,7 @@ const size = (bytes: number) => (bytes ? formatFileSize(bytes) : "0 MB");
 const measureCache = (address: string, viewer: string | undefined) =>
   viewer ? relayCacheUsage(address, viewer) : Promise.resolve(undefined);
 
-/** Captured viewer/community; never saves into a newly selected destination. */
+/** Device-only settings for one community and the signed-in viewer. */
 export function CommunityLocalSettings({
   communities,
   community,
@@ -37,7 +32,6 @@ export function CommunityLocalSettings({
   community: Membership;
   viewer: string | undefined;
 }) {
-  const { t } = useLingui();
   const notify = useToastNotification();
   const { copied, copy, status } = useCopyFeedback();
   const address = communityDestination(community.id).url;
@@ -48,7 +42,7 @@ export function CommunityLocalSettings({
     setCopying(true);
     setCopyError("");
     if ((await copy(() => writeClipboardText(address))) === "failed")
-      setCopyError(t`Couldn’t copy the URL. Select it and copy manually.`);
+      setCopyError("Couldn’t copy the URL. Select it and copy manually.");
     setCopying(false);
   };
   const [usage, setUsage] = useState<number>();
@@ -80,100 +74,15 @@ export function CommunityLocalSettings({
     }
   };
   const [editingConnection, setEditingConnection] = useState(false);
-  const nameInput = useRef<HTMLInputElement>(null);
-  const [draft, setDraft] = useState<string | null>(null);
-  const [error, setError] = useState("");
-  const [saved, setSaved] = useState(false);
-  const value = draft ?? community.localName ?? "";
-  const changed = value.trim() !== (community.localName ?? "");
-  const save = (value: string) => {
-    setSaved(false);
-    try {
-      if (!viewer)
-        throw new Error(
-          t`Your account is unavailable. Open Local settings again.`,
-        );
-      communities.setLocalName(community.id, viewer, value);
-      setDraft(null);
-      setError("");
-      setSaved(true);
-      if (nameInput.current?.form?.contains(document.activeElement))
-        nameInput.current.focus();
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : t`Couldn’t save the display name. Try again.`,
-      );
-    }
-  };
   return (
     <section aria-labelledby="community-local-settings-title">
       <Header
         id="community-local-settings-title"
-        title={t`Local settings`}
-        subtitle={t`Settings only apply on this device.`}
+        title="Local settings"
+        subtitle="Settings only apply on this device."
       />
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (changed) save(value);
-        }}
-      >
-        <SettingsGroup layout="form">
-          <Field
-            label={t`Display name`}
-            description={t`This name is only visible to you. Other users can’t see your display name for this community.`}
-            error={error}
-          >
-            <Input
-              ref={nameInput}
-              value={value}
-              placeholder={communityDefaultName(community)}
-              maxLength={COMMUNITY_NAME_MAX_LENGTH}
-              onValueChange={(value) => {
-                setDraft(value);
-                setError("");
-                setSaved(false);
-              }}
-            />
-          </Field>
-          <div className="flex flex-wrap items-center justify-end gap-3">
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={!community.localName && !draft}
-              onClick={() => save("")}
-            >
-              {t`Reset name`}
-            </Button>
-            <Button
-              type="button"
-              disabled={draft === null}
-              onClick={() => {
-                setDraft(null);
-                setError("");
-                setSaved(false);
-                nameInput.current?.focus();
-              }}
-            >
-              {t`Cancel`}
-            </Button>
-            <Button type="submit" variant="primary" disabled={!changed}>
-              {t`Save`}
-            </Button>
-          </div>
-          {saved && (
-            <p role="status" className="m-0 text-body-sm text-muted">
-              {t`Display name saved on this device.`}
-            </p>
-          )}
-        </SettingsGroup>
-      </form>
       {viewer && (
-        <div className="mt-section-gap">
-          <DefaultLifetimeSettings scope={relayPartition(address, viewer)} />
-        </div>
+        <DefaultLifetimeSettings scope={relayPartition(address, viewer)} />
       )}
       <CommunityRepositoriesSettings
         communities={communities}
@@ -183,8 +92,8 @@ export function CommunityLocalSettings({
       <div className="mt-section-gap">
         <SettingsGroup layout="form">
           <Field
-            label={t`Community address`}
-            description={t`This is the relay URL you use to connect to this community.`}
+            label="Community address"
+            description="This is the relay URL you use to connect to this community."
           >
             <Input value={address} readOnly />
           </Field>
@@ -201,7 +110,7 @@ export function CommunityLocalSettings({
               loading={copying}
               onClick={() => void copyUrl()}
             >
-              <CopyLabel label={t`Copy URL`} copied={copied} />
+              <CopyLabel label="Copy URL" copied={copied} />
             </Button>
             {status}
             <Button
@@ -210,7 +119,7 @@ export function CommunityLocalSettings({
               disabled={!viewer || !communities.snapshot().relayAvailable}
               onClick={() => setEditingConnection(true)}
             >
-              {t`Edit connection`}
+              Edit connection
             </Button>
           </div>
         </SettingsGroup>

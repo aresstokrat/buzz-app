@@ -1,5 +1,3 @@
-import { useLingui } from "@lingui/react/macro";
-import { plural } from "@lingui/core/macro";
 import {
   isAttachmentFilenameTitle,
   isThreadTitleLine,
@@ -69,6 +67,7 @@ import {
 import { useChannelIdentityNames } from "../identity-names/react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { ReplySummary } from "./ReplySummary";
+import type { Presence } from "../presence/presence";
 import { usePresenceStatus } from "../presence/react";
 import { UserStatusDisplay } from "../user-status/StatusDisplay";
 import {
@@ -77,7 +76,10 @@ import {
   useMessageDensity,
 } from "../../shared/theme/message-density";
 import { useLocalDay } from "../../shared/use-local-day";
-import { IconButton } from "../../shared/design-system/ui/IconButton";
+import {
+  IconButton,
+  type IconButtonProps,
+} from "../../shared/design-system/ui/IconButton";
 import {
   memo,
   useMemo,
@@ -89,6 +91,7 @@ import {
   useCallback,
   useSyncExternalStore,
   useContext,
+  type ComponentProps,
   type ReactNode,
   type ReactElement,
   type RefObject,
@@ -144,6 +147,7 @@ import { projectForward } from "../relay/fold";
 import styles from "./Messages.module.css";
 import { isAttachmentOnly, ownsSurface } from "./message-grouping";
 import { LinkPreviews } from "./LinkPreviews";
+import { useAttachmentRenderers } from "../conversation/AttachmentView";
 import { LinkDismissalScope } from "./LinkDismissalScope";
 import { previewCards } from "./preview-links";
 import { splitPartition } from "../relay/partition";
@@ -287,6 +291,10 @@ export type MessageRowProps = {
 // A thread keeps its request across row remounts. Plugins pass numbers.
 type InternalMessageRowProps = MessageRowProps & {
   mediaSeek?: MediaSeek | undefined;
+  /** The summary of the row's reply branch, from the host that draws the
+   * branch, only while the branch shows one. It follows the message, above
+   * the work the message started, which then does not join the row's group. */
+  branchSummary?: ReactNode;
 };
 
 type MessageContentProps = InternalMessageRowProps & {
@@ -329,7 +337,11 @@ function useCompletedMessageWork(
   activity: RelaySession["agentActivity"] | undefined,
   row: ChannelMessage,
 ) {
-  const subscribe = useChannelActivitySubscription(activity, row.channelId);
+  const subscribe = useChannelActivitySubscription(
+    activity,
+    row.channelId,
+    "requests",
+  );
   const read = () => {
     const snapshot = activity?.snapshot(row.channelId);
     if (!snapshot) return false;
@@ -368,6 +380,89 @@ const FullMessageRow = memo(function MessageRow(props: MessageContentProps) {
     <MessageRowContent {...props} />
   );
 });
+type AvatarLook = {
+  picture: string | undefined;
+  name: string;
+  shape: "circle" | "squircle";
+};
+
+/** Owns the presence subscription, so a status change re-renders the avatar
+ * rather than the whole row. */
+function PresenceAvatar({
+  presence,
+  pubkey,
+  picture,
+  name,
+  size,
+  shape,
+}: AvatarLook & {
+  presence: Presence | undefined;
+  pubkey: string;
+  size: NonNullable<ComponentProps<typeof Avatar>["size"]>;
+}) {
+  const status = usePresenceStatus(presence, pubkey);
+  return (
+    <Avatar
+      src={picture}
+      alt={
+        status === "unknown"
+          ? ""
+          : shape === "squircle"
+            ? "Agent"
+            : `${name} avatar`
+      }
+      fallback={name}
+      size={size}
+      shape={shape}
+      statusBadge={status === "unknown" ? undefined : status}
+    />
+  );
+}
+
+/** The profile avatar button, subscribed to presence like {@link PresenceAvatar}. */
+function PresenceAvatarButton({
+  presence,
+  pubkey,
+  picture,
+  name,
+  avatarSize,
+  avatarShape,
+  ...button
+}: Omit<IconButtonProps, "icon" | "emoji" | "aria-describedby"> & {
+  presence: Presence | undefined;
+  pubkey: string;
+  picture: string | undefined;
+  name: string;
+  avatarSize: NonNullable<ComponentProps<typeof Avatar>["size"]>;
+  avatarShape: AvatarLook["shape"];
+}) {
+  const status = usePresenceStatus(presence, pubkey);
+  const presenceId = useId();
+  return (
+    <IconButton
+      {...button}
+      aria-describedby={status !== "unknown" ? presenceId : undefined}
+      icon={
+        <>
+          <Avatar
+            src={picture}
+            alt=""
+            fallback={name}
+            size={avatarSize}
+            shape={avatarShape}
+            statusBadge={status === "unknown" ? undefined : status}
+          />
+          {status !== "unknown" && (
+            <span className="sr-only select-none" id={presenceId}>
+              Presence: {status}
+            </span>
+          )}
+        </>
+      }
+    />
+  );
+}
+
 function MessageRowContent({
   row,
   broadcastRoot,
@@ -420,6 +515,7 @@ function MessageRowContent({
   anchoredAgents,
   anchorsWork,
   stoppedRequest,
+  branchSummary,
   alignViewer = true,
 
   mediaMode = "inline",
@@ -429,17 +525,16 @@ function MessageRowContent({
   onOpenMediaReview,
   agentPubkeys,
 }: MessageContentProps) {
-  const { t } = useLingui();
   const [avatarFocused, setAvatarFocused] = useState(false);
   const sentFromThread = broadcastRoot
     ? { rootId: broadcastRoot, excerpt: broadcastExcerpt }
     : row.sentFromThread;
   // Work its author still runs, drawn under this row, is the next row of this
-  // row's group for as long as it shows, as a second message would be. The
-  // group's avatar is this row's, drawn where the group ends.
+  // row's group for as long as it shows, as a second message would be.
   const [continued, setContinued] = useState(0);
   const stackNext = stacksNext || continued > 0;
   const ownAvatar = useRef<HTMLDivElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   // The control last focused in this row's own avatar or in its profile
   // preview. The preview is drawn outside the avatar, but is inside it in
   // React's tree, so its focus events arrive at the avatar.
@@ -460,56 +555,46 @@ function MessageRowContent({
     window.addEventListener("focus", recheck);
     return () => window.removeEventListener("focus", recheck);
   }, [avatarFocused]);
-  // The control that had keyboard focus in the avatar on work that has left.
-  // The focus stays on the group's avatar, wherever that is drawn next.
-  const avatarFocusReturns = useRef<Element | undefined>(undefined);
-  // For the one commit that settles where. With no work left the avatar is
-  // this row's again, but a row stacked onto the next one draws none: it
-  // draws its own for that commit, and the focus holds it there from then on,
-  // as it holds an avatar that was focused when the next row arrived.
-  const [avatarReturns, setAvatarReturns] = useState(false);
-  const joinGroup = useCallback(() => {
+  // Work that was a row of its own, under this row's branch summary, joins
+  // with the focus that was on its own portrait or name. Both go as it joins,
+  // and the group's avatar, this row's own, names it from then on, so the
+  // focus moves there.
+  const [namedFocus, setNamedFocus] = useState<Element>();
+  const joinGroup = useCallback((named?: Element) => {
     setContinued((count) => count + 1);
-    return (avatarFocus: Element | undefined) => {
-      setContinued((count) => count - 1);
-      if (!avatarFocus) return;
-      avatarFocusReturns.current = avatarFocus;
-      setAvatarReturns(true);
-      // Where the avatar is drawn next settles in commits that end with this
-      // task. Past it, an avatar drawn under this row is not this one moving.
-      queueMicrotask(() => {
-        if (avatarFocusReturns.current === avatarFocus)
-          avatarFocusReturns.current = undefined;
-      });
-    };
-  }, []);
-  // An intervening move of the focus wins.
-  const takeAvatarFocus = useCallback(() => {
-    const from = avatarFocusReturns.current;
-    avatarFocusReturns.current = undefined;
-    const active = document.activeElement;
-    return !!from && (!active || active === document.body || active === from);
+    if (named) setNamedFocus(named);
+    return () => setContinued((count) => count - 1);
   }, []);
   useLayoutEffect(() => {
-    if (!avatarReturns) return;
-    // Work still joined draws the avatar, and takes the focus when it does.
-    if (!continued && takeAvatarFocus()) {
-      const own = ownAvatar.current?.querySelector("button");
-      own?.focus({ preventScroll: true });
-      // A window in the background reports no focus, so the hold does not
-      // wait for the event.
-      if (own && document.activeElement === own) {
-        ownAvatarFocus.current = own;
-        setAvatarFocused(true);
-      }
+    if (!namedFocus) return;
+    setNamedFocus(undefined);
+    // An intervening move of the focus wins.
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== namedFocus) return;
+    const own = ownAvatar.current?.querySelector("button");
+    // A row that continues its sender's previous one draws no avatar. The
+    // focus goes to the row's menu, as it does from the other controls the
+    // row loses.
+    (own ?? menuTrigger.current)?.focus({ preventScroll: true });
+    // A window in the background reports no focus, so the hold does not
+    // wait for the event.
+    if (own && document.activeElement === own) {
+      ownAvatarFocus.current = own;
+      setAvatarFocused(true);
     }
-    setAvatarReturns(false);
-  }, [avatarReturns, continued, takeAvatarFocus]);
+  }, [namedFocus]);
+  // A summary ends the row: work under it is a row of its own, as it is
+  // under a request, and the message keeps its avatar.
+  const messageGroup = useMemo(
+    () => (anchorsWork && !branchSummary ? { join: joinGroup } : undefined),
+    [anchorsWork, branchSummary, joinGroup],
+  );
   // Compact is a flat list: everyone's rows start at the left, with no own surface.
   const flat = useMessageDensity() === "compact";
   const pictureSize = useMessageAvatarSize();
   const resolveName = useChannelIdentityNames(references, row.channelId);
   const directory = useReferenceDirectory(references, participantProfiles);
+  const attachmentRenderers = useAttachmentRenderers(extensions?.attachments);
   const reactions = row.reactions;
   const interactiveReactionContext =
     session && scope && extensions ? { session, scope, extensions } : undefined;
@@ -608,40 +693,26 @@ function MessageRowContent({
   const showTime = useMessageTimeVisible(references?.channels, row.channelId);
   const unreadLabel =
     threadUnread?.manual === "local-only"
-      ? t`Thread marked unread on this device only`
+      ? "Thread marked unread on this device only"
       : threadUnread?.manual === "remote"
-        ? t`Thread marked unread`
+        ? "Thread marked unread"
         : (threadUnread?.observedCount ?? 0) > 0
-          ? threadUnread?.freshness === "stale"
-            ? t`Observed unread replies; may be out of date. Not an exact total.`
-            : t`Observed unread replies. Not an exact total.`
+          ? `Observed unread replies${threadUnread?.freshness === "stale" ? "; may be out of date" : ""}. Not an exact total.`
           : undefined;
-  const workingNames = threadAgents
-    .map(({ pubkey, name }) => resolveName(pubkey, name))
-    .join(", ");
   const workingLabel = threadAgents.length
-    ? threadWaiting
-      ? t`${workingNames} waiting`
-      : t`${workingNames} working`
+    ? `${threadAgents
+        .map(({ pubkey, name }) => resolveName(pubkey, name))
+        .join(", ")} ${threadWaiting ? "waiting" : "working"}`
     : undefined;
   const firstThreadAgent = threadAgents[0];
-  const firstThreadAgentName = firstThreadAgent
-    ? resolveName(firstThreadAgent.pubkey, firstThreadAgent.name)
-    : undefined;
-  const threadAgentCount = threadAgents.length;
   const threadWorkingLabel =
-    threadAgentCount === 1 && firstThreadAgent
-      ? threadWaiting
-        ? t`${firstThreadAgentName} is waiting`
-        : t`${firstThreadAgentName} is working`
-      : threadWaiting
-        ? t`${threadAgentCount} agents are waiting`
-        : t`${threadAgentCount} agents are working`;
+    threadAgents.length === 1 && firstThreadAgent
+      ? `${resolveName(firstThreadAgent.pubkey, firstThreadAgent.name)} is ${threadWaiting ? "waiting" : "working"}`
+      : `${threadAgents.length} agents are ${threadWaiting ? "waiting" : "working"}`;
   const name = resolveName(
     row.authorId,
     profile?.name ?? row.authorId.slice(0, 10),
   );
-  const sentFromExcerpt = row.sentFromThread?.excerpt;
   const workflowOwnerName = row.workflowOwnerId
     ? resolveName(
         row.workflowOwnerId,
@@ -726,7 +797,7 @@ function MessageRowContent({
       <MenuSubmenu>
         <MenuSubmenuTrigger>
           {activityIcon}
-          {t`View activity`}
+          View activity
         </MenuSubmenuTrigger>
         <MenuSubmenuPopup>
           {activityViews.map(({ pubkey, view }) => (
@@ -741,8 +812,8 @@ function MessageRowContent({
         <MenuItem onClick={() => openActivity(onlyActivity.view)}>
           {activityIcon}
           {own
-            ? t`View ${agentName(onlyActivity.pubkey)}’s activity`
-            : t`View activity`}
+            ? `View ${agentName(onlyActivity.pubkey)}’s activity`
+            : "View activity"}
         </MenuItem>
       )
     );
@@ -750,13 +821,8 @@ function MessageRowContent({
     row.agentEnvelope || agentPubkeys?.has(row.authorId) || profile?.isAgent
       ? "squircle"
       : "circle";
-  const presence = usePresenceStatus(
-    !row.workflowOwnerId && avatarShape === "squircle"
-      ? session?.presence
-      : undefined,
-    row.authorId,
-  );
   const agentAuthor = !row.workflowOwnerId && avatarShape === "squircle";
+  const presenceSource = agentAuthor ? session?.presence : undefined;
   const latestDetails = latest && row.audience === "details";
   const owner = useProfileOwner(
     session,
@@ -765,19 +831,14 @@ function MessageRowContent({
     agentAuthor && (!stackPrevious || latestDetails) ? row.authorId : undefined,
   );
   // The viewer's own agents do not need an owner attribution.
-  const ownerName =
-    owner?.profile && !owner.profile.nameIsFallback
-      ? resolveName(owner.id, owner.profile.name)
-      : undefined;
   const ownerLabel =
     owner &&
     !stackPrevious &&
     owner.id !== viewer &&
     owner.profile &&
     !owner.profile.nameIsFallback
-      ? t`${ownerName}’s agent`
+      ? `${resolveName(owner.id, owner.profile.name)}’s agent`
       : undefined;
-  const presenceId = useId();
   const shown = shownRow ?? row;
   const timeReply =
     shown.diff || bodyContent != null
@@ -810,7 +871,6 @@ function MessageRowContent({
     !readOnly
   );
   const rowRef = useRef<HTMLDivElement>(null);
-  const menuTrigger = useRef<HTMLButtonElement>(null);
   const reply =
     (onReply ? () => onReply(row.id) : undefined) ??
     (onOpenThread && startsThreads
@@ -956,7 +1016,7 @@ function MessageRowContent({
       <MenuIcon>
         <FlagIcon />
       </MenuIcon>
-      {t`Report`}
+      Report
     </MenuItem>
   );
   /** False when the action is gone or no longer matches this row. */
@@ -1141,6 +1201,7 @@ function MessageRowContent({
   const railCards = (copied = false) =>
     attachmentCards({
       ...attachmentList,
+      renderers: attachmentRenderers,
       attachments: copiedGroups(copied).filter(inRail).flat(),
       onLent: trackLent,
     });
@@ -1234,7 +1295,7 @@ function MessageRowContent({
       </>
     ) : row.diff ? (
       <div>
-        <p className="text-label-sm">{row.diff.filePath || t`Diff`}</p>
+        <p className="text-label-sm">{row.diff.filePath || "Diff"}</p>
         {row.diff.description && (
           <p className="text-body-sm">{row.diff.description}</p>
         )}
@@ -1244,13 +1305,13 @@ function MessageRowContent({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: The raw scroll owner must support keyboard scrolling.
           tabIndex={0}
           role="region"
-          aria-label={t`Raw diff`}
+          aria-label="Raw diff"
         >
-          {row.content || t`No diff content`}
+          {row.content || "No diff content"}
         </pre>
         {row.diff.truncated && (
           <p className="text-body-sm">
-            {t`Diff truncated. View the full diff at the source repository.`}
+            Diff truncated. View the full diff at the source repository.
           </p>
         )}
       </div>
@@ -1316,8 +1377,8 @@ function MessageRowContent({
   const avatar = row.workflowOwnerId ? (
     <span className={styles.nestedAvatar}>
       <Avatar
-        alt={t`Workflow`}
-        fallback={t`Workflow`}
+        alt="Workflow"
+        fallback="Workflow"
         fallbackContent={<LightningIcon size={16} />}
         shape="squircle"
         size={avatarSize}
@@ -1335,14 +1396,15 @@ function MessageRowContent({
       channelId={row.channelId}
       target={target}
       onOpen={openLink}
-      // Only this row's own copy holds its place for focus, which it takes
-      // where it is drawn; the copy that ends the group stays where it is
-      // drawn. Focus that leaves either releases the hold.
+      // Retain a focused avatar until focus leaves, even if regrouping flips
+      // stackPrevious on this row while the reader is interacting with it.
       onFocusChange={(focused) => {
         if (!focused) setAvatarFocused(false);
       }}
       trigger={
-        <IconButton
+        <PresenceAvatarButton
+          presence={presenceSource}
+          pubkey={row.authorId}
           size={
             avatarSize === "xlarge"
               ? "lg"
@@ -1351,43 +1413,23 @@ function MessageRowContent({
                 : "sm"
           }
           shape="round"
-          aria-label={t`View ${name} profile`}
-          aria-describedby={presence !== "unknown" ? presenceId : undefined}
-          icon={
-            <>
-              <Avatar
-                src={picture}
-                alt=""
-                fallback={name}
-                size={avatarSize}
-                shape={avatarShape}
-                statusBadge={presence === "unknown" ? undefined : presence}
-              />
-              {presence !== "unknown" && (
-                <span className="sr-only select-none" id={presenceId}>
-                  {t`Presence: ${presence}`}
-                </span>
-              )}
-            </>
-          }
+          aria-label={`View ${name} profile`}
+          picture={picture}
+          name={name}
+          avatarSize={avatarSize}
+          avatarShape={avatarShape}
         />
       }
     />
   ) : (
     <span className={styles.nestedAvatar}>
-      <Avatar
-        src={picture}
-        alt={
-          presence === "unknown"
-            ? ""
-            : avatarShape === "squircle"
-              ? t`Agent`
-              : t`${name} avatar`
-        }
-        fallback={name}
+      <PresenceAvatar
+        presence={presenceSource}
+        pubkey={row.authorId}
+        picture={picture}
+        name={name}
         size={avatarSize}
         shape={avatarShape}
-        statusBadge={presence === "unknown" ? undefined : presence}
       />
     </span>
   );
@@ -1530,7 +1572,6 @@ function MessageRowContent({
     ? row.participants.filter((id) => id !== row.authorId)
     : row.participants;
   const renderMessageSummary = (activity?: MessageSummaryActivity) => {
-    const replyCount = row.replyCount;
     const remainingThreadAgents = threadAgents.filter(
       (agent) => !activity?.participants.includes(agent.pubkey),
     );
@@ -1570,7 +1611,7 @@ function MessageRowContent({
             type="button"
             aria-label={
               row.replyCount > 0
-                ? `${t`View thread: ${plural(replyCount, { one: "# reply", other: "# replies" })}`}${unreadLabel ? `. ${unreadLabel}` : ""}${workingLabel ? `. ${workingLabel}` : ""}${activity ? `. ${activity.label}` : ""}${threadDraft ? ". Draft reply" : ""}`
+                ? `View thread: ${row.replyCount} ${row.replyCount === 1 ? "reply" : "replies"}${unreadLabel ? `. ${unreadLabel}` : ""}${workingLabel ? `. ${workingLabel}` : ""}${activity ? `. ${activity.label}` : ""}${threadDraft ? ". Draft reply" : ""}`
                 : `View thread: ${[
                     ...(activity
                       ? [remainingWorkingLabel, activity.label]
@@ -1722,18 +1763,7 @@ function MessageRowContent({
   // Work the message started, such as an agent's activity and its controls.
   const responseContent = () =>
     active && session && scope && extensions?.accessories ? (
-      <MessageGroupContext
-        value={
-          anchorsWork
-            ? {
-                avatar,
-                join: joinGroup,
-                takeAvatarFocus,
-                holdsAvatar: avatarFocused,
-              }
-            : undefined
-        }
-      >
+      <MessageGroupContext value={messageGroup}>
         <ComposerAccessories
           registry={extensions.accessories}
           placement="response"
@@ -1859,24 +1889,21 @@ function MessageRowContent({
             }
           >
             {/* A live append must not remove the reader's current focus target. */}
-            {/* Bubbles end a group with its avatar; a flat list starts with it. */}
-            {!renderMessage &&
-              (!(flat ? stackPrevious : stackNext) ||
-                avatarFocused ||
-                (avatarReturns && !continued)) && (
-                // biome-ignore lint/a11y/noStaticElementInteractions: observes focus in the avatar and its preview; the avatar's button is the control.
-                <div
-                  ref={ownAvatar}
-                  className={styles.messageAvatar}
-                  data-message-avatar=""
-                  onFocus={(event) => {
-                    ownAvatarFocus.current = event.target;
-                    setAvatarFocused(true);
-                  }}
-                >
-                  {avatar}
-                </div>
-              )}
+            {/* Every group starts with its avatar beside the byline. */}
+            {!renderMessage && (!stackPrevious || avatarFocused) && (
+              // biome-ignore lint/a11y/noStaticElementInteractions: observes focus in the avatar and its preview; the avatar's button is the control.
+              <div
+                ref={ownAvatar}
+                className={styles.messageAvatar}
+                data-message-avatar=""
+                onFocus={(event) => {
+                  ownAvatarFocus.current = event.target;
+                  setAvatarFocused(true);
+                }}
+              >
+                {avatar}
+              </div>
+            )}
             {!renderMessage && flat && stackPrevious && (
               <span className={styles.continuationTime}>
                 <MessageTimestamp
@@ -1991,7 +2018,7 @@ function MessageRowContent({
                       className={referenceStyles.link}
                       onClick={() => openActivity(transcriptView)}
                     >
-                      {t`View activity`}
+                      View activity
                     </button>
                   </span>
                 )}
@@ -2023,7 +2050,7 @@ function MessageRowContent({
             </div>
             {sentFromThread && (
               <div className={styles.sentFromThread}>
-                {t`Sent from `}
+                Sent from{" "}
                 <MessageLink
                   url={`buzz://message?${new URLSearchParams({ channel: row.channelId, id: sentFromThread.rootId, thread: sentFromThread.rootId })}`}
                   registry={extensions?.links}
@@ -2033,8 +2060,8 @@ function MessageRowContent({
                   onOpenLink={openLink}
                   label={
                     sentFromThread.excerpt
-                      ? t`Thread — ${sentFromExcerpt}`
-                      : t`Thread`
+                      ? `Thread — ${sentFromThread.excerpt}`
+                      : "Thread"
                   }
                 />
               </div>
@@ -2063,7 +2090,7 @@ function MessageRowContent({
                         <Button
                           variant="subtle"
                           size="inline"
-                          title={t`Open video`}
+                          title="Open video"
                           type="button"
                           onClick={() => onMediaTime(timeReply.anchor.seconds)}
                         >
@@ -2133,6 +2160,7 @@ function MessageRowContent({
           {summaryContent()}
         </div>
       </div>
+      {branchSummary}
       {responseContent()}
     </div>
   );
@@ -2209,6 +2237,9 @@ export const MessageRow = memo(function AudienceMessageRow(
   const props = numericSeek
     ? { ...inputs, mediaSeek: inputs.mediaSeek ?? numericSeek }
     : inputs;
+  // Only a full row places its branch summary. A quiet line draws itself, so
+  // the summary follows it.
+  const { branchSummary, ...line } = props;
   const { onOpenLink, canOpenLink, row } = props;
   const rootId = row.threadRootId ?? row.id;
   const view = useComposerScope();
@@ -2239,14 +2270,26 @@ export const MessageRow = memo(function AudienceMessageRow(
               : {})}
           />
         ) : (
-          <AgentsMessageRow {...props} failure />
+          <>
+            <AgentsMessageRow {...line} failure />
+            {branchSummary}
+          </>
         )
       ) : row.relayedFrom?.verified ? (
-        <RelayedMessageRow {...props} />
+        <>
+          <RelayedMessageRow {...line} />
+          {branchSummary}
+        </>
       ) : titleLine(props, titleRenderer) ? (
-        <ThreadTitleRow {...props} />
+        <>
+          <ThreadTitleRow {...line} />
+          {branchSummary}
+        </>
       ) : row.audience === "agents" ? (
-        <AgentsMessageRow {...props} />
+        <>
+          <AgentsMessageRow {...line} />
+          {branchSummary}
+        </>
       ) : (
         <FullMessageRow {...props} />
       )}
@@ -2260,7 +2303,6 @@ const focusStops =
 function AgentsMessageRow(
   props: InternalMessageRowProps & { failure?: boolean },
 ) {
-  const { t } = useLingui();
   const {
     row,
     session,
@@ -2383,8 +2425,6 @@ function AgentsMessageRow(
       />
     </span>
   );
-  const toggleLabel = open ? t`Collapse` : t`Show`;
-  const authorName = author.name;
   const content = (
     <FullMessageRow
       {...props}
@@ -2401,7 +2441,7 @@ function AgentsMessageRow(
               expanded={open}
               onToggle={() => setOpen((value) => !value)}
               trigger={trigger}
-              label={t`${toggleLabel} activity history: ${authorName}: Couldn’t finish`}
+              label={`${open ? "Collapse" : "Show"} activity history: ${author.name}: Couldn’t finish`}
               summary={<ActivityOutcome state="error" />}
               expandedSummary={<ActivityOutcome state="error" />}
               actions={
@@ -2411,7 +2451,7 @@ function AgentsMessageRow(
                   <IconButton
                     size="sm"
                     variant="subtle"
-                    aria-label={t`View transcript`}
+                    aria-label="View transcript"
                     icon={<InfoIcon aria-hidden="true" />}
                     onClick={() => {
                       const target = profileActivityViewTarget(author.pubkey);
@@ -2497,7 +2537,7 @@ function AgentsMessageRow(
                   />
                 )}
                 {active && <TypingDots size="message" />}
-                {open && bubble && t`Collapse`}
+                {open && bubble && "Collapse"}
                 {!open && (
                   <span className={styles.audiencePreviewText}>
                     <ShimmerText active={active}>{visiblePreview}</ShimmerText>
@@ -3242,7 +3282,6 @@ function PinnedLineMark({
   row: ChannelMessage;
   continuation?: boolean;
 }) {
-  const { t } = useLingui();
   const openPinned = useContext(OpenPinnedMessagesContext);
   const pins = usePinnedMessages(session, row.channelId);
   if (!pins.set.has(row.id)) return null;
@@ -3253,8 +3292,8 @@ function PinnedLineMark({
           size="xs"
           variant="glyph"
           data-message-pin=""
-          aria-label={t`View pinned messages`}
-          title={t`View pinned messages`}
+          aria-label="View pinned messages"
+          title="View pinned messages"
           icon={<PinIcon size={12} aria-hidden="true" />}
           onClick={(event) => {
             event.stopPropagation();

@@ -1,5 +1,3 @@
-import { msg } from "@lingui/core/macro";
-import { i18n } from "../localization/service";
 import { toolTitle } from "../../buzz-mcp/tool-titles";
 import type {
   AgentSessionAssociation,
@@ -7,6 +5,7 @@ import type {
 } from "./session-admission";
 import type { MentionRefusal } from "./owner-attestation";
 import { freezeArray } from "../../shared/freeze-array.ts";
+import type { TurnFolderErrorCode } from "./turn-folder-fallback";
 
 export const REPLY_CORRELATION_MS = 120_000;
 
@@ -21,6 +20,7 @@ export type LocalWorkState =
 export type WorkOutcome = Readonly<{
   ok: boolean;
   error?: string;
+  errorCode?: TurnFolderErrorCode;
   stopped?: true;
 }>;
 /** Where a step's tool comes from, when its harness can tell: the Buzz
@@ -101,6 +101,8 @@ export type LocalWork = Readonly<{
   /** This attempt published a confirmed reply for people, not agent-only coordination. */
   hasUserVisibleReply?: true;
   error?: string;
+  /** Path-free startup evidence for an opted-in turn. */
+  errorCode?: TurnFolderErrorCode;
   /** The whole error, up to `DETAIL_LIMIT`, when `error` had to be cut. Kept
    * on this device for the owner; never published. */
   detail?: string;
@@ -281,7 +283,7 @@ export function createLocalAgentActivity() {
         )
           return retry();
       }
-      throw new Error(i18n._(msg`This request can't be retried`));
+      throw new Error("This request can't be retried");
     },
   };
   return {
@@ -462,6 +464,7 @@ export function createLocalAgentActivity() {
         state: LocalWorkState,
         error?: string,
         step?: WorkStep,
+        errorCode?: TurnFolderErrorCode,
       ) => {
         const current = entries.get(id);
         if (!current || settled(current.state)) return;
@@ -483,6 +486,7 @@ export function createLocalAgentActivity() {
             ...(stoppable && !settled(state) ? { stoppable } : {}),
             state,
             ...(error ? { error: error.slice(0, ERROR_LIMIT) } : {}),
+            ...(errorCode ? { errorCode } : {}),
             ...(error && error.length > ERROR_LIMIT
               ? { detail: error.slice(0, DETAIL_LIMIT) }
               : {}),
@@ -771,7 +775,9 @@ export function createLocalAgentActivity() {
             result.stopped ? "stopped" : result.ok ? "done" : "error",
             result.ok
               ? undefined
-              : result.error || i18n._(msg`Could not finish this request`),
+              : result.error || "Could not finish this request",
+            undefined,
+            result.errorCode,
           );
         },
         /** Moves the work to where its turn was placed: the thread on `root`,
@@ -899,21 +905,20 @@ export function localActivity(
 export function localWorkLabel(
   row: Pick<LocalWork, "state" | "error" | "step" | "notice">,
 ) {
-  if (row.state === "superseded")
-    return i18n._(msg`Continued on a later message`);
-  if (row.state === "stopped") return i18n._(msg`Stopped`);
+  if (row.state === "superseded") return "Continued on a later message";
+  if (row.state === "stopped") return "Stopped";
   return row.state === "waiting"
-    ? i18n._(msg`Received · waiting to start`)
+    ? "Received · waiting to start"
     : row.state === "working"
       ? row.step
         ? stepText(row.step)
-        : i18n._(msg`Starting`)
+        : "Starting"
       : row.state === "error"
         ? // A failure keeps how its turn ran, such as without its gateway.
-          [row.error || i18n._(msg`Could not finish this request`), row.notice]
+          [row.error || "Could not finish this request", row.notice]
             .filter(Boolean)
             .join(" · ")
-        : i18n._(msg`Finished`);
+        : "Finished";
 }
 
 /** Fallback phrases for steps without a target. No model rewrites harness text. */

@@ -13,6 +13,7 @@ import styles from "./WorkspaceSettings.module.css";
 export function ChatSettingsDialog({
   title,
   finalFocus,
+  height = "content",
   close,
   busy = false,
   saveLabel,
@@ -25,6 +26,7 @@ export function ChatSettingsDialog({
 }: {
   title?: string | undefined;
   finalFocus?: ComponentProps<typeof Dialog>["finalFocus"];
+  height?: ComponentProps<typeof Dialog>["height"];
   close(): void;
   /** A pending save blocks dismissal and edits. */
   busy?: boolean;
@@ -45,6 +47,7 @@ export function ChatSettingsDialog({
     <Dialog
       open
       finalFocus={finalFocus}
+      height={height}
       onOpenChange={(open) => {
         if (open) return;
         if (dirty) setConfirmDiscard(true);

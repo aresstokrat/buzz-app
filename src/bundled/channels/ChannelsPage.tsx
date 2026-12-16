@@ -4011,7 +4011,7 @@ function ChannelWorkspace({
                     signal: navigation?.signal,
                   }));
               }}
-              onFailed={(channelId, message, retry) => {
+              onFailed={(channelId, message, retry, abandon) => {
                 notify(
                   message,
                   "error",
@@ -4020,6 +4020,7 @@ function ChannelWorkspace({
                         label: t`Retry restoring message`,
                         onClick: () => void retry(),
                         timeout: Infinity,
+                        onDismiss: abandon,
                       }
                     : undefined,
                 );

@@ -1,4 +1,3 @@
-import { useLingui } from "@lingui/react/macro";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -50,7 +49,6 @@ export function UpdateSettings({
     import.meta.env.VITE_BUZZ_FRONTEND_SOURCE_REVISION,
     import.meta.env.VITE_BUZZ_FRONTEND_SOURCE_STATE,
   );
-  const { t, i18n } = useLingui();
   const status = useSyncExternalStore(
     updates.subscribe,
     updates.snapshot,
@@ -124,56 +122,62 @@ export function UpdateSettings({
   ].includes(status.state);
   const messages = {
     idle: selected
-      ? t`Check for the current release on ${selected.label}.`
-      : t`Check if a new version is available.`,
-    checking: t`Checking for updates…`,
+      ? `Check for the current release on ${selected.label}.`
+      : "Check if a new version is available.",
+    checking: "Checking for updates…",
     "up-to-date": selected
-      ? t`You're on the current version for ${selected.label}.`
-      : t`You're on the latest version.`,
+      ? `You're on the current version for ${selected.label}.`
+      : "You're on the latest version.",
     blocked:
       status.state === "blocked" ? blockedUpdateMessage(status.version) : "",
-    unavailable: t`Automatic updates aren't available on this build. Download the latest release manually.`,
-    available: t`Preparing update…`,
-    downloading: t`Downloading update…`,
+    unavailable:
+      "Automatic updates aren't available on this build. Download the latest release manually.",
+    available: "Preparing update…",
+    downloading: "Downloading update…",
     installing:
       status.state === "installing"
         ? {
-            checking: t`Checking for updates…`,
-            downloading: t`Downloading ${status.version}…`,
-            installing: t`Installing update…`,
+            checking: "Checking for updates…",
+            downloading: `Downloading ${status.version}…`,
+            installing: "Installing update…",
+            restarting: `Version ${status.version} is installed. Buzz will restart when it's idle.`,
           }[status.step]
         : "",
     ready:
       status.state === "ready"
         ? status.isOlder
-          ? t`Version ${status.version} is older than your installed version. Buzz will restart.`
-          : t`Version ${status.version} is ready to install. Buzz will restart.`
+          ? `Version ${status.version} is older than your installed version. Buzz will restart.`
+          : `Version ${status.version} is ready to install. Buzz will restart.`
         : "",
     error: "",
   };
+  // The installed update can wait a long time for agents to go idle, so
+  // there is no action to show, not even a busy one.
+  const awaitingRestart =
+    status.state === "installing" && status.step === "restarting";
   const label =
     status.state === "ready" || status.state === "installing"
       ? status.isOlder
-        ? t`Install older version`
-        : t`Update now`
+        ? "Install older version"
+        : "Update now"
       : status.state === "error"
-        ? t`Retry`
+        ? "Retry"
         : status.state === "up-to-date" ||
             status.state === "unavailable" ||
             status.state === "blocked"
-          ? t`Check again`
-          : t`Check for updates`;
+          ? "Check again"
+          : "Check for updates";
   return (
-    <section aria-labelledby="update-settings-title" lang={i18n.locale}>
-      <Header id="update-settings-title" title={t`Software updates`} />
+    <section aria-labelledby="update-settings-title">
+      <Header id="update-settings-title" title="Software updates" />
       <div className="grid gap-section-gap">
         {channel.channels.length > 0 && (
           <SettingsGroup>
             <Select
-              label={t`Update channel`}
+              label="Update channel"
               variant="preference"
               value={channel.selected}
-              placeholder={t`Choose a channel`}
+              placeholder="Choose a channel"
               description="Choose a channel, then check for updates."
               error={channel.error}
               disabled={["available", "downloading", "installing"].includes(
@@ -262,13 +266,11 @@ export function UpdateSettings({
           )}
         <EmptyState
           icon={<ArrowsClockwiseIcon />}
-          title={version ? t`Version ${version}` : t`Update status`}
+          title={version ? `Version ${version}` : "Update status"}
           description={
             <span role="status">
               {status.state === "error" ? (
-                <span className="error">
-                  {t`Update failed: ${status.message}`}
-                </span>
+                <span className="error">Update failed: {status.message}</span>
               ) : (
                 messages[status.state]
               )}
@@ -291,32 +293,34 @@ export function UpdateSettings({
             </span>
           }
           action={
-            <>
-              <Button
-                type="button"
-                loading={pending}
-                disabled={channel.channels.length > 0 && !channel.selected}
-                onClick={() =>
-                  void (status.state === "ready"
-                    ? updates.installAndRelaunch(status)
-                    : updates.checkForUpdate())
-                }
-              >
-                {label}
-              </Button>
-              {status.state === "ready" && (
+            !awaitingRestart && (
+              <>
                 <Button
                   type="button"
-                  loading={
-                    refresh?.state === "checking" ||
-                    refresh?.state === "downloading"
+                  loading={pending}
+                  disabled={channel.channels.length > 0 && !channel.selected}
+                  onClick={() =>
+                    void (status.state === "ready"
+                      ? updates.installAndRelaunch(status)
+                      : updates.checkForUpdate())
                   }
-                  onClick={() => void updates.checkForUpdate()}
                 >
-                  Check for updates
+                  {label}
                 </Button>
-              )}
-            </>
+                {status.state === "ready" && (
+                  <Button
+                    type="button"
+                    loading={
+                      refresh?.state === "checking" ||
+                      refresh?.state === "downloading"
+                    }
+                    onClick={() => void updates.checkForUpdate()}
+                  >
+                    Check for updates
+                  </Button>
+                )}
+              </>
+            )
           }
         />
       </div>
@@ -326,15 +330,14 @@ export function UpdateSettings({
           items={[
             {
               value: "Build details",
-              title: t`Build details`,
+              title: "Build details",
               content: (
                 <div className="grid gap-2 text-body-sm wrap-anywhere">
                   <p>
-                    {t`Native image source: `}
-                    {describeBuildIdentity(nativeIdentity)}
+                    Native image source: {describeBuildIdentity(nativeIdentity)}
                   </p>
                   <p>
-                    {t`Loaded frontend source: `}
+                    Loaded frontend source:{" "}
                     {describeBuildIdentity(frontendIdentity)}
                   </p>
                 </div>

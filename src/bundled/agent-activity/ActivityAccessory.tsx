@@ -1,6 +1,7 @@
-import { useLingui } from "@lingui/react/macro";
-import { plural } from "@lingui/core/macro";
-import { useChannelActivitySubscription } from "../../features/agents/use-channel-agent-activity";
+import {
+  useChannelActivitySnapshot,
+  useChannelActivitySubscription,
+} from "../../features/agents/use-channel-agent-activity";
 import { activityTranscript } from "../../features/agents/activity-transcript";
 import {
   useEndCueAgents,
@@ -20,6 +21,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type RefObject,
 } from "react";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { AvatarStack } from "../../shared/design-system/ui/AvatarStack";
@@ -87,7 +89,6 @@ import {
 import { remoteWorkDetail } from "../../features/agents/execution-location";
 
 const noSubscribe = () => () => {};
-const noSnapshot = () => undefined;
 export type ActivityAgents = WorkStopAgents;
 type ActivityProps = ComposerAccessoryProps & { agents?: ActivityAgents };
 const noWork: RequestWork[] = [];
@@ -223,6 +224,7 @@ function MessageActivity(props: MessageActivityProps) {
   const subscribe = useChannelActivitySubscription(
     session.agentActivity,
     channelId,
+    "requests",
   );
   const hasWork = useSyncExternalStore(subscribe, () => {
     if (!messageId) return false;
@@ -241,12 +243,7 @@ function MessageActivity(props: MessageActivityProps) {
     if (gone && messageId) onReleased?.(messageId);
   }, [gone, messageId, onReleased]);
   return mounted ? (
-    <MessageWork
-      {...props}
-      hasWork={hasWork}
-      subscribe={subscribe}
-      onIdle={release}
-    />
+    <MessageWork {...props} hasWork={hasWork} onIdle={release} />
   ) : null;
 }
 /** Unmounted once idle and its leave presentation ends, so no fiber of an
@@ -254,13 +251,11 @@ function MessageActivity(props: MessageActivityProps) {
 function MessageWork(
   props: MessageActivityProps & {
     hasWork: boolean;
-    subscribe: (listener: () => void) => () => void;
     onIdle: () => void;
   },
 ) {
-  const { t } = useLingui();
   const { session, channelId, message, canOpen, stoppedAgent } = props;
-  const { hasWork, subscribe, onIdle, workingAgent } = props;
+  const { hasWork, onIdle, workingAgent } = props;
   const messageId = message?.id;
   const recorded = useRecordedActivityAgents(session, channelId, messageId);
   // An agent still working after a public message of its own shows below that
@@ -291,9 +286,9 @@ function MessageWork(
     conversation,
     hasWork && !!following?.length,
   );
-  const snapshot = useSyncExternalStore(
-    hasWork ? subscribe : noSubscribe,
-    hasWork ? () => session.agentActivity.snapshot(channelId) : noSnapshot,
+  const snapshot = useChannelActivitySnapshot(
+    hasWork ? session.agentActivity : undefined,
+    channelId,
   );
   const work = useMemo(
     () =>
@@ -458,7 +453,7 @@ function MessageWork(
   const focusAfterRetry = () =>
     section.current
       ?.querySelector<HTMLButtonElement>(
-        "[data-activity-controls] button[data-activity-summary]",
+        'button[aria-label^="View agent activity:"]',
       )
       ?.focus();
   const retained = useRef<Entry[]>([]);
@@ -537,7 +532,7 @@ function MessageWork(
       data-arrive="grow"
       data-leaving={shown.length ? undefined : ""}
       data-buzz-ui=""
-      aria-label={t`Agent activity on this message`}
+      aria-label="Agent activity on this message"
       aria-hidden={shown.length ? undefined : true}
     >
       <AgentResponsePreview
@@ -594,6 +589,7 @@ function MessageWork(
           compact={compact}
           interactive={shown.length > 0}
           onRetried={focusAfterRetry}
+          section={section}
         />
       </AgentResponsePreview>
     </section>
@@ -645,14 +641,16 @@ function ActivityBubble({
   compact = false,
   onRetried,
   agents,
+  section,
   ...props
 }: ActivityProps & {
   entries: Entry[];
   interactive: boolean;
   compact?: boolean;
   onRetried: () => void;
+  /** The work's row, which goes inert with this bubble when work ends. */
+  section: RefObject<HTMLElement | null>;
 }) {
-  const { t } = useLingui();
   const [expanded, setExpanded] = useState(false);
   useLayoutEffect(() => {
     if (entries.length === 1 && !compact) setExpanded(false);
@@ -710,9 +708,10 @@ function ActivityBubble({
       // Retry replaces the compact failure trigger with the active work row.
       queueMicrotask(onRetried);
     } catch (error) {
-      const name = entry.name;
-      const detail = error instanceof Error ? error.message : String(error);
-      notify(t`Couldn’t retry ${name}. ${detail}`, "error");
+      notify(
+        `Couldn’t retry ${entry.name}. ${error instanceof Error ? error.message : String(error)}`,
+        "error",
+      );
     }
   };
   const trigger = useRef<HTMLButtonElement>(null);
@@ -805,23 +804,30 @@ function ActivityBubble({
     if (interactive) return;
     const source = popup.current;
     const button = controlsRoot.current ?? trigger.current;
+    // A row of its own also has its agent's portraits and name line, which
+    // go inert with the bubble: work under a reply's branch summary never
+    // rejoins that reply, so no group takes their focus.
+    const row = section.current;
     const document = (source ?? button)?.ownerDocument;
     const active = document?.activeElement;
+    const owns = (node: Node) =>
+      !!(
+        button?.contains(node) ||
+        row?.contains(node) ||
+        source?.contains(node)
+      );
     setExpanded(false);
-    if (active && (button?.contains(active) || source?.contains(active))) {
+    if (active && owns(active)) {
       // Commit closure before handing off: its overlay currently hides the
       // host's target. DOM observers release that target at this checkpoint.
       // Keep the retired nodes so unmount does not erase focus ownership.
       queueMicrotask(() => {
         const current = document?.activeElement;
-        if (
-          current === document?.body ||
-          (current && (button?.contains(current) || source?.contains(current)))
-        )
+        if (current === document?.body || (current && owns(current)))
           props.onFocusedRemoval?.();
       });
     }
-  }, [interactive, props.onFocusedRemoval]);
+  }, [interactive, props.onFocusedRemoval, section]);
   const working = entries.some((entry) => entry.working);
   // Local work breathes until its first step ("Starting"), like the sidebar and thread.
   const starting = (entry: Entry) =>
@@ -845,12 +851,12 @@ function ActivityBubble({
           ...(entry.notice ? { notice: entry.notice } : {}),
         })
       : entry.state === "error"
-        ? t`failed`
+        ? "failed"
         : entry.state === "stopped"
-          ? t`Stopped`
+          ? "Stopped"
           : entry.working
-            ? t`working`
-            : t`status unknown`;
+            ? "working"
+            : "status unknown";
   const failedEntries = entries.filter((entry) => entry.state === "error");
   const otherEntries = entries.filter(
     (entry) => !failedEntries.includes(entry),
@@ -914,7 +920,7 @@ function ActivityBubble({
           )}
           <WarningCircleIcon size={12} aria-hidden="true" />
           <span>
-            {plural(failedCount, { one: "Couldn’t finish", other: "# failed" })}
+            {failedCount === 1 ? "Couldn’t finish" : `${failedCount} failed`}
           </span>
         </span>
       )}
@@ -925,12 +931,11 @@ function ActivityBubble({
     const control = controls.get(entry.agent);
     if (!control) return null;
     const stopping = stops.has(control.key);
-    const name = entry.name;
     return (
       <Button
         size="sm"
         variant="plain"
-        aria-label={t`Stop ${name}`}
+        aria-label={`Stop ${entry.name}`}
         loading={stopping}
         tabIndex={interactive ? undefined : -1}
         onClick={(event) => {
@@ -945,22 +950,18 @@ function ActivityBubble({
         }}
       >
         <OctagonIcon className={styles.stopIcon} aria-hidden="true" />
-        <span>{t`Stop`}</span>
+        <span>Stop</span>
       </Button>
     );
   };
-  const participants = entries
+  const activityLabel = `View agent activity: ${entries
     .map((entry) => {
       const control = controls.get(entry.agent);
-      const name = entry.name;
       const status =
-        control && stops.has(control.key) ? t`Stopping…` : label(entry);
-      return entry.remoteStatus
-        ? t`${name}, remote, ${status}`
-        : t`${name}, ${status}`;
+        control && stops.has(control.key) ? "Stopping…" : label(entry);
+      return `${entry.name}, ${entry.remoteStatus ? "remote, " : ""}${status}`;
     })
-    .join("; ");
-  const activityLabel = t`View agent activity: ${participants}`;
+    .join("; ")}`;
   const single = entries.length === 1 ? entries[0] : undefined;
   const singleControl = single && controls.get(single.agent);
   const singleStopping = !!singleControl && stops.has(singleControl.key);
@@ -974,7 +975,6 @@ function ActivityBubble({
           : undefined;
         const control = controls.get(entry.agent);
         const stopping = !!control && stops.has(control.key);
-        const name = entry.name;
         return (
           <div key={entry.agent} className={styles.previews}>
             {compact && (
@@ -993,7 +993,7 @@ function ActivityBubble({
             <NavigationCard>
               <NavigationItem
                 variant="option"
-                aria-label={t`View activity for ${name}`}
+                aria-label={`View activity for ${entry.name}`}
                 disabled={!target || !props.canOpen(target)}
                 onClick={() => {
                   if (openActivity(entry)) setExpanded(false);
@@ -1015,16 +1015,16 @@ function ActivityBubble({
                     <ShimmerText
                       active={stopping || entry.working || starting(entry)}
                     >
-                      {(stopping ? t`Stopping…` : undefined) ??
+                      {(stopping ? "Stopping…" : undefined) ??
                         (compact
-                          ? t`View activity`
+                          ? "View activity"
                           : entry.lifecycle || entry.state === "error"
                             ? label(entry)
                             : !entry.working
-                              ? t`Activity interrupted or out of date`
+                              ? "Activity interrupted or out of date"
                               : (preview?.title ??
                                 entry.remoteStatus ??
-                                t`Waiting for activity details`))}
+                                "Waiting for activity details"))}
                     </ShimmerText>
                     {preview?.detail && (
                       <span className={styles.detail}>
@@ -1042,19 +1042,19 @@ function ActivityBubble({
                     <Button
                       size="sm"
                       variant="subtle"
-                      aria-label={t`Retry ${name}`}
+                      aria-label={`Retry ${entry.name}`}
                       onClick={(event) => {
                         event.stopPropagation();
                         retry(entry);
                       }}
                     >
-                      {t`Retry`}
+                      Retry
                     </Button>
                   )}
                   <IconButton
                     size="sm"
                     variant="ghost"
-                    aria-label={t`Dismiss error from ${name}`}
+                    aria-label={`Dismiss error from ${entry.name}`}
                     icon={<XIcon />}
                     onClick={(event) => {
                       event.stopPropagation();
@@ -1088,9 +1088,6 @@ function ActivityBubble({
       })}
     </div>
   );
-  const history = entries
-    .map((entry) => `${entry.name}, ${label(entry)}`)
-    .join("; ");
   if (compact)
     return (
       <ActivityDisclosure
@@ -1099,11 +1096,7 @@ function ActivityBubble({
         trigger={trigger}
         container={popup}
         interactive={interactive}
-        label={
-          expanded
-            ? t`Collapse activity history: ${history}`
-            : t`Show activity history: ${history}`
-        }
+        label={`${expanded ? "Collapse" : "Show"} activity history: ${entries.map((entry) => `${entry.name}, ${label(entry)}`).join("; ")}`}
         summary={content}
         expandedSummary={content}
       >
@@ -1151,7 +1144,7 @@ function ActivityBubble({
               {singleControl ? (
                 <span className={styles.overlayContent}>
                   {singleStopping ? (
-                    <ShimmerText active>{t`Stopping…`}</ShimmerText>
+                    <ShimmerText active>Stopping…</ShimmerText>
                   ) : (
                     content
                   )}
@@ -1180,7 +1173,7 @@ function ActivityBubble({
         }
         side="top"
         padding="list"
-        aria-label={t`Agent activity`}
+        aria-label="Agent activity"
       >
         {expanded && details}
       </PopoverPopup>
@@ -1195,6 +1188,7 @@ export function ActivityTypingReplacement(props: ComposerAccessoryProps) {
   const subscribe = useChannelActivitySubscription(
     props.session.agentActivity,
     props.channelId,
+    "requests",
   );
   const agents = useSyncExternalStore(subscribe, () => replacedAgents(props));
   return (

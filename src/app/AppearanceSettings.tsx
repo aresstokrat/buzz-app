@@ -15,7 +15,6 @@ import { AppearanceAvatarPreview } from "./AppearanceAvatarPreview";
 import { Slider } from "../shared/design-system/ui/Slider";
 import { avatarMedia, avatarSource } from "../shared/avatar-source";
 import { Button } from "../shared/design-system/ui/Button";
-import { useLingui } from "@lingui/react/macro";
 import {
   useCallback,
   useLayoutEffect,
@@ -56,6 +55,10 @@ import {
   setUnreadFirstPreference,
   useUnreadFirstPreference,
 } from "../features/search/unread-first-preference";
+import {
+  setNewChannelsPrivatePreference,
+  useNewChannelsPrivatePreference,
+} from "../features/channels/new-channel-privacy-preference";
 import {
   setMessageSortPreference,
   useMessageSortPreference,
@@ -126,7 +129,6 @@ export function AppearanceSettings({
   smoothWheelAvailable?: boolean;
   communities?: Pick<Communities, "relay"> | undefined;
 }) {
-  const { t, i18n } = useLingui();
   const followUp = useFollowUpBehaviorPreference();
   const details = useDetailsDisplayPreference();
   const autocorrect = useMessageAutocorrectPreference();
@@ -136,6 +138,7 @@ export function AppearanceSettings({
   const emoticons = useEmoticonPreference();
   const unreadFirst = useUnreadFirstPreference();
   const linksInBrowser = useOpenLinksInBrowser();
+  const newChannelsPrivate = useNewChannelsPrivatePreference();
   const messageSort = useMessageSortPreference();
   const clock = useClockPreference();
   const names = useNamePreference();
@@ -175,26 +178,26 @@ export function AppearanceSettings({
     avatarSizeError,
   } = useSyncExternalStore(appearance.subscribe, appearance.snapshot);
   return (
-    <section aria-labelledby="appearance-settings-title" lang={i18n.locale}>
-      <Header id="appearance-settings-title" title={t`Appearance`} />
+    <section aria-labelledby="appearance-settings-title">
+      <Header id="appearance-settings-title" title="Appearance" />
       <div>
-        <InlineHeader title={t`Interface`} />
+        <InlineHeader title="Interface" />
         <SettingsGroup>
           <PreferenceRow
             id="setting-mode"
-            title={t`Mode`}
+            title="Mode"
             trailing={
               <Select
                 variant="compact"
-                label={t`Mode`}
+                label="Mode"
                 value={preference}
                 groups={[
                   {
-                    label: t`Mode`,
+                    label: "Mode",
                     options: [
-                      { value: "system", label: t`System` },
-                      { value: "light", label: t`Light` },
-                      { value: "dark", label: t`Dark` },
+                      { value: "system", label: "System" },
+                      { value: "light", label: "Light" },
+                      { value: "dark", label: "Dark" },
                     ],
                   },
                 ]}
@@ -210,46 +213,45 @@ export function AppearanceSettings({
             }
           />
           <PreferenceRow
-            title={t`Interface size`}
+            title="Interface size"
             trailing={
               <fieldset
-                aria-label={t`Interface size`}
+                aria-label="Interface size"
                 className="m-0 flex min-w-0 flex-wrap items-center gap-3 border-0 p-0"
               >
                 <Button
                   type="button"
                   size="sm"
-                  aria-label={t`Decrease interface size`}
+                  aria-label="Decrease interface size"
                   disabled={fontScale <= 0.8}
                   onClick={() => appearance.setFontScale(fontScale - 0.1)}
                 >
-                  {t`−`}
+                  −
                 </Button>
                 <output
-                  aria-label={t`Interface size`}
+                  aria-label="Interface size"
                   className="text-body-sm tabular-nums"
                 >
-                  {Math.round(fontScale * 100)}
-                  {t`%`}
+                  {Math.round(fontScale * 100)}%
                 </output>
                 <Button
                   type="button"
                   size="sm"
                   ref={increaseButton}
-                  aria-label={t`Increase interface size`}
+                  aria-label="Increase interface size"
                   disabled={fontScale >= 2}
                   onClick={() => appearance.setFontScale(fontScale + 0.1)}
                 >
-                  {t`+`}
+                  +
                 </Button>
                 {fontScale !== 1 && (
                   <IconButton
                     icon={<ArrowCounterClockwiseIcon aria-hidden="true" />}
-                    title={t`Reset interface size`}
+                    title="Reset interface size"
                     size="sm"
                     type="button"
                     ref={resetRef}
-                    aria-label={t`Reset interface size`}
+                    aria-label="Reset interface size"
                     onClick={() => appearance.setFontScale(1)}
                   />
                 )}
@@ -257,7 +259,7 @@ export function AppearanceSettings({
             }
           />
           <PreferenceRow
-            title={t`Accent color`}
+            title="Accent color"
             trailing={(label) => (
               <fieldset
                 {...label}
@@ -270,16 +272,8 @@ export function AppearanceSettings({
                   {ACCENTS.map((color) => {
                     const colorLabel =
                       color === "bee"
-                        ? t`Honey`
-                        : color === "magenta"
-                          ? t`Magenta`
-                          : color === "iris"
-                            ? t`Iris`
-                            : color === "cobalt"
-                              ? t`Cobalt`
-                              : color === "citrus"
-                                ? t`Citrus`
-                                : t`Mono`;
+                        ? "Honey"
+                        : `${color.charAt(0).toUpperCase()}${color.slice(1)}`;
                     return (
                       <IconButton
                         key={color}
@@ -290,7 +284,7 @@ export function AppearanceSettings({
                         variant="primary"
                         size="sm"
                         shape="round"
-                        aria-label={t`${colorLabel} accent color`}
+                        aria-label={`${colorLabel} accent color`}
                         title={colorLabel}
                         aria-pressed={accent === color}
                         onFocus={(event) =>
@@ -318,18 +312,18 @@ export function AppearanceSettings({
             )}
           />
           <PreferenceRow
-            title={t`Vibe level`}
+            title="Vibe level"
             trailing={
               <Select
                 variant="compact"
-                label={t`Vibe level`}
+                label="Vibe level"
                 value={contrast}
                 groups={[
                   {
-                    label: t`Vibe level`,
+                    label: "Vibe level",
                     options: [
-                      { value: "low", label: t`Chillin’` },
-                      { value: "high", label: t`Buzzin’` },
+                      { value: "low", label: "Chillin’" },
+                      { value: "high", label: "Buzzin’" },
                     ],
                   },
                 ]}
@@ -341,20 +335,20 @@ export function AppearanceSettings({
             }
           />
           <PreferenceRow
-            title={t`Clock`}
-            subtitle={t`System uses your device’s time format.`}
+            title="Clock"
+            subtitle="System uses your device’s time format."
             trailing={
               <Select
                 variant="compact"
-                label={t`Clock`}
+                label="Clock"
                 value={clock.hourCycle}
                 groups={[
                   {
-                    label: t`Clock`,
+                    label: "Clock",
                     options: [
-                      { value: "system", label: t`System` },
-                      { value: "h12", label: t`12-hour` },
-                      { value: "h23", label: t`24-hour` },
+                      { value: "system", label: "System" },
+                      { value: "h12", label: "12-hour" },
+                      { value: "h23", label: "24-hour" },
                     ],
                   },
                 ]}
@@ -366,13 +360,13 @@ export function AppearanceSettings({
             }
           />
           <SwitchPreferenceRow
-            label={t`Show seconds`}
+            label="Show seconds"
             checked={clock.seconds}
             onCheckedChange={(seconds) => setClockPreference({ seconds })}
           />
           <SwitchPreferenceRow
-            label={t`Show time zone details on profiles`}
-            description={t`With someone’s local time, shows how far ahead or behind you they are and their time zone.`}
+            label="Show time zone details on profiles"
+            description="With someone’s local time, shows how far ahead or behind you they are and their time zone."
             checked={clock.localTimeDetails}
             onCheckedChange={(localTimeDetails) =>
               setClockPreference({ localTimeDetails })
@@ -389,22 +383,22 @@ export function AppearanceSettings({
         </SettingsGroup>
       </div>
       <div className="mt-section-gap">
-        <InlineHeader title={t`Conversations`} />
+        <InlineHeader title="Conversations" />
         <SettingsGroup>
           <PreferenceRow
-            title={t`Message density`}
-            subtitle={t`Compact shows conversations as a flat list that fits more messages on screen.`}
+            title="Message density"
+            subtitle="Compact shows conversations as a flat list that fits more messages on screen."
             trailing={
               <Select
                 variant="compact"
-                label={t`Message density`}
+                label="Message density"
                 value={density}
                 groups={[
                   {
-                    label: t`Density`,
+                    label: "Density",
                     options: [
-                      { value: "default", label: t`Default` },
-                      { value: "compact", label: t`Compact` },
+                      { value: "default", label: "Default" },
+                      { value: "compact", label: "Compact" },
                     ],
                   },
                 ]}
@@ -417,18 +411,18 @@ export function AppearanceSettings({
           />
           {density === "default" && (
             <PreferenceRow
-              title={t`Message width`}
+              title="Message width"
               trailing={
                 <Select
                   variant="compact"
-                  label={t`Message width`}
+                  label="Message width"
                   value={messageWidth}
                   groups={[
                     {
-                      label: t`Width`,
+                      label: "Width",
                       options: [
-                        { value: "narrow", label: t`Narrow` },
-                        { value: "wide", label: t`Wide` },
+                        { value: "narrow", label: "Narrow" },
+                        { value: "wide", label: "Wide" },
                       ],
                     },
                   ]}
@@ -449,15 +443,15 @@ export function AppearanceSettings({
         <div className="mt-4">
           <SettingsGroup>
             <PreferenceRow
-              title={t`Profile picture size`}
+              title="Profile picture size"
               trailing={(labelProps) => (
                 <Slider
                   {...labelProps}
                   value={avatarSize}
                   options={[
-                    { value: "small", label: t`Small` },
-                    { value: "medium", label: t`Medium` },
-                    { value: "large", label: t`Large` },
+                    { value: "small", label: "Small" },
+                    { value: "medium", label: "Medium" },
+                    { value: "large", label: "Large" },
                   ]}
                   onValueChange={(value) =>
                     appearance.setAvatarSize(parseMessageAvatarSize(value))
@@ -476,20 +470,20 @@ export function AppearanceSettings({
         <div className="mt-4">
           <SettingsGroup>
             <PreferenceRow
-              title={t`Message timestamps`}
-              subtitle={t`Hidden times stay available to screen readers.`}
+              title="Message timestamps"
+              subtitle="Hidden times stay available to screen readers."
               trailing={
                 <Select
                   variant="compact"
-                  label={t`Message timestamps`}
+                  label="Message timestamps"
                   value={clock.messageTimestamps}
                   groups={[
                     {
-                      label: t`Timestamps`,
+                      label: "Timestamps",
                       options: [
-                        { value: "show", label: t`Show` },
-                        { value: "hide-solo", label: t`Hide in Solo chats` },
-                        { value: "hide", label: t`Hide` },
+                        { value: "show", label: "Show" },
+                        { value: "hide-solo", label: "Hide in Solo chats" },
+                        { value: "hide", label: "Hide" },
                       ],
                     },
                   ]}
@@ -506,19 +500,19 @@ export function AppearanceSettings({
             />
             {verifiedCommunity && (
               <PreferenceRow
-                title={t`Show people by`}
-                subtitle={t`How people with verified names appear to you. Search, profiles, and previews show both.`}
+                title="Show people by"
+                subtitle="How people with verified names appear to you. Search, profiles, and previews show both."
                 trailing={
                   <Select
                     variant="compact"
-                    label={t`Show people by`}
+                    label="Show people by"
                     value={names}
                     groups={[
                       {
-                        label: t`Name`,
+                        label: "Name",
                         options: [
-                          { value: "username", label: t`Username` },
-                          { value: "full-name", label: t`Full name` },
+                          { value: "username", label: "Username" },
+                          { value: "full-name", label: "Full name" },
                         ],
                       },
                     ]}
@@ -531,19 +525,19 @@ export function AppearanceSettings({
               />
             )}
             <PreferenceRow
-              title={t`Your agent’s latest message`}
-              subtitle={t`When your agent’s latest message in a channel or thread is a longer one, open it in full or show its opening summary with Show more, like earlier ones.`}
+              title="Your agent’s latest message"
+              subtitle="When your agent’s latest message in a channel or thread is a longer one, open it in full or show its opening summary with Show more, like earlier ones."
               trailing={
                 <Select
                   variant="compact"
-                  label={t`Your agent’s latest message`}
+                  label="Your agent’s latest message"
                   value={details.display}
                   groups={[
                     {
-                      label: t`Show`,
+                      label: "Show",
                       options: [
-                        { value: "open", label: t`Open` },
-                        { value: "collapsed", label: t`Collapsed` },
+                        { value: "open", label: "Open" },
+                        { value: "collapsed", label: "Collapsed" },
                       ],
                     },
                   ]}
@@ -555,19 +549,19 @@ export function AppearanceSettings({
               }
             />
             <PreferenceRow
-              title={t`Follow-up behavior`}
-              subtitle={t`In Solo, send follow-ups immediately or queue them until the agent finishes its previous response.`}
+              title="Follow-up behavior"
+              subtitle="In Solo, send follow-ups immediately or queue them until the agent finishes its previous response."
               trailing={
                 <Select
                   variant="compact"
-                  label={t`Follow-up behavior`}
+                  label="Follow-up behavior"
                   value={followUp.behavior}
                   groups={[
                     {
-                      label: t`Behavior`,
+                      label: "Behavior",
                       options: [
-                        { value: "immediate", label: t`Send immediately` },
-                        { value: "queue", label: t`Queue` },
+                        { value: "immediate", label: "Send immediately" },
+                        { value: "queue", label: "Queue" },
                       ],
                     },
                   ]}
@@ -580,20 +574,20 @@ export function AppearanceSettings({
             />
 
             <PreferenceRow
-              title={t`Open threads in`}
-              subtitle={t`New threads open here. Inline opens threads, profiles and links over the conversation instead of in tabs; calls, canvases and apps still open as tabs. Already-open threads stay where you placed them.`}
+              title="Open threads in"
+              subtitle="New threads open here. Inline opens threads, profiles and links over the conversation instead of in tabs; calls, canvases and apps still open as tabs. Already-open threads stay where you placed them."
               trailing={
                 <Select
                   variant="compact"
-                  label={t`Open threads in`}
+                  label="Open threads in"
                   value={placement}
                   groups={[
                     {
-                      label: t`Open in`,
+                      label: "Open in",
                       options: [
-                        { value: "inline", label: t`Inline` },
-                        { value: "side", label: t`Side pane` },
-                        { value: "main", label: t`Main pane` },
+                        { value: "inline", label: "Inline" },
+                        { value: "side", label: "Side pane" },
+                        { value: "main", label: "Main pane" },
                       ],
                     },
                   ]}
@@ -609,51 +603,78 @@ export function AppearanceSettings({
               }
             />
             <SwitchPreferenceRow
-              label={t`Open links in your browser`}
-              description={t`Web links that would open in a Buzz panel, such as GitHub pages and apps, open in your default browser instead. Buzz message links still open here.`}
+              label="Open links in your browser"
+              description="Web links that would open in a Buzz panel, such as GitHub pages and apps, open in your default browser instead. Buzz message links still open here."
               checked={linksInBrowser.enabled}
               onCheckedChange={setOpenLinksInBrowser}
             />
             {autocorrectAvailable && (
               <SwitchPreferenceRow
-                label={t`Allow automatic spelling correction`}
-                description={t`Lets macOS correct misspelled words in messages. Turn correction on or off from the message box’s Spelling and Grammar menu.`}
+                label="Allow automatic spelling correction"
+                description="Lets macOS correct misspelled words in messages. Turn correction on or off from the message box’s Spelling and Grammar menu."
                 checked={autocorrect.enabled}
                 onCheckedChange={setMessageAutocorrectPreference}
               />
             )}
             <SwitchPreferenceRow
-              label={t`Disable formatting while typing`}
-              description={t`Bold, code, lists and other Markdown stay as plain characters until you send. Pasted text arrives without formatting, and the formatting toolbar and shortcuts are turned off.`}
+              label="Disable formatting while typing"
+              description="Bold, code, lists and other Markdown stay as plain characters until you send. Pasted text arrives without formatting, and the formatting toolbar and shortcuts are turned off."
               checked={markdownAsTyped.enabled}
               onCheckedChange={setMarkdownAsTypedPreference}
             />
             <SwitchPreferenceRow
-              label={t`Convert emoticons to emoji`}
-              description={t`An emoticon typed as its own word, such as :D or <3, becomes its emoji when you press Space or Enter.`}
+              label="Convert emoticons to emoji"
+              description="An emoticon typed as its own word, such as :D or <3, becomes its emoji when you press Space or Enter."
               checked={emoticons.enabled}
               onCheckedChange={setEmoticonPreference}
             />
             <SwitchPreferenceRow
-              label={t`Show unread first in search`}
-              description={t`With nothing typed, search leads with unread channels and DMs and selects the newest.`}
+              label="Start new channels as private"
+              description="New channel opens with Private turned on, so only members you add have access. You can still turn it off before creating a channel."
+              checked={newChannelsPrivate.enabled}
+              onCheckedChange={setNewChannelsPrivatePreference}
+              feedback={
+                newChannelsPrivate.unsaved && (
+                  <>
+                    <p role="alert">
+                      This choice is active, but could not be saved on this
+                      device.
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() =>
+                        setNewChannelsPrivatePreference(
+                          newChannelsPrivate.enabled,
+                        )
+                      }
+                    >
+                      Retry saving channel privacy preference
+                    </Button>
+                  </>
+                )
+              }
+            />
+            <SwitchPreferenceRow
+              label="Show unread first in search"
+              description="With nothing typed, search leads with unread channels and DMs and selects the newest."
               checked={unreadFirst.enabled}
               onCheckedChange={setUnreadFirstPreference}
             />
             <PreferenceRow
-              title={t`Sort messages by`}
-              subtitle={t`Where the relay supports sorting, new searches of one conversation start in this order. Sort messages in the search field changes only that search.`}
+              title="Sort messages by"
+              subtitle="Where the relay supports sorting, new searches of one conversation start in this order. Sort messages in the search field changes only that search."
               trailing={
                 <Select
                   variant="compact"
-                  label={t`Sort messages by`}
+                  label="Sort messages by"
                   value={messageSort.sort}
                   groups={[
                     {
-                      label: t`Order`,
+                      label: "Order",
                       options: [
-                        { value: "relevance", label: t`Most relevant` },
-                        { value: "newest", label: t`Most recent` },
+                        { value: "relevance", label: "Most relevant" },
+                        { value: "newest", label: "Most recent" },
                       ],
                     },
                   ]}
@@ -668,67 +689,61 @@ export function AppearanceSettings({
         </div>
         {active && messageWidthError && (
           <ToastNotice
-            title={t`Message width wasn’t saved`}
+            title="Message width wasn’t saved"
             description={messageWidthError}
-            lang={i18n.locale}
-            descriptionLang="en"
           >
             <Button
               size="sm"
               onClick={() => appearance.setMessageWidth(messageWidth)}
             >
-              {t`Retry saving message width`}
+              Retry saving message width
             </Button>
           </ToastNotice>
         )}
         {active && details.unsaved && (
           <ToastNotice
-            title={t`Latest message preference wasn’t saved`}
-            description={t`This choice is active, but could not be saved on this device.`}
-            lang={i18n.locale}
+            title="Latest message preference wasn’t saved"
+            description="This choice is active, but could not be saved on this device."
           >
             <Button
               size="sm"
               onClick={() => setDetailsDisplayPreference(details.display)}
             >
-              {t`Retry saving latest message preference`}
+              Retry saving latest message preference
             </Button>
           </ToastNotice>
         )}
         {active && followUp.unsaved && (
           <ToastNotice
-            title={t`Follow-up preference wasn’t saved`}
-            description={t`This choice is active, but could not be saved on this device.`}
-            lang={i18n.locale}
+            title="Follow-up preference wasn’t saved"
+            description="This choice is active, but could not be saved on this device."
           >
             <Button
               size="sm"
               onClick={() => setFollowUpBehaviorPreference(followUp.behavior)}
             >
-              {t`Retry saving follow-up behavior`}
+              Retry saving follow-up behavior
             </Button>
           </ToastNotice>
         )}
         {active && clock.unsaved && (
           <ToastNotice
-            title={t`Clock preference wasn’t saved`}
-            description={t`This choice is active, but could not be saved on this device. Try again.`}
-            lang={i18n.locale}
+            title="Clock preference wasn’t saved"
+            description="This choice is active, but could not be saved on this device. Try again."
           >
             <Button
               type="button"
               size="sm"
               onClick={() => setClockPreference({})}
             >
-              {t`Retry saving clock preference`}
+              Retry saving clock preference
             </Button>
           </ToastNotice>
         )}
         {active && autocorrect.unsaved && (
           <ToastNotice
-            title={t`Spelling preference wasn’t saved`}
-            description={t`This choice is active, but could not be saved on this device. Try again.`}
-            lang={i18n.locale}
+            title="Spelling preference wasn’t saved"
+            description="This choice is active, but could not be saved on this device. Try again."
           >
             <Button
               type="button"
@@ -737,7 +752,7 @@ export function AppearanceSettings({
                 setMessageAutocorrectPreference(autocorrect.enabled)
               }
             >
-              {t`Retry saving spelling correction`}
+              Retry saving spelling correction
             </Button>
           </ToastNotice>
         )}
@@ -757,9 +772,8 @@ export function AppearanceSettings({
         )}
         {active && markdownAsTyped.unsaved && (
           <ToastNotice
-            title={t`Formatting preference wasn’t saved`}
-            description={t`This choice is active, but could not be saved on this device. Try again.`}
-            lang={i18n.locale}
+            title="Formatting preference wasn’t saved"
+            description="This choice is active, but could not be saved on this device. Try again."
           >
             <Button
               type="button"
@@ -768,7 +782,7 @@ export function AppearanceSettings({
                 setMarkdownAsTypedPreference(markdownAsTyped.enabled)
               }
             >
-              {t`Retry saving formatting preference`}
+              Retry saving formatting preference
             </Button>
           </ToastNotice>
         )}
@@ -802,70 +816,63 @@ export function AppearanceSettings({
         )}
         {active && unreadFirst.unsaved && (
           <ToastNotice
-            title={t`Search preference wasn’t saved`}
-            description={t`This choice is active, but could not be saved on this device. Try again.`}
-            lang={i18n.locale}
+            title="Search preference wasn’t saved"
+            description="This choice is active, but could not be saved on this device. Try again."
           >
             <Button
               type="button"
               size="sm"
               onClick={() => setUnreadFirstPreference(unreadFirst.enabled)}
             >
-              {t`Retry saving search preference`}
+              Retry saving search preference
             </Button>
           </ToastNotice>
         )}
         {active && messageSort.unsaved && (
           <ToastNotice
-            title={t`Message sort preference wasn’t saved`}
-            description={t`This choice is active, but could not be saved on this device. Try again.`}
-            lang={i18n.locale}
+            title="Message sort preference wasn’t saved"
+            description="This choice is active, but could not be saved on this device. Try again."
           >
             <Button
               type="button"
               size="sm"
               onClick={() => setMessageSortPreference(messageSort.sort)}
             >
-              {t`Retry saving message sort`}
+              Retry saving message sort
             </Button>
           </ToastNotice>
         )}
         {active && unsaved && (
           <ToastNotice
-            title={t`Thread preference wasn’t saved`}
-            description={t`This choice is active, but could not be saved on this device. Try again.`}
-            lang={i18n.locale}
+            title="Thread preference wasn’t saved"
+            description="This choice is active, but could not be saved on this device. Try again."
           >
             <Button
               type="button"
               size="sm"
               onClick={() => setThreadPlacementPreference(placement)}
             >
-              {t`Retry saving thread placement`}
+              Retry saving thread placement
             </Button>
           </ToastNotice>
         )}
         {active && contrastError && (
           <ToastNotice
-            title={t`Vibe level wasn’t saved`}
+            title="Vibe level wasn’t saved"
             description={contrastError}
-            lang={i18n.locale}
-            descriptionLang="en"
           >
             <Button size="sm" onClick={() => appearance.setContrast(contrast)}>
-              {t`Retry saving vibe level`}
+              Retry saving vibe level
             </Button>
           </ToastNotice>
         )}
         {active && densityError && (
           <ToastNotice
-            title={t`Message density wasn’t saved`}
+            title="Message density wasn’t saved"
             description={densityError}
-            lang={i18n.locale}
-            descriptionLang="en"
           >
             <Button size="sm" onClick={() => appearance.setDensity(density)}>
-              {t`Retry saving message density`}
+              Retry saving message density
             </Button>
           </ToastNotice>
         )}
@@ -884,46 +891,37 @@ export function AppearanceSettings({
         )}
         {active && accentError && (
           <ToastNotice
-            title={t`Accent color wasn’t saved`}
+            title="Accent color wasn’t saved"
             description={accentError}
-            lang={i18n.locale}
-            descriptionLang="en"
           >
             <Button size="sm" onClick={() => appearance.setAccent(accent)}>
-              {t`Retry saving accent color`}
+              Retry saving accent color
             </Button>
           </ToastNotice>
         )}
 
         {active && fontError && (
           <ToastNotice
-            title={t`Interface size wasn’t saved`}
+            title="Interface size wasn’t saved"
             description={fontError}
-            lang={i18n.locale}
-            descriptionLang="en"
           >
             <Button
               type="button"
               size="sm"
               onClick={() => appearance.setFontScale(fontScale)}
             >
-              {t`Retry saving interface size`}
+              Retry saving interface size
             </Button>
           </ToastNotice>
         )}
         {active && error && (
-          <ToastNotice
-            title={t`Appearance wasn’t saved`}
-            description={error}
-            lang={i18n.locale}
-            descriptionLang="en"
-          >
+          <ToastNotice title="Appearance wasn’t saved" description={error}>
             <Button
               type="button"
               size="sm"
               onClick={() => appearance.setMode(preference)}
             >
-              {t`Retry saving appearance`}
+              Retry saving appearance
             </Button>
           </ToastNotice>
         )}

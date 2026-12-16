@@ -32,7 +32,7 @@ import type { DraftAttachment } from "./attachment-draft";
 import styles from "./ComposerAttachments.module.css";
 import railStyles from "./LinkPreviews.module.css";
 import { useMediaElementSource } from "./use-media-element-source";
-import { LargeRailTarget } from "./LinkPreviews";
+import { LargeRailTarget } from "./PreviewRail";
 
 // Upload status words are display-only; the status keys stay data.
 const STATUS_LABELS: Record<

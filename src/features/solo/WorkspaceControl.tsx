@@ -3,6 +3,7 @@ import { useSoloNavigation } from "../channel-navigation/solo-navigation-react";
 import { prepareSoloMove } from "../channel-navigation/solo-navigation";
 import { useEffect, useState } from "react";
 import type { RelaySession } from "../relay/session";
+import { orderedWorkspaces } from "../relay/sidebar-preferences";
 import {
   CaretDownIcon,
   Cube3dSphereIcon,
@@ -124,7 +125,7 @@ export function WorkspaceControl({
             <MenuRadioItem value="" closeOnClick>
               {t`No workspace`}
             </MenuRadioItem>
-            {(snapshot.data?.sections ?? []).map((item) => (
+            {orderedWorkspaces(snapshot.data).map((item) => (
               <MenuRadioItem key={item.id} value={item.id} closeOnClick>
                 {item.name}
               </MenuRadioItem>

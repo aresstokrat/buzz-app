@@ -1,15 +1,16 @@
 // One Settings section policy for the standalone and shell presentations and
 // route classification. Visibility and authorization stay with settingsCards.
 import { isTauri } from "@tauri-apps/api/core";
+import { nativeBuilderlab } from "../bundled/builderlab/session";
 import { developerMode } from "../features/developer/mode";
 import {
+  DeviceMobileIcon,
   BellIcon,
   BrainIcon,
   MicrophoneIcon,
   ShieldIcon,
   ChatCircleIcon,
   DownloadIcon,
-  GlobeIcon,
   KeyboardIcon,
   PaletteIcon,
   RobotIcon,
@@ -23,87 +24,84 @@ import {
 } from "../shared/design-system/icons/index";
 import type { SettingsCard } from "../features/settings/service";
 import type { Contribution } from "../plugins/contributions";
-import type { I18n, MessageDescriptor } from "@lingui/core";
-import { msg } from "@lingui/core/macro";
 
 type Community = {
   name: string;
-  localName?: string | undefined;
-  publishedName?: undefined | string;
+  publishedName?: string | undefined;
 };
 export type SettingsSection = {
   id: string;
   label: string;
   /** Contributed groups leave the icon to each presentation. */
   icon?: typeof UserIcon;
-  /** Set on host-translated labels; contributed labels keep inherited metadata. */
-  lang?: string;
 };
 export type SettingsGroup = {
   id: string;
   label: string;
-  /** Set on host-translated group labels. */
-  lang?: string;
   sections: readonly SettingsSection[];
 };
 
 export { developerMode };
 
-type BuiltIn = Omit<SettingsSection, "label"> & { label: MessageDescriptor };
-const profile: BuiltIn = {
+const profile: SettingsSection = {
   id: "profile",
-  label: msg`Profile`,
+  label: "Profile",
   icon: UserIcon,
 };
-const app: readonly BuiltIn[] = [
-  { id: "appearance", label: msg`Appearance`, icon: PaletteIcon },
-  { id: "language", label: msg`Language`, icon: GlobeIcon },
-  { id: "notifications", label: msg`Notifications`, icon: BellIcon },
-  { id: "shortcuts", label: msg`Shortcuts`, icon: KeyboardIcon },
-  { id: "agents", label: msg`Agent setup`, icon: RobotIcon },
-  { id: "decisions", label: msg`Decisions API`, icon: BrainIcon },
-  { id: "speech", label: msg`Speech to text`, icon: MicrophoneIcon },
-  { id: "updates", label: msg`Software updates`, icon: DownloadIcon },
+const app: readonly SettingsSection[] = [
+  { id: "appearance", label: "Appearance", icon: PaletteIcon },
+  { id: "notifications", label: "Notifications", icon: BellIcon },
+  { id: "shortcuts", label: "Shortcuts", icon: KeyboardIcon },
+  { id: "agents", label: "Agent setup", icon: RobotIcon },
+  { id: "decisions", label: "Decisions API", icon: BrainIcon },
+  { id: "speech", label: "Speech to text", icon: MicrophoneIcon },
+  { id: "updates", label: "Software updates", icon: DownloadIcon },
 ];
-const plugins: BuiltIn = {
+const plugins: SettingsSection = {
   id: "plugins",
-  label: msg`Manage plugins`,
+  label: "Manage plugins",
   icon: SquaresFourIcon,
 };
-const developer: BuiltIn = {
+const developer: SettingsSection = {
   id: "developer",
-  label: msg`Developer`,
+  label: "Developer",
   icon: WrenchIcon,
 };
-const departure: BuiltIn = {
+const departure: SettingsSection = {
   id: "leave-community",
-  label: msg`Leave or remove`,
+  label: "Leave or remove",
   icon: SignOutIcon,
 };
-const identity: BuiltIn = {
+const identity: SettingsSection = {
   id: "identity",
-  label: msg`Identity`,
+  label: "Identity",
   icon: ShieldIcon,
 };
-const security: BuiltIn = {
+const security: SettingsSection = {
   id: "security",
-  label: msg`Security`,
+  label: "Security",
   icon: LockIcon,
 };
-const local: BuiltIn = {
+const local: SettingsSection = {
   id: "local-settings",
-  label: msg`Local settings`,
+  label: "Local settings",
   icon: GearIcon,
+};
+// Keep existing Settings links and history entries working.
+export const mobileSection = {
+  id: "buzz.pairing/mobile",
+  label: nativeBuilderlab() ? "Mobile app" : "Pair mobile",
+  icon: DeviceMobileIcon,
 };
 // Keep frequent destinations first, regardless of plugin activation order.
 // Other community contributions stay together before pairing.
 const communityOrder: Readonly<Record<string, number>> = {
   "buzz.emoji/custom-emoji": 1,
-  "buzz.pairing/mobile": 4,
 };
 const builtIn = new Set(
   [
     profile,
+    mobileSection,
     identity,
     security,
     local,
@@ -120,14 +118,7 @@ export const isBuiltInSettingsSection = (id: string) => builtIn.has(id);
 export function settingsSections(
   cards: readonly Contribution<SettingsCard>[],
   community: Community | undefined,
-  i18n: Pick<I18n, "_" | "locale">,
 ) {
-  const lang = i18n.locale;
-  const label = (section: BuiltIn): SettingsSection => ({
-    ...section,
-    label: i18n._(section.label),
-    lang,
-  });
   const section = (
     card: Contribution<SettingsCard>,
     icon?: typeof UserIcon,
@@ -135,12 +126,7 @@ export function settingsSections(
     const resolvedIcon = card.icon ?? icon;
     return {
       id: card.key,
-      // The known first-party card renders its cataloged title; external
-      // plugin cards keep their raw registered titles.
-      label:
-        card.key === "buzz.channels/templates"
-          ? i18n._(msg`Channel templates`)
-          : card.title,
+      label: card.title,
       ...(resolvedIcon ? { icon: resolvedIcon } : {}),
     };
   };
@@ -154,11 +140,10 @@ export function settingsSections(
       ? [
           {
             id: "community",
-            label: i18n._(msg`Community`),
-            lang,
+            label: "Community",
             sections: [
-              label(profile),
-              label(local),
+              profile,
+              local,
               ...[
                 ...cards
                   .filter((card) => !card.group && !card.section)
@@ -167,7 +152,8 @@ export function settingsSections(
                 (a, b) =>
                   (communityOrder[a.id] ?? 2) - (communityOrder[b.id] ?? 2),
               ),
-              label(departure),
+              mobileSection,
+              departure,
             ],
           },
         ]
@@ -176,13 +162,13 @@ export function settingsSections(
           // cards that supply their own address, such as Pair mobile.
           {
             id: "personal",
-            label: i18n._(msg`Personal space`),
-            lang,
+            label: "Personal space",
             sections: [
-              label(profile),
+              profile,
               ...cards
                 .filter((card) => card.personal && !card.group && !card.section)
                 .map((card) => section(card, ChatCircleIcon)),
+              mobileSection,
             ],
           },
         ]),
@@ -190,34 +176,31 @@ export function settingsSections(
       ? [
           {
             id: "administration",
-            label: i18n._(msg`Community admin`),
-            lang,
+            label: "Community admin",
             sections: administration,
           },
         ]
       : []),
     {
       id: "app",
-      label: i18n._(msg`Buzz`),
-      lang,
+      label: "Buzz",
       sections: [
-        label(identity),
+        identity,
         // Paired command-line tools exist only in the desktop app.
-        ...(isTauri() ? [label(security)] : []),
-        ...app.filter((item) => item.id !== "updates").map(label),
+        ...(isTauri() ? [security] : []),
+        ...app.filter((item) => item.id !== "updates"),
         ...cards
           .filter((card) => card.group === "App")
           .map((card) => section(card)),
-        ...app.filter((item) => item.id === "updates").map(label),
-        ...(developerMode ? [label(developer)] : []),
+        ...app.filter((item) => item.id === "updates"),
+        ...(developerMode ? [developer] : []),
       ],
     },
     {
       id: "plugins",
-      label: i18n._(msg`Plugins`),
-      lang,
+      label: "Plugins",
       sections: [
-        label(plugins),
+        plugins,
         ...cards
           .filter((card) => card.group === "Plugins")
           .map((card) => section(card))
@@ -232,11 +215,11 @@ export function settingsSections(
             : [],
         ),
       ),
-    ].map((groupLabel) => ({
-      id: `group:${groupLabel}`,
-      label: groupLabel,
+    ].map((label) => ({
+      id: `group:${label}`,
+      label,
       sections: cards
-        .filter((card) => card.group === groupLabel)
+        .filter((card) => card.group === label)
         .map((card) => section(card)),
     })),
   ];

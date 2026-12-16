@@ -1,6 +1,3 @@
-import { useLingui } from "@lingui/react/macro";
-import { msg } from "@lingui/core/macro";
-import type { MessageDescriptor } from "@lingui/core";
 import { hostComposerProvenance } from "../messages/mention-draft";
 import { sendWithOwnerMentions } from "../relay/owner-mentions";
 import { linkedDraftKey, readLinkedChat, type LinkedChat } from "./linked-chat";
@@ -44,6 +41,7 @@ import {
   viewRevision,
 } from "../../shared/view-state";
 import { MessageComposer } from "../messages/MessageComposer";
+import { holdUnsavedEdits } from "../messages/unsaved-edits";
 import {
   parseSoloModelPicks,
   soloModelPicksKey,
@@ -91,9 +89,6 @@ import {
 } from "../channel-navigation/solo-navigation";
 import { useSoloNavigation } from "../channel-navigation/solo-navigation-react";
 import styles from "./Solo.module.css";
-
-const chatNameUnverified = msg`The chat name could not be verified.`;
-const soloAgentUnavailable = msg`Solo chats can only use your available agents. Check mentions and workspace defaults.`;
 
 /** Starting a new chat from a project starts it in that project, even when an
  * earlier draft there was switched to another one. */
@@ -228,7 +223,13 @@ type SoloDraftProps = {
    * begun there since (an earlier refused prompt included) or it can't be
    * saved on this device; its settings may be saved only in part. */
   onFailed?:
-    | ((id: string, message: string, retry?: () => Promise<void>) => void)
+    | ((
+        id: string,
+        message: string,
+        retry?: () => Promise<void>,
+        /** The person gave up the retry: its message is dropped. */
+        abandon?: () => void,
+      ) => void)
     | undefined;
   projectId?: string | undefined;
   /** File the started chat in Favorites. */
@@ -282,7 +283,6 @@ function SoloDraftEditor({
   holdAfterStart,
   draftKey,
 }: SoloDraftProps & { draftKey: string }) {
-  const { t, i18n } = useLingui();
   const notify = useToastNotification();
   // Reconcile explicit route intent before the composer restores its pick.
   useState(() => prepareNamedAgentDraft(scope, `${draftKey}:new-draft`, agent));
@@ -407,7 +407,7 @@ function SoloDraftEditor({
     };
   }, [session, channelId]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | MessageDescriptor>();
+  const [error, setError] = useState<string>();
   const submitting = useRef(false);
   const admitted = useRef(false);
   // A workspace's defaults load as soon as it is picked, so starting a chat
@@ -479,10 +479,8 @@ function SoloDraftEditor({
       null,
     );
     try {
-      if (typeof name !== "string") {
-        if (mounted.current) setError(chatNameUnverified);
-        return;
-      }
+      if (typeof name !== "string")
+        throw new Error("The chat name could not be verified.");
       const errors = detailsDraftErrors({
         name,
         description: "",
@@ -547,10 +545,10 @@ function SoloDraftEditor({
       if (!selectable()) {
         await session.agentChoices.refresh();
         if (!mounted.current) return;
-        if (!selectable()) {
-          setError(soloAgentUnavailable);
-          return;
-        }
+        if (!selectable())
+          throw new Error(
+            "Solo chats can only use your available agents. Check mentions and workspace defaults.",
+          );
       }
       const admins = [
         ...(await ownedSoloAgents(session.profiles, session.viewer, members)),
@@ -681,7 +679,12 @@ function SoloDraftEditor({
         );
       }
       // Observe admission immediately, even while local persistence awaits ownership.
-      void ready.catch(() => {});
+      // A refusal can withdraw the send while this start still waits for the
+      // model lock below, so the restart hold starts with the refusal itself.
+      let refusalHold: (() => void) | undefined;
+      void ready.catch((reason: unknown) => {
+        if (reason instanceof ChatNotStarted) refusalHold = holdUnsavedEdits();
+      });
       const firstPicks: MentionPicks = Object.fromEntries(
         Object.entries(picks ?? {}).filter(([pubkey]) =>
           recipients.includes(pubkey),
@@ -783,12 +786,12 @@ function SoloDraftEditor({
       onAdmitted?.(channelId, project || undefined, ready);
       if (clearedPicks === "failed")
         notify(
-          t`Could not clear model and effort from New chat. Reset them before starting another chat.`,
+          "Could not clear model and effort from New chat. Reset them before starting another chat.",
           "error",
         );
       if (!savedChatPicks)
         notify(
-          t`Could not save model and effort for this chat. Choose them again before your next message.`,
+          "Could not save model and effort for this chat. Choose them again before your next message.",
           "error",
         );
       // Only a start that made no chat ends here; the chat and its messages
@@ -801,6 +804,13 @@ function SoloDraftEditor({
         let restoring = false;
         let restored = false;
         let prepared: { before: string | null; written: string } | undefined;
+        // Until the message is back in New chat or given up, this closure
+        // holds its only copy, so the automatic restart waits.
+        let releaseHold = refusalHold;
+        const release = () => {
+          releaseHold?.();
+          releaseHold = undefined;
+        };
         const restore = async () => {
           if (restoring || restored) return;
           restoring = true;
@@ -875,7 +885,7 @@ function SoloDraftEditor({
               if (blank && !returned) {
                 await undoPrepared();
                 failedPromptWrite = true;
-                throw new Error(t`The recovered prompt could not be saved.`);
+                throw new Error("The recovered prompt could not be saved.");
               }
               writeView(scope, `draft:${channelId}`, null);
               clearAttachmentDraft(session, `${scope}:draft:${channelId}`);
@@ -886,11 +896,11 @@ function SoloDraftEditor({
               if (returned) {
                 restoredPrompts.set(returnedTo, JSON.stringify(draft));
                 if (source && !writeView(scope, draftKey, source))
-                  missing.push(t`link`);
+                  missing.push("link");
                 if (!writeView(scope, `${draftKey}:settings`, draftSettings))
-                  missing.push(t`settings`);
+                  missing.push("settings");
                 if (!writeView(scope, `${draftKey}:new-project`, project))
-                  missing.push(t`workspace`);
+                  missing.push("workspace");
                 // The pill's agents, as the viewer picked them, an emptied
                 // pill included; the composer reads them as it mounts. Without
                 // a pick, those the pill stood in with, beside the text's own
@@ -907,12 +917,15 @@ function SoloDraftEditor({
                     null &&
                   !writeView(scope, `${draftKey}:new-draft:agents`, pill)
                 )
-                  missing.push(t`agents`);
+                  missing.push("agents");
+                // The New chat composer reuses this store, so it takes the
+                // composer's saved place and keeps the files across a restart.
                 attachmentDraft(
                   session,
                   `${scope}:${draftKey}:new-draft`,
                   channelId,
                   true,
+                  [scope, `${draftKey}:new-draft:files`],
                 ).adopt(attached);
                 for (const chat of open()) chat.restored();
               }
@@ -920,32 +933,33 @@ function SoloDraftEditor({
                 ? reason.message
                 : `${reason.message}.`;
               const earlier = restoredPrompts.get(returnedTo);
-              const missingItems = new Intl.ListFormat(i18n.locale, {
-                type: "conjunction",
-              }).format(missing);
               const outcome = returned
                 ? missing.length
-                  ? t`Your message is back in New chat, but its ${missingItems} could not be saved on this device.`
-                  : t`Your message is back in New chat.`
+                  ? `Your message is back in New chat, but its ${new Intl.ListFormat(
+                      undefined,
+                      { type: "conjunction" },
+                    ).format(missing)} could not be saved on this device.`
+                  : "Your message is back in New chat."
                 : earlier !== undefined &&
                     viewRevision(scope, `${draftKey}:new-draft`) === earlier
-                  ? t`New chat holds an earlier message that couldn't be sent, so this one was not restored.`
-                  : t`New chat has a newer draft, so your message was not restored.`;
+                  ? "New chat holds an earlier message that couldn't be sent, so this one was not restored."
+                  : "New chat has a newer draft, so your message was not restored.";
               restored = true;
+              release();
               onFailed?.(
                 channelId,
-                t`Couldn't start "${name}": ${why} ${outcome}`,
+                `Couldn't start "${name}": ${why} ${outcome}`,
               );
             });
           } catch {
-            const failureMessage = reason.message;
             const unavailable = failedPromptWrite
-              ? t`Your message could not be saved on this device.`
-              : t`Window ownership or saved choices are unavailable.`;
+              ? "Your message could not be saved on this device."
+              : "Window ownership or saved choices are unavailable.";
             onFailed?.(
               channelId,
-              t`Couldn't start "${name}": ${failureMessage}. ${unavailable} Retry to restore your message.`,
+              `Couldn't start "${name}": ${reason.message}. ${unavailable} Retry to restore your message.`,
               restore,
+              release,
             );
           } finally {
             restoring = false;
@@ -990,8 +1004,8 @@ function SoloDraftEditor({
         extensions={extensions}
         scope={scope}
         channelId={channelId}
-        channelName={t`this chat`}
-        label={t`Message your agents`}
+        channelName="this chat"
+        label="Message your agents"
         inviteAgents
         agentFilter={draftAgent ? agentFilter : undefined}
         defaultMention={defaultAgent}
@@ -1053,12 +1067,10 @@ function SoloDraftEditor({
         <p className={styles.availability} role="status">
           {region && !owner
             ? REGION_UNAVAILABLE
-            : t`Solo preferences or channel creation are unavailable. Your draft is saved.`}
+            : "Solo preferences or channel creation are unavailable. Your draft is saved."}
         </p>
       )}
-      {error && (
-        <p role="alert">{typeof error === "string" ? error : t(error)}</p>
-      )}
+      {error && <p role="alert">{error}</p>}
     </div>
   );
   const header = readSoloDraftHeader(owner, {
@@ -1114,7 +1126,10 @@ function SoloDraftEditor({
               ...(chosen ? { lifetimeChosen: true as const } : {}),
               name: name ?? "",
             };
-            if (!writeView(scope, `${draftKey}:settings`, next)) return false;
+            if (!writeView(scope, `${draftKey}:settings`, next))
+              throw new Error(
+                "Settings couldn’t be saved on this device. Try again.",
+              );
             setDraftSettings(next);
           }}
         />
