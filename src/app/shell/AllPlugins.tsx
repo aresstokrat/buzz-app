@@ -179,8 +179,8 @@ function moveFocus(event: KeyboardEvent<HTMLElement>) {
 export function AllPlugins({
   plugins,
   onOpen,
-  onManage,
-  managing,
+  onExplore,
+  exploring,
   onPinnedChange,
   onPinnedOrderChange,
 }: AllPluginsProps) {
@@ -363,7 +363,7 @@ export function AllPlugins({
             : (searchInput.current ??
               frame.current?.querySelector<HTMLElement>("[data-plugin-row]") ??
               frame.current?.querySelector<HTMLElement>(
-                `.${styles.manage} button`,
+                "[data-explore-plugins]",
               ) ??
               true)
         }
@@ -404,6 +404,20 @@ export function AllPlugins({
                   }}
                 />
               </div>
+            )}
+            {onExplore && (
+              <IconButton
+                data-explore-plugins=""
+                aria-label="Explore plugins"
+                title="Explore plugins"
+                aria-current={exploring ? "page" : undefined}
+                icon={<GearIcon size={16} aria-hidden="true" />}
+                onClick={() => {
+                  opened.current = true;
+                  setOpen(false);
+                  onExplore();
+                }}
+              />
             )}
           </div>
           {/* biome-ignore lint/a11y/noStaticElementInteractions: arrow keys move between the rows' own buttons */}
@@ -472,20 +486,6 @@ export function AllPlugins({
               </p>
             )}
           </div>
-          {onManage && (
-            <div className={styles.manage}>
-              <NavigationItem
-                label={t`Manage plugins`}
-                icon={<GearIcon size={14} aria-hidden="true" />}
-                aria-current={managing ? "page" : undefined}
-                onClick={() => {
-                  opened.current = true;
-                  setOpen(false);
-                  onManage();
-                }}
-              />
-            </div>
-          )}
         </div>
       </PopoverPopup>
     </PopoverRoot>

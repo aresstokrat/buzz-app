@@ -100,7 +100,7 @@ Each line is the main call. Read the types for every field.
 | `settingsCards` | A Settings destination | `ctx.settingsCards.register({ id, title, component })`. The host supplies navigation and the column, not a heading. |
 | `accountActions` | An account menu entry | `ctx.accountActions.register({ id, title, component })` |
 | `sidebarSections` (optional) | A sidebar card, below | `registerCard({ id, title, component, icon?, actions?, header?, padding? })`, or `register({ version: 1, id, title, icon, rows, select })` for a card of rows |
-| `conversation` | Composer and message UI | `registerAccessory` (`placement: "summary"` puts it on a message's reply summary line; see [Summary accessories](#summary-accessories)), `registerMessage` (with `ownsSurface: true`, a renderer that draws the whole message gets no bubble padding or fill; the host keeps the row's author, time and actions, and puts the bubble back when the renderer fails. Default false; older hosts ignore it; separately, a message carries `messageData`, the JSON string of its current event's one `message-data` tag, for structured cards; like the text, it is whatever the author signed, so parse it defensively. An edit signed by a different key than the original, such as an agent owner's, carries no `messageData`, so the message's `signerId ?? authorId` is always the key that signed it), `registerMessageAction` (optional `group`: `primary`, `share` or the default `more`, and `order`, place it in the message menu; optional `pressed(message, session)` makes it a toggle such as Save: while it answers true the toolbar button shows pressed and the menu entry checked, `icon` gets `{ pressed }` to draw that state, and `subscribe` tells rows to read it again; older hosts ignore `pressed` and show a plain action; `placement: "toolbar"` adds a hover-toolbar button, and `placement: "open"` makes the action what a tap on a one-line thread title row does instead of opening the thread, while Reply and the reply count still open it. On other rows, such as the title in full in its thread or a reply, an `open` action shows only at its `openFallback`: `toolbar` or `menuItem`. Check `conversation.messageOpenActions === true` first; older hosts list an `open` action in the menu), `registerLink` (props `{ url, written, messageId?, interactive, dismiss? }`; `written` is `"bare"`, `"angle"` or `"labeled"`, and `"angle"` means no preview), `registerLinkPreview` (props include `dismiss?`, present only when the viewer may edit the message; it rewrites that link to `<url>`, or a labeled one to `[label](<url>)`, which gets no card either, and `report?(content)`, where a card says it is `"loading"`, `"found"` or `"empty"`; the host hides empty cards beside one that found something and keeps only the first when all are empty, and a card that never reports counts as found. A message previews only the first five links a renderer claims, and the rest stay plain links. With `drafts: true` the card also previews a link in the composer before it's sent, where `messageId` is absent and `dismiss` rewrites the draft; without it the card waits for the sent message, and the draft shows no card for that link. A link-preview renderer that needs setup first adds `status()`, `subscribe(listener)` and `settings`, its Settings card id; while `status()` is `"needs-setup"` the host draws a card that opens that Settings card; `rail: true` puts its cards in the host's fixed slot, and with it `sizes(url)` says whether a link's card can draw large, see [Message cards](#message-cards)), `registerSendGate`, `registerDetailsPolicy` (see [Open details messages](#open-details-messages)), `registerComposerDefault` (see [Default composer recipient](#default-composer-recipient)), and host components under `ctx.conversation.ui` (Markdown, MessageBody for a message's body without its row, with an optional `lines` clamp, SmallCard, DocumentEditor, ImageViewer, MembersDialog, Workspace) |
+| `conversation` | Composer and message UI | `registerAccessory` (`placement: "summary"` puts it on a message's reply summary line; see [Summary accessories](#summary-accessories)), `registerTool` (a composer toolbar control; `placement: "send"` puts it just before Send, see [Tools beside Send](#tools-beside-send)), `registerMessage` (with `ownsSurface: true`, a renderer that draws the whole message gets no bubble padding or fill; the host keeps the row's author, time and actions, and puts the bubble back when the renderer fails. Default false; older hosts ignore it; separately, a message carries `messageData`, the JSON string of its current event's one `message-data` tag, for structured cards; like the text, it is whatever the author signed, so parse it defensively. An edit signed by a different key than the original, such as an agent owner's, carries no `messageData`, so the message's `signerId ?? authorId` is always the key that signed it), `registerMessageAction` (optional `group`: `primary`, `share` or the default `more`, and `order`, place it in the message menu; optional `pressed(message, session)` makes it a toggle such as Save: while it answers true the toolbar button shows pressed and the menu entry checked, `icon` gets `{ pressed }` to draw that state, and `subscribe` tells rows to read it again; older hosts ignore `pressed` and show a plain action; `placement: "toolbar"` adds a hover-toolbar button, and `placement: "open"` makes the action what a tap on a one-line thread title row does instead of opening the thread, while Reply and the reply count still open it. On other rows, such as the title in full in its thread or a reply, an `open` action shows only at its `openFallback`: `toolbar` or `menuItem`. Check `conversation.messageOpenActions === true` first; older hosts list an `open` action in the menu), `registerLink` (props `{ url, written, messageId?, interactive, dismiss? }`; `written` is `"bare"`, `"angle"` or `"labeled"`, and `"angle"` means no preview), `registerLinkPreview` (props include `dismiss?`, present only when the viewer may edit the message; it rewrites that link to `<url>`, or a labeled one to `[label](<url>)`, which gets no card either, and `report?(content)`, where a card says it is `"loading"`, `"found"` or `"empty"`; the host hides empty cards beside one that found something and keeps only the first when all are empty, and a card that never reports counts as found. A message previews only the first five links a renderer claims, and the rest stay plain links. With `drafts: true` the card also previews a link in the composer before it's sent, where `messageId` is absent and `dismiss` rewrites the draft; without it the card waits for the sent message, and the draft shows no card for that link. A link-preview renderer that needs setup first adds `status()`, `subscribe(listener)` and `settings`, its Settings card id; while `status()` is `"needs-setup"` the host draws a card that opens that Settings card; `rail: true` puts its cards in the host's fixed slot, and with it `sizes(url)` says whether a link's card can draw large, see [Message cards](#message-cards)), `registerSendGate`, `registerDetailsPolicy` (see [Open details messages](#open-details-messages)), `registerComposerDefault` (see [Default composer recipient](#default-composer-recipient)), and host components under `ctx.conversation.ui` (Markdown, MessageBody for a message's body without its row, with an optional `lines` clamp, SmallCard, DocumentEditor, ImageViewer, MembersDialog, Workspace) |
 | `agents` | Agent tools and instructions | `ctx.agents.addTool({ name, description, inputSchema, call })`; `addInstructions({ id, text })`; `wake`; `registerAvatarSource({ id, title, icon, image, component })` adds an avatar picker tab: the component calls `choose(seed)` and the host draws that seed once with `image(seed)` for the preview and Save (see `AgentAvatarSource`); hooks need `host.agentHooks` |
 | `shortcuts` | Key bindings and keymap scopes | `ctx.shortcuts.register({ id, title, binding, run })`, `ctx.shortcuts.pushScope(handler)` |
 | `shortcuts` | Observe ordinary Reload Buzz from any screen | `ctx.shortcuts.onReload?.(listener)` in `apply`, below. Older hosts lack it. |
@@ -322,6 +322,24 @@ then. Use compact icon buttons with an `aria-label` and `title`, and set
 `aria-pressed` or `aria-expanded` on a toggle. A plugin that replaces the
 workspace with `registerWorkspace(component, { slots })` names the optional
 props its component renders.
+
+When `ctx.conversation.workspaceSlots?.body === true`, the page that owns a
+`ui.Workspace` may supply `body(recent)` in place of its main history.
+It receives up to eight loaded messages in display order (replies only for a thread).
+Treat the rows as a snapshot, including updates and backfill. An explicit
+`target.messageId` shows the transcript instead. Return a flex child and keep
+the same workspace ID and target when removing the prop to restore chat.
+The composer stays mounted. A project board or document outline can use this
+while people discuss what they see.
+
+The workspace ref's `openPanel(target)` uses the viewer's placement preference.
+On false (including Main), open the full page. A panel can set `embedded`
+on its own workspace to get just the confirmed reader and its own composer.
+Choosing **Reply** on a message or opening a thread in an embedded reader
+opens the full conversation page. Sending from the panel’s composer keeps
+the reader in the panel.
+Embedded readers omit the tab strip, workspace controls, `body` and workspace
+ref. On hosts without the marker keep the original conversation view.
 
 Check `ctx.conversation.workspaceSlots?.trailing === true` in the same way
 before passing `trailing` to `ui.Workspace`. The Channels workspace shows that
@@ -550,6 +568,68 @@ if (ctx.conversation.summaryAccessories)
 - For a chip, use `ui.Button` with `size="xs"`, `variant="outline-subtle"`
   and `shape="capsule"`. Hosts with summary accessories also have these props
   and `ui.toast`.
+
+### Tools beside Send
+
+Register a composer tool with `placement: "send"` to put a compact control just
+before the Send button instead of in the tool row, such as a draft's word count
+or a running total the person checks as they write. Check
+`ctx.conversation.sendTools === true` first; older hosts ignore the placement
+and show the tool in the tool row.
+
+```tsx
+if (ctx.conversation.sendTools)
+  ctx.conversation.registerTool({
+    id: "word-count",
+    title: "Word count",
+    placement: "send",
+    component: WordCount,
+  });
+```
+
+- The host shows these tools in every composer, a thread's too, while a new
+  message is written, and hides them while a sent message is being edited.
+- Every one renders, ordered by `order`, then contribution key, after the
+  composer's own controls and before Send. Render only the control, with no
+  margins or positioning of your own; keep it to one toolbar-height row.
+- Props are those of other composer tools.
+
+### Read an agent's instruction blocks
+
+With `host.agentInstructionReads: true` in the manifest,
+`ctx.agents.instructionBlocks?.(pubkey, { channelId, root? })` resolves the
+instruction blocks the owner's local agent carries into its next turn there:
+the same text its harness builds the prompt from. Check
+`ctx.agents.instructionReads === true` first.
+
+```ts
+const read = await ctx.agents.instructionBlocks?.(agent, { channelId, root });
+if (read?.place === "here")
+  for (const block of read.blocks) show(block.kind, block.text);
+```
+
+- It resolves `undefined` for an agent that isn't the owner's or isn't ready
+  on this device, and `{ place: "elsewhere" }` for one that builds its turns
+  where it runs.
+- Otherwise it gives `blocks` in prompt order (`AgentInstructionBlock` from
+  `@buzz/author`): `canvas` (a Solo chat's Canvas, with its `writer`),
+  `agent`, `team` (with the `teams`), `memory` (its `core` memory), `plugin`
+  and `conversation` (each with `plugin: { id, name }`). Each has the `text`
+  and the `section` the turn carries. `memory` is `null` when it has none.
+  `base` lists the base sections the owner changed or turned off, the ones the
+  conversation's managing plugin replaced, and the full base `text`.
+- Each call reads the Canvas and memory again. `subscribeInstructions(listener)`
+  calls `listener` when agent settings, teams or active plugins change, until
+  your plugin stops; a Canvas, memory or base instructions edit may not, so
+  read again when your view opens.
+- To open where a block is edited, use `ctx.navigation.open`: the Agents page
+  (`kind: "page"`, `pluginId: "buzz.agents"`, `pageId: "agents"`) with route
+  params `{ agent }` for agent settings, `{ agent, tab: "memory" }` for its
+  Memory tab, `{ team }` for a team, or `{ tab: "teams" }` for Your teams; or
+  Settings (`kind: "settings"`) with `section: "plugins", pluginId` for a
+  plugin, or `section: "agents"` for the base instructions. An older host
+  answers the `memory` and `teams` routes with `{ status: "failed" }`; fall
+  back to `{ agent }` or the page.
 
 ### Make a message a thread title
 
@@ -864,6 +944,7 @@ Declare in `manifest.json` the commands, processes, network origins and files yo
 - `ctx.host.spawn?.(id, { args?, onStdout? })` starts a declared process (desktop only).
 - `files: true` enables `ctx.host.readFile` and `ctx.host.resolveDirectory`.
 - `webhookGateway: true` enables `ctx.host.webhookGateway` (desktop only). `relay` is one of the user's communities, by its `wss://` or `https://` origin; `ctx.host` refuses any other before a request, but the native command doesn't, so an unsandboxed plugin can reach the gateway another relay names. The host discovers the community’s gateway with `discover(relay)` and signs calls as the user. `createIntegration(relay, body)` returns the gateway-assigned ID and delivery URL. `putIntegration(relay, integrationId, body)` updates an existing webhook's settings. `putIntegrationSecret(relay, integrationId, body)` sets or rotates its provider signing secret, with the gateway's `operation_id`, next `revision` and `secret`. `listIntegrations(relay, after?)` lists the user’s webhooks. `deleteIntegration(relay, integrationId)` deletes one. Each call rejects on a non-2xx answer, a 2xx that isn't a JSON object, a redirect, a sign-in or proxy page, or a local failure. A rejection carries `status`, the gateway's error `code` and, for a `stale_revision` conflict, the gateway's `current` revision. A write was refused only when `status` is a 4xx and `code` is set. Any other rejection, with or without a `status`, may have been applied, so retry it with the same `operation_id` and revision. A delete has no `operation_id` and a repeat delete returns 404, so after an uncertain delete, a 404 or the webhook's absence from `listIntegrations` means it's gone. The grant names a well-behaved plugin, not proof: an unsandboxed plugin can call the host command with another plugin's id.
+- `agentInstructionReads: true` enables `ctx.agents.instructionBlocks` and `subscribeInstructions` (see [Read an agent's instruction blocks](#read-an-agents-instruction-blocks)). The blocks hold the agent's `core` memory, the owner's Canvas and other plugins' instructions, so the install review lists the grant. Without it both refuse.
 
 `host.secrets` declares credential slots, each with an `id`, a `label` and the request policy it's for. Your plugin asks the user to enter a value in Buzz's own form, and users can also save one in your plugin's details in Settings; your plugin never receives or sets one. Buzz adds a saved value to the requests that name its slot:
 

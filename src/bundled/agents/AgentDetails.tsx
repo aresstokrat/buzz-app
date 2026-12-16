@@ -114,6 +114,7 @@ export function AgentDetails({
   conversation,
   initialActivity,
   initialTranscript,
+  memoryRequest,
   close,
   openConversation,
   openLink,
@@ -139,6 +140,8 @@ export function AgentDetails({
   conversation?: AgentConversation | undefined;
   initialActivity?: boolean;
   initialTranscript?: TranscriptRequest | undefined;
+  /** Each new value shows the Memory tab. */
+  memoryRequest?: string | undefined;
   /** Closes the panel showing the agent. */
   close?: () => void;
   /** Opens a turn's conversation from its activity; see AgentViewProps. */
@@ -525,6 +528,7 @@ export function AgentDetails({
               conversation={conversation}
               initialActivity={initialActivity}
               initialTranscript={initialTranscript}
+              memoryRequest={memoryRequest}
               close={close}
               openConversation={openConversation}
               openLink={openLink}

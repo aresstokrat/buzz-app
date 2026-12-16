@@ -1,5 +1,21 @@
 import { MobileSettings } from "../features/pairing/MobileApp";
 import { builderlabPhone } from "../features/identity/builderlab-account";
+import { useInstalledPluginUpdates } from "./InstalledPluginUpdates";
+import { PluginRowPreviewGroup } from "../features/marketplace/PluginRowPreview";
+import {
+  PluginListingIcon,
+  PluginListingRow,
+} from "../features/marketplace/PluginListingRow";
+import shelfStyles from "./PluginShelf.module.css";
+import { PluginDetailHeader } from "./PluginDetailHeader";
+import { Dialog } from "../shared/design-system/ui/Dialog";
+import { PluginListingActions } from "../features/marketplace/PluginListingActions";
+import { behindModal } from "../shared/design-system/overlayLayer";
+import { PluginCategoryIcon, PluginOverview } from "./PluginOverview";
+import {
+  PanelHeader,
+  PanelHeaderLabel,
+} from "../shared/design-system/ui/PanelHeader";
 import type {
   AdminAccessReader,
   AdminAccessState,
@@ -32,21 +48,21 @@ import { NavigationSection } from "../shared/design-system/ui/NavigationSection"
 import { Button } from "../shared/design-system/ui/Button";
 import { PluginMenu } from "./PluginMenu";
 import { Tooltip } from "../shared/design-system/ui/Tooltip";
-import { SurfaceButton } from "../shared/design-system/ui/SurfaceButton";
 import { IconButton } from "../shared/design-system/ui/IconButton";
-import { ChoiceRow } from "../shared/design-system/ui/ChoiceRow";
-import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
+import { CountBadge } from "../shared/design-system/ui/CountBadge";
 import { Tabs } from "../shared/design-system/ui/Tabs";
+import { Select } from "../shared/design-system/ui/Select";
 import { SearchField } from "../shared/design-system/ui/SearchField";
 import { EmptyState } from "../shared/design-system/ui/EmptyState";
 import {
   Fragment,
-  type ReactNode,
   forwardRef,
   type RefObject,
+  type ReactNode,
   useCallback,
   useEffect,
   useLayoutEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -54,10 +70,14 @@ import {
 } from "react";
 import { RecoveryScreen } from "./RecoveryScreen";
 import styles from "./Settings.module.css";
+import type { PluginPageTab } from "./navigation";
 import {
+  CaretLeftIcon,
+  CaretRightIcon,
   CheckCircleIcon,
-  SparklesIcon,
+  MagnifyingGlassIcon,
   SquaresFourIcon,
+  PuzzleIcon,
   SidebarRightIcon,
 } from "../shared/design-system/icons/index";
 import {
@@ -74,18 +94,21 @@ import { DRAFTS_AND_SENT } from "../features/messages/draft-places";
 import type { Catalog, PluginInfo } from "../plugins/types";
 import type { Communities, Membership } from "../features/communities/service";
 import { PluginImport } from "./PluginImport";
-import {
-  PluginUpdateFailure,
-  PluginUpdateNoticeSetting,
-} from "./PluginUpdates";
+import { PluginUpdateFailure, PluginUpdateNoticeMenu } from "./PluginUpdates";
 import { AgentPluginRequests } from "./AgentPluginRequests";
 import {
-  ManagedPluginUpdate,
+  ManagedPluginReview,
   ManagedPlugins,
   UrlPluginInstallReview,
   UrlPluginDetails,
 } from "./ManagedPlugins";
-import { managedBy, pendingManaged } from "../plugins/managed";
+import {
+  managedBy,
+  managedLabel,
+  offeredManaged,
+  pendingManaged,
+} from "../plugins/managed";
+import { PluginRows } from "./PluginShelf";
 import { RecommendationCount } from "./RecommendationCount";
 import {
   isUrlInstallSource,
@@ -106,10 +129,9 @@ import {
   pluginToggleDisabled,
   restrictedPlugin,
 } from "./plugin-rules";
-import { MarketplaceMediaCarousel } from "./MarketplaceDemo";
-import { bundledPluginScreenshots } from "../bundled/screenshots";
-import { bundledReadmes } from "../bundled/readmes";
+import { bundledReadmes, bundledPluginLinks } from "../bundled/readmes";
 import { bundledIcons } from "../bundled/icons";
+import { bundledPluginScreenshots } from "../bundled/screenshots";
 import type { Identity } from "../features/identity/service";
 import { ProfileSettings } from "./ProfileSettings";
 import { IdentitySettings } from "./IdentitySettings";
@@ -145,7 +167,12 @@ import { msg, plural } from "@lingui/core/macro";
 import type { I18n } from "@lingui/core";
 import { SettingsSectionLink } from "../features/navigation/SettingsSectionLink";
 
-import { pluginCategory, pluginCategoryDefinitions } from "./plugin-categories";
+import {
+  pluginCategory,
+  pluginCategoryDefinitions,
+  pluginCategoryLabel,
+  pluginCategoryIcon,
+} from "./plugin-categories";
 import { scrollport } from "./scrollport";
 
 const EMPTY_PLUGIN_GROUPS: ReturnType<typeof groupPlugins> = [];
@@ -160,33 +187,39 @@ const PluginListEntry = forwardRef<HTMLDivElement, HTMLMotionProps<"div">>(
   },
 );
 
-function CorePluginGroup({ children }: { children: ReactNode }) {
-  return (
-    <div className={styles.pluginCoreGrid}>
-      <SettingsGroup layout="cards">{children}</SettingsGroup>
-    </div>
-  );
-}
+const pluginTabs = [
+  {
+    value: "marketplace",
+    label: msg`Browse`,
+    panelId: "plugin-results-marketplace",
+  },
+  {
+    value: "installed",
+    label: msg`Installed`,
+    panelId: "plugin-results-installed",
+  },
+] as const;
 
-function isCorePlugin(plugin: PluginInfo) {
-  return (
-    plugin.source === "bundled" &&
-    (plugin.manifest.discovery?.tags?.some(
-      (tag) => tag.trim().toLowerCase() === "core",
-    ) ??
-      false)
-  );
-}
+const nativePluginTabs = [
+  { value: "all", label: msg`All`, panelId: "plugin-results-all" },
+  {
+    value: "installed",
+    label: msg`Installed`,
+    panelId: "plugin-results-installed",
+  },
+] as const;
 
-function isEssentialPlugin(plugin: PluginInfo) {
-  return (
-    plugin.source === "bundled" &&
-    (plugin.manifest.discovery?.tags?.some(
-      (tag) => tag.trim().toLowerCase() === "essentials",
-    ) ??
-      false)
-  );
-}
+const categoryPreviewLimit = 5;
+
+const pluginOrders = [
+  {
+    label: "",
+    options: [
+      { value: "category", label: msg`By category` },
+      { value: "alphabetical", label: msg`Alphabetical` },
+    ],
+  },
+] as const;
 
 /** The names of the plugins that are on and can replace `section` of the
  * agents' base instructions in the chats they manage. Safe mode pauses the
@@ -207,22 +240,47 @@ export const sectionPlugins = (
     )
     .map((plugin) => plugin.manifest.name);
 
-function comparePlugins(a: PluginInfo, b: PluginInfo) {
-  return (
-    Number(isRequiredPlugin(b)) - Number(isRequiredPlugin(a)) ||
-    Number(isEssentialPlugin(b)) - Number(isEssentialPlugin(a)) ||
-    a.manifest.name.localeCompare(b.manifest.name)
-  );
+function isEssentialsTag(tag: string) {
+  return tag.trim().toLowerCase() === "essentials";
 }
 
-function groupPlugins(i18n: Pick<I18n, "_">, plugins: readonly PluginInfo[]) {
+type PluginGroup = {
+  id: string;
+  label: string;
+  plugins: PluginInfo[];
+  categories?: PluginGroup[];
+};
+
+function groupPlugins(
+  i18n: Pick<I18n, "_">,
+  plugins: readonly PluginInfo[],
+  {
+    updateIds,
+    prioritizeEssentials,
+  }: {
+    updateIds?: ReadonlySet<string>;
+    prioritizeEssentials?: boolean;
+  } = {},
+): PluginGroup[] {
+  const priority = (plugin: PluginInfo) => {
+    if (isRequiredPlugin(plugin)) return 2;
+    if (
+      prioritizeEssentials &&
+      plugin.source === "bundled" &&
+      plugin.manifest.discovery?.tags?.some(isEssentialsTag)
+    )
+      return 1;
+    return 0;
+  };
+  const comparePlugins = (a: PluginInfo, b: PluginInfo) =>
+    priority(b) - priority(a) || a.manifest.name.localeCompare(b.manifest.name);
   const groups = new Map<string, PluginInfo[]>();
-  const core: PluginInfo[] = [];
+  const updates: PluginInfo[] = [];
   for (const plugin of plugins) {
     // Diagnostics are offered through agent requests in this panel.
     if (!listedPlugin(plugin)) continue;
-    if (isCorePlugin(plugin)) {
-      core.push(plugin);
+    if (updateIds?.has(plugin.manifest.id)) {
+      updates.push(plugin);
       continue;
     }
     const { id } = pluginCategory(plugin.manifest.discovery?.category);
@@ -231,13 +289,8 @@ function groupPlugins(i18n: Pick<I18n, "_">, plugins: readonly PluginInfo[]) {
     groups.set(id, entries);
   }
   return [
-    ...(core.length
-      ? [
-          {
-            id: "core" as const,
-            plugins: core.sort(comparePlugins),
-          },
-        ]
+    ...(updates.length
+      ? [{ id: "updates", label: "", plugins: updates.sort(comparePlugins) }]
       : []),
     ...pluginCategoryDefinitions.flatMap((category) => {
       const entries = groups.get(category.id);
@@ -256,9 +309,11 @@ function groupPlugins(i18n: Pick<I18n, "_">, plugins: readonly PluginInfo[]) {
 
 function PluginIcon({
   plugin,
+  category = plugin.manifest.discovery?.category,
   size = 24,
 }: {
   plugin: PluginInfo;
+  category?: string;
   size?: number;
 }) {
   const url =
@@ -266,51 +321,150 @@ function PluginIcon({
       ? bundledIcons.get(plugin.manifest.id)
       : undefined;
   const [failedUrl, setFailedUrl] = useState<string>();
+  if (plugin.source === "external") {
+    return (
+      <span className={styles.pluginIcon}>
+        <PluginListingIcon />
+      </span>
+    );
+  }
+  const branded = Boolean(url && url !== failedUrl);
+  const categorized =
+    !branded && pluginCategoryDefinitions.some(({ id }) => id === category);
+  const FallbackIcon = categorized
+    ? pluginCategoryIcon(category)
+    : SquaresFourIcon;
   return (
     <span
       className={styles.pluginIcon}
-      data-branded={Boolean(url && url !== failedUrl) || undefined}
-      data-category={plugin.manifest.discovery?.category}
+      data-branded={branded || undefined}
+      data-category={category}
+      data-category-glyph={categorized || undefined}
       aria-hidden="true"
     >
       {url && url !== failedUrl ? (
         <img src={url} alt="" onError={() => setFailedUrl(url)} />
       ) : (
-        <SquaresFourIcon size={size} />
+        <FallbackIcon size={size} />
       )}
     </span>
   );
 }
 
-function PluginProvenance({
-  source,
-  publisher,
-  managedBy,
-  managedAutomatic = false,
-  className,
+const pluginShortcuts = [
+  { label: msg`agents`, category: "agents", icon: "buzz.agents" },
+  { label: msg`docs`, category: "docs-files", icon: "buzz.docs" },
+  { label: msg`workflows`, category: "tasks-projects", icon: "buzz.workflows" },
+];
+
+function PluginCategoryTiles({
+  groups,
+  onBrowse,
 }: {
-  source: "bundled" | "external";
-  publisher?: string | null | undefined;
-  managedBy?: string | undefined;
-  /** The policy keeps this plugin's updates current. */
-  managedAutomatic?: boolean | undefined;
-  className?: string | undefined;
+  groups: readonly PluginGroup[];
+  onBrowse: (category: string) => void;
 }) {
   const { t } = useLingui();
-  const label = [
-    source === "bundled" ? "Buzz" : publisher,
-    managedBy && t`Managed by ${managedBy}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  if (!label) return null;
+
+  if (!groups.length) return null;
   return (
-    <span className={`${styles.pluginProvenance} ${className ?? ""}`}>
-      <span>
-        {label}
-        {managedBy && managedAutomatic && t` · updates automatically`}
-      </span>
-    </span>
+    <section aria-label={t`Categories`}>
+      <ul className={shelfStyles.categoryList}>
+        {groups.map(({ id, label, plugins }) => {
+          const Icon = pluginCategoryIcon(id);
+          const previews = plugins
+            .flatMap(({ manifest }) =>
+              bundledPluginScreenshots(manifest.id).slice(0, 1),
+            )
+            .slice(0, 3);
+          return (
+            <li key={id}>
+              <button
+                type="button"
+                className={`${shelfStyles.categoryRow} ${styles.pluginCategoryTile}`}
+                data-category={id}
+                onClick={() => onBrowse(id)}
+              >
+                <Icon size={20} aria-hidden="true" />
+                <span className="text-body font-semibold">{label}</span>
+                {previews.length > 0 && (
+                  <span className={shelfStyles.rowPreviews} aria-hidden="true">
+                    {previews.map(({ url }) => (
+                      <span key={url} className={shelfStyles.categoryPreview}>
+                        <img
+                          src={url}
+                          alt=""
+                          loading="lazy"
+                          onError={(event) => {
+                            event.currentTarget.hidden = true;
+                          }}
+                        />
+                      </span>
+                    ))}
+                  </span>
+                )}
+                <CaretRightIcon size={16} aria-hidden="true" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function PluginIntro({
+  core,
+  onBrowse,
+}: {
+  core: readonly PluginInfo[];
+  onBrowse: (category: string) => void;
+}) {
+  const { t } = useLingui();
+
+  const shortcuts = pluginShortcuts.filter(({ category }) =>
+    core.some(
+      (plugin) =>
+        listedPlugin(plugin) &&
+        plugin.manifest.discovery?.category === category,
+    ),
+  );
+  return (
+    <header className={styles.pluginIntro}>
+      <p className="m-0 text-label text-secondary">{t`Buzz Plugins`}</p>
+      <h1 className={styles.pluginHeadline}>
+        {t`Make Buzz your own`}
+        {shortcuts.length === 0 && "."}
+        {shortcuts.length > 0 && (
+          <span className={styles.pluginShortcuts}>
+            {shortcuts.map(({ label, category, icon }, index) => {
+              const plugin = core.find((item) => item.manifest.id === icon);
+              return (
+                <span key={category} className={styles.pluginPhrase}>
+                  {index === 0 && t`with `}
+                  <button
+                    type="button"
+                    className={styles.pluginShortcut}
+                    onClick={() => onBrowse(category)}
+                  >
+                    <span className={styles.pluginShortcutIcon}>
+                      {plugin ? (
+                        <PluginIcon plugin={plugin} category={category} />
+                      ) : (
+                        <PluginCategoryIcon category={category} />
+                      )}
+                    </span>
+                    {t(label)}
+                  </button>
+                  {shortcuts.length > 1 && ","}
+                </span>
+              );
+            })}
+            <span className={styles.pluginPhrase}>{t`and more.`}</span>
+          </span>
+        )}
+      </h1>
+    </header>
   );
 }
 
@@ -323,6 +477,7 @@ const noSpeechChoices: readonly RegisteredSpeechProvider[] = [];
 const noSpeechProviders = () => noSpeechChoices;
 /** The plugin whose details a Manage plugins visit shows, for Back/Forward. */
 const PLUGIN_DETAILS = "settings.pluginDetails";
+const PLUGIN_SCROLL = "settings.pluginScroll";
 
 function pluginActionLabel(
   t: (message: ReturnType<typeof msg>) => string,
@@ -403,6 +558,7 @@ function PluginDetails({
   updateChecks,
   holdReview,
   openUpdateSettings = false,
+  inDialog = false,
   sections,
   openSection,
   credentials,
@@ -429,6 +585,7 @@ function PluginDetails({
   updateChecks: PluginUpdateChecks;
   holdReview: (() => () => void) | undefined;
   openUpdateSettings?: boolean;
+  inDialog?: boolean;
   sections: readonly SettingsSection[];
   openSection: ((section: string) => void) | undefined;
   credentials: SavedCredentials | undefined;
@@ -438,6 +595,12 @@ function PluginDetails({
   onSecretRevealed(): void;
 }) {
   const { t } = useLingui();
+  const detailsId = useId();
+  const accessId = inDialog ? `${detailsId}-access` : "plugin-detail-access";
+  const metadataId = inDialog
+    ? `${detailsId}-metadata`
+    : "plugin-metadata-title";
+  const detailBody = useRef<HTMLElement>(null);
   const secretSlots = plugin.manifest.host?.secrets ?? [];
   const accessReason = restrictedPlugin(plugin)
     ? accessMessage(plugin, access)
@@ -447,90 +610,135 @@ function PluginDetails({
   const toggle = useRef<HTMLButtonElement>(null);
   const [actionTarget, setActionTarget] = useState<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
-    close.current?.focus({ preventScroll: true });
-  }, [close]);
+    if (!inDialog) close.current?.focus({ preventScroll: true });
+  }, [close, inDialog]);
   // READMEs ship with Buzz; never attach one to an external plugin.
   const readme =
     plugin.source === "bundled" && bundledReadmes.get(plugin.manifest.id);
   const otherTags = (plugin.manifest.discovery?.tags ?? []).filter(
-    (tag) =>
-      !isEssentialPlugin(plugin) || tag.trim().toLowerCase() !== "essentials",
+    (tag) => !isEssentialsTag(tag),
   );
-  return (
-    <aside
-      id="plugin-details"
-      className={styles.pluginAside}
-      aria-label={t`${plugin.manifest.name} details`}
-      onKeyDown={(event) => {
-        if (event.defaultPrevented || event.key !== "Escape" || event.shiftKey)
-          return;
-        event.stopPropagation();
-        onClose();
-      }}
-    >
-      <div className={styles.pluginAsideHeader}>
-        <div className={styles.pluginAsideIdentity}>
-          <PluginIcon key={plugin.manifest.id} plugin={plugin} size={48} />
-          <h2>{plugin.manifest.name}</h2>
-          <div className={styles.pluginBadges}>
-            {plugin.source === "bundled" ? (
-              <span className={styles.pluginInstallBadge}>
-                <CheckCircleIcon size={14} aria-hidden="true" />
-                {t`Made by Buzz`}
-              </span>
-            ) : (
-              <PluginProvenance
-                source={plugin.source}
-                publisher={plugin.publisher}
-              />
-            )}
-            {isEssentialPlugin(plugin) && (
-              <span className={styles.pluginInstallBadge}>
-                <SparklesIcon size={14} aria-hidden="true" />
-                {t`Essentials`}
-              </span>
-            )}
-          </div>
-          {plugin.manifest.description && (
-            <p className={styles.pluginAsideDescription}>
-              {plugin.manifest.description}
-            </p>
+  const core = inDialog && plugin.source === "bundled";
+  const coreBadge = (
+    <span className={styles.pluginInstallBadge}>
+      <span className={shelfStyles.coreTitle}>{t`Core`}</span>
+    </span>
+  );
+  const localCategory =
+    !core && inDialog && plugin.manifest.discovery?.category;
+  const metadata = (
+    <section className={styles.pluginAsideSection} aria-labelledby={metadataId}>
+      <h3 id={metadataId}>{t`Details`}</h3>
+      <table className={styles.pluginMetadata} aria-labelledby={metadataId}>
+        <tbody>
+          {localCategory && (
+            <tr>
+              <th scope="row">{t`Category`}</th>
+              <td>{t(pluginCategoryLabel(localCategory))}</td>
+            </tr>
           )}
-        </div>
-        <IconButton
-          ref={close}
-          aria-label={t`Close plugin details`}
-          size="sm"
-          icon={<SidebarRightIcon size={16} aria-hidden="true" />}
-          onClick={onClose}
-        />
-      </div>
-      {plugin.source === "external" && (
-        <div className={styles.pluginBadges}>
-          <span className={styles.pluginInstallBadge}>
-            <CheckCircleIcon size={14} aria-hidden="true" />
-            {t`Installed`}
-          </span>
-          {managed && (
-            <span className={styles.pluginInstallBadge}>
-              {t`Managed by ${managed.source}`}
-              {managed.entry.update === "automatic" &&
-                t` · updates automatically`}
-            </span>
+          <tr>
+            <th scope="row">{t`Identifier`}</th>
+            <td>
+              <code>{plugin.manifest.id}</code>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">{t`Plugin API`}</th>
+            <td>{plugin.manifest.apiVersion}</td>
+          </tr>
+          {otherTags.length > 0 && (
+            <tr>
+              <th scope="row">{t`Tags`}</th>
+              <td>{otherTags.join(", ")}</td>
+            </tr>
           )}
-          <span
-            ref={setInstalledStatus}
-            className={styles.pluginInstallBadge}
-          />
-        </div>
+          {plugin.source === "external" && (
+            <>
+              <tr>
+                <th scope="row">{t`Revision`}</th>
+                <td>
+                  <code>{plugin.revision}</code>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">{t`Signature`}</th>
+                <td>{plugin.hasSignature ? t`Signed` : t`Unsigned`}</td>
+              </tr>
+              {plugin.publisher && (
+                <tr>
+                  <th scope="row">{t`Publisher`}</th>
+                  <td>
+                    <code title={plugin.publisher}>{plugin.publisher}</code>
+                  </td>
+                </tr>
+              )}
+            </>
+          )}
+        </tbody>
+      </table>
+    </section>
+  );
+  const source =
+    plugin.source === "external" &&
+    plugin.updateSource &&
+    "url" in plugin.updateSource
+      ? plugin.updateSource
+      : undefined;
+  const sourceDetails = source && !managed && (
+    <UrlPluginDetails source={source} />
+  );
+  const installedBadges = plugin.source === "external" && (
+    <>
+      <span className={styles.pluginInstallBadge}>
+        <CheckCircleIcon size={14} aria-hidden="true" />
+        Installed
+      </span>
+      {managed && (
+        <span className={styles.pluginInstallBadge}>
+          {t`Managed by ${managedLabel(managed)}`}
+        </span>
       )}
-      <div className={styles.pluginStatus}>
-        {plugin.enabled && accessReason && (
-          <span className="text-caption text-muted">
-            {access === "checking" ? t`Checking…` : t`Unavailable`}
-          </span>
-        )}
-        <div className={styles.pluginPrimaryActions}>
+      {plugin.publisher && (
+        <span className={styles.pluginProvenance}>
+          <span>{plugin.publisher}</span>
+        </span>
+      )}
+      {!source && (
+        <span ref={setInstalledStatus} className={styles.pluginInstallBadge} />
+      )}
+    </>
+  );
+  const managedSource =
+    plugin.source === "external" && plugins.imports ? managed : undefined;
+  const managedUpdate = managedSource?.entry.state === "outdated";
+  const reviewTrigger = useRef<HTMLButtonElement>(null);
+  const [reviewingManaged, setReviewingManaged] = useState(false);
+  useEffect(() => {
+    if (!managedSource || !reviewRequested) return;
+    if (managedUpdate) setReviewingManaged(true);
+    onReviewHandled();
+  }, [managedSource, managedUpdate, reviewRequested, onReviewHandled]);
+  const actions = (
+    <div className={styles.pluginStatus}>
+      {plugin.enabled && accessReason && (
+        <span className="text-caption text-muted">
+          {access === "checking" ? t`Checking…` : t`Unavailable`}
+        </span>
+      )}
+      <div className={styles.pluginPrimaryActions}>
+        {managedUpdate ? (
+          <Button
+            ref={reviewTrigger}
+            size="sm"
+            variant="prominent"
+            disabled={busy}
+            onClick={() => setReviewingManaged(true)}
+          >
+            {t`Update`}
+          </Button>
+        ) : null}
+        <div className="flex flex-auto gap-2">
           <div className={styles.pluginPrimaryAction}>
             {/* Channels is required and has no enable/disable control. */}
             {plugin.manifest.id === "buzz.channels" ? (
@@ -549,7 +757,7 @@ function PluginDetails({
               >
                 <Button
                   variant={
-                    plugin.enabled
+                    plugin.enabled || managedUpdate
                       ? "subtle"
                       : accessReason
                         ? "outline"
@@ -562,9 +770,7 @@ function PluginDetails({
                     restrictedPlugin(plugin) &&
                     access === "checking"
                   }
-                  aria-describedby={
-                    accessReason ? "plugin-detail-access" : undefined
-                  }
+                  aria-describedby={accessReason ? accessId : undefined}
                   focusableWhenDisabled
                   ref={toggle}
                   onClick={onToggle}
@@ -579,98 +785,150 @@ function PluginDetails({
             plugins={plugins}
             busy={busy}
             openUpdateSettings={openUpdateSettings}
+            onRemoved={onClose}
           />
         </div>
-        <div ref={setActionTarget} className={styles.pluginExtraActions} />
-        {accessReason && access === "error" && (
-          <Button
-            size="sm"
-            onClick={() => {
-              onCheckAccess();
-              toggle.current?.focus();
-            }}
-          >
-            {t`Check access again`}
-          </Button>
-        )}
-
-        {plugin.rollbackBlockedReason && (
-          <span className="text-body-sm text-muted">
-            {plugin.rollbackBlockedReason}
-          </span>
-        )}
       </div>
-      {plugin.source === "external" && plugins.imports && managed && (
-        <ManagedPluginUpdate
+      {!core && !managedSource && (
+        <div ref={setActionTarget} className={styles.pluginExtraActions} />
+      )}
+      {accessReason && access === "error" && (
+        <Button
+          size="sm"
+          onClick={() => {
+            onCheckAccess();
+            toggle.current?.focus();
+          }}
+        >
+          Check access again
+        </Button>
+      )}
+
+      {plugin.rollbackBlockedReason && (
+        <span className="text-body-sm text-muted">
+          {plugin.rollbackBlockedReason}
+        </span>
+      )}
+    </div>
+  );
+  const readmeSection = (readme || inDialog) && (
+    <section
+      className={styles.pluginAsideSection}
+      aria-label={readme ? t`${plugin.manifest.name} README` : undefined}
+    >
+      <PluginReadme
+        key={plugin.manifest.id}
+        text={readme || ""}
+        previewRem={inDialog ? 10 : 20}
+        details={inDialog ? metadata : undefined}
+      />
+    </section>
+  );
+  const settingsLinks = sections.length > 0 && (
+    // biome-ignore lint/a11y/useSemanticElements: This names links to Settings sections, not a fieldset of form controls.
+    <p
+      role="group"
+      aria-label={t`${plugin.manifest.name} settings`}
+      className="m-0 text-body-sm text-secondary"
+    >
+      {t`Settings:`}{" "}
+      {sections.map((section, index) => (
+        <Fragment key={section.id}>
+          {index > 0 && ", "}
+          <SettingsSectionLink section={section.id} open={openSection}>
+            {section.label}
+          </SettingsSectionLink>
+        </Fragment>
+      ))}
+    </p>
+  );
+  return (
+    <aside
+      ref={detailBody}
+      id={inDialog ? undefined : "plugin-details"}
+      tabIndex={inDialog ? -1 : undefined}
+      className={styles.pluginAside}
+      aria-label={t`${plugin.manifest.name} details`}
+      onKeyDown={(event) => {
+        if (
+          inDialog ||
+          event.defaultPrevented ||
+          event.key !== "Escape" ||
+          event.shiftKey
+        )
+          return;
+        event.stopPropagation();
+        onClose();
+      }}
+    >
+      {core ? (
+        <PluginOverview
+          listing={{
+            name: plugin.manifest.name,
+            tagline: plugin.manifest.description ?? "",
+            category: plugin.manifest.discovery?.category ?? "other",
+            screenshots: bundledPluginScreenshots(plugin.manifest.id),
+
+            ...bundledPluginLinks.get(plugin.manifest.id),
+          }}
+          provenance={coreBadge}
+          action={actions}
+        >
+          {settingsLinks}
+          {readmeSection}
+        </PluginOverview>
+      ) : (
+        <>
+          <div className={styles.pluginAsideHeader}>
+            <PluginDetailHeader
+              name={plugin.manifest.name}
+              icon={
+                inDialog && plugin.source === "external" ? null : (
+                  <PluginIcon
+                    key={plugin.manifest.id}
+                    plugin={plugin}
+                    size={48}
+                  />
+                )
+              }
+              description={plugin.manifest.description}
+              provenance={
+                plugin.source === "bundled" ? coreBadge : installedBadges
+              }
+            />
+            {!inDialog && (
+              <IconButton
+                ref={close}
+                aria-label={t`Close plugin details`}
+                size="sm"
+                icon={<SidebarRightIcon size={16} aria-hidden="true" />}
+                onClick={onClose}
+              />
+            )}
+          </div>
+          {actions}
+        </>
+      )}
+      {managedSource && (
+        <p className="m-0 text-body-sm text-muted">
+          {managedUpdate
+            ? t`${managedSource.source} recommends a different version of this plugin.`
+            : t`Updates follow the recommendation from ${managedSource.source}.`}
+        </p>
+      )}
+      {reviewingManaged && (
+        <ManagedPluginReview
           plugins={plugins}
           catalog={catalog}
           busy={busy}
-          source={managed.source}
-          entry={managed.entry}
+          source={managedSource?.source ?? ""}
+          entry={managedSource?.entry}
+          authorizeGit={authorizeGit}
           holdReview={holdReview}
-          returnFocus={() => close.current}
-          {...(authorizeGit ? { authorizeGit } : {})}
-        />
-      )}
-      {plugin.source === "external" &&
-        !managed &&
-        plugin.updateSource &&
-        "url" in plugin.updateSource && (
-          <UrlPluginDetails source={plugin.updateSource} />
-        )}
-      {plugin.source === "external" &&
-        plugins.imports &&
-        !managed &&
-        !(plugin.updateSource && "url" in plugin.updateSource) && (
-          <PluginImport
-            key={`${plugin.revision}:${JSON.stringify(plugin.updateSource)}`}
-            initialUpdateAvailable={initialUpdateAvailable}
-            actionTarget={actionTarget}
-            updateChecks={updateChecks}
-            reviewRequested={reviewRequested}
-            onReviewHandled={onReviewHandled}
-            holdReview={holdReview}
-            statusTarget={installedStatus}
-            returnFocus={() => close.current}
-            updateId={plugin.manifest.id}
-            plugins={plugins}
-            catalog={catalog}
-            busy={busy}
-            {...(authorizeGit ? { authorizeGit } : {})}
-          />
-        )}
-      {sections.length > 0 && (
-        // biome-ignore lint/a11y/useSemanticElements: This names links to Settings sections, not a fieldset of form controls.
-        <p
-          role="group"
-          aria-label={t`${plugin.manifest.name} settings`}
-          className="m-0 text-body-sm text-secondary"
-        >
-          {t`Settings:`}{" "}
-          {sections.map((section, index) => (
-            <Fragment key={section.id}>
-              {index > 0 && ", "}
-              <SettingsSectionLink section={section.id} open={openSection}>
-                {section.label}
-              </SettingsSectionLink>
-            </Fragment>
-          ))}
-        </p>
-      )}
-      {accessReason && (
-        <p id="plugin-detail-access" className="sr-only">
-          {access === "error"
-            ? t`Could not check access. Try again.`
-            : accessReason}
-        </p>
-      )}
-      {plugin.source === "bundled" && (
-        <MarketplaceMediaCarousel
-          key={plugin.manifest.id}
-          listing={{
-            name: plugin.manifest.name,
-            screenshots: bundledPluginScreenshots(plugin.manifest.id),
-          }}
+          returnFocus={() =>
+            reviewTrigger.current ?? close.current ?? detailBody.current
+          }
+          onClose={() => setReviewingManaged(false)}
         />
       )}
       {credentials && plugin.enabled && secretSlots.length > 0 && (
@@ -685,65 +943,38 @@ function PluginDetails({
           onRevealed={onSecretRevealed}
         />
       )}
-      {readme && (
-        <section
-          className={styles.pluginAsideSection}
-          aria-label={t`${plugin.manifest.name} README`}
-        >
-          <PluginReadme key={plugin.manifest.id} text={readme} />
-        </section>
+      {sourceDetails}
+      {plugin.source === "external" &&
+        plugins.imports &&
+        !managed &&
+        !(plugin.updateSource && "url" in plugin.updateSource) && (
+          <PluginImport
+            key={`${plugin.revision}:${JSON.stringify(plugin.updateSource)}`}
+            initialUpdateAvailable={initialUpdateAvailable}
+            actionTarget={actionTarget}
+            updateChecks={updateChecks}
+            reviewRequested={reviewRequested}
+            onReviewHandled={onReviewHandled}
+            holdReview={holdReview}
+            statusTarget={installedStatus}
+            returnFocus={() => close.current ?? detailBody.current}
+            updateId={plugin.manifest.id}
+            plugins={plugins}
+            catalog={catalog}
+            busy={busy}
+            {...(authorizeGit ? { authorizeGit } : {})}
+          />
+        )}
+      {!core && settingsLinks}
+      {accessReason && (
+        <p id={accessId} className="sr-only">
+          {access === "error"
+            ? t`Could not check access. Try again.`
+            : accessReason}
+        </p>
       )}
-      <section
-        className={styles.pluginAsideSection}
-        aria-labelledby="plugin-metadata-title"
-      >
-        <h3 id="plugin-metadata-title">{t`Details`}</h3>
-        <table
-          className={styles.pluginMetadata}
-          aria-labelledby="plugin-metadata-title"
-        >
-          <tbody>
-            <tr>
-              <th scope="row">{t`Identifier`}</th>
-              <td>
-                <code>{plugin.manifest.id}</code>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">{t`Plugin API`}</th>
-              <td>{plugin.manifest.apiVersion}</td>
-            </tr>
-            {otherTags.length > 0 && (
-              <tr>
-                <th scope="row">{t`Tags`}</th>
-                <td>{otherTags.join(", ")}</td>
-              </tr>
-            )}
-            {plugin.source === "external" && (
-              <>
-                <tr>
-                  <th scope="row">{t`Revision`}</th>
-                  <td>
-                    <code>{plugin.revision}</code>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t`Signature`}</th>
-                  <td>{plugin.hasSignature ? t`Signed` : t`Unsigned`}</td>
-                </tr>
-                {plugin.publisher && (
-                  <tr>
-                    <th scope="row">{t`Publisher`}</th>
-                    <td>
-                      <code title={plugin.publisher}>{plugin.publisher}</code>
-                    </td>
-                  </tr>
-                )}
-              </>
-            )}
-          </tbody>
-        </table>
-      </section>
+      {!inDialog && readmeSection}
+      {(!inDialog || !core) && metadata}
       {failure && (
         <div className={styles.pluginStatus}>
           <p className="m-0 error text-body-sm">{failure}</p>
@@ -753,7 +984,9 @@ function PluginDetails({
               disabled={busy}
               onClick={() => {
                 if (plugins.retryPlugin(plugin.manifest.id))
-                  close.current?.focus({ preventScroll: true });
+                  (close.current ?? detailBody.current)?.focus({
+                    preventScroll: true,
+                  });
               }}
             >
               {t`Retry`}
@@ -789,6 +1022,11 @@ export function Settings({
   onPluginImportClosed,
   onPluginDetailsClosed,
   navigationPane = false,
+  pluginsPage = false,
+  activePluginTab = "installed",
+  onPluginTabChange,
+  onInstalledRoute,
+  onPluginCategory,
   onDeparturePending,
   onUnsavedChange,
   credentials = isTauri() ? savedCredentials : undefined,
@@ -819,6 +1057,11 @@ export function Settings({
   onPluginImportClosed?: (() => void) | undefined;
   onPluginDetailsClosed?: (() => void) | undefined;
   navigationPane?: boolean;
+  pluginsPage?: boolean;
+  activePluginTab?: PluginPageTab;
+  onPluginTabChange?: (tab: PluginPageTab) => void;
+  onInstalledRoute?: (pluginId?: string) => void;
+  onPluginCategory?: (category: string | null) => void;
   onDeparturePending?: (pending: boolean) => void;
   onUnsavedChange?: (unsaved: boolean) => void;
   /** Saved plugin credentials; only the desktop app has them. */
@@ -904,11 +1147,21 @@ export function Settings({
     () => settingsSections(contributed, departureCommunity, i18n),
     [contributed, departureCommunity, i18n, lang],
   );
-  const [selected, setSelected] = useState(defaultSection);
+  const [selected, setSelected] = useState(
+    pluginsPage ? "plugins" : defaultSection,
+  );
+  const [profileDirty, setProfileDirty] = useState(false);
+  const [localDirty, setLocalDirty] = useState(false);
+  const unsaved = profileDirty || localDirty;
+  useLayoutEffect(() => {
+    if (!unsaved) return;
+    onUnsavedChange?.(true);
+    return () => onUnsavedChange?.(false);
+  }, [unsaved, onUnsavedChange]);
   // Sections are built on first visit rather than with every Settings open,
   // then kept mounted like the rest so switching back preserves local state.
   const [visited, setVisited] = useState<ReadonlySet<string>>(
-    () => new Set([defaultSection]),
+    () => new Set([pluginsPage ? "plugins" : defaultSection]),
   );
   if (!visited.has(selected)) setVisited(new Set([...visited, selected]));
   // Sections share one scrollport, so each would open at the last one's
@@ -1047,6 +1300,13 @@ export function Settings({
     retriedManaged.current = true;
     void plugins.refreshManaged();
   }, [managedUnavailable, busy, plugins]);
+  const focusedToggle = useRef<
+    | {
+        plugin: PluginInfo;
+        button: HTMLElement;
+      }
+    | undefined
+  >(undefined);
   const [activationAttempt, setActivationAttempt] = useState<{
     id: string;
     revision: string;
@@ -1063,6 +1323,10 @@ export function Settings({
     attemptedRunning?.revision === activationAttempt?.revision
       ? attemptedRunning?.error
       : null;
+  // Keep a toggled row in place until the next tab selection.
+  const [tabPlacements, setTabPlacements] = useState<
+    ReadonlyMap<string, boolean>
+  >(() => new Map());
   const togglePlugin = (plugin: PluginInfo) => {
     if (
       busy ||
@@ -1071,6 +1335,16 @@ export function Settings({
         adminAccess?.status(plugin.manifest.id) !== "allowed")
     )
       return;
+    if (
+      pluginsPage &&
+      plugin.source === "bundled" &&
+      !isRequiredPlugin(plugin)
+    ) {
+      const id = plugin.manifest.id;
+      setTabPlacements((prior) =>
+        prior.has(id) ? prior : new Map(prior).set(id, plugin.enabled),
+      );
+    }
     setActivationAttempt(
       plugin.enabled
         ? undefined
@@ -1081,42 +1355,293 @@ export function Settings({
       plugin.manifest.id,
     );
   };
-  const [pluginFilter, setPluginFilter] = useState<"all" | "essentials">("all");
+  const routeParams =
+    navigation?.target.kind === "settings"
+      ? navigation.target.route?.params
+      : undefined;
+  const browseCategory =
+    pluginsPage &&
+    activePluginTab === "all" &&
+    routeParams &&
+    typeof routeParams === "object" &&
+    "category" in routeParams
+      ? pluginCategoryDefinitions.find((c) => c.id === routeParams.category)
+      : undefined;
+  const [localPluginFilter, setLocalPluginFilter] =
+    useState<(typeof pluginTabs)[number]["value"]>("installed");
+  const pluginFilter = pluginsPage ? activePluginTab : localPluginFilter;
+  const exploringPlugins = pluginsPage && activePluginTab !== "installed";
+  const browseActive = pluginFilter === "all" || pluginFilter === "marketplace";
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Plugin placement resets when the visible list changes.
+  useLayoutEffect(() => {
+    setTabPlacements((placements) =>
+      placements.size ? new Map() : placements,
+    );
+  }, [pluginFilter]);
+  useLayoutEffect(() => {
+    const toggle = focusedToggle.current;
+    if (!toggle || busy) return;
+    focusedToggle.current = undefined;
+    const changed = catalog?.plugins.find(
+      ({ manifest }) => manifest.id === toggle.plugin.manifest.id,
+    );
+    if (
+      selected === "plugins" &&
+      changed &&
+      changed.enabled !== toggle.plugin.enabled &&
+      document.activeElement === toggle.button
+    )
+      document.getElementById(`plugin-results-${pluginFilter}-tab`)?.focus();
+  }, [busy, catalog, pluginFilter, selected]);
   const [pluginQuery, setPluginQuery] = useState("");
+  const [browseQuery, setBrowseQuery] = useState("");
+  const [coreOrder, setCoreOrder] = useState<"category" | "alphabetical">(
+    "category",
+  );
+  const coreView = pluginsPage && pluginFilter === "all";
+  const [installedOrder, setInstalledOrder] = useState<
+    "category" | "alphabetical"
+  >("alphabetical");
+  const installedView = pluginsPage && pluginFilter === "installed";
+
+  const pluginOrder = coreView ? coreOrder : installedOrder;
+  const alphabetical =
+    (coreView || installedView) && pluginOrder === "alphabetical";
+  const intro =
+    browseCategory ??
+    (installedView
+      ? {
+          label: msg`Installed`,
+          description: msg`Manage your plugins and check for updates.`,
+        }
+      : undefined);
   const pluginSearch = useRef<HTMLElement>(null);
-  const pluginFiltersActive =
-    pluginFilter !== "all" || pluginQuery.trim() !== "";
+  const searchTrigger = useRef<HTMLButtonElement>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  useLayoutEffect(() => {
+    if (searchOpen) pluginSearch.current?.focus();
+  }, [searchOpen]);
+  const currentPluginQuery = browseActive ? browseQuery : pluginQuery;
+  const searchExpanded = searchOpen || currentPluginQuery.length > 0;
+  const pluginSearchField = (
+    <SearchField
+      inputRef={pluginSearch}
+      onFocus={() => {
+        if (pluginsPage) setSearchOpen(true);
+      }}
+      onBlur={() => setSearchOpen(false)}
+      onKeyDown={(event) => {
+        if (
+          !pluginsPage ||
+          event.key !== "Escape" ||
+          currentPluginQuery ||
+          event.nativeEvent.isComposing
+        )
+          return;
+        event.preventDefault();
+        event.stopPropagation();
+        setSearchOpen(false);
+        requestAnimationFrame(() => searchTrigger.current?.focus());
+      }}
+      label={t`Search plugins`}
+      placeholder={t`Search plugins…`}
+      value={currentPluginQuery}
+      onValueChange={(value) => {
+        if (browseActive) setBrowseQuery(value);
+        else setPluginQuery(value);
+      }}
+    />
+  );
+  const pluginSortControl = (
+    <Select
+      label={coreView ? t`Core order` : t`Installed order`}
+      variant="compact"
+      appearance="subtle"
+      size="md"
+      align="end"
+      value={pluginOrder}
+      groups={pluginOrders.map((group) => ({
+        ...group,
+        label: group.label ? t(group.label) : "",
+        options: group.options.map((option) => ({
+          ...option,
+          label: t(option.label),
+        })),
+      }))}
+      onValueChange={(value) => {
+        if (value === "category" || value === "alphabetical")
+          (coreView ? setCoreOrder : setInstalledOrder)(value);
+      }}
+    />
+  );
+  const pluginFiltersActive = currentPluginQuery.trim() !== "";
+
   const reducedMotion = useReducedMotion();
   const pluginsVisited = visited.has("plugins");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: lang re-resolves the group labels when the language changes; groupPlugins translates through i18n.
-  const coreGroup = useMemo(
-    () =>
-      pluginsVisited
-        ? groupPlugins(i18n, catalog?.plugins ?? []).find(
-            (group) => group.id === "core",
-          )
+  const pluginInventory = useMemo(() => {
+    const installed: PluginInfo[] = [];
+    const bundled: PluginInfo[] = [];
+    const core: PluginInfo[] = [];
+    for (const plugin of catalog?.plugins ?? []) {
+      const inInstalledTab =
+        (pluginsPage ? tabPlacements.get(plugin.manifest.id) : undefined) ??
+        (plugin.enabled ||
+          plugin.source === "external" ||
+          isRequiredPlugin(plugin));
+      (inInstalledTab ? installed : bundled).push(plugin);
+      if (plugin.source === "bundled") {
+        core.push(plugin);
+      }
+    }
+    return { installed, bundled, core };
+  }, [catalog?.plugins, pluginsPage, tabPlacements]);
+  const imports = plugins.imports;
+  const updateChecks = useMemo(
+    () => sharedPluginUpdateChecks(imports),
+    [imports],
+  );
+  const updateSnapshot = useSyncExternalStore(
+    updateChecks.subscribe,
+    updateChecks.snapshot,
+  );
+  const [pluginProduct, setPluginProduct] = useState<string>();
+  const [productHost, setProductHost] = useState<HTMLDivElement | null>(null);
+  const productContent = useRef<HTMLDivElement>(null);
+  const productOpener = useRef<HTMLElement | null>(null);
+  const urlLink =
+    linkedPlugin && "url" in linkedPlugin ? linkedPlugin : undefined;
+  const showCategories = coreView && !pluginFiltersActive && !browseCategory;
+  const installedUpdates = useInstalledPluginUpdates({
+    plugins,
+    catalog,
+    managed,
+    requests: installRequests,
+    active: installedView && selected === "plugins",
+    busy,
+    updateSnapshot,
+    view:
+      pluginsPage && selected === "plugins"
+        ? (pluginProduct ?? pluginFilter)
         : undefined,
-    [pluginsVisited, catalog?.plugins, i18n, lang],
+  });
+  // Count the full inventory even while browsing All or searching Installed.
+  const installedUpdateIds = useMemo(() => {
+    const ids = new Set<string>();
+    if (!pluginsPage || !imports) return ids;
+    for (const plugin of pluginInventory.installed) {
+      if (!listedPlugin(plugin)) continue;
+      const id = plugin.manifest.id;
+      const policy = managedBy(managed, id);
+      if (
+        policy
+          ? policy.entry.state === "outdated"
+          : pluginUpdateAvailable(updateSnapshot, plugin)
+      )
+        ids.add(id);
+    }
+    return ids;
+  }, [
+    pluginsPage,
+    imports,
+    pluginInventory.installed,
+    managed,
+    updateSnapshot,
+  ]);
+  const updateCount = installedUpdateIds.size;
+  const updateSummary = plural(updateCount, {
+    one: " update",
+    other: " updates",
+  });
+  const updateLabel = updateCount
+    ? t`${updateSummary} available`
+    : t`No updates found`;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: lang re-resolves the group labels; groupPlugins translates through i18n.
+  const coreCategories = useMemo(
+    () =>
+      coreView
+        ? groupPlugins(i18n, pluginInventory.core, {
+            prioritizeEssentials: true,
+          }).sort((a, b) => b.plugins.length - a.plugins.length)
+        : [],
+    [coreView, pluginInventory.core, i18n, lang],
   );
   // biome-ignore lint/correctness/useExhaustiveDependencies: lang re-resolves the group labels when the language changes; groupPlugins translates through i18n.
   const pluginGroups = useMemo(() => {
     if (!pluginsVisited) return EMPTY_PLUGIN_GROUPS;
-    const query = pluginQuery.trim().toLowerCase();
-    return groupPlugins(
-      i18n,
-      (catalog?.plugins ?? []).filter(
-        (plugin) =>
-          !isCorePlugin(plugin) &&
-          (pluginFilter === "all" || isEssentialPlugin(plugin)) &&
-          [
-            plugin.manifest.name,
-            plugin.manifest.id,
-            plugin.manifest.description,
-            ...(plugin.manifest.discovery?.tags ?? []),
-          ].some((value) => value?.toLowerCase().includes(query)),
-      ),
+    if (browseCategory) {
+      const category = coreCategories.find(
+        (group) => group.id === browseCategory.id,
+      );
+      return category
+        ? [{ id: "core", label: t`Core`, plugins: category.plugins }]
+        : EMPTY_PLUGIN_GROUPS;
+    }
+    const query = currentPluginQuery.trim().toLowerCase();
+    if (coreView && !alphabetical && !query) return coreCategories;
+    const matches = (
+      coreView
+        ? pluginInventory.core
+        : browseActive
+          ? pluginInventory.bundled
+          : pluginInventory.installed
+    ).filter(({ manifest }) =>
+      [
+        manifest.name,
+        manifest.id,
+        manifest.description,
+        ...(coreView
+          ? [
+              t`Core`,
+              t`Bundled`,
+              t(pluginCategoryLabel(manifest.discovery?.category ?? "other")),
+            ]
+          : []),
+        ...(manifest.discovery?.tags ?? []),
+      ].some((value) => value?.toLowerCase().includes(query)),
     );
-  }, [pluginsVisited, catalog?.plugins, i18n, lang, pluginFilter, pluginQuery]);
+    if (!installedView && !alphabetical)
+      return groupPlugins(i18n, matches, { prioritizeEssentials: coreView });
+    const installed: PluginInfo[] = [];
+    const core: PluginInfo[] = [];
+    for (const plugin of matches) {
+      if (!listedPlugin(plugin)) continue;
+      (plugin.source === "bundled" ? core : installed).push(plugin);
+    }
+    const groups: PluginGroup[] = [
+      { id: "installed", label: t`Added by you`, plugins: installed },
+      { id: "core", label: installedView ? t`Core` : "", plugins: core },
+    ];
+    for (const group of groups) {
+      if (!alphabetical)
+        group.categories = groupPlugins(i18n, group.plugins, {
+          updateIds: installedUpdateIds,
+        });
+      else
+        group.plugins.sort(
+          (a, b) =>
+            Number(installedUpdateIds.has(b.manifest.id)) -
+              Number(installedUpdateIds.has(a.manifest.id)) ||
+            a.manifest.name.localeCompare(b.manifest.name, undefined, {
+              sensitivity: "base",
+              numeric: true,
+            }),
+        );
+    }
+    return groups.filter(({ plugins }) => plugins.length);
+  }, [
+    installedView,
+    installedUpdateIds,
+    pluginsVisited,
+    browseCategory,
+    coreCategories,
+    coreView,
+    alphabetical,
+    pluginInventory,
+    browseActive,
+    currentPluginQuery,
+    i18n,
+    lang,
+  ]);
   const listMotion = {
     layout: reducedMotion ? (false as const) : ("position" as const),
     layoutDependency: pluginGroups,
@@ -1150,6 +1675,7 @@ export function Settings({
       ? navigation.target.pluginId
       : undefined;
   // A link's credential slot is shown once per visit, never on Back/Forward.
+  const clearRevealSecret = useCallback(() => setRevealSecret(undefined), []);
   const [revealSecret, setRevealSecret] = useState<string>();
   const revealedVisit = useRef<string>(undefined);
   const requestedSecret =
@@ -1184,28 +1710,124 @@ export function Settings({
       navigation.savePosition(PLUGIN_DETAILS, shown ?? null);
     }
   }, [requestedPluginId, requestedSection, navigation, selected]);
-  const clearRevealSecret = useCallback(() => setRevealSecret(undefined), []);
-  const showPluginDetails = (id: string | undefined) => {
+  const matchingRecommendations =
+    managed?.status === "ready"
+      ? managed.plugins.filter(
+          (entry) =>
+            offeredManaged(entry, managed.source) &&
+            entry.id.toLowerCase().includes(browseQuery.trim().toLowerCase()),
+        )
+      : [];
+  const openPluginProduct = useCallback(
+    (key: string, trigger?: HTMLButtonElement | null) => {
+      const element = trigger ?? document.activeElement;
+      productOpener.current =
+        element instanceof HTMLElement &&
+        element !== document.body &&
+        !element.closest('[aria-modal="true"]')
+          ? element
+          : null;
+      setPluginProduct(key);
+    },
+    [],
+  );
+  const installedById = new Map(
+    catalog?.plugins.map((plugin) => [plugin.manifest.id, plugin]),
+  );
+  const pluginCard = (plugin: PluginInfo) => {
+    const { manifest } = plugin;
+    const bundled = plugin.source === "bundled";
+    const metadata: string[] = [
+      t(pluginCategoryLabel(manifest.discovery?.category || "other")),
+    ];
+    if (bundled) metadata.push(t`Bundled`, t`By Buzz`);
+    else {
+      if (plugin.publisher) metadata.push(t`By ${plugin.publisher}`);
+      const manager = managedLabel(managedBy(managed, manifest.id));
+      if (manager) metadata.push(t`Managed by ${manager}`);
+    }
+    const bundledId = bundled ? manifest.id : undefined;
+    const presentation =
+      bundledId !== undefined && bundledId in BUNDLED_PRESENTATION
+        ? BUNDLED_PRESENTATION[bundledId as keyof typeof BUNDLED_PRESENTATION]
+        : undefined;
+    return {
+      metadata,
+      name: presentation ? t(presentation.name) : manifest.name,
+      description: manifest.description,
+      previewMedia: bundled
+        ? { screenshots: bundledPluginScreenshots(manifest.id) }
+        : undefined,
+      icon: <PluginIcon plugin={plugin} />,
+    };
+  };
+  const addressedProduct =
+    pluginsPage && requestedPluginId
+      ? `installed:${requestedPluginId}`
+      : undefined;
+  const previousAddressedProduct = useRef<string | undefined>(undefined);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: A new visit can reopen the same product.
+  useLayoutEffect(() => {
+    const previous = previousAddressedProduct.current;
+    previousAddressedProduct.current = addressedProduct;
+    if (addressedProduct) {
+      openPluginProduct(addressedProduct);
+    } else if (previous) {
+      setPluginProduct((current) =>
+        current === previous ? undefined : current,
+      );
+    }
+  }, [addressedProduct, navigation?.entryId, openPluginProduct]);
+  const closePluginProduct = () => {
+    setPluginProduct(undefined);
+    setReviewPluginId(undefined);
+    if (pluginProduct === addressedProduct) {
+      if (requestedPluginId) onPluginDetailsClosed?.();
+    }
+  };
+  const showPluginDetails = (
+    id: string | undefined,
+    trigger?: HTMLButtonElement | null,
+  ) => {
+    if (pluginsPage && id) {
+      openPluginProduct(`installed:${id}`, trigger);
+      return;
+    }
     setSelectedPluginId(id);
     currentNavigation.current?.savePosition(PLUGIN_DETAILS, id ?? null);
   };
   const [reviewPluginId, setReviewPluginId] = useState<string>();
-  const imports = plugins.imports;
-  const updateChecks = useMemo(
-    () => sharedPluginUpdateChecks(imports),
-    [imports],
-  );
-  const updateSnapshot = useSyncExternalStore(
-    updateChecks.subscribe,
-    updateChecks.snapshot,
-  );
   const [pluginImportActions, setPluginImportActions] =
     useState<HTMLSpanElement | null>(null);
   const pluginTrigger = useRef<HTMLButtonElement>(null);
   const restorePluginFocus = useRef(false);
   const pluginSection = useRef<HTMLElement>(null);
+  const pluginTabControl = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!pluginsPage || !navigation || !detailElement.current) return;
+    const saved = navigation.traversal
+      ? navigation.position(PLUGIN_SCROLL)
+      : undefined;
+    detailElement.current.scrollTop = typeof saved === "number" ? saved : 0;
+  }, [pluginsPage, navigation]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Focus the destination as soon as it mounts, before its visit is presented.
+  useLayoutEffect(() => {
+    if (
+      pluginsPage &&
+      !pluginTabControl.current?.contains(document.activeElement)
+    )
+      pluginSection.current?.focus({ preventScroll: true });
+  }, [pluginsPage, activePluginTab, browseCategory]);
   const layout = useRef<HTMLDivElement>(null);
+  const setPluginLayout = useCallback(
+    (element: HTMLDivElement | null) => {
+      layout.current = element;
+      if (pluginsPage) setProductHost(element);
+    },
+    [pluginsPage],
+  );
   const detailsClose = useRef<HTMLButtonElement>(null);
+  const detailFocusTarget = () => detailsClose.current;
   // Opening or closing details can resize the catalog column and reflow rows
   // above the chosen one. Browser scroll anchoring does not reliably hold it
   // (it can jump on close), so keep the chosen row where the user saw it.
@@ -1218,9 +1840,10 @@ export function Settings({
   const selectedPlugin = catalog?.plugins.find(
     (plugin) => plugin.manifest.id === selectedPluginId,
   );
-  const showingDetails = selected === "plugins" && !!selectedPlugin;
+  const showingDetails =
+    !pluginsPage && selected === "plugins" && !!selectedPlugin;
   const visibleReturn = (target: HTMLElement | null) =>
-    covered(pluginSection.current) ? (detailsClose.current ?? target) : target;
+    covered(pluginSection.current) ? (detailFocusTarget() ?? target) : target;
   useEffect(() => {
     if (selected !== "plugins") {
       setSelectedPluginId(undefined);
@@ -1235,14 +1858,15 @@ export function Settings({
     // Settings modal that hosts this layout.
     const observer = new ResizeObserver(() => {
       const active = document.activeElement;
-      const details = detailsClose.current?.closest("aside");
+      const close = detailsClose.current;
+      const details = close?.closest("aside");
       if (
         covered(pluginSection.current) &&
         active &&
         (active.contains(element) ||
           (element.contains(active) && !details?.contains(active)))
       )
-        detailsClose.current?.focus({ preventScroll: true });
+        close?.focus({ preventScroll: true });
     });
     observer.observe(element);
     return () => observer.disconnect();
@@ -1265,15 +1889,21 @@ export function Settings({
       closingVisit.current = true;
     onPluginImportClosed?.();
   };
+  const pluginRow = (id: string) =>
+    [
+      ...(pluginSection.current?.querySelectorAll<HTMLButtonElement>(
+        "button[data-plugin-id]",
+      ) ?? []),
+    ].find((button) => button.dataset.pluginId === id) ?? null;
   const openInstalledPlugin = (id: string) => {
-    pluginTrigger.current =
-      [
-        ...(pluginSection.current?.querySelectorAll<HTMLButtonElement>(
-          "button[data-plugin-id]",
-        ) ?? []),
-      ].find((button) => button.dataset.pluginId === id) ?? null;
+    if (pluginsPage && exploringPlugins && onInstalledRoute) {
+      onInstalledRoute(id);
+      return;
+    }
+    if (!pluginsPage) setLocalPluginFilter("installed");
+    pluginTrigger.current = pluginRow(id);
     setActivationAttempt(undefined);
-    showPluginDetails(id);
+    showPluginDetails(id, pluginTrigger.current);
   };
   const closePluginDetails = () => {
     holdPluginRow(pluginTrigger.current);
@@ -1300,8 +1930,8 @@ export function Settings({
   useLayoutEffect(() => {
     if (!selectedPlugin && restorePluginFocus.current) {
       restorePluginFocus.current = false;
-      const visible = [coreGroup, ...pluginGroups].some((group) =>
-        group?.plugins.some(
+      const visible = pluginGroups.some((group) =>
+        group.plugins.some(
           (plugin) =>
             plugin.manifest.id === pluginTrigger.current?.dataset.pluginId,
         ),
@@ -1310,7 +1940,7 @@ export function Settings({
         preventScroll: true,
       });
     }
-  }, [selectedPlugin, coreGroup, pluginGroups]);
+  }, [selectedPlugin, pluginGroups]);
   const selectedRunning = selectedPlugin
     ? activation[selectedPlugin.manifest.id]
     : undefined;
@@ -1323,60 +1953,152 @@ export function Settings({
   // Only what the sidebar shows now: an inactive plugin registers no cards or
   // providers, and community sections need a selected community. A decision
   // provider's settings are under Decisions API.
-  const selectedSections = selectedPlugin
-    ? sections.filter((section) =>
-        section.id === "decisions"
-          ? decisionProviders.some(
-              (provider) => provider.pluginId === selectedPlugin.manifest.id,
-            )
-          : section.id === "speech"
-            ? speechProviders.some(
-                (provider) => provider.pluginId === selectedPlugin.manifest.id,
-              )
-            : contributed.some(
-                (card) =>
-                  card.key === section.id &&
-                  card.pluginId === selectedPlugin.manifest.id,
-              ),
-      )
-    : [];
+  const pluginSections = (id: string) =>
+    sections.filter((section) =>
+      section.id === "decisions"
+        ? decisionProviders.some((provider) => provider.pluginId === id)
+        : section.id === "speech"
+          ? speechProviders.some((provider) => provider.pluginId === id)
+          : contributed.some(
+              (card) => card.key === section.id && card.pluginId === id,
+            ),
+    );
+  const updateControls = installedView && plugins.imports && (
+    <div className="flex items-center gap-1 @max-sm:gap-0">
+      <span role="status" className="text-caption text-secondary">
+        {installedUpdates.checked && (
+          <span className={styles.pluginUpdateResult}>
+            <span className="@max-md:sr-only">{updateLabel}</span>
+            <span aria-hidden="true" className="@md:hidden">
+              {updateCount ? updateSummary : "No updates found"}
+            </span>
+          </span>
+        )}
+      </span>
+      {installedUpdates.checkButton}
+      <PluginUpdateNoticeMenu />
+    </div>
+  );
   const renderPluginGroup = (
-    group: ReturnType<typeof groupPlugins>[number],
-  ) => {
-    const core = group.id === "core";
-    const pluginCount = group.plugins.length;
-    const Group = core ? CorePluginGroup : SettingsGroup;
-    const Target = core ? SurfaceButton : "button";
-    return (
-      <PluginListEntry
-        {...listMotion}
-        className={core ? styles.pluginCoreSection : undefined}
-        role="region"
-        aria-label={core ? t`Core plugins` : undefined}
-        aria-labelledby={core ? undefined : `plugin-category-${group.id}`}
-        key={group.id}
+    group: PluginGroup,
+    parent?: string,
+  ): ReactNode => {
+    const CategoryIcon = pluginCategoryIcon(group.id);
+    const key = parent ? `${parent}-${group.id}` : group.id;
+    const heading = `plugin-category-${key}`;
+    const updates = group.id === "installed" ? installedUpdates : undefined;
+    const openCategory =
+      coreView && !browseCategory && !alphabetical && onPluginCategory
+        ? () => onPluginCategory(group.id)
+        : undefined;
+    const title = (
+      <span
+        className={
+          updates?.checked
+            ? `${styles.pluginCategoryTitle} @max-[22rem]:sr-only`
+            : styles.pluginCategoryTitle
+        }
       >
-        {!core && (
+        <span
+          className={group.id === "core" ? shelfStyles.coreTitle : undefined}
+        >
+          {group.label}
+        </span>
+        <span className={styles.pluginCount}>
+          {group.plugins.length}
+          <span className="sr-only">
+            {plural(group.plugins.length, {
+              one: " plugin",
+              other: " plugins",
+            })}
+          </span>
+        </span>
+      </span>
+    );
+    const header =
+      parent && group.label ? (
+        <InlineHeader
+          flush={pluginsPage}
+          level={4}
+          id={heading}
+          title={group.label}
+        />
+      ) : (
+        group.label && (
           <InlineHeader
-            icon={<group.icon size={18} />}
-            id={`plugin-category-${group.id}`}
+            flush={pluginsPage}
+            size="large"
+            id={heading}
+            actions={updates && updateControls}
+            icon={
+              coreView || installedView || group.id === "core" ? undefined : (
+                <CategoryIcon size={18} />
+              )
+            }
             title={
-              <span className={styles.pluginCategoryTitle}>
-                <span>{group.label}</span>
-                <span className={styles.pluginCount}>
-                  {pluginCount}
-                  <span className="sr-only">
-                    {plural(pluginCount, { one: " plugin", other: " plugins" })}
-                  </span>
-                </span>
-              </span>
+              openCategory ? (
+                <button
+                  type="button"
+                  className={styles.pluginCategoryLink}
+                  onClick={openCategory}
+                >
+                  {title}
+                </button>
+              ) : (
+                title
+              )
             }
           />
-        )}
-        <Group>
+        )
+      );
+    if (group.categories) {
+      return (
+        <PluginListEntry {...listMotion} key={key}>
+          <section aria-labelledby={heading}>
+            {header}
+            {updates?.status}
+            <div className="grid gap-6">
+              {group.categories.map((category) =>
+                renderPluginGroup(category, group.id),
+              )}
+            </div>
+          </section>
+        </PluginListEntry>
+      );
+    }
+    const rows =
+      showCategories && openCategory
+        ? group.plugins.slice(0, categoryPreviewLimit)
+        : group.plugins;
+    const rowMotion =
+      installedUpdates.checking && (parent ?? group.id) === "installed"
+        ? { ...listMotion, animate: { ...listMotion.animate, opacity: 0.5 } }
+        : listMotion;
+    return (
+      <PluginListEntry {...listMotion} key={key}>
+        <PluginRows
+          labelledBy={group.label ? heading : undefined}
+          layout={pluginsPage ? "plain" : "rows"}
+          header={header}
+          notice={updates?.status}
+          footer={
+            rows.length < group.plugins.length && (
+              <div className="flex justify-center pt-4">
+                <Button
+                  aria-label={`Show more in ${group.label}`}
+                  onClick={openCategory}
+                >
+                  Show more
+                </Button>
+              </div>
+            )
+          }
+        >
           <AnimatePresence initial={false} mode="popLayout" propagate>
-            {group.plugins.map((plugin) => {
+            {rows.map((plugin) => {
               const id = plugin.manifest.id;
+              const { name, description, metadata, previewMedia, icon } =
+                pluginCard(plugin);
               const active = id === selectedPluginId;
               const access = pluginAccess(plugin);
               const accessReason = restrictedPlugin(plugin)
@@ -1386,230 +2108,135 @@ export function Settings({
               const failure =
                 plugin.error ??
                 (running?.revision === plugin.revision ? running.error : null);
-              const updateAvailable =
-                !!plugins.imports &&
-                !managedBy(managed, id) &&
-                pluginUpdateAvailable(updateSnapshot, plugin);
-              const bundledId =
-                plugin.source === "bundled" ? plugin.manifest.id : undefined;
-              const presentation =
-                bundledId !== undefined && bundledId in BUNDLED_PRESENTATION
-                  ? BUNDLED_PRESENTATION[
-                      bundledId as keyof typeof BUNDLED_PRESENTATION
-                    ]
-                  : undefined;
-              const displayName = presentation
-                ? t(presentation.name)
-                : plugin.manifest.name;
-              const displayDescription = presentation
-                ? t(presentation.description)
-                : plugin.manifest.description;
-              const name = (
-                <span className={styles.pluginName}>
-                  <span>{displayName}</span>
-                  {plugin.source === "bundled" && (
-                    <CheckCircleIcon
-                      size={14}
-                      strokeWidth={2.5}
-                      aria-hidden="true"
-                    />
-                  )}
-                  {isEssentialPlugin(plugin) && (
-                    <SparklesIcon
-                      size={14}
-                      role="img"
-                      aria-label={t`Essential`}
-                      aria-hidden={false}
-                      title={t`Essential`}
-                    />
-                  )}
-                </span>
-              );
+              const updateAvailable = installedView
+                ? installedUpdateIds.has(id)
+                : !!plugins.imports &&
+                  !managedBy(managed, id) &&
+                  pluginUpdateAvailable(updateSnapshot, plugin);
               return (
-                <PluginListEntry key={id} {...listMotion}>
-                  <article
-                    className={styles.plugin}
-                    data-core={core || undefined}
-                  >
-                    <Target
-                      ref={
-                        active
-                          ? (target: HTMLButtonElement | null) => {
-                              if (target) pluginTrigger.current = target;
-                            }
-                          : undefined
-                      }
-                      type="button"
-                      data-plugin-id={id}
-                      data-access-state={
-                        plugin.enabled && accessReason ? "" : undefined
-                      }
-                      className={styles.pluginRow}
-                      data-enabled={plugin.enabled}
-                      aria-label={t`View ${displayName} details`}
-                      aria-describedby={
-                        [
-                          plugin.manifest.description
-                            ? `plugin-description-${id}`
-                            : null,
-                          plugin.source === "external" &&
-                          (plugin.publisher || managedBy(managed, id))
-                            ? `plugin-publisher-${id}`
-                            : null,
-                          isEssentialPlugin(plugin)
-                            ? `plugin-essential-${id}`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" ") || undefined
-                      }
-                      aria-expanded={active}
-                      aria-controls={active ? "plugin-details" : undefined}
-                      onClick={(event) => {
-                        pluginTrigger.current = event.currentTarget;
-                        holdPluginRow(event.currentTarget);
-                        if (!active) setActivationAttempt(undefined);
-                        showPluginDetails(active ? undefined : id);
-                      }}
-                    >
-                      {isEssentialPlugin(plugin) && (
-                        <span id={`plugin-essential-${id}`} className="sr-only">
-                          {t`Essential`}
-                        </span>
-                      )}
-                      {core ? (
-                        <>
-                          <PluginIcon plugin={plugin} />
-                          {name}
-                          <span
-                            id={`plugin-description-${id}`}
-                            className={styles.pluginCoreDescription}
-                          >
-                            {displayDescription}
-                          </span>
-                        </>
-                      ) : (
-                        <ChoiceRow
-                          leading={<PluginIcon plugin={plugin} />}
-                          label={name}
-                          description={
-                            displayDescription ? (
-                              <span
-                                id={`plugin-description-${id}`}
-                                className={styles.pluginRowDescription}
-                              >
-                                {displayDescription}
-                              </span>
-                            ) : undefined
+                <PluginListEntry key={id} {...rowMotion}>
+                  <PluginListingRow
+                    buttonProps={{
+                      ref: active
+                        ? (target) => {
+                            if (target) pluginTrigger.current = target;
                           }
+                        : undefined,
+                      "data-plugin-id": id,
+                      "data-enabled": plugin.enabled,
+                      "aria-description": [description, metadata.join(", ")]
+                        .filter(Boolean)
+                        .join(" "),
+                      "aria-expanded": pluginsPage
+                        ? pluginProduct === `installed:${id}`
+                        : active,
+                      "aria-controls":
+                        !pluginsPage && active ? "plugin-details" : undefined,
+                    }}
+                    label={t`View ${name} details`}
+                    onOpen={(event) => {
+                      pluginTrigger.current = event.currentTarget;
+                      holdPluginRow(event.currentTarget);
+                      if (!active) setActivationAttempt(undefined);
+                      showPluginDetails(
+                        !pluginsPage && active ? undefined : id,
+                        event.currentTarget,
+                      );
+                    }}
+                    previewMedia={pluginsPage ? previewMedia : undefined}
+                    fallbackIcon={icon}
+                    title={name}
+                    titleAccessory={
+                      plugin.source === "bundled" && (
+                        <CheckCircleIcon
+                          size={14}
+                          strokeWidth={2.5}
+                          aria-hidden="true"
                         />
-                      )}
-                      {plugin.source === "external" && (
-                        <span id={`plugin-publisher-${id}`}>
-                          <PluginProvenance
-                            source={plugin.source}
-                            publisher={plugin.publisher}
-                            managedBy={managedBy(managed, id)?.source}
-                            managedAutomatic={
-                              managedBy(managed, id)?.entry.update ===
-                              "automatic"
-                            }
-                            className={styles.pluginRowAuthor}
-                          />
-                        </span>
-                      )}
-                    </Target>
-                    <div className={styles.pluginRowAction}>
-                      {plugin.enabled && accessReason && (
-                        <span className="text-caption text-muted self-center">
-                          {access === "checking"
-                            ? t`Checking…`
-                            : t`Unavailable`}
-                        </span>
-                      )}
-                      {updateAvailable ? (
-                        <Tooltip
-                          content={null}
-                          open={false}
-                          disableHoverablePopup
-                        >
-                          <Button
-                            size="sm"
-                            variant="prominent"
-                            disabled={busy}
-                            aria-label={t`Update ${plugin.manifest.name}`}
-                            onClick={(event) => {
-                              holdPluginRow(event.currentTarget);
-                              setActivationAttempt(undefined);
-                              showPluginDetails(id);
-                              setReviewPluginId(id);
-                            }}
+                      )
+                    }
+                    subtitle={description}
+                    metadata={metadata}
+                    action={
+                      <>
+                        {plugin.enabled && accessReason && (
+                          <span className="text-caption text-muted self-center">
+                            {access === "checking"
+                              ? t`Checking…`
+                              : t`Unavailable`}
+                          </span>
+                        )}
+                        {updateAvailable ? (
+                          <Tooltip
+                            content={null}
+                            open={false}
+                            disableHoverablePopup
                           >
-                            {t`Update`}
+                            <Button
+                              size="sm"
+                              variant="prominent"
+                              disabled={busy}
+                              aria-label={t`Update ${name}`}
+                              onClick={(event) => {
+                                setActivationAttempt(undefined);
+                                holdPluginRow(event.currentTarget);
+                                showPluginDetails(id, event.currentTarget);
+                                setReviewPluginId(id);
+                              }}
+                            >
+                              {t`Update`}
+                            </Button>
+                          </Tooltip>
+                        ) : isRequiredPlugin(plugin) ? (
+                          <Button variant="outline" size="sm" disabled>
+                            {t`Required`}
                           </Button>
-                        </Tooltip>
-                      ) : isRequiredPlugin(plugin) ? (
-                        <Button variant="outline" size="sm" disabled>
-                          {t`Required`}
-                        </Button>
-                      ) : (
-                        <Tooltip
-                          content={accessReason}
-                          {...(accessReason ? {} : { open: false })}
-                          disableHoverablePopup
-                        >
-                          <Button
-                            variant={
-                              plugin.enabled
-                                ? "subtle"
-                                : accessReason
-                                  ? "outline"
-                                  : "prominent"
-                            }
-                            size="sm"
-                            aria-label={`${pluginActionLabel(t, plugin, access)} ${displayName}`}
-                            disabled={pluginToggleDisabled(
-                              plugin,
-                              access,
-                              busy,
-                            )}
-                            loading={
-                              !plugin.enabled &&
-                              restrictedPlugin(plugin) &&
-                              access === "checking"
-                            }
-                            aria-describedby={
-                              accessReason ? `plugin-access-${id}` : undefined
-                            }
-                            focusableWhenDisabled
-                            onClick={() => togglePlugin(plugin)}
+                        ) : (
+                          <Tooltip
+                            content={accessReason}
+                            {...(accessReason ? {} : { open: false })}
+                            disableHoverablePopup
                           >
-                            {pluginActionLabel(t, plugin, access)}
-                          </Button>
-                        </Tooltip>
-                      )}
-                      <PluginMenu
-                        plugin={plugin}
-                        plugins={plugins}
-                        busy={busy}
-                        label={t`More actions for ${displayName}`}
-                        onRemoved={() => pluginSection.current?.focus()}
-                        {...(updateAvailable
-                          ? {
-                              toggle: {
-                                label: pluginActionLabel(t, plugin, access),
-                                disabled: pluginToggleDisabled(
-                                  plugin,
-                                  access,
-                                  busy,
-                                ),
-                                run: () => togglePlugin(plugin),
-                              },
-                            }
-                          : {})}
-                      />
-                    </div>
-                  </article>
+                            <Button
+                              variant={
+                                plugin.enabled
+                                  ? "subtle"
+                                  : accessReason
+                                    ? "outline"
+                                    : "prominent"
+                              }
+                              size="sm"
+                              aria-label={`${pluginActionLabel(t, plugin, access)} ${name}`}
+                              disabled={pluginToggleDisabled(
+                                plugin,
+                                access,
+                                busy,
+                              )}
+                              loading={
+                                !plugin.enabled &&
+                                restrictedPlugin(plugin) &&
+                                access === "checking"
+                              }
+                              aria-describedby={
+                                accessReason ? `plugin-access-${id}` : undefined
+                              }
+                              focusableWhenDisabled
+                              onClick={(event) => {
+                                if (!pluginsPage && plugin.source === "bundled")
+                                  focusedToggle.current = {
+                                    plugin,
+                                    button: event.currentTarget,
+                                  };
+                                togglePlugin(plugin);
+                              }}
+                            >
+                              {pluginActionLabel(t, plugin, access)}
+                            </Button>
+                          </Tooltip>
+                        )}
+                      </>
+                    }
+                  />
                   {accessReason && (
                     <p id={`plugin-access-${id}`} className="sr-only">
                       {accessReason}
@@ -1637,7 +2264,7 @@ export function Settings({
               );
             })}
           </AnimatePresence>
-        </Group>
+        </PluginRows>
       </PluginListEntry>
     );
   };
@@ -1668,10 +2295,79 @@ export function Settings({
           : null}
     </div>
   );
+  const renderPluginDetails = (
+    plugin: PluginInfo,
+    catalog: Catalog,
+    close: () => void,
+    inDialog = false,
+  ) => {
+    const id = plugin.manifest.id;
+    const running = activation[id];
+    return (
+      <PluginDetails
+        key={`${id}:${requestedPluginId ? navigation?.entryId : ""}`}
+        plugin={plugin}
+        credentials={credentials}
+        viewer={viewer}
+        revealSecret={
+          requestedPluginId === plugin.manifest.id ? revealSecret : undefined
+        }
+        onSecretRevealed={clearRevealSecret}
+        inDialog={inDialog}
+        openUpdateSettings={requestedPluginId === id}
+        managed={managedBy(managed, id)}
+        catalog={catalog}
+        initialUpdateAvailable={
+          !managedBy(managed, id) &&
+          pluginUpdateAvailable(updateSnapshot, plugin)
+        }
+        updateChecks={updateChecks}
+        authorizeGit={authorizePluginGit}
+        reviewRequested={reviewPluginId === id}
+        onReviewHandled={() => setReviewPluginId(undefined)}
+        holdReview={installRequests?.holdReview}
+        failure={
+          plugin.error ??
+          (running?.revision === plugin.revision ? running.error : null)
+        }
+        retryable={canRetryPlugin(plugin, running, !!externalPluginsPaused)}
+        busy={busy}
+        access={pluginAccess(plugin)}
+        onCheckAccess={() => adminAccess?.retry(id)}
+        plugins={plugins}
+        onToggle={() => togglePlugin(plugin)}
+        close={detailsClose}
+        onClose={close}
+        sections={pluginSections(id)}
+        openSection={openSection}
+      />
+    );
+  };
   const detail = (
     <>
+      {pluginsPage && visited.has("plugins") && (
+        <PanelHeader
+          title={
+<PanelHeaderLabel title={t`Plugins`} icon={<PuzzleIcon size={16} />} />
+          }
+          actions={
+            plugins.imports && catalog ? (
+              <span ref={setPluginImportActions} />
+            ) : undefined
+          }
+        />
+      )}
       <div
         ref={detailElement}
+        onScroll={
+          pluginsPage
+            ? (event) =>
+                navigation?.savePosition(
+                  PLUGIN_SCROLL,
+                  event.currentTarget.scrollTop,
+                )
+            : undefined
+        }
         className={`${styles.detail} buzz-settings-page`}
         data-integrated={navigationPane || undefined}
       >
@@ -1802,7 +2498,7 @@ export function Settings({
               key={`${client.viewer}:${selectedCommunity?.id ?? "local"}`}
               communities={communities}
               community={selectedCommunity}
-              onUnsavedChange={onUnsavedChange}
+              onUnsavedChange={setProfileDirty}
             />
           )}
         </div>
@@ -1810,6 +2506,7 @@ export function Settings({
           <div hidden={selected !== "local-settings"}>
             {visited.has("local-settings") && (
               <CommunityLocalSettings
+                onUnsavedChange={setLocalDirty}
                 key={`${client.viewer}:${selectedCommunity.id}`}
                 communities={communities}
                 community={selectedCommunity}
@@ -1876,34 +2573,40 @@ export function Settings({
             {visited.has("developer") && <DeveloperSettings />}
           </div>
         )}
-        <div hidden={selected !== "plugins"}>
+        <div
+          hidden={selected !== "plugins"}
+          className={pluginsPage ? styles.pluginPage : undefined}
+        >
           {visited.has("plugins") && (
             <section
               ref={pluginSection}
               tabIndex={-1}
-              aria-labelledby="plugin-settings-title"
+              aria-labelledby={
+                pluginsPage ? undefined : "plugin-settings-title"
+              }
+              aria-label={
+                pluginsPage
+                  ? exploringPlugins
+                    ? "Explore plugins"
+                    : "Installed plugins"
+                  : undefined
+              }
+              className={pluginsPage ? styles.pluginPageContent : undefined}
             >
-              <motion.div {...layoutMotion} className={styles.pluginHeading}>
-                <Header
-                  id="plugin-settings-title"
-                  title={t`Manage plugins`}
-                  actions={
-                    plugins.imports && catalog ? (
-                      <span ref={setPluginImportActions} />
-                    ) : undefined
-                  }
-                />
-              </motion.div>
-              <AnimatePresence initial={false} mode="popLayout">
-                {coreGroup && renderPluginGroup(coreGroup)}
-              </AnimatePresence>
-
-              {plugins.imports && catalog && (
-                <motion.div
-                  {...layoutMotion}
-                  className={styles.pluginCoreSection}
-                >
-                  <PluginUpdateNoticeSetting />
+              {!pluginsPage && (
+                <motion.div {...layoutMotion} className={styles.pluginHeading}>
+                  <Header
+                    id="plugin-settings-title"
+                    title={t`Manage plugins`}
+                    actions={
+                      plugins.imports && catalog ? (
+                        <>
+                          <span ref={setPluginImportActions} />
+                          <PluginUpdateNoticeMenu />
+                        </>
+                      ) : undefined
+                    }
+                  />
                 </motion.div>
               )}
               {catalog && (
@@ -1916,48 +2619,108 @@ export function Settings({
                   fallbackFocus={() => pluginSection.current}
                 />
               )}
-              {catalog && (
-                <ManagedPlugins
-                  plugins={plugins}
-                  managed={managed}
-                  catalog={catalog}
-                  busy={busy}
-                  authorizeGit={authorizePluginGit}
-                  holdReview={installRequests?.holdReview}
-                />
+              {catalog &&
+                pluginsPage &&
+                activePluginTab === "all" &&
+                !browseCategory &&
+                onPluginCategory && (
+                  <PluginIntro
+                    core={pluginInventory.core}
+                    onBrowse={onPluginCategory}
+                  />
+                )}
+              {catalog && intro && (
+                <header className={styles.pluginIntro}>
+                  <h1 className={styles.pluginHeadline}>{t(intro.label)}</h1>
+                  <p className="m-0 text-pretty text-body text-secondary">
+                    {t(intro.description)}
+                  </p>
+                </header>
               )}
               {catalog && (
-                <motion.div {...layoutMotion} className={styles.pluginToolbar}>
-                  <motion.div {...layoutMotion}>
+                <div className={styles.pluginToolbar}>
+                  {browseCategory ? (
+                    <Button
+                      variant="subtle"
+                      size="md"
+                      onClick={() => onPluginCategory?.(null)}
+                    >
+                      <CaretLeftIcon size={16} aria-hidden="true" />
+                      {t`Back`}
+                    </Button>
+                  ) : pluginsPage ? (
+                    <div ref={pluginTabControl} className="min-w-0">
+                      <Tabs
+                        variant="pills"
+                        label={t`Plugins`}
+                        items={nativePluginTabs.map((tab) =>
+                          tab.value === "installed" && updateCount > 0
+                            ? {
+                                ...tab,
+                                label: t(tab.label),
+                                trailing: (
+                                  <CountBadge
+                                    count={updateCount}
+                                    label={updateLabel}
+                                  />
+                                ),
+                              }
+                            : { ...tab, label: t(tab.label) },
+                        )}
+                        value={activePluginTab}
+                        onValueChange={(tab) => onPluginTabChange?.(tab)}
+                      />
+                    </div>
+                  ) : (
                     <Tabs
                       variant="panel"
-                      label={t`Plugin filters`}
-                      items={[
-                        {
-                          value: "all",
-                          label: t`All plugins`,
-                          panelId: "plugin-results-all",
-                        },
-                        {
-                          value: "essentials",
-                          label: t`Essentials`,
-                          panelId: "plugin-results-essentials",
-                        },
-                      ]}
-                      value={pluginFilter}
-                      onValueChange={setPluginFilter}
+                      label={t`Plugins`}
+                      items={pluginTabs.map((tab) => ({
+                        ...tab,
+                        label: t(tab.label),
+                      }))}
+                      value={localPluginFilter}
+                      onValueChange={setLocalPluginFilter}
                     />
-                  </motion.div>
-                  <motion.div {...layoutMotion} className={styles.pluginSearch}>
-                    <SearchField
-                      inputRef={pluginSearch}
-                      label={t`Search plugins`}
-                      placeholder={t`Search plugins…`}
-                      value={pluginQuery}
-                      onValueChange={setPluginQuery}
-                    />
-                  </motion.div>
-                </motion.div>
+                  )}
+                  {pluginsPage ? (
+                    !browseCategory && (
+                      <div className={styles.pluginBrowseTools}>
+                        <div
+                          className={styles.pluginSearchReveal}
+                          data-open={searchExpanded || undefined}
+                        >
+                          {!searchExpanded && (
+                            <IconButton
+                              ref={searchTrigger}
+                              aria-label={t`Search plugins`}
+                              size="sm"
+                              icon={
+                                <MagnifyingGlassIcon
+                                  size={16}
+                                  aria-hidden="true"
+                                />
+                              }
+                              onClick={() => setSearchOpen(true)}
+                            />
+                          )}
+                          <div
+                            className={styles.pluginSearchInput}
+                            inert={!searchExpanded}
+                            aria-hidden={!searchExpanded}
+                          >
+                            {pluginSearchField}
+                          </div>
+                        </div>
+                        {pluginSortControl}
+                      </div>
+                    )
+                  ) : (
+                    <div className={styles.pluginSearch}>
+                      {pluginSearchField}
+                    </div>
+                  )}
+                </div>
               )}
               {catalog && installRequest && installRequests && (
                 <UrlInstallRequestReview
@@ -1971,13 +2734,13 @@ export function Settings({
                   onOpenInstalled={openInstalledPlugin}
                 />
               )}
-              {catalog && linkedPlugin && "url" in linkedPlugin && (
+              {catalog && urlLink && (
                 <UrlPluginInstallReview
                   key={`url:${navigation?.entryId}`}
                   plugins={plugins}
                   catalog={catalog}
                   busy={busy}
-                  source={linkedPlugin}
+                  source={urlLink}
                   requester={t`A link`}
                   holdReview={installRequests?.holdReview}
                   returnFocus={() => pluginSection.current}
@@ -2016,7 +2779,12 @@ export function Settings({
                   authorizeGit={authorizePluginGit}
                   onOpenInstalled={openInstalledPlugin}
                   returnFocus={() =>
-                    detailsClose.current ?? visibleReturn(null)
+                    productContent.current ??
+                    visibleReturn(
+                      linkedPlugin || installRequest
+                        ? pluginSection.current
+                        : null,
+                    )
                   }
                 />
               ) : configuration.status === "recovery" ? (
@@ -2050,123 +2818,196 @@ export function Settings({
                   )}
                 </div>
                 {catalog &&
-                  (["all", "essentials"] as const).map((filter) => (
-                    <div
-                      key={filter}
-                      hidden={filter !== pluginFilter}
-                      className={
-                        filter === pluginFilter
-                          ? styles.pluginCategories
-                          : undefined
-                      }
-                      role="tabpanel"
-                      id={`plugin-results-${filter}`}
-                      aria-labelledby={`plugin-results-${filter}-tab`}
-                    >
-                      {filter === pluginFilter && (
-                        <>
-                          {pluginGroups.length === 0 && (
-                            <EmptyState
-                              icon={<SquaresFourIcon size={24} />}
-                              title={
-                                pluginFiltersActive
-                                  ? coreGroup
-                                    ? t`No other plugins match`
-                                    : t`No plugins match`
-                                  : coreGroup
-                                    ? t`No other plugins`
-                                    : t`No plugins yet`
-                              }
-                              description={
-                                pluginFiltersActive
-                                  ? t`Try another search or show all plugins.`
-                                  : t`Additional plugins will appear here.`
-                              }
-                              action={
-                                pluginFiltersActive ? (
-                                  <Button
-                                    variant="subtle"
-                                    onClick={() => {
-                                      setPluginQuery("");
-                                      setPluginFilter("all");
-                                      pluginSearch.current?.focus();
-                                    }}
-                                  >
-                                    {t`Clear filters`}
-                                  </Button>
-                                ) : undefined
-                              }
-                            />
+                  (pluginsPage ? nativePluginTabs : pluginTabs).map(
+                    ({ value: filter, panelId }) => {
+                      const catalogTab =
+                        filter === "all" || filter === "marketplace";
+                      return (
+                        <PluginRowPreviewGroup
+                          key={filter}
+                          hidden={filter !== pluginFilter}
+                          className={
+                            filter === pluginFilter
+                              ? styles.pluginCategories
+                              : undefined
+                          }
+                          id={panelId}
+                          data-home-grid={showCategories || undefined}
+                          {...(browseCategory && filter === pluginFilter
+                            ? {}
+                            : {
+                                role: "tabpanel",
+                                "aria-labelledby": `${panelId}-tab`,
+                              })}
+                        >
+                          {filter === pluginFilter &&
+                            showCategories &&
+                            onPluginCategory && (
+                              <PluginCategoryTiles
+                                groups={coreCategories}
+                                onBrowse={onPluginCategory}
+                              />
+                            )}
+                          {filter === pluginFilter && (
+                            <>
+                              {updateControls &&
+                                !pluginGroups.some(
+                                  (group) => group.id === "installed",
+                                ) && (
+                                  <div>
+                                    <div className="flex justify-end">
+                                      {updateControls}
+                                    </div>
+                                    {installedUpdates.status}
+                                  </div>
+                                )}
+                              {pluginGroups.length === 0 &&
+                                (browseCategory ||
+                                  !catalogTab ||
+                                  matchingRecommendations.length === 0) && (
+                                  <EmptyState
+                                    icon={<SquaresFourIcon size={24} />}
+                                    title={
+                                      pluginFiltersActive
+                                        ? t`No plugins match`
+                                        : t`No plugins to show`
+                                    }
+                                    description={
+                                      pluginFiltersActive
+                                        ? t`Try another search.`
+                                        : undefined
+                                    }
+                                    action={
+                                      pluginFiltersActive ? (
+                                        <Button
+                                          variant="subtle"
+                                          onClick={() => {
+                                            if (browseActive)
+                                              setBrowseQuery("");
+                                            else setPluginQuery("");
+                                            pluginSearch.current?.focus();
+                                          }}
+                                        >
+                                          {t`Clear search`}
+                                        </Button>
+                                      ) : undefined
+                                    }
+                                  />
+                                )}
+                              <AnimatePresence initial={false} mode="popLayout">
+                                {pluginGroups.map((group) =>
+                                  renderPluginGroup(group),
+                                )}
+                              </AnimatePresence>
+                            </>
                           )}
-                          <AnimatePresence initial={false} mode="popLayout">
-                            {pluginGroups.map(renderPluginGroup)}
-                          </AnimatePresence>
-                        </>
-                      )}
-                    </div>
-                  ))}
+                          {filter === pluginFilter &&
+                            catalogTab &&
+                            !browseCategory && (
+                              <ManagedPlugins
+                                plugins={plugins}
+                                managed={
+                                  managed?.status === "ready"
+                                    ? {
+                                        ...managed,
+                                        plugins: matchingRecommendations,
+                                      }
+                                    : managed
+                                }
+                                catalog={catalog}
+                                busy={busy}
+                                authorizeGit={authorizePluginGit}
+                                holdReview={installRequests?.holdReview}
+                              />
+                            )}
+                        </PluginRowPreviewGroup>
+                      );
+                    },
+                  )}
               </div>
             </section>
           )}
         </div>
       </div>
-      {showingDetails && selectedPlugin && catalog && (
-        <PluginDetails
-          key={`${selectedPlugin.manifest.id}:${requestedPluginId ? navigation?.entryId : ""}`}
-          plugin={selectedPlugin}
-          openUpdateSettings={requestedPluginId === selectedPlugin.manifest.id}
-          managed={managedBy(managed, selectedPlugin.manifest.id)}
-          catalog={catalog}
-          initialUpdateAvailable={
-            !managedBy(managed, selectedPlugin.manifest.id) &&
-            pluginUpdateAvailable(updateSnapshot, selectedPlugin)
-          }
-          updateChecks={updateChecks}
-          authorizeGit={authorizePluginGit}
-          reviewRequested={reviewPluginId === selectedPlugin.manifest.id}
-          onReviewHandled={() => setReviewPluginId(undefined)}
-          holdReview={installRequests?.holdReview}
-          failure={selectedFailure}
-          retryable={canRetryPlugin(
-            selectedPlugin,
-            selectedRunning,
-            !!externalPluginsPaused,
-          )}
-          busy={busy}
-          access={pluginAccess(selectedPlugin)}
-          onCheckAccess={() => adminAccess?.retry(selectedPlugin.manifest.id)}
-          plugins={plugins}
-          onToggle={() => togglePlugin(selectedPlugin)}
-          close={detailsClose}
-          onClose={closePluginDetails}
-          sections={selectedSections}
-          openSection={openSection}
-          credentials={credentials}
-          viewer={viewer}
-          revealSecret={
-            requestedPluginId === selectedPlugin.manifest.id
-              ? revealSecret
-              : undefined
-          }
-          onSecretRevealed={clearRevealSecret}
-        />
-      )}
+      {showingDetails &&
+        selectedPlugin &&
+        catalog &&
+        renderPluginDetails(selectedPlugin, catalog, closePluginDetails)}
     </>
   );
+  const productId = pluginProduct?.slice(pluginProduct.indexOf(":") + 1);
+  const productPlugin = productId ? installedById.get(productId) : undefined;
+  const renderProduct = (body: ReactNode) => (
+    <Dialog
+      headerActions={
+        productPlugin?.source === "bundled" ? (
+          <PluginListingActions
+            link={`buzz://settings?section=plugins&pluginId=${encodeURIComponent(productPlugin.manifest.id)}`}
+          />
+        ) : undefined
+      }
+      key={pluginProduct}
+      open
+                title={t`Plugin details`}
+      placement="inline"
+      container={productHost}
+      size="medium"
+      chromeSpacing="padded"
+      visit={pluginProduct === addressedProduct}
+      initialFocus={() => {
+        // WebKit can scroll a tall focus target under the sticky dialog header.
+        const content = productContent.current;
+        (content?.querySelector("h2") ?? content)?.focus({
+          preventScroll: true,
+        });
+        return false;
+      }}
+      onOpenChange={(open) => {
+        if (!open) closePluginProduct();
+      }}
+      onEscape={() => behindModal(productContent.current)}
+      finalFocus={() =>
+        productOpener.current?.isConnected
+          ? productOpener.current
+          : ((productId ? pluginRow(productId) : null) ?? pluginSection.current)
+      }
+    >
+      <div ref={productContent} data-plugin-product="" tabIndex={-1}>
+        {announcement}
+        {body}
+      </div>
+    </Dialog>
+  );
+  const productDialog =
+    pluginsPage &&
+    selected === "plugins" &&
+    productHost &&
+    catalog &&
+    productId &&
+    pluginProduct &&
+    renderProduct(
+      productPlugin ? (
+        renderPluginDetails(productPlugin, catalog, closePluginProduct, true)
+      ) : (
+        <p role="status">This plugin is unavailable.</p>
+      ),
+    );
   // The Settings modal supplies its own frame, title and section navigation.
   if (navigationPane)
     return (
       <div
         className={styles.navigationPane}
+        data-plugin-page={pluginsPage || undefined}
         data-plugin-catalog={selected === "plugins" || undefined}
       >
-        {announcement}
+        {!productDialog && announcement}
         <div
-          ref={layout}
+          ref={setPluginLayout}
           className={styles.layout}
           data-plugin-detail={showingDetails ? "" : undefined}
         >
           {detail}
+          {productDialog}
         </div>
       </div>
     );

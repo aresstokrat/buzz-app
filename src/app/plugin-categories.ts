@@ -16,20 +16,71 @@ import {
 const otherPluginCategory = {
   id: "other",
   label: msg`Other`,
+  description: msg`Explore the plugins that come with Buzz.`,
   icon: PuzzleIcon,
 } as const;
 
 export const pluginCategoryDefinitions = [
-  { id: "catch-up", label: msg`Search & catch up`, icon: MagnifyingGlassIcon },
-  { id: "messaging", label: msg`Communication`, icon: ChatsCircleIcon },
-  { id: "docs-files", label: msg`Documents`, icon: FileTextIcon },
-  { id: "tasks-projects", label: msg`Work management`, icon: ListChecksIcon },
-  { id: "agents", label: msg`Agents`, icon: RobotIcon },
-  { id: "engineering", label: msg`Engineering`, icon: CodeIcon },
-  { id: "data-insights", label: msg`Analytics`, icon: ChartBarIcon },
-  { id: "people-communities", label: msg`Community`, icon: UsersIcon },
-  { id: "customize", label: msg`Customization`, icon: PaletteIcon },
-  { id: "just-for-fun", label: msg`Just for fun`, icon: SmileyIcon },
+  {
+    id: "catch-up",
+    label: msg`Search & catch up`,
+    description: msg`Find conversations, follow threads, and see what you missed.`,
+    icon: MagnifyingGlassIcon,
+  },
+  {
+    id: "messaging",
+    label: msg`Communication`,
+    description: msg`Write or translate messages, share reactions, or talk with someone.`,
+    icon: ChatsCircleIcon,
+  },
+  {
+    id: "docs-files",
+    label: msg`Documents`,
+    description: msg`Create or open docs, wikis, and files.`,
+    icon: FileTextIcon,
+  },
+  {
+    id: "tasks-projects",
+    label: msg`Work management`,
+    description: msg`Plan projects, track issues, and follow up on tasks.`,
+    icon: ListChecksIcon,
+  },
+  {
+    id: "agents",
+    label: msg`Agents`,
+    description: msg`Set up agents and manage their work.`,
+    icon: RobotIcon,
+  },
+  {
+    id: "engineering",
+    label: msg`Engineering`,
+    description: msg`Build, review, deploy, or operate software.`,
+    icon: CodeIcon,
+  },
+  {
+    id: "data-insights",
+    label: msg`Analytics`,
+    description: msg`Find datasets, run queries, chart results, and monitor metrics.`,
+    icon: ChartBarIcon,
+  },
+  {
+    id: "people-communities",
+    label: msg`Community`,
+    description: msg`Find people, join channels, and manage membership.`,
+    icon: UsersIcon,
+  },
+  {
+    id: "customize",
+    label: msg`Customization`,
+    description: msg`Change how Buzz looks, organize your sidebar, and choose how messages appear.`,
+    icon: PaletteIcon,
+  },
+  {
+    id: "just-for-fun",
+    label: msg`Just for fun`,
+    description: msg`Add playful touches to your chats and the rest of Buzz.`,
+    icon: SmileyIcon,
+  },
   otherPluginCategory,
 ] as const;
 
@@ -51,3 +102,6 @@ export function pluginCategory(category: string | undefined) {
     otherPluginCategory
   );
 }
+export const pluginCategoryIcon = (id: string | undefined) =>
+  pluginCategory(id).icon;
+export const pluginCategoryLabel = (id: string) => pluginCategory(id).label;

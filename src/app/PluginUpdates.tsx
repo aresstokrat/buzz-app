@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { msg, plural } from "@lingui/core/macro";
+import { installedPluginsTarget } from "../features/marketplace/installed-plugins";
 import {
   createContext,
   useCallback,
@@ -37,11 +38,12 @@ import {
 import type { AppServices } from "./services";
 import { Button } from "../shared/design-system/ui/Button";
 import { LoadingRegion } from "../shared/design-system/ui/LoadingRegion";
-import { Select } from "../shared/design-system/ui/Select";
-import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { ToastNotice } from "../shared/design-system/ui/Toast";
 import {
+  MenuGroupLabel,
   MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuPopup,
   MenuRoot,
   MenuTrigger,
@@ -53,6 +55,7 @@ import {
   MenuTrailing,
 } from "../shared/design-system/ui/Menu";
 import {
+  DotsThreeIcon,
   DownloadIcon,
   SquaresFourIcon,
   XIcon,
@@ -632,12 +635,7 @@ export function PluginUpdates({
         preparing: pendingUpdate?.id,
         open,
         dismiss,
-        manage: () =>
-          void navigation.open({
-            version: 1,
-            kind: "settings",
-            section: "plugins",
-          }),
+        manage: () => void navigation.open(installedPluginsTarget),
         checking,
         checkAgain,
         busy: state.busy || !!action || !!pendingUpdate,
@@ -667,12 +665,7 @@ export function PluginUpdates({
           closeLabel={t`Dismiss automatic plugin changes`}
           navigation={{
             label: t`Manage plugins`,
-            open: () =>
-              void navigation.open({
-                version: 1,
-                kind: "settings",
-                section: "plugins",
-              }),
+            open: () => void navigation.open(installedPluginsTarget),
           }}
         />
       )}
@@ -1100,30 +1093,35 @@ const noticeChoices: readonly {
 ];
 
 /** How often automatic plugin update notices may appear on this device. */
-export function PluginUpdateNoticeSetting() {
+export function PluginUpdateNoticeMenu() {
   const { t } = useLingui();
   const interval = useUpdateNoticeInterval();
+  const label = t`Top bar update notices`;
   return (
-    <SettingsGroup>
-      <Select
-        variant="preference"
-        label={t`Update notices`}
-        description={t`A new plugin update shows in the top bar at most this often. The Plugins menu lists every available update.`}
-        value={interval}
-        groups={[
-          {
-            label: "",
-            options: noticeChoices.map(({ value, label }) => ({
-              value,
-              label: t(label),
-            })),
-          },
-        ]}
-        onValueChange={(value) => {
-          const choice = noticeChoices.find((item) => item.value === value);
-          if (choice) setUpdateNoticeInterval(choice.value);
-        }}
+    <MenuRoot>
+      <MenuTrigger
+        render={
+          <IconButton
+            aria-label={label}
+            title={label}
+            hint="familiar"
+            icon={<DotsThreeIcon size={16} aria-hidden="true" />}
+          />
+        }
       />
-    </SettingsGroup>
+      <MenuPopup align="end" aria-label={label}>
+        <MenuRadioGroup
+          value={interval}
+          onValueChange={setUpdateNoticeInterval}
+        >
+          <MenuGroupLabel>{label}</MenuGroupLabel>
+          {noticeChoices.map(({ value, label }) => (
+            <MenuRadioItem key={value} value={value} closeOnClick>
+              {t(label)}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+      </MenuPopup>
+    </MenuRoot>
   );
 }

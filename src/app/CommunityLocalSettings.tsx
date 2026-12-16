@@ -28,10 +28,12 @@ export function CommunityLocalSettings({
   communities,
   community,
   viewer,
+  onUnsavedChange,
 }: {
   communities: Communities;
   community: Membership;
   viewer: string | undefined;
+  onUnsavedChange?: (dirty: boolean) => void;
 }) {
   const { t } = useLingui();
   const notify = useToastNotification();
@@ -87,6 +89,7 @@ export function CommunityLocalSettings({
         <DefaultLifetimeSettings scope={relayPartition(address, viewer)} />
       )}
       <CommunityRepositoriesSettings
+        onUnsavedChange={onUnsavedChange}
         communities={communities}
         community={community.id}
         viewer={viewer}
