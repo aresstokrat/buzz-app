@@ -24,6 +24,8 @@ const nonIconDependencies = new Set([
   "@hypothesi/tauri-mcp-server", // Native MCP client.
   "@jsquash/webp", // Lossless media encoder, not an icon catalog.
   // UI string localization and its catalog tooling, not icon catalogs.
+  "@babel/core", // Lingui macro transform host, not an icon catalog.
+  "@lingui/babel-plugin-lingui-macro", // Lingui macro transform for i18n-worker-verify.mjs.
   "@lingui/cli",
   "@lingui/core",
   "@lingui/format-po",
