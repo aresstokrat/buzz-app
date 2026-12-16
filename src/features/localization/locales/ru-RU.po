@@ -99,10 +99,6 @@ msgstr " · Выполняется"
 msgid " · set by {setBy}"
 msgstr " · задано: {setBy}"
 
-#: src/app/Settings.tsx
-msgid " · updates automatically"
-msgstr " · обновляется автоматически"
-
 #: src/bundled/github/PullChecklist.tsx
 msgid " · waiting on {waiting}"
 msgstr " · ждут: {waiting}"
@@ -303,6 +299,11 @@ msgstr "(ручное управление) "
 msgid "(the key on your other device)."
 msgstr "(ключ на вашем другом устройстве)."
 
+#. placeholder {0}: group.plugins.length
+#: src/app/Settings.tsx
+msgid "{0, plural, one { plugin} other { plugins}}"
+msgstr "{0, plural, one { плагин} few { плагина} many { плагинов} other { плагинов}}"
+
 #: src/bundled/claude-code/tabs.tsx
 msgid "{0} · {1} thinking"
 msgstr "{0} · {1} — уровень размышлений"
@@ -457,6 +458,11 @@ msgstr "{0} плагинов"
 #: src/app/Settings.tsx
 msgid "{0} README"
 msgstr "README «{0}»"
+
+#. placeholder {0}: managedSource.source
+#: src/app/Settings.tsx
+msgid "{0} recommends a different version of this plugin."
+msgstr "{0} рекомендует другую версию этого плагина."
 
 #. placeholder {0}: authorName(thread, channel)
 #: src/app/shell/SearchResults.tsx
@@ -1344,10 +1350,6 @@ msgstr "{direction} на {percent}%"
 msgid "{phaseText} to {destinationName}"
 msgstr "{phaseText}: {destinationName}"
 
-#: src/app/Settings.tsx
-msgid "{pluginCount, plural, one { plugin} other { plugins}}"
-msgstr "{pluginCount, plural, one { плагин} few { плагина} many { плагинов} other { плагинов}}"
-
 #: src/features/conversation/ComposerCompletions.tsx
 msgid "{providerTitle} suggestions"
 msgstr "Подсказки {providerTitle}"
@@ -1581,6 +1583,14 @@ msgstr "{unresolved, plural, one {# не улажено из последних 
 msgid "{unresolved, plural, one {# unresolved} other {# unresolved}}"
 msgstr "{unresolved, plural, one {# не улажено} few {# не улажено} many {# не улажено} other {# не улажено}}"
 
+#: src/app/Settings.tsx
+msgid "{updateCount, plural, one { update} other { updates}}"
+msgstr "{updateCount, plural, one { обновление} few { обновления} many { обновлений} other { обновлений}}"
+
+#: src/app/Settings.tsx
+msgid "{updateSummary} available"
+msgstr "Доступно: {updateSummary}"
+
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "{uses} uses"
 msgstr "{uses} раз"
@@ -1749,10 +1759,6 @@ msgstr "Сетевой шлюз (например, VPN или SSO) перехв�
 #: src/bundled/agents/AgentsPage.tsx
 msgid "A new agent will be created with a fresh keypair. The imported agent is independent of the source — identity never travels."
 msgstr "Будет создан новый агент с новой парой ключей. Импортированный агент независим от источника — идентификатор никуда не переносится."
-
-#: src/app/PluginUpdates.tsx
-msgid "A new plugin update shows in the top bar at most this often. The Plugins menu lists every available update."
-msgstr "Новое обновление плагина появляется в верхней панели не чаще этого интервала. Меню «Плагины» показывает все доступные обновления."
 
 #: src/features/messages/follow-up-message.ts
 msgid "A queued recipient is no longer a member of this chat."
@@ -2186,6 +2192,10 @@ msgstr "Добавить людей или поделиться в канале"
 msgid "Add people, agents or a channel"
 msgstr "Добавить людей, агентов или канал"
 
+#: src/app/plugin-categories.ts
+msgid "Add playful touches to your chats and the rest of Buzz."
+msgstr "Добавляйте забавные нотки в чаты и остальную часть Buzz."
+
 #: src/bundled/emoji/EmojiPicker.tsx
 #: src/bundled/emoji/ReactionPicker.tsx
 msgid "Add reaction"
@@ -2268,6 +2278,10 @@ msgstr "Добавлен :{added}:"
 msgid "Added {addedName} to your agents."
 msgstr "{addedName} добавлен к вашим агентам."
 
+#: src/app/Settings.tsx
+msgid "Added by you"
+msgstr "Добавленные вами"
+
 #: src/bundled/channels/CanvasDiff.tsx
 msgid "Added: "
 msgstr "Добавлено: "
@@ -2287,10 +2301,6 @@ msgstr "Добавление…"
 #: src/features/messages/ReportMessageDialog.tsx
 msgid "Additional context (optional)"
 msgstr "Дополнительный контекст (необязательно)"
-
-#: src/app/Settings.tsx
-msgid "Additional plugins will appear here."
-msgstr "Дополнительные плагины появятся здесь."
 
 #: src/features/browser/BrowserHostView.tsx
 msgid "Address"
@@ -2529,6 +2539,7 @@ msgstr "Голос агента остановлен"
 msgid "Agent: the serving member’s model directs shell and files on this machine, plus Buzz access; workspace ~/.buzz. Tool output and core memory may be sent to that member."
 msgstr "Agent: модель отдающего участника управляет shell и файлами на этой машине, плюс доступ к Buzz; рабочая область ~/.buzz. Вывод инструментов и основная память могут отправляться этому участнику."
 
+#: src/app/Settings.tsx
 #: src/features/solo/SoloDraft.tsx
 msgid "agents"
 msgstr "агенты"
@@ -2611,6 +2622,7 @@ msgstr "Настройки ИИ"
 msgid "AI memory"
 msgstr "Память ИИ"
 
+#: src/app/Settings.tsx
 #: src/bundled/channels/SidebarViewMenus.tsx
 #: src/bundled/inbox/InboxFilters.tsx
 msgid "All"
@@ -2664,7 +2676,6 @@ msgstr "Все сообщения"
 msgid "all of this agent's conversations"
 msgstr "во всех диалогах этого агента"
 
-#: src/app/Settings.tsx
 #: src/app/shell/AllPlugins.tsx
 msgid "All plugins"
 msgstr "Все плагины"
@@ -2716,6 +2727,10 @@ msgstr "Позволяет дополнительные аргументы и с
 #: src/app/CommunityRepositoriesSettings.tsx
 msgid "Allows your agents to work in existing code checkouts instead of cloning separate copies. Leave blank to use the default location."
 msgstr "Позволяет агентам работать в существующих копиях кода, а не клонировать отдельные. Оставьте пустым, чтобы использовать расположение по умолчанию."
+
+#: src/app/Settings.tsx
+msgid "Alphabetical"
+msgstr "По алфавиту"
 
 #: src/features/solo/WorkspaceFields.tsx
 msgid "Already added."
@@ -2792,6 +2807,10 @@ msgstr "Аналитика"
 #: src/bundled/inbox/InboxRow.tsx
 msgid "and {count} more {count, plural, one {message} other {messages}}"
 msgstr "и ещё {count} {count, plural, one {сообщение} few {сообщения} many {сообщений} other {сообщений}}"
+
+#: src/app/Settings.tsx
+msgid "and more."
+msgstr "и многое другое"
 
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "and paste it here."
@@ -3344,6 +3363,7 @@ msgstr "Отошёл"
 
 #: src/app/IdentityBadge.tsx
 #: src/app/PluginImport.tsx
+#: src/app/Settings.tsx
 #: src/app/shell/SearchChoices.tsx
 #: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/agents/AgentShareDialog.tsx
@@ -3581,6 +3601,7 @@ msgid "Broker stats aren’t available. Start the development relay broker on th
 msgstr "Статистика брокера недоступна. Запустите development relay-брокер на этом origin, чтобы просмотреть её."
 
 #: src/app/PluginImport.tsx
+#: src/app/Settings.tsx
 #: src/features/identity/KeyImport.tsx
 msgid "Browse"
 msgstr "Обзор"
@@ -3612,6 +3633,10 @@ msgstr "Баг"
 #: src/features/updates/UpdateSettings.tsx
 msgid "Build details"
 msgstr "Сведения о сборке"
+
+#: src/app/plugin-categories.ts
+msgid "Build, review, deploy, or operate software."
+msgstr "Создавайте, проверяйте, разворачивайте или сопровождайте программное обеспечение."
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "Builderlab account"
@@ -3744,6 +3769,10 @@ msgstr "Встроено в редактор сообщений. Работае�
 #: src/features/messages/ComposerFormattingTools.tsx
 msgid "Bullet list"
 msgstr "Маркированный список"
+
+#: src/app/Settings.tsx
+msgid "Bundled"
+msgstr "Встроенный"
 
 #: src/app/PluginAccessReview.tsx
 msgid "Bundled with Buzz."
@@ -3887,6 +3916,10 @@ msgstr "Buzz лучше с вашими агентами. Создайте аг�
 msgid "Buzz keeps your sign-in in your system keychain until you sign out."
 msgstr "Buzz хранит ваш вход в системном keychain, пока вы не выйдете."
 
+#: src/app/Settings.tsx
+msgid "Buzz Plugins"
+msgstr "Плагины Buzz"
+
 #: src/app/PluginAccessReview.tsx
 msgid "Buzz resolves the program without an executable hash pin."
 msgstr "Buzz находит программу без привязки к хэшу исполняемого файла."
@@ -3919,6 +3952,11 @@ msgstr "На вайбе"
 msgid "by"
 msgstr "от"
 
+#. placeholder {0}: plugin.publisher
+#: src/app/Settings.tsx
+msgid "By {0}"
+msgstr "От {0}"
+
 #: src/bundled/usage/UsagePage.tsx
 msgid "By {agentsCount, plural, one {# agent} other {# agents}}"
 msgstr "По {agentsCount, plural, one {# агенту} few {# агентам} many {# агентам} other {# агенту}}"
@@ -3926,6 +3964,14 @@ msgstr "По {agentsCount, plural, one {# агенту} few {# агентам} m
 #: src/bundled/usage/UsagePage.tsx
 msgid "By agent"
 msgstr "По агентам"
+
+#: src/app/Settings.tsx
+msgid "By Buzz"
+msgstr "От Buzz"
+
+#: src/app/Settings.tsx
+msgid "By category"
+msgstr "По категории"
 
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "By channel"
@@ -3990,6 +4036,10 @@ msgstr "Может читать любые файлы, доступные ваш
 #: src/app/PluginAccessReview.tsx
 msgid "Can read hook events and change or block agent actions."
 msgstr "Может читать события хуков, изменять действия агента или блокировать их."
+
+#: src/app/PluginAccessReview.tsx
+msgid "Can read what your agents on this device get with each turn: their instructions and memory, team notes, a Solo chat's Canvas and other plugins' instructions."
+msgstr "Может читать то, что получают ваши агенты на этом устройстве с каждым ходом: их инструкции и память, заметки команды, Canvas Solo-чата и инструкции других плагинов."
 
 #: src/app/PluginAccessReview.tsx
 msgid "Can replace this part of the base instructions in chats it manages."
@@ -4172,6 +4222,12 @@ msgstr "Markdown Canvas"
 msgid "Capture timings"
 msgstr "Записать показатели"
 
+#: src/app/Settings.tsx
+msgid "Categories"
+msgstr "Категории"
+
+#: src/app/PluginOverview.tsx
+#: src/app/Settings.tsx
 #: src/bundled/relay-staff/Feedback.tsx
 msgid "Category"
 msgstr "Категория"
@@ -4227,6 +4283,10 @@ msgstr "Изменить общий доступ?"
 #: src/bundled/agents/AgentSettingsHost.tsx
 msgid "Change harness from {currentHarness}"
 msgstr "Сменить harness с {currentHarness}"
+
+#: src/app/plugin-categories.ts
+msgid "Change how Buzz looks, organize your sidebar, and choose how messages appear."
+msgstr "Настраивайте внешний вид Buzz, упорядочивайте боковую панель и выбирайте, как отображаются сообщения."
 
 #: src/bundled/agents/AgentDetails.tsx
 msgid "Change name"
@@ -4561,10 +4621,6 @@ msgstr "Чаты"
 #: src/features/solo/DefaultLifetimeSettings.tsx
 msgid "Chats you start with New chat in this community begin with this lifetime. You can change it in a chat’s settings."
 msgstr "Чаты, которые вы начинаете через «Новый чат» в этом сообществе, начинают работу с этим сроком жизни. Вы можете изменить его в настройках чата."
-
-#: src/app/Settings.tsx
-msgid "Check access again"
-msgstr "Проверить доступ ещё раз"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Check access and share"
@@ -5309,12 +5365,12 @@ msgstr "Очистить черновик"
 msgid "Clear draft in {where}: {line}"
 msgstr "Очистить черновик в {where}: {line}"
 
-#: src/app/Settings.tsx
 #: src/bundled/inbox/InboxPage.tsx
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Clear filters"
 msgstr "Сбросить фильтры"
 
+#: src/app/Settings.tsx
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "Clear search"
 msgstr "Сбросить поиск"
@@ -6288,6 +6344,10 @@ msgstr "Скопировать инструкции рабочей област�
 msgid "Copying a link does not grant access."
 msgstr "Копирование ссылки не даёт доступа."
 
+#: src/app/Settings.tsx
+msgid "Core"
+msgstr "Базовые"
+
 #: src/features/agents/MemoryPanel.tsx
 msgid "Core memories"
 msgstr "Базовая память"
@@ -6297,8 +6357,8 @@ msgid "Core memory"
 msgstr "Базовая память"
 
 #: src/app/Settings.tsx
-msgid "Core plugins"
-msgstr "Базовые плагины"
+msgid "Core order"
+msgstr "Порядок базовых"
 
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Correct the invalid condition or duplicate header before switching views."
@@ -7415,6 +7475,10 @@ msgstr "Создать ссылку"
 msgid "Create new…"
 msgstr "Создать новый…"
 
+#: src/app/plugin-categories.ts
+msgid "Create or open docs, wikis, and files."
+msgstr "Создавайте или открывайте документы, вики и файлы."
+
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Create permanent link"
 msgstr "Создать постоянную ссылку"
@@ -8209,6 +8273,14 @@ msgstr "Значки в Dock доступны только в установле
 msgid "Dock unread badge"
 msgstr "Значок непрочитанных уведомлений в Dock"
 
+#: src/app/Settings.tsx
+msgid "docs"
+msgstr "Документы"
+
+#: src/app/PluginOverview.tsx
+msgid "Docs"
+msgstr "Документы"
+
 #: src/features/messages/DocumentEditor.tsx
 msgid "Document content"
 msgstr "Содержимое документа"
@@ -8940,14 +9012,6 @@ msgstr "Ошибки"
 msgid "Escalate"
 msgstr "Эскалировать"
 
-#: src/app/Settings.tsx
-msgid "Essential"
-msgstr "Основной"
-
-#: src/app/Settings.tsx
-msgid "Essentials"
-msgstr "Основные"
-
 #: src/bundled/usage/UsagePage.tsx
 msgid "Estimated cost"
 msgstr "Оценочная стоимость"
@@ -9102,6 +9166,10 @@ msgstr "Явные упоминания"
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Explore the marketplace"
 msgstr "Открыть маркетплейс"
+
+#: src/app/plugin-categories.ts
+msgid "Explore the plugins that come with Buzz."
+msgstr "Изучайте плагины, которые входят в Buzz."
 
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Export {agentName}"
@@ -9322,9 +9390,21 @@ msgstr "Найти человека или канал…"
 msgid "Find a person…"
 msgstr "Поиск человека…"
 
+#: src/app/plugin-categories.ts
+msgid "Find conversations, follow threads, and see what you missed."
+msgstr "Находите диалоги, следите за ветками и смотрите, что пропустили."
+
+#: src/app/plugin-categories.ts
+msgid "Find datasets, run queries, chart results, and monitor metrics."
+msgstr "Находите наборы данных, выполняйте запросы, визуализируйте результаты и следите за метриками."
+
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Find more matches"
 msgstr "Найти ещё совпадения"
+
+#: src/app/plugin-categories.ts
+msgid "Find people, join channels, and manage membership."
+msgstr "Находите людей, вступайте в каналы и управляйте составом участников."
 
 #: src/app/PluginImport.tsx
 msgid "Find plugins"
@@ -10487,6 +10567,10 @@ msgstr "Установлен из другого источника. Удали�
 msgid "installed or updated"
 msgstr "установил или обновил"
 
+#: src/app/Settings.tsx
+msgid "Installed order"
+msgstr "Порядок установленных"
+
 #: src/bundled/claude-code/tabs.tsx
 msgid "Installing Claude Code…"
 msgstr "Устанавливаем Claude Code…"
@@ -11342,6 +11426,10 @@ msgstr "Загрузка диалога…"
 msgid "Loading conversations…"
 msgstr "Загрузка диалогов…"
 
+#: src/features/messages/ThreadPanel.tsx
+msgid "Loading earlier replies…"
+msgstr "Загрузка более ранних ответов…"
+
 #: src/bundled/github/index.tsx
 msgid "Loading from GitHub…"
 msgstr "Загрузка из GitHub…"
@@ -11400,6 +11488,9 @@ msgid "Loading memory…"
 msgstr "Загружаем память…"
 
 #: src/features/conversation/BuzzLinkPreview.tsx
+msgid "Loading message preview"
+msgstr "Загрузка предпросмотра сообщения"
+
 #: src/features/messages/ForwardMessage.tsx
 msgid "Loading message…"
 msgstr "Загрузка сообщения…"
@@ -11594,10 +11685,6 @@ msgstr "Ищем {host}…"
 msgid "Lost your key?"
 msgstr "Потеряли ключ?"
 
-#: src/app/Settings.tsx
-msgid "Made by Buzz"
-msgstr "Сделано Buzz"
-
 #: src/app/AppearanceSettings.tsx
 msgid "Magenta"
 msgstr "Магента"
@@ -11621,6 +11708,10 @@ msgstr "Сделать {replacingName} вашим Bestie?"
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Make admin"
 msgstr "Сделать админом"
+
+#: src/app/Settings.tsx
+msgid "Make Buzz your own"
+msgstr "Сделайте Buzz своим"
 
 #: src/bundled/channels/CreateChannelDialog.tsx
 msgid "Make channel private?"
@@ -11687,7 +11778,6 @@ msgstr "Управлять участниками {name}"
 #: src/app/PluginUpdates.tsx
 #: src/app/settings-sections.ts
 #: src/app/Settings.tsx
-#: src/app/shell/AllPlugins.tsx
 #: src/bundled/agents/AgentDetails.tsx
 #: src/bundled/agents/AgentsPage.tsx
 #: src/bundled/builderlab/adapter-type/Activity.tsx
@@ -11698,6 +11788,10 @@ msgstr "Управление плагинами"
 msgid "Manage this channel and its members."
 msgstr "Управлять этим каналом и его участниками."
 
+#: src/app/Settings.tsx
+msgid "Manage your plugins and check for updates."
+msgstr "Управляйте плагинами и проверяйте обновления."
+
 #: src/bundled/profiles/ProfileAgentIdentity.tsx
 msgid "Managed by"
 msgstr "Управляется"
@@ -11706,14 +11800,14 @@ msgstr "Управляется"
 msgid "Managed by "
 msgstr "Управляется: "
 
-#. placeholder {0}: managed.source
+#. placeholder {0}: managedLabel(managed)
 #: src/app/Settings.tsx
 msgid "Managed by {0}"
 msgstr "Управляется: {0}"
 
 #: src/app/Settings.tsx
-msgid "Managed by {managedBy}"
-msgstr "Управляется {managedBy}"
+msgid "Managed by {manager}"
+msgstr "Управляется: {manager}"
 
 #: src/bundled/mentions/mention-candidates.ts
 msgid "Managed by {name}"
@@ -12384,10 +12478,6 @@ msgstr "больше"
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "More actions"
 msgstr "Действия"
-
-#: src/app/Settings.tsx
-msgid "More actions for {displayName}"
-msgstr "Ещё действия для {displayName}"
 
 #: src/bundled/builderlab/agents/RemoteAgents.tsx
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
@@ -13258,14 +13348,6 @@ msgstr "Нет других подходящих людей или агенто�
 msgid "No other matching people."
 msgstr "Нет других подходящих людей."
 
-#: src/app/Settings.tsx
-msgid "No other plugins"
-msgstr "Других плагинов нет"
-
-#: src/app/Settings.tsx
-msgid "No other plugins match"
-msgstr "Нет других подходящих плагинов"
-
 #: src/app/SecuritySettings.tsx
 msgid "No paired tools"
 msgstr "Нет сопряжённых инструментов"
@@ -13309,8 +13391,8 @@ msgid "No plugins match “{0}”."
 msgstr "Нет подходящих плагинов по запросу «{0}»."
 
 #: src/app/Settings.tsx
-msgid "No plugins yet"
-msgstr "Плагинов пока нет"
+msgid "No plugins to show"
+msgstr "Нечего показывать"
 
 #: src/features/messages/ComposerAttachmentViewer.tsx
 msgid "No preview available for this file type."
@@ -13411,6 +13493,10 @@ msgstr "Нет непрочитанных сообщений"
 #: src/app/PluginImport.tsx
 msgid "No update source found. Try again."
 msgstr "Источник обновлений не найден. Попробуйте ещё раз."
+
+#: src/app/Settings.tsx
+msgid "No updates found"
+msgstr "Обновлений не найдено"
 
 #: src/bundled/watching/Tab.tsx
 msgid "No watches yet, so nothing wakes this interest."
@@ -14877,6 +14963,10 @@ msgstr "Закреплено на коммите {0} в ветке по умол
 msgid "Plan"
 msgstr "План"
 
+#: src/app/plugin-categories.ts
+msgid "Plan projects, track issues, and follow up on tasks."
+msgstr "Планируйте проекты, отслеживайте issue и контролируйте выполнение задач."
+
 #: src/features/messages/VideoPlayer.tsx
 msgid "Play video"
 msgstr "Воспроизвести"
@@ -14939,8 +15029,8 @@ msgid "Plugin deletion wasn’t confirmed. Try again."
 msgstr "Удаление плагина не подтверждено. Попробуйте ещё раз."
 
 #: src/app/Settings.tsx
-msgid "Plugin filters"
-msgstr "Фильтры плагинов"
+msgid "Plugin details"
+msgstr "Детали плагина"
 
 #. placeholder {0}: constraint.path
 #: src/app/PluginImport.tsx
@@ -14996,6 +15086,7 @@ msgstr "Обновления плагина"
 
 #: src/app/PluginUpdates.tsx
 #: src/app/settings-sections.ts
+#: src/app/Settings.tsx
 #: src/app/shell/SearchSettings.tsx
 #: src/bundled/channels/sidebar-sections.ts
 msgid "Plugins"
@@ -15545,6 +15636,10 @@ msgstr "Синхронизация прочтения: {syncCapability} · {sync
 #: src/bundled/github/index.tsx
 msgid "Read with your gh sign-in."
 msgstr "Читается с вашим входом в gh."
+
+#: src/app/PluginAccessReview.tsx
+msgid "Read your agents' instructions and memory"
+msgstr "Читать инструкции и память ваших агентов"
 
 #: src/app/PluginAccessReview.tsx
 msgid "Read your files"
@@ -18391,6 +18486,10 @@ msgstr "Настроить {title} для предпросмотров"
 msgid "Set up a local harness for Automatic, or choose Custom to select another harness."
 msgstr "Настройте локальный harness для Automatic или выберите Custom, чтобы выбрать другой harness."
 
+#: src/app/plugin-categories.ts
+msgid "Set up agents and manage their work."
+msgstr "Настраивайте агентов и управляйте их работой."
+
 #: src/bundled/builderlab/BuilderlabSettings.tsx
 msgid "Set up an agent"
 msgstr "Настроить агента"
@@ -19259,6 +19358,7 @@ msgid "Sound"
 msgstr "Звук"
 
 #: src/app/PluginImport.tsx
+#: src/app/PluginOverview.tsx
 #: src/bundled/diffs/DiffMessage.tsx
 #: src/bundled/watching/WatchRow.tsx
 msgid "Source"
@@ -20203,6 +20303,10 @@ msgstr "Плагин по пути {wantedPath} — это {candidateId}, а н�
 #: src/app/ManagedPlugins.tsx
 msgid "The plugin at this URL is {foundId}, not {wantedId}."
 msgstr "Плагин по этому URL — это {foundId}, а не {wantedId}."
+
+#: src/app/PluginAccessReview.tsx
+msgid "The plugin can show these to you, and could send them anywhere it can reach. This permission only lets it read them."
+msgstr "Плагин может показывать их вам и отправлять в любое доступное ему место. Это разрешение только на чтение."
 
 #: src/bundled/channels/SoloRegions.tsx
 msgid "The plugin for these chats is not installed."
@@ -21583,6 +21687,10 @@ msgstr "Инструменты, предоставляемые локальны�
 msgid "Top {shown} of {count}"
 msgstr "Лучшие {shown} из {count}"
 
+#: src/app/PluginUpdates.tsx
+msgid "Top bar update notices"
+msgstr "Уведомления об обновлениях на верхней панели"
+
 #: src/app/shell/SearchChoices.tsx
 msgid "Top results"
 msgstr "Лучшие результаты"
@@ -21738,8 +21846,8 @@ msgid "Try another folder or repository."
 msgstr "Попробуйте другую папку или репозиторий."
 
 #: src/app/Settings.tsx
-msgid "Try another search or show all plugins."
-msgstr "Попробуйте другой запрос или покажите все плагины."
+msgid "Try another search."
+msgstr "Попробуйте другой запрос."
 
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Try changing or clearing your filters."
@@ -22210,10 +22318,8 @@ msgstr "Актуально"
 msgid "Update"
 msgstr "Обновить"
 
-#. placeholder {0}: plugin.manifest.name
 #. placeholder {0}: update.candidate?.manifest.name ?? update.id
 #: src/app/PluginUpdates.tsx
-#: src/app/Settings.tsx
 msgid "Update {0}"
 msgstr "Обновить {0}"
 
@@ -22222,6 +22328,7 @@ msgid "Update {existingName}"
 msgstr "Обновить {existingName}"
 
 #: src/app/ManagedPlugins.tsx
+#: src/app/Settings.tsx
 msgid "Update {name}"
 msgstr "Обновить {name}"
 
@@ -22258,10 +22365,6 @@ msgstr "Не удалось обновить: {0}"
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Update Marketplace"
 msgstr "Обновить Маркетплейс"
-
-#: src/app/PluginUpdates.tsx
-msgid "Update notices"
-msgstr "Уведомления об обновлениях"
 
 #: src/features/updates/UpdateSettings.tsx
 msgid "Update now"
@@ -22304,6 +22407,11 @@ msgstr "Обновлено"
 #: src/features/messages/MessageComposer.tsx
 msgid "Updated and sending now"
 msgstr "Обновлено и отправляется сейчас"
+
+#. placeholder {0}: managedSource.source
+#: src/app/Settings.tsx
+msgid "Updates follow the recommendation from {0}."
+msgstr "Обновления следуют рекомендации от {0}."
 
 #: src/app/ManagedPlugins.tsx
 msgid "Updates follow the recommendation from {source}."
@@ -22710,13 +22818,13 @@ msgstr "Открыть профиль {0}"
 msgid "View {0}’s activity"
 msgstr "Просмотреть активность {0}"
 
-#: src/app/Settings.tsx
-msgid "View {displayName} details"
-msgstr "Сведения о {displayName}"
-
 #: src/bundled/channels/ChannelSettingsPanel.tsx
 msgid "View {lowerLabel}"
 msgstr "Просмотр {lowerLabel}"
+
+#: src/app/Settings.tsx
+msgid "View {name} details"
+msgstr "Сведения о {name}"
 
 #: src/features/messages/MessageRow.tsx
 msgid "View {name} profile"
@@ -23193,6 +23301,10 @@ msgstr "Владение окном недоступно."
 msgid "Window ownership or saved choices are unavailable."
 msgstr "Владение окном или сохранённый выбор недоступны."
 
+#: src/app/Settings.tsx
+msgid "with "
+msgstr ": "
+
 #: src/app/AppearanceSettings.tsx
 msgid "With nothing typed, search leads with unread channels and DMs and selects the newest."
 msgstr "Если запрос не введён, поиск показывает в первую очередь непрочитанные каналы и личные сообщения и выбирает самое новое."
@@ -23299,6 +23411,10 @@ msgstr "Настройки workflow"
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Workflow YAML"
 msgstr "YAML workflow"
+
+#: src/app/Settings.tsx
+msgid "workflows"
+msgstr "workflow"
 
 #: src/bundled/workflows/index.tsx
 #: src/bundled/workflows/WorkflowLanding.tsx
@@ -23451,6 +23567,10 @@ msgstr "Расположение worktree: {worktreeLocation}"
 msgid "Write a message…"
 msgstr "Написать сообщение…"
 
+#: src/app/plugin-categories.ts
+msgid "Write or translate messages, share reactions, or talk with someone."
+msgstr "Пишите или переводите сообщения, делитесь реакциями или общайтесь с собеседником."
+
 #: src/app/PluginAccessReview.tsx
 msgid "Writes, copies, links and removes files with your account’s full access. It never writes through a link."
 msgstr "Записывает, копирует, создаёт ссылки и удаляет файлы с полным доступом вашего аккаунта. Никогда не записывает через ссылку."
@@ -23595,6 +23715,10 @@ msgstr "У вас есть агенты в других сообществах."
 #: src/features/conversation/ConfirmedChannel.tsx
 msgid "You have read-only access to this conversation."
 msgstr "У вас доступ только для чтения к этому диалогу."
+
+#: src/app/App.tsx
+msgid "You have unsaved changes in Settings."
+msgstr "В настройках есть несохранённые изменения."
 
 #: src/bundled/workflows/WorkflowChannel.tsx
 #: src/bundled/workflows/WorkflowsPage.tsx
@@ -24010,10 +24134,6 @@ msgstr "Ваш профиль"
 #: src/app/ProfileSettings.tsx
 msgid "Your profile change is not current. Your edits are retained; save again to retry."
 msgstr "Изменение профиля устарело. Ваши правки сохранены; повторите сохранение, чтобы применить."
-
-#: src/app/App.tsx
-msgid "Your profile has unsaved changes."
-msgstr "В профиле есть несохранённые изменения."
 
 #: src/app/ProfileSettings.tsx
 msgid "Your profile in {communityLabel} couldn’t be loaded. {loadError}"

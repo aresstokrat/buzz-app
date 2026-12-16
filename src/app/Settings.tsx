@@ -2348,7 +2348,10 @@ export function Settings({
       {pluginsPage && visited.has("plugins") && (
         <PanelHeader
           title={
-<PanelHeaderLabel title={t`Plugins`} icon={<PuzzleIcon size={16} />} />
+            <PanelHeaderLabel
+              title={t`Plugins`}
+              icon={<PuzzleIcon size={16} />}
+            />
           }
           actions={
             plugins.imports && catalog ? (
@@ -2948,7 +2951,7 @@ export function Settings({
       }
       key={pluginProduct}
       open
-                title={t`Plugin details`}
+      title={t`Plugin details`}
       placement="inline"
       container={productHost}
       size="medium"
