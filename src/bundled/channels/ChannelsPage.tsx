@@ -1012,6 +1012,7 @@ function ChannelWorkspace({
     currentId,
     "messages",
     navigator,
+    cached,
   );
   useConversationFocus(
     focus,

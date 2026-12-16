@@ -1,6 +1,5 @@
 import {
   type CollisionDetection,
-  DndContext,
   DragOverlay,
   PointerSensor,
   pointerWithin,
@@ -8,6 +7,7 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { useLingui } from "@lingui/react/macro";
+import { DndContext } from "../../shared/DndContext";
 import {
   createContext,
   useCallback,

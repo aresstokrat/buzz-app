@@ -16,36 +16,58 @@ const names = (agents: readonly Agent[]) =>
   new Intl.ListFormat(undefined, { type: "conjunction" }).format(
     agents.map((agent) => agent.name),
   );
-const wereWorking = (agents: readonly Agent[]) =>
+const pickedUp = (agents: readonly Agent[]) =>
   i18n._(
     msg`${names(agents)} ${plural(agents.length, {
-      one: "was working when Buzz closed or reloaded.",
-      other: "were working when Buzz closed or reloaded.",
+      one: "picked up where it left off.",
+      other: "picked up where they left off.",
     })}`,
   );
 /** Why the interrupted agents stopped: Buzz closing or reloading, a change of
- * their harness, or both. */
+ * their harness, their harness being signed out, or more than one of those. */
 const stopped = (service: Agents, agents: readonly Agent[]) => {
-  const switched = agents.filter((agent) =>
-    service.interruptedBySwitch(agent),
-  ).length;
-  if (!switched) return wereWorking(agents);
-  return switched === agents.length
-    ? i18n._(
-        msg`${names(agents)} ${plural(agents.length, {
-          one: "was stopped when its harness changed.",
-          other: "were stopped when their harness changed.",
-        })}`,
-      )
-    : i18n._(
-        msg`${names(agents)} were working when Buzz closed or reloaded, or when a harness changed.`,
-      );
+  const switched = agents.filter((agent) => service.interruptedBySwitch(agent));
+  const signedOut = agents.filter(
+    (agent) =>
+      !switched.includes(agent) && !!service.interruptedBySignIn?.(agent),
+  );
+  const closed = agents.length - switched.length - signedOut.length;
+  if (switched.length === agents.length)
+    return i18n._(
+      msg`${names(agents)} ${plural(agents.length, {
+        one: "was stopped when its harness changed.",
+        other: "were stopped when their harness changed.",
+      })}`,
+    );
+  if (signedOut.length === agents.length)
+    return i18n._(
+      msg`${names(agents)} ${plural(agents.length, {
+        one: "was stopped when its harness was signed out.",
+        other: "were stopped when their harness was signed out.",
+      })}`,
+    );
+  if (!switched.length && !signedOut.length)
+    return i18n._(
+      msg`${names(agents)} ${plural(agents.length, {
+        one: "was working when Buzz closed or reloaded.",
+        other: "were working when Buzz closed or reloaded.",
+      })}`,
+    );
+  const causes = [
+    ...(closed ? [i18n._(msg`when Buzz closed or reloaded`)] : []),
+    ...(switched.length ? [i18n._(msg`when a harness changed`)] : []),
+    ...(signedOut.length ? [i18n._(msg`when a harness was signed out`)] : []),
+  ];
+  const causeList = new Intl.ListFormat(i18n.locale, {
+    type: "disjunction",
+  }).format(causes);
+  return i18n._(msg`${names(agents)} were stopped ${causeList}.`);
 };
 
 /** Asks the owner whether agents that were working when the app last closed
- * or reloaded, or when their harness changed, carry on; nothing resumes until
- * they choose, unless they chose in Settings to resume such agents without
- * asking. Then it says which resumed, and asks only about turns that still
+ * or reloaded, when their harness changed, or when it was signed out, carry
+ * on; nothing resumes until they choose, unless they chose in Settings to
+ * resume such agents without asking. Then it says which resumed, and asks only about turns that still
  * need their answer. */
 export function InterruptedNotice({ agents }: { agents: Agents }) {
   const { t } = useLingui();
@@ -61,7 +83,7 @@ export function InterruptedNotice({ agents }: { agents: Agents }) {
               ? t`Resumed interrupted agent`
               : t`Resumed interrupted agents`
           }
-          description={wereWorking(resumed)}
+          description={pickedUp(resumed)}
           tone="info"
           timeout={8000}
           onDismiss={() => agents.dismissResumedAutomatically?.()}

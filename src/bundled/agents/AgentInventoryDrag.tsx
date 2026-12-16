@@ -1,6 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
 import {
-  DndContext,
   DragOverlay,
   PointerSensor,
   useDraggable,
@@ -9,6 +8,7 @@ import {
   useSensors,
   type DragMoveEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "../../shared/DndContext";
 import { motion, useReducedMotion } from "motion/react";
 import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";

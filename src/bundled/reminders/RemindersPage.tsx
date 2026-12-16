@@ -763,7 +763,6 @@ function ReminderRow({
       exit={{ opacity: 0 }}
       className={styles.row}
       data-status={reminder.status}
-      inert={!present || undefined}
       aria-hidden={!present || undefined}
     >
       {fullDue && (
