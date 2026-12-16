@@ -433,6 +433,10 @@ export function MessageManagement({
     }),
     [visit, notice.visit, notice.entryReady, notice.entryFailed],
   );
+  // The visit effect's cleanup leaves the current visit, so a locale change
+  // must not re-run it; the fallback resolves at call time through this ref.
+  // The bound translator reads the live catalog when called.
+  const restoreUnreadFailure = useRef(() => t`Could not restore unread state.`);
   useEffect(() => {
     const { session, visitChannelId } = visit;
     let active = true;
@@ -460,7 +464,7 @@ export function MessageManagement({
                     error:
                       cause instanceof Error
                         ? cause.message
-                        : t`Could not restore unread state.`,
+                        : restoreUnreadFailure.current(),
                   }
                 : current,
             );
@@ -476,7 +480,7 @@ export function MessageManagement({
       active = false;
       presence?.leave();
     };
-  }, [visit, t]);
+  }, [visit]);
   return (
     <Management.Provider value={management}>
       <MessageVisitContext.Provider value={messageVisit}>

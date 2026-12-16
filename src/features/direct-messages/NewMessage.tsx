@@ -384,6 +384,10 @@ export function NewMessage({
     }
   }, [pending, session.directMessages, retire]);
 
+  // The restoration effect's cleanup aborts an in-flight send, so a locale
+  // change must not re-run it; the fallback resolves at call time through
+  // this ref. The bound translator reads the live catalog when called.
+  const restoreFailure = useRef(() => t`Could not restore the message.`);
   useEffect(() => {
     let active = true;
     void (async () => {
@@ -433,9 +437,7 @@ export function NewMessage({
       } catch (reason) {
         if (active)
           setError(
-            reason instanceof Error
-              ? reason.message
-              : t`Could not restore the message.`,
+            reason instanceof Error ? reason.message : restoreFailure.current(),
           );
       }
     })();
@@ -443,7 +445,7 @@ export function NewMessage({
       active = false;
       attempt.current?.abort();
     };
-  }, [outbox, session, scope, draftChannel, t]);
+  }, [outbox, session, scope, draftChannel]);
   function validateAgents() {
     const controlled = new Set(
       session.agentChoices

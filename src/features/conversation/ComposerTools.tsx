@@ -79,6 +79,12 @@ const OwnedTool = memo(function OwnedTool({
 }) {
   const { t } = useLingui();
   const current = useRef(props);
+  // The capture effect's cleanup cancels an active recording, so a locale
+  // change must not re-run it. The fallback resolves at call time through
+  // this ref; the bound translator reads the live catalog when called.
+  const cantEditMessage = useRef(
+    () => t`The message can't be edited right now`,
+  );
   useLayoutEffect(() => {
     current.current = props;
   });
@@ -132,7 +138,7 @@ const OwnedTool = memo(function OwnedTool({
       insertResource: (resource) =>
         active()
           ? current.current.insertResource(resource)
-          : t`The message can't be edited right now`,
+          : cantEditMessage.current(),
       focus: () => {
         if (active()) current.current.focus();
       },
@@ -141,7 +147,7 @@ const OwnedTool = memo(function OwnedTool({
       live = false;
       release?.();
     };
-  }, [tool, registry, t]);
+  }, [tool, registry]);
   const opener = useTargetOpener(registry, tool);
   const Tool = tool.component;
   // A host that cannot attach withholds capture, so capture tools hide.
