@@ -17,7 +17,7 @@ import type {
   AttachmentRenderer,
   ConversationExtensions,
 } from "../conversation/contracts";
-import type { Contribution } from "../../plugins/contributions";
+import { type Contribution, resolveMatch } from "../../plugins/contributions";
 import type { ChannelMessage } from "../relay/contracts";
 import { safeMessageUrl } from "../relay/message-content";
 import type { RelaySession } from "../relay/session";
@@ -96,9 +96,17 @@ export function useReaderAttachments(
 }
 
 /** Files and audio clips go in the message's preview rail, ahead of its link
- * cards; images and videos stay in its attachment list, above the rail. */
-export const inRail = (group: readonly Attachment[]) =>
-  group[0]?.kind === "file" || group[0]?.kind === "audio";
+ * cards, and so does an image a renderer claims; other images and videos stay
+ * in its attachment list, above the rail. */
+export const inRail = (
+  group: readonly Attachment[],
+  renderers: readonly Contribution<AttachmentRenderer>[],
+) => {
+  const first = group[0];
+  if (!first) return false;
+  if (first.kind === "file" || first.kind === "audio") return true;
+  return first.kind === "image" && !!resolveMatch(renderers, first);
+};
 
 const handoffOf = (row: ChannelMessage, reader: boolean) =>
   reader
@@ -163,7 +171,7 @@ export function attachmentCards({
         onOpenLink={onOpenLink}
       />
     );
-    if (attachment.kind === "file")
+    if (attachment.kind === "file" || attachment.kind === "image")
       return source && registry
         ? viewed((size) => (
             <AttachmentCard

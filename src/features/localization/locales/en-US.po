@@ -2068,9 +2068,10 @@ msgstr "Add agent"
 msgid "Add agent {agentName}"
 msgstr "Add agent {agentName}"
 
+#. placeholder {0}: shown.name
 #: src/bundled/agents/AgentCardAttachment.tsx
-msgid "Add agent: {agentName}"
-msgstr "Add agent: {agentName}"
+msgid "Add agent: {0}"
+msgstr "Add agent: {0}"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Add agents"
@@ -7063,6 +7064,7 @@ msgstr "Couldn’t leave {leavingName}"
 msgid "Couldn’t leave {name}. Check your connection and try again."
 msgstr "Couldn’t leave {name}. Check your connection and try again."
 
+#: src/bundled/agents/AgentCardAttachment.tsx
 #: src/bundled/builderlab/BuilderlabSettings.tsx
 msgid "Couldn’t load"
 msgstr "Couldn’t load"
@@ -21782,6 +21784,7 @@ msgstr "Try"
 #: src/app/PluginImport.tsx
 #: src/app/RecoveryScreen.tsx
 #: src/bundled/agents/AgentBrowse.tsx
+#: src/bundled/agents/AgentCardAttachment.tsx
 #: src/bundled/agents/AgentCardCreate.tsx
 #: src/bundled/agents/AgentShareDialog.tsx
 #: src/bundled/bestie/BestieChooser.tsx
@@ -21815,9 +21818,10 @@ msgstr "Try again from the workflow menu."
 msgid "Try again in a moment."
 msgstr "Try again in a moment."
 
+#. placeholder {0}: shown.name
 #: src/bundled/agents/AgentCardAttachment.tsx
-msgid "Try again: {agentName}"
-msgstr "Try again: {agentName}"
+msgid "Try again: {0}"
+msgstr "Try again: {0}"
 
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/agents/AgentShareDialog.tsx

@@ -6,7 +6,11 @@ import { registerAttention } from "../../features/agents/attention-command";
 import { registerDiscovery } from "../../features/agents/attention-discovery";
 import { registerDecideTool } from "../../features/decisions/agent-tool";
 import { AgentsPage } from "./AgentsPage";
-import { AgentCardAttachment, isAgentCard } from "./AgentCardAttachment";
+import {
+  AgentCardAttachment,
+  agentCardSizes,
+  isAgentCard,
+} from "./AgentCardAttachment";
 import {
   AgentCardLink,
   agentCardLinkId,
@@ -81,6 +85,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     id: "agent-card",
     title: i18n._(msg`Agent card`),
     matches: isAgentCard,
+    sizes: agentCardSizes,
     component: (props) => (
       <AgentCardAttachment
         {...props}
