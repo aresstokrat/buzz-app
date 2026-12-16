@@ -132,10 +132,6 @@ msgstr " (совпадает с запрошенным коммитом, под�
 msgid " (matches the requested commit, verified on the repository default branch)"
 msgstr " (совпадает с запрошенным коммитом, проверен на ветке по умолчанию репозитория)"
 
-#: src/features/communities/names.ts
-msgid " (shown as {localName} on this device)"
-msgstr " (отображается как {localName} на этом устройстве)"
-
 #: src/bundled/huddles/HuddleAvatarCloud.tsx
 msgid " (you, muted)"
 msgstr " (вы, без звука)"
@@ -222,7 +218,15 @@ msgstr " , если вы не выбрали самостоятельное уп
 msgid " Your own choice for this part in Settings → Agent setup still applies there."
 msgstr " Ваш собственный выбор для этого раздела в Настройках → Настройка агентов продолжает там действовать."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/communities/CommunityPickerItem.tsx
+msgid ", {attention} item needs you"
+msgstr ", {attention} элемент нужен вам"
+
+#: src/features/communities/CommunityPickerItem.tsx
+msgid ", {attention} items need you"
+msgstr ", {attention} элементов нужно вам"
+
+#: src/features/pairing/PairingSettings.tsx
 msgid ", complete"
 msgstr " — выполнено"
 
@@ -247,6 +251,14 @@ msgstr ", говорит"
 msgid ", thinking"
 msgstr ", думает"
 
+#: src/features/communities/CommunityPickerItem.tsx
+msgid ", unread"
+msgstr ", непрочитано"
+
+#: src/features/communities/CommunityPicker.tsx
+msgid ", unread in other communities"
+msgstr ", непрочитано в других сообществах"
+
 #: src/bundled/github/PullChecklist.tsx
 msgid "; optional checks failed"
 msgstr "; опциональные проверки не пройдены"
@@ -270,6 +282,10 @@ msgstr ": правила "
 #: src/features/direct-messages/RecipientPicker.tsx
 msgid "“{leftover}” is not a valid recipient"
 msgstr "«{leftover}» — некорректный получатель"
+
+#: src/features/messages/ReplySummary.tsx
+msgid "({unreadCount} new)"
+msgstr "({unreadCount} новых)"
 
 #: src/bundled/relay-staff/Reports.tsx
 msgid "(deleted)"
@@ -313,6 +329,18 @@ msgstr "{0} (необязательно)"
 #: src/bundled/goose/tabs.tsx
 msgid "{0} (unavailable)"
 msgstr "{0} (недоступно)"
+
+#. placeholder {0}: names(agents)
+#. placeholder {1}: agents.length
+#: src/features/agents/InterruptedNotice.tsx
+msgid "{0} {1, plural, one {was stopped when its harness changed.} other {were stopped when their harness changed.}}"
+msgstr "{0} {1, plural, one {остановлен при смене harness.} few {остановлены при смене harness.} many {остановлены при смене harness.} other {остановлены при смене harness.}}"
+
+#. placeholder {0}: names(agents)
+#. placeholder {1}: agents.length
+#: src/features/agents/InterruptedNotice.tsx
+msgid "{0} {1, plural, one {was working when Buzz closed or reloaded.} other {were working when Buzz closed or reloaded.}}"
+msgstr "{0} {1, plural, one {работал, когда Buzz закрывался или перезагружался.} few {работали, когда Buzz закрывался или перезагружался.} many {работали, когда Buzz закрывался или перезагружался.} other {работали, когда Buzz закрывался или перезагружался.}}"
 
 #. placeholder {0}: managed.source
 #. placeholder {1}: automatic.length
@@ -383,10 +411,20 @@ msgstr "{0} частично сохранено"
 msgid "{0} is turned off"
 msgstr "Плагин {0} отключён"
 
+#. placeholder {0}: label(row.answering)
+#: src/app/DecisionsSettings.tsx
+msgid "{0} isn’t offered in this community"
+msgstr "{0} недоступен в этом сообществе"
+
 #. placeholder {0}: pick.type.title
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "{0} isn’t ready on this computer."
 msgstr "{0} ещё не готов на этом компьютере."
+
+#. placeholder {0}: unsaved.name
+#: src/app/DecisionsSettings.tsx
+msgid "{0} keeps this choice until Buzz restarts."
+msgstr "{0} сохранит этот выбор до перезапуска Buzz."
 
 #. placeholder {0}: messageCount ?? hits
 #: src/app/shell/SearchResults.tsx
@@ -423,8 +461,13 @@ msgstr "{0} выполняет поиск в Buzz за вас и отвечае�
 msgid "{0} searches Buzz for you in a new chat"
 msgstr "{0} выполнит поиск в Buzz за вас в новом чате"
 
-#. placeholder {0}: shown.label
-#. placeholder {1}: import { I18nProvider } from "@lingui/react"; import { Trans, useLingui } from "@lingui/react/macro"; import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, } from "react"; import { DEFAULT_DECISION_PROVIDER, DEFAULT_DECISION_PROVIDERS, statusOf, type DecisionsService, } from "../features/decisions/service"; import { SettingsSectionLink } from "../features/navigation/SettingsSectionLink"; import { OwnedContribution } from "../plugins/OwnedContribution"; import typesafeMark from "../shared/assets/typesafe-mark.png"; import { BuilderlabLogoIcon, WarningCircleIcon, } from "../shared/design-system/icons"; import { Dialog } from "../shared/design-system/ui/Dialog"; import { Button } from "../shared/design-system/ui/Button"; import { Field } from "../shared/design-system/ui/Field"; import { Header, InlineHeader } from "../shared/design-system/ui/Header"; import { Radio, RadioGroup } from "../shared/design-system/ui/RadioGroup"; import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup"; import { Select } from "../shared/design-system/ui/Select"; /** Chooses the provider that answers decisions on this device and shows the * selected provider's own settings. Providers are plugins. One picked before * it is ready shows its settings, but the choice is saved only once it is * ready, so a working provider keeps answering until then. The choice is * hidden only when one provider is registered and already answering when * Settings opens. */ export function DecisionsSettings({ decisions, active, onSection, }: { decisions: Pick< DecisionsService, "backend" | "subscribe" | "setBackend" | "providers" >; active(): boolean; onSection?: ((section: string) => void) | undefined; }) { const { i18n, t } = useLingui(); const backend = useSyncExternalStore( decisions.subscribe, decisions.backend, decisions.backend, ); const providers = useSyncExternalStore( decisions.subscribe, decisions.providers, decisions.providers, ); const [picked, setPicked] = useState<string>(); const pending = providers.find((provider) => provider.key === picked); // Re-read on every change: a provider's status is its own. const pendingReady = useSyncExternalStore( decisions.subscribe, () => pending !== undefined && statusOf(pending) === "ready", () => false, ); useEffect(() => { if (!pending || !pendingReady) return; setPicked(undefined); decisions.setBackend(pending.key); }, [pending, pendingReady, decisions]); const selected = pending && pending.key !== backend ? pending : undefined; const current = providers.find((provider) => provider.key === backend); const builderlab = providers.find( (p) => p.key === DEFAULT_DECISION_PROVIDERS[0], ); const ownKey = providers.find((p) => p.key === DEFAULT_DECISION_PROVIDER); const combined = !!builderlab && !!ownKey && providers.length === 2; const builderlabStatus = useSyncExternalStore( decisions.subscribe, () => combined && current?.key === builderlab.key ? statusOf(builderlab) : undefined, () => undefined, ); const shown = combined ? current : (selected ?? current); const choose = (value: string) => { if (!active()) return; const next = providers.find((provider) => provider.key === value); if (!next) return; if (statusOf(next) === "ready" || next.key === backend) { setPicked(undefined); decisions.setBackend(next.key); } else setPicked(next.key); }; // With no provider answering, even a lone one must be choosable: decisions // never move to a provider the user did not choose. Once offered, the choice // stays for this visit, so choosing does not remove the focused control. const [offered, setOffered] = useState(false); const needsChoice = providers.length > 1 || backend === undefined; if (needsChoice && !offered) setOffered(true); const choosable = needsChoice || (offered && providers.length > 0); // A provider can go away while its controls have focus, for example when // a sign-out removes Builderlab. The service notifies before React // re-renders, so the old controls are still in the page: note whether // focus is in this section, then hand it to the selected provider's radio, // or the section itself, if the update dropped it. const section = useRef<HTMLElement>(null); const setupForm = useRef<HTMLDivElement>(null); const hadFocus = useRef(false); useEffect( () => decisions.subscribe(() => { hadFocus.current ||= !!section.current?.contains( document.activeElement, ); }), [decisions], ); useLayoutEffect(() => { if (!hadFocus.current) return; hadFocus.current = false; const element = section.current; const focused = document.activeElement; if ( !element || (focused && focused !== document.body && focused.isConnected) ) return; const radio = element.querySelector<HTMLElement>( '[role="radio"][aria-checked="true"]', ); (radio ?? element).focus({ preventScroll: true }); }); return ( <section ref={section} tabIndex={-1} aria-labelledby="decisions-settings-title" > <Header id="decisions-settings-title" title="Decisions API" subtitle={ <> <strong>Agents</strong>, <strong>plugins</strong> and features like{" "} <strong>Attention</strong> can use this API for quick, inexpensive judgments, such as whether a watched event should wake your agent. Your chosen provider handles these questions and receives the message text sent with them, which may come from private channels. </> } /> {providers.length === 0 ? ( // The host uses the reactive i18n without an app-wide provider; only // the Trans subtrees need Lingui's React context, so provide the // existing host instance just here. <I18nProvider i18n={i18n}> <p role="status" className="mt-4 text-body-sm text-secondary"> <Trans> No decision provider is turned on. Turn one on in{" "} <SettingsSectionLink section="plugins" open={onSection}> {t`Manage plugins`} </SettingsSectionLink> . </Trans> </p> </I18nProvider> ) : ( <div data-buzz-ui="" className="mt-section-gap flex flex-col items-start gap-section-gap" > {choosable && !combined && ( <div className="w-full max-w-md"> <InlineHeader title={t`Decisions API Provider`} /> <Field label={t`Decisions API Provider`} labelVisibility="hidden" nativeLabel={false} > <RadioGroup aria-label={t`Decisions API Provider`} value={shown?.key ?? ""} onValueChange={choose} > {providers.map((provider) => ( <Radio key={provider.key} value={provider.key} variant="card" label={provider.label} description={provider.description} /> ))} </RadioGroup> </Field> </div> )} {combined && ( <div className="w-full"> <SettingsGroup> <Select label="Decision provider" leading={ shown?.key === builderlab.key ? ( <BuilderlabLogoIcon size={20} aria-hidden="true" /> ) : ( <span aria-hidden="true" style={{ width: 20, height: 20, display: "inline-block", backgroundColor: "currentColor", maskImage: `url(${typesafeMark})`, maskSize: "contain", maskPosition: "center", maskRepeat: "no-repeat", }} /> ) } valueSuffix={ shown?.key === builderlab.key && builderlabStatus === "needs-setup" ? ( <WarningCircleIcon size={16} className="ml-2 text-danger" aria-label="Unavailable for this account" /> ) : undefined } variant="preference" value={shown?.key ?? ""} disabled={!active()} onValueChange={choose} groups={[ { label: "Providers", options: [ { value: builderlab.key, label: "Builderlab", description: builderlabStatus === "needs-setup" ? "Unavailable for this account" : undefined, leading: builderlabStatus === "needs-setup" ? ( <WarningCircleIcon size={20} className="text-danger" aria-hidden="true" /> ) : ( <BuilderlabLogoIcon size={20} aria-hidden="true" /> ), }, { value: ownKey.key, label: "TypeSafe", leading: ( <span aria-hidden="true" style={{ width: 20, height: 20, display: "inline-block", backgroundColor: "currentColor", maskImage: `url(${typesafeMark})`, maskSize: "contain", maskPosition: "center", maskRepeat: "no-repeat", }} /> ), }, ], }, ]} /> {shown?.key === builderlab.key && builderlabStatus === "needs-setup" && ( <p role="status" className="m-0 py-4 text-body-sm text-secondary" > Decisions API isn’t available for this Builderlab account. Use your own TypeSafe key or contact your account administrator. </p> )} {shown?.key === ownKey.key && shown.Settings && ( <div className="grid gap-4 py-4"> <OwnedContribution entry={shown} registry={{ snapshot: decisions.providers }} fallback={ <p role="alert">TypeSafe settings are unavailable.</p> } > {(entry, owned) => { const Settings = entry.Settings; return ( Settings && ( <Settings active={() => active() && owned()} grouped={false} /> ) ); }} </OwnedContribution> </div> )} </SettingsGroup> </div> )} {shown && !combined && ( <div className="w-full"> {shown.showSettingsHeading !== false && ( <InlineHeader title={shown.label} /> )} {shown.Settings && ( // A provider's settings are plugin code: if they fail, only // this part does, and Manage plugins can turn it off. <OwnedContribution entry={shown} registry={{ snapshot: decisions.providers }} fallback={ <I18nProvider i18n={i18n}> <p role="alert" className="text-body-sm text-secondary"> <Trans> {/* The label is raw plugin data. A non-string value is rendered as a literal React node; a raw string would pass through the rich renderer's tag parse. */} {shown.label} settings are unavailable. You can turn its plugin off in{" "} <SettingsSectionLink section="plugins" open={onSection} > {t`Manage plugins`} </SettingsSectionLink> . </Trans> </p> </I18nProvider> } > {(entry, owned) => { const Settings = entry.Settings; return ( Settings && ( <Settings active={() => active() && owned()} /> ) ); }} </OwnedContribution> )} </div> )} </div> )} {combined && selected?.Settings && ( <Dialog open visit title={ selected.key === ownKey.key ? "Connect TypeSafe" : "Set up Builderlab" } description={ selected.key === ownKey.key ? ( <> Create an API key at{" "} <Button variant="link" size="text" nativeButton={false} role="link" render={ <a href="https://console.typesafe.ai/keys" target="_blank" rel="noreferrer" /> } > console.typesafe.ai </Button>{" "} and paste it below. </> ) : ( "Complete account setup to use Builderlab for decision requests." ) } dismissOnOutsideClick onOpenChange={(open) => !open && setPicked(undefined)} initialFocus={ selected.key === ownKey.key ? () => setupForm.current?.querySelector<HTMLInputElement>( "input:not([readonly])", ) ?? null : undefined } finalFocus={() => section.current?.querySelector<HTMLElement>('[role="combobox"]') ?? section.current } > <div ref={setupForm}> <OwnedContribution entry={selected} registry={{ snapshot: decisions.providers }} fallback={<p role="alert">TypeSafe settings are unavailable.</p>} > {(entry, owned) => { const Settings = entry.Settings; return ( Settings && ( <Settings active={() => active() && owned()} grouped={false} /> ) ); }} </OwnedContribution> </div> </Dialog> )} </section> ); } 
+#. placeholder {0}: plugin.manifest.name
+#: src/app/Settings.tsx
+msgid "{0} settings"
+msgstr "Настройки {0}"
+
+#. placeholder {0}: provider.label
+#. placeholder {1}: import { I18nProvider } from "@lingui/react"; import { Trans, useLingui } from "@lingui/react/macro"; import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode, } from "react"; import { DECISIONS_OFF, DEFAULT_DECISION_PROVIDER, DEFAULT_DECISION_PROVIDERS, statusOf, type DecisionProvider, type DecisionProviderStatus, type DecisionsService, type RegisteredProvider, } from "../features/decisions/service"; import { SettingsSectionLink } from "../features/navigation/SettingsSectionLink"; import { OwnedContribution } from "../plugins/OwnedContribution"; import typesafeMark from "../shared/assets/typesafe-mark.png"; import { BuilderlabLogoIcon } from "../shared/design-system/icons"; import { Header, InlineHeader } from "../shared/design-system/ui/Header"; import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup"; import { Select } from "../shared/design-system/ui/Select"; import { PreferenceRow } from "../shared/design-system/ui/PreferenceRow"; import { Avatar } from "../shared/design-system/ui/Avatar"; import { Button } from "../shared/design-system/ui/Button"; import { ToastNotice } from "../shared/design-system/ui/Toast"; import type { Membership } from "../features/communities/service"; import { communityDestination } from "../features/communities/destination"; import { communityIcon } from "../features/communities/community-icon"; import { communityName } from "../features/communities/names"; const BUILDERLAB = DEFAULT_DECISION_PROVIDERS[0]; type Status = DecisionProviderStatus | "unavailable"; /** One community's row, as Settings shows it. */ type CommunityState = Readonly<{ /** The provider in its menu: the one that answers, or `DECISIONS_OFF` * when none does. */ shown: string; /** The provider that answers now, or "" when none does. */ answering: string; /** The user chose Off here, rather than its provider being unavailable. */ chosenOff: boolean; status: Status; /** The choice in effect here, which `unsaved` retries saving. */ chosen: string; /** That choice is in effect but wasn't saved: a restart would lose it. */ unsaved: boolean; /** Provider key -> whether it can be chosen here. */ offered: Readonly<Record<string, boolean>>; }>; const offeredIn = (provider: DecisionProvider, community: string) => { try { return provider.offered?.(community) ?? true; } catch { return false; } }; /** Chooses, for each joined community, the provider that answers its * decisions, and shows whether that provider can answer there: Builderlab's * availability follows the community's sign-in server, which communities on * one server share, and each community has its own TypeSafe key. * Providers are plugins. Each community's menu offers the providers that * can be set up there; a chosen provider that cannot answer says why, and * no other answers in its place. With no communities, it lists each * provider's settings. */ export function DecisionsSettings({ decisions, active, onSection, memberships = [], }: { decisions: Pick< DecisionsService, | "backend" | "status" | "subscribe" | "setBackend" | "providers" | "chosenIn" | "unsavedIn" >; active(): boolean; onSection?: ((section: string) => void) | undefined; memberships?: readonly Membership[] | undefined; }) { const { t, i18n } = useLingui(); const providers = useSyncExternalStore( decisions.subscribe, decisions.providers, decisions.providers, ); const communities = memberships.flatMap((membership) => { try { return [ { membership, name: communityName(membership), url: communityDestination(membership.id).url, }, ]; } catch { return []; } }); // One string, so the external store compares states, not new arrays. // Re-read on every change: a provider's status is its own. const state = JSON.parse( useSyncExternalStore( decisions.subscribe, () => { const registered = decisions.providers(); return JSON.stringify({ providers: registered.map((provider) => statusOf(provider)), communities: communities.map(({ url }): CommunityState => { const answering = decisions.backend(url) ?? ""; return { // Decisions are off wherever no provider answers: turned off // there, or the chosen provider's plugin is off. The choice // itself is kept, so it returns with its plugin. shown: answering || DECISIONS_OFF, answering, chosenOff: decisions.chosenIn(url) === DECISIONS_OFF, status: decisions.status(url), chosen: decisions.chosenIn(url) ?? "", unsaved: decisions.unsavedIn(url), offered: Object.fromEntries( registered.map((provider) => [ provider.key, offeredIn(provider, url), ]), ), }; }), }); }, () => JSON.stringify({ providers: [], communities: [] }), ), ) as { providers: DecisionProviderStatus[]; communities: CommunityState[] }; const label = (key: string) => providers.find((provider) => provider.key === key)?.label ?? key; const choose = (key: string, community: string) => { if (active()) decisions.setBackend(key, community); }; // Off that isn't saved would turn decisions back on after a restart, so // say so until a retry saves it. const unsavedIndex = state.communities.findIndex((row) => row.unsaved); const unsaved = unsavedIndex < 0 ? undefined : { name: communities[unsavedIndex]?.name, url: communities[unsavedIndex]?.url, row: state.communities[unsavedIndex], }; /** What a community's row says under its name, if anything. */ const note = (row: CommunityState) => { if (row.shown === DECISIONS_OFF) return t`Decisions are off in this community`; if (row.offered[row.answering] === false) return t`${label(row.answering)} isn’t offered in this community`; if (row.status === "checking") return t`Checking…`; if (row.status === "needs-setup") return t`Set up ${label(row.answering)} to use decisions here`; return undefined; }; const settingsOf = ( provider: RegisteredProvider, community: string | undefined, ) => provider.Settings && ( // A provider's settings are plugin code: if they fail, only this part // does, and Manage plugins can turn it off. <OwnedContribution entry={provider} registry={{ snapshot: decisions.providers }} fallback={ <I18nProvider i18n={i18n}> <p role="alert" className="m-0 py-4 text-body-sm text-secondary"> <Trans> {/* The label is raw plugin data. A non-string value is rendered as a literal React node; a raw string would pass through the rich renderer's tag parse. */} {provider.label} settings are unavailable. You can turn its plugin off in{" "} <SettingsSectionLink section="plugins" open={onSection}> {t`Manage plugins`} </SettingsSectionLink> . </Trans> </p> </I18nProvider> } > {(entry, owned) => { const Settings = entry.Settings; return ( Settings && ( <div className="grid gap-4 py-4 empty:hidden"> <Settings active={() => active() && owned()} grouped={false} {...(community === undefined ? {} : { community })} /> </div> ) ); }} </OwnedContribution> ); // A provider can go away while its controls have focus, for example when // a sign-out removes Builderlab. The service notifies before React // re-renders, so the old controls are still in the page: note whether // focus is in this section, then hand it to the section itself if the // update dropped it. const section = useRef<HTMLElement>(null); const hadFocus = useRef(false); useEffect( () => decisions.subscribe(() => { hadFocus.current ||= !!section.current?.contains( document.activeElement, ); }), [decisions], ); useLayoutEffect(() => { if (!hadFocus.current) return; hadFocus.current = false; const element = section.current; const focused = document.activeElement; if ( !element || (focused && focused !== document.body && focused.isConnected) ) return; element.focus({ preventScroll: true }); }); return ( <section ref={section} tabIndex={-1} aria-labelledby="decisions-settings-title" > <Header id="decisions-settings-title" title="Decisions API" subtitle={ <> <strong>Agents</strong>, <strong>plugins</strong> and features like{" "} <strong>Attention</strong> can use this API for quick, inexpensive judgments, such as whether a watched event should wake your agent. The provider you choose for a community handles its questions and receives the message text sent with them, which may come from private channels. </> } /> {providers.length === 0 && ( // The host uses the reactive i18n without an app-wide provider; only // the Trans subtrees need Lingui's React context, so provide the // existing host instance just here. <I18nProvider i18n={i18n}> <p role="status" className="mt-4 text-body-sm text-secondary"> <Trans> No decision provider is turned on. Turn one on in{" "} <SettingsSectionLink section="plugins" open={onSection}> {t`Manage plugins`} </SettingsSectionLink> . </Trans> </p> </I18nProvider> )} {communities.length === 0 ? ( <div data-buzz-ui="" className="mt-section-gap flex w-full flex-col gap-4" > {providers.map((provider, index) => { const status = state.providers[index]; return ( <SettingsGroup key={provider.key}> <PreferenceRow icon={providerMark(provider.key, 24)} title={provider.label} subtitle={ <span role="status"> {status === "ready" || status === "unconfirmed" ? t`Ready` : status === "checking" ? t`Checking…` : t`Not set up`} </span> } /> {settingsOf(provider, undefined)} </SettingsGroup> ); })} </div> ) : ( <div data-buzz-ui="" className="mt-section-gap flex w-full flex-col gap-4" > <InlineHeader title={t`Communities`} subtitle={t`Choose which provider answers each community’s decisions, or turn them off.`} /> {communities.map(({ membership, name, url }, index) => { const row = state.communities[index]; const current = providers.find( (provider) => provider.key === row?.shown, ); const subtitle = row && note(row); return ( <SettingsGroup key={url}> <PreferenceRow icon={ <Avatar src={communityIcon( membership.publishedIcon ?? membership.icon, )} alt="" fallback={name} shape="squircle" size="small" /> } title={name} subtitle={subtitle && <span role="status">{subtitle}</span>} trailing={({ "aria-describedby": describedBy }) => ( <Select label={t`Decision provider for ${name}`} variant="compact" describedBy={describedBy} leading={current && providerMark(current.key, 20)} // Off by choice is selected; off because its provider // is unavailable shows Off unselected, so choosing Off // saves it. value={ row?.answering || (row?.chosenOff ? DECISIONS_OFF : "") } placeholder={t`Off`} disabled={!active()} onValueChange={(key) => choose(key, url)} groups={[ ...(providers.length === 0 ? [] : [ { label: t`Providers`, options: providers.map((provider) => { const offered = row?.offered[provider.key] ?? false; return { value: provider.key, label: provider.label, leading: providerMark(provider.key, 20), disabled: !offered && provider.key !== row?.shown, description: offered ? undefined : t`Not offered in this community`, }; }), }, ]), { label: "", separator: true, options: [ { value: DECISIONS_OFF, label: t`Off`, }, ], }, ]} /> )} /> {/* Where the provider isn't offered, the row says so, and its setup can't help. */} {current && row?.offered[current.key] !== false && settingsOf(current, url)} </SettingsGroup> ); })} </div> )} {active() && unsaved?.row && unsaved.url && ( <ToastNotice title={t`Decisions choice wasn’t saved`} description={ unsaved.row.chosen === DECISIONS_OFF ? t`Decisions are off in ${unsaved.name} until Buzz restarts.` : t`${unsaved.name} keeps this choice until Buzz restarts.` } > <Button type="button" size="sm" onClick={() => unsaved.row && unsaved.url && choose(unsaved.row.chosen, unsaved.url) } > {t`Retry saving decisions choice`} </Button> </ToastNotice> )} </section> ); } /** The bundled providers' marks; other providers have none. */ function providerMark(key: string, size: number): ReactNode { if (key === BUILDERLAB) return <BuilderlabLogoIcon size={size} aria-hidden="true" />; if (key === DEFAULT_DECISION_PROVIDER) return ( <span aria-hidden="true" style={{ width: size, height: size, display: "inline-block", backgroundColor: "currentColor", maskImage: `url(${typesafeMark})`, maskSize: "contain", maskPosition: "center", maskRepeat: "no-repeat", }} /> ); return undefined; } 
 #: src/app/DecisionsSettings.tsx
 msgid "{0} settings are unavailable. You can turn its plugin off in <0>{1}</0>."
 msgstr "Настройки {0} недоступны. Вы можете выключить его плагин в <0>{1}</0>."
@@ -454,6 +497,11 @@ msgstr "{0} непрочитано. Помечено непрочитанным"
 msgid "{0} unread. Marked unread on this device only"
 msgstr "{0} непрочитано. Помечено непрочитанным только на этом устройстве"
 
+#. placeholder {0}: names(agents)
+#: src/features/agents/InterruptedNotice.tsx
+msgid "{0} were working when Buzz closed or reloaded, or when a harness changed."
+msgstr "{0} работали, когда Buzz закрывался или перезагружался, или когда сменился harness."
+
 #. placeholder {0}: listed(names)
 #: src/features/messages/attachment-draft.ts
 msgid "{0}: {reason}"
@@ -479,6 +527,10 @@ msgstr "{accessLabel}, {ownerLabel}"
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "{action} {channelName}"
 msgstr "{action} {channelName}"
+
+#: src/features/updates/UpdateAction.tsx
+msgid "{action}. Buzz will restart."
+msgstr "{action}. Buzz перезапустится."
 
 #: src/bundled/channels/ChannelSettingsPanel.tsx
 msgid "{actionLabel} {lowerLabel}"
@@ -543,7 +595,7 @@ msgstr "{authorName} · {revisionId}"
 
 #: src/features/messages/ThreadPanel.tsx
 msgid "{branchCount, plural, one {reply} other {replies}}"
-msgstr "{branchCount, plural, one {ответ} few {ответа} many {ответов} other {ответа}}"
+msgstr "{branchCount, plural, one {ответ} few {ответа} many {ответов} other {ответов}}"
 
 #: src/features/messages/useBringAgents.tsx
 msgid "{broughtNames} are now in {here}."
@@ -646,9 +698,17 @@ msgstr "{count, plural, one {Добавить # человек} few {Добав�
 msgid "{count, plural, one {version} other {versions}}"
 msgstr "{count, plural, one {версия} few {версии} many {версий} other {версии}}"
 
+#: src/features/agents/InterruptedNotice.tsx
+msgid "{count} {count, plural, one {mention} other {mentions}}"
+msgstr "{count} {count, plural, one {упоминание} few {упоминания} many {упоминаний} other {упоминаний}}"
+
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "{count} {pluralLabel}"
 msgstr "{count} {pluralLabel}"
+
+#: src/features/agents/InterruptedNotice.tsx
+msgid "{count} mentions"
+msgstr "Упоминаний: {count}"
 
 #: src/bundled/channels/UnreadBadge.tsx
 msgid "{count} observed unread messages; may be out of date. Not an exact total."
@@ -770,7 +830,7 @@ msgstr "{failedChildren, plural, one {# неудачный вызов} few {# н
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "{failedCount, plural, one {Couldn’t finish} other {# failed}}"
-msgstr "{failedCount, plural, one {Не удалось завершить} few {# не удалось} many {# не удалось} other {# не удалось}}"
+msgstr "{failedCount, plural, one {Не удалось завершить} few {# ошибки} many {# ошибок} other {# ошибок}}"
 
 #: src/bundled/goose/tabs.tsx
 msgid "{fallback} · Default"
@@ -814,7 +874,7 @@ msgstr "{firstName}, {secondName} и {thirdName}"
 
 #: src/features/messages/MessageRow.tsx
 msgid "{firstThreadAgentName} is waiting"
-msgstr "{firstThreadAgentName} ждёт"
+msgstr "{firstThreadAgentName} ожидает"
 
 #: src/features/messages/MessageRow.tsx
 msgid "{firstThreadAgentName} is working"
@@ -997,9 +1057,17 @@ msgstr "{mentions, plural, one {# упоминание} few {# упоминан�
 msgid "{mergeLabel} #{number}?"
 msgstr "{mergeLabel} #{number}?"
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "{message} Removing the integration from the channel also failed; remove it from the channel's members."
+msgstr "{message} Удалить интеграцию из канала тоже не удалось; удалите её из участников канала."
+
 #: src/bundled/builderlab/agents/client.ts
 msgid "{message} Retry the same name to recover the original request."
 msgstr "{message} Повторите запрос с тем же именем, чтобы восстановить исходный запрос."
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "{message} The integration stays in the channel's members in case the subscription went through; check this channel's subscriptions before removing it."
+msgstr "{message} Интеграция остаётся среди участников канала на случай, если подписка прошла; проверьте подписки этого канала перед её удалением."
 
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 msgid "{mineCount, plural, zero {My emojis} one {My emojis (1)} other {My emojis (#)}}"
@@ -1042,6 +1110,14 @@ msgstr "{name} не может запуститься"
 msgid "{name} created as {madeName}"
 msgstr "{name} создан как {madeName}"
 
+#: src/features/messages/AgentDeclineNotes.tsx
+msgid "{name} didn't respond because this workflow message wasn't set up to direct agents."
+msgstr "{name} не ответил, потому что это сообщение workflow не было настроено на управление агентами."
+
+#: src/features/messages/AgentDeclineNotes.tsx
+msgid "{name} didn't respond to this workflow message. This community limits which workflows can use agents, so other people can't use yours. If the workflow's Runs tab gives a reason, it's there."
+msgstr "{name} не ответил на это сообщение workflow. Это сообщество ограничивает, какие workflow могут использовать агентов, поэтому другие не могут использовать ваш. Если на вкладке Runs у workflow указана причина, она там."
+
 #: src/bundled/agents/AgentsPage.tsx
 msgid "{name} imported"
 msgstr "{name} импортирован"
@@ -1078,6 +1154,10 @@ msgstr "{name} (рекомендуется)"
 msgid "{name} replied in a thread"
 msgstr "{name} ответил(а) во ветке"
 
+#: src/app/MarketplaceDemo.tsx
+msgid "{name} screenshots"
+msgstr "Скриншоты: {name}"
+
 #: src/bundled/agents/BestieChoice.tsx
 msgid "{name} stays in Agents, with your chats in your DMs. Its check-ins stop. Its memory rules and private channels stay; turn them off in its Former Bestie tab on the device it runs on."
 msgstr "{name} останется в «Агенты», ваши чаты — в личных чатах. Его отчёты прекратятся. Правила памяти и частные каналы останутся; отключите их во вкладке «Бывший Bestie» на устройстве, где он работает."
@@ -1093,6 +1173,10 @@ msgstr "{name} перестанет читать этот канал. Его у�
 #: src/bundled/watching/Activity.tsx
 msgid "{name} thread"
 msgstr "тред {name}"
+
+#: src/features/messages/ActivityGroupActions.tsx
+msgid "{name} transcript"
+msgstr "Запись {name}"
 
 #: src/features/communities/departure.ts
 msgid "{name} was removed from this device. Its relay didn’t confirm the leave, so you may still be a member."
@@ -1130,7 +1214,7 @@ msgstr "{name}, изменить профиль"
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "{name}, remote, {status}"
-msgstr "{name}, удалённый, {status}"
+msgstr "{name}, удалённо, {status}"
 
 #: src/bundled/agents/RemoteAgentIntroduction.tsx
 msgid "{name}’s avatar"
@@ -1385,17 +1469,21 @@ msgstr "{statusWord} {fileName}"
 msgid "{steps} steps"
 msgstr "{steps, plural, one {# шаг} few {# шага} other {# шагов}}"
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "{subscriptionCount, plural, one {# subscription} other {# subscriptions}}"
+msgstr "{subscriptionCount, plural, one {# подписка} few {# подписки} many {# подписок} other {# подписок}}"
+
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "{teamName} is in the channel."
 msgstr "{teamName} — в канале."
 
 #: src/features/messages/MessageRow.tsx
 msgid "{threadAgentCount} agents are waiting"
-msgstr "{threadAgentCount, plural, one {# агент ждёт} few {# агента ждут} many {# агентов ждут} other {# агента ждут}}"
+msgstr "{threadAgentCount} агентов ожидают"
 
 #: src/features/messages/MessageRow.tsx
 msgid "{threadAgentCount} agents are working"
-msgstr "{threadAgentCount, plural, one {# агент работает} few {# агента работают} many {# агентов работают} other {# агента работают}}"
+msgstr "{threadAgentCount} агентов работают"
 
 #: src/bundled/inbox/InboxPreview.tsx
 msgid "{threads, plural, one {# thread} other {# threads}}"
@@ -1451,7 +1539,7 @@ msgstr "{titleLabel}: {channelName}"
 
 #: src/features/messages/MessageRow.tsx
 msgid "{toggleLabel} activity history: {authorName}: Couldn’t finish"
-msgstr "{toggleLabel} история активности: {authorName}: Не удалось завершить"
+msgstr "{toggleLabel} историю активности: {authorName}: не удалось завершить"
 
 #: src/bundled/workflows/workflowCardPresentation.ts
 msgid "{triggerLabel}, {actionText}."
@@ -1507,7 +1595,7 @@ msgstr "{workingNames}: {workingCount, plural, one {работает} few {ра�
 
 #: src/features/messages/MessageRow.tsx
 msgid "{workingNames} waiting"
-msgstr "{workingNames} ждут"
+msgstr "{workingNames} ожидают"
 
 #: src/features/messages/MessageRow.tsx
 msgid "{workingNames} working"
@@ -1540,6 +1628,10 @@ msgstr "%"
 #: src/app/AppearanceSettings.tsx
 msgid "+"
 msgstr "+"
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "+ Add subscription"
+msgstr "+ Добавить подписку"
 
 #: src/bundled/agents/AgentsPage.tsx
 msgid "+{away} in your other communities, who stay on the team."
@@ -1668,7 +1760,7 @@ msgstr "Ждёт напоминание"
 
 #: src/features/messages/follow-up-storage.ts
 msgid "A saved queued message could not be read. Its saved copy has been kept."
-msgstr "Сохранённое сообщение из очереди не удалось прочитать. Его сохранённая копия осталась."
+msgstr "Не удалось прочитать сохранённое сообщение из очереди. Его сохранённая копия осталась на месте."
 
 #: src/features/direct-messages/NewMessage.tsx
 msgid "A selected agent is no longer available. Remove it or refresh its details and try again."
@@ -1727,7 +1819,7 @@ msgstr "Доступ"
 msgid "Access beyond this list"
 msgstr "Доступ сверх этого списка"
 
-#: src/app/Settings.tsx
+#: src/app/plugin-rules.ts
 msgid "Access is unavailable in this build or on this relay."
 msgstr "Доступ недоступен в этой сборке или на этом relay."
 
@@ -2104,6 +2196,10 @@ msgstr "Добавить в персонал"
 msgid "Add step"
 msgstr "Добавить шаг"
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Add subscription"
+msgstr "Добавить подписку"
+
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Add team"
 msgstr "Добавить команду"
@@ -2204,6 +2300,10 @@ msgstr "При отправке добавляет {outside} в чат"
 msgid "Adds {templateAgentList}"
 msgstr "Добавит {templateAgentList}"
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Adds its source agent to this channel. Its owner's add policy applies."
+msgstr "Добавляет своего исходного агента в этот канал. Действует политика добавления его владельца."
+
 #: src/bundled/mentions/MentionCompletion.tsx
 msgid "Adds to channel"
 msgstr "Добавляет в канал"
@@ -2267,7 +2367,7 @@ msgstr "Агент"
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "Agent activity"
-msgstr "Активность агента"
+msgstr "Активность агентов"
 
 #: src/bundled/agent-activity/index.tsx
 msgid "Agent Activity"
@@ -2275,7 +2375,7 @@ msgstr "Активность агентов"
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "Agent activity on this message"
-msgstr "Активность агента по этому сообщению"
+msgstr "Активность агентов на этом сообщении"
 
 #: src/bundled/agents/AgentAvatarPicker.tsx
 msgid "Agent avatars"
@@ -2403,10 +2503,6 @@ msgstr "Настройка агента не подтверждена ({status})
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Agent tabs"
 msgstr "Вкладки агентов"
-
-#: src/app/plugin-categories.ts
-msgid "Agent tools"
-msgstr "Инструменты агентов"
 
 #: src/bundled/agent-activity/index.tsx
 msgid "Agent typing presentation"
@@ -2672,9 +2768,17 @@ msgstr "Выражение evalexpr; оставьте пустым, чтобы �
 msgid "an unknown source"
 msgstr "неизвестный источник"
 
+#: src/app/plugin-categories.ts
+msgid "Analytics"
+msgstr "Аналитика"
+
 #: src/bundled/inbox/InboxRow.tsx
 msgid "and {count} more {count, plural, one {message} other {messages}}"
 msgstr "и ещё {count} {count, plural, one {сообщение} few {сообщения} many {сообщений} other {сообщений}}"
+
+#: src/bundled/typesafe/TypeSafeSettings.tsx
+msgid "and paste it here."
+msgstr "и вставьте его сюда."
 
 #: src/features/messages/image-metadata.ts
 msgid "Animated images with an ICC profile cannot be cleaned without changing their colors."
@@ -2692,13 +2796,17 @@ msgstr "Уже выполняется резервное копирование 
 msgid "Another backup of this key is in progress. Try again in a moment."
 msgstr "Другое резервное копирование этого ключа уже выполняется. Попробуйте ещё раз через минуту."
 
+#: src/features/messages/follow-up-queue.ts
+msgid "Another open window is still sending this message. Check that window, or close it, then recover it here."
+msgstr "Другое открытое окно всё ещё отправляет это сообщение. Проверьте его или закройте, затем восстановите сообщение здесь."
+
 #: src/app/PluginUpdates.tsx
 msgid "Another plugin review opened. Close it before confirming this update."
 msgstr "Открыта другая проверка плагина. Закройте её, прежде чем подтверждать это обновление."
 
 #: src/features/messages/follow-up-queue.ts
 msgid "Another window may be handling an earlier queued message. Check the conversation, then Send when ready."
-msgstr "Другое окно может обрабатывать более раннее сообщение из очереди. Проверьте диалог и нажмите «Отправить», когда будете готовы."
+msgstr "Другое окно может обрабатывать более раннее сообщение из очереди. Проверьте беседу, затем нажмите «Отправить», когда будете готовы."
 
 #: src/bundled/workflows/WorkflowsPage.tsx
 msgid "Another workflow change is still being confirmed. Refresh and try again."
@@ -2711,6 +2819,14 @@ msgstr "Отвечает только по диалогу, без инструм
 #: src/bundled/claude-code/auth.tsx
 msgid "Anthropic API key"
 msgstr "API-ключ Anthropic"
+
+#: src/features/host/SecretEntryForm.tsx
+msgid "Any method"
+msgstr "Любой метод"
+
+#: src/features/host/SecretEntryForm.tsx
+msgid "Any path"
+msgstr "Любой путь"
 
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Any status"
@@ -2752,6 +2868,10 @@ msgstr "Приложение"
 #: src/app/LanguageSettings.tsx
 msgid "App language"
 msgstr "Язык приложения"
+
+#: src/shared/design-system/ui/Toast.tsx
+msgid "App notifications"
+msgstr "Уведомления приложения"
 
 #: src/app/ClientMetricsPanel.tsx
 msgid "App open"
@@ -2909,7 +3029,7 @@ msgstr "Аргументы:"
 msgid "Arguments: none"
 msgstr "Аргументы: нет"
 
-#: src/bundled/pairing/MobileApp.tsx
+#: src/features/pairing/MobileApp.tsx
 msgid "as {email}"
 msgstr "как {email}"
 
@@ -2963,6 +3083,7 @@ msgid "At least {count} {words} after yours, {from}"
 msgstr "Как минимум {count} {words} после вас, {from}"
 
 #: src/features/messages/attachment-draft.ts
+#: src/features/messages/useVoiceCapture.tsx
 msgid "Attach at most {MAX_ATTACHMENT_FILES} files per message."
 msgstr "Не более {MAX_ATTACHMENT_FILES} файлов на сообщение."
 
@@ -2977,6 +3098,10 @@ msgstr "Прикрепить диагностику"
 #: src/features/messages/MessageComposer.tsx
 msgid "Attach files"
 msgstr "Прикрепить файлы"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Attach files after the page confirms where replies go."
+msgstr "Прикрепляйте файлы, когда страница подтвердит, куда идут ответы."
 
 #: src/bundled/feedback/FeedbackDialog.tsx
 msgid "Attach image (optional)"
@@ -3012,10 +3137,18 @@ msgstr "Вложение недоступно."
 msgid "Attachment upload handoff unavailable"
 msgstr "Передача вложений недоступна"
 
+#: src/features/messages/QueuedFollowUps.tsx
+msgid "Attachment: "
+msgstr "Вложение: "
+
 #: src/bundled/relay-staff/Feedback.tsx
 #: src/features/messages/ComposerAttachments.tsx
 msgid "Attachments"
 msgstr "Вложения"
+
+#: src/features/messages/QueuedFollowUps.tsx
+msgid "Attachments: "
+msgstr "Вложения: "
 
 #: src/bundled/watching/Tab.tsx
 msgid "Attention"
@@ -3471,10 +3604,6 @@ msgstr "Builderlab не смог подтвердить вашу резервн�
 msgid "Builderlab couldn’t confirm your backup. Try again."
 msgstr "Builderlab не подтвердил вашу резервную копию. Попробуйте ещё раз."
 
-#: src/bundled/builderlab/decisions.tsx
-msgid "Builderlab decisions are unavailable for this account."
-msgstr "Решения Builderlab недоступны для этой учётной записи."
-
 #: src/bundled/builderlab/agents/client.ts
 msgid "Builderlab did not confirm your Buzz identity link."
 msgstr "Builderlab не подтвердил связь вашей идентичности Buzz."
@@ -3562,6 +3691,10 @@ msgstr "Проверка сессии Builderlab завершилась с ош�
 msgid "Builderlab session is closed."
 msgstr "Сессия Builderlab закрыта."
 
+#: src/bundled/builderlab/index.tsx
+msgid "Builderlab settings"
+msgstr "Настройки Builderlab"
+
 #: src/bundled/builderlab/session.ts
 msgid "Builderlab sign-in did not finish. Try again."
 msgstr "Вход в Builderlab не завершился. Попробуйте ещё раз."
@@ -3623,6 +3756,10 @@ msgstr "Buzz может отправлять HTTPS-запросы на этот 
 msgid "Buzz can show Dock badges."
 msgstr "Buzz может показывать значки в Dock."
 
+#: src/features/updates/updates.ts
+msgid "Buzz can’t confirm that version {version} will keep your Attention history. Check again for a compatible release."
+msgstr "Buzz не может подтвердить, что версия {version} сохранит вашу историю Attention. Проверьте ещё раз наличие совместимого выпуска."
+
 #: src/features/federated-identity/CommunitySignIn.tsx
 msgid "Buzz can’t read its saved sign-in for this server, and signing in again may not replace it. If this keeps happening, contact support."
 msgstr "Buzz не может прочитать сохранённый вход для этого сервера, а повторный вход может его не заменить. Если это будет повторяться, свяжитесь с поддержкой."
@@ -3637,7 +3774,7 @@ msgstr "Buzz сейчас не может использовать защищё�
 
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "Buzz could not read your saved key. Unlock your keychain, or replace or remove the key."
-msgstr "Buzz не смог прочитать ваш сохранённый ключ. Разблокируйте keychain или замените/удалите ключ."
+msgstr "Buzz не удалось прочитать сохранённый ключ. Разблокируйте keychain либо замените ключ, либо удалите его."
 
 #: src/features/messages/MessageManagement.tsx
 msgid "Buzz couldn’t confirm whether this message was delivered. Removing it stops this device from sending it. If it was delivered, it stays in the conversation. This cannot be undone."
@@ -3730,6 +3867,10 @@ msgid "Buzz keeps your sign-in in your system keychain until you sign out."
 msgstr "Buzz хранит ваш вход в системном keychain, пока вы не выйдете."
 
 #: src/app/PluginAccessReview.tsx
+msgid "Buzz resolves the program without an executable hash pin."
+msgstr "Buzz находит программу без привязки к хэшу исполняемого файла."
+
+#: src/app/PluginAccessReview.tsx
 msgid "Buzz settings:"
 msgstr "Настройки Buzz:"
 
@@ -3740,6 +3881,10 @@ msgstr "Buzz использует ваш {account}, чтобы открыть {c
 #: src/features/identity/KeyImport.tsx
 msgid "Buzz will automatically sync this key with your Builderlab account"
 msgstr "Buzz автоматически синхронизирует этот ключ с вашим аккаунтом Builderlab"
+
+#: src/features/updates/UpdateAction.tsx
+msgid "Buzz will restart when it's idle"
+msgstr "Buzz перезапустится, когда будет простаивать"
 
 #: src/features/identity/BackupConsent.tsx
 msgid "Buzz will save an encrypted copy of your identity key with your Builderlab account. That copy can restore your identity, including in other apps where you use the same key. If you manage your own key, keep a copy of your private key: you need it to use this account on another device or if you lose access to this one."
@@ -3769,6 +3914,10 @@ msgstr "По каналам"
 msgid "By routine"
 msgstr "По рутинам"
 
+#: src/app/CommunityLocalSettings.tsx
+msgid "Cache cleared."
+msgstr "Кэш очищен."
+
 #: src/bundled/usage/UsagePage.tsx
 msgid "Cache hit rate"
 msgstr "Частота попаданий в кэш"
@@ -3776,6 +3925,10 @@ msgstr "Частота попаданий в кэш"
 #: src/bundled/mesh-compute/ShareModelPicker.tsx
 msgid "Cached"
 msgstr "В кэше"
+
+#: src/app/CommunityLocalSettings.tsx
+msgid "Cached data"
+msgstr "Кэшированные данные"
 
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Cached evidence; reconnect to check for updates. "
@@ -3833,6 +3986,10 @@ msgstr "Может запускать фоновый процесс с допо�
 msgid "Can write, copy, link and remove any file your account can, never through a link."
 msgstr "Может записывать, копировать, создавать ссылки и удалять любые файлы, доступные вашему аккаунту, но никогда через ссылку."
 
+#: src/app/PluginCredentials.tsx
+msgid "Can’t be read"
+msgstr "Не читается"
+
 #: src/app/App.tsx
 #: src/bundled/channels/ChannelsPage.tsx
 msgid "Can’t connect"
@@ -3840,11 +3997,11 @@ msgstr "Не удаётся подключиться"
 
 #: src/app/AgentPluginRequests.tsx
 #: src/app/CommunityDepartureSettings.tsx
-#: src/app/CommunityLocalSettings.tsx
 #: src/app/CommunityRepositoriesSettings.tsx
 #: src/app/ExternalIdentityAuthorization.tsx
 #: src/app/IdentitySettings.tsx
 #: src/app/ManagedPlugins.tsx
+#: src/app/PluginCredentials.tsx
 #: src/app/PluginMenu.tsx
 #: src/app/ProfileSettings.tsx
 #: src/app/shell/MarkAllReadShortcut.tsx
@@ -3874,7 +4031,6 @@ msgstr "Не удаётся подключиться"
 #: src/bundled/huddles/HuddleRequestView.tsx
 #: src/bundled/mesh-compute/index.tsx
 #: src/bundled/moderation/CommunityAdmin.tsx
-#: src/bundled/pairing/PairingSettings.tsx
 #: src/bundled/relay-staff/Operators.tsx
 #: src/bundled/relay-staff/Restrictions.tsx
 #: src/bundled/typesafe/TypeSafeSettings.tsx
@@ -3890,6 +4046,7 @@ msgstr "Не удаётся подключиться"
 #: src/features/communities/CommunityPicker.tsx
 #: src/features/communities/FindCommunity.tsx
 #: src/features/federated-identity/LaunchSignIn.tsx
+#: src/features/host/SecretEntryForm.tsx
 #: src/features/identity/KeyRestore.tsx
 #: src/features/identity/RestoreIdentity.tsx
 #: src/features/messages/BackgroundUploadStatus.tsx
@@ -3897,6 +4054,7 @@ msgstr "Не удаётся подключиться"
 #: src/features/messages/ForwardMessage.tsx
 #: src/features/messages/MessageManagement.tsx
 #: src/features/messages/ReportMessageDialog.tsx
+#: src/features/pairing/PairingSettings.tsx
 #: src/features/solo/ChatSettingsDialog.tsx
 #: src/features/solo/ConvertToChannel.tsx
 #: src/features/solo/NewWorkspace.tsx
@@ -3960,7 +4118,7 @@ msgstr "Отменить загрузку в {destinationName}"
 msgid "Canceling recovery…"
 msgstr "Отменяем восстановление…"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Cancelling pairing…"
 msgstr "Отменяю синхронизацию…"
 
@@ -4066,6 +4224,15 @@ msgstr "Изменить горячее сочетание для: {0}"
 msgid "Change this chat to a channel. It keeps its workspace, history, Canvas, members and lifetime."
 msgstr "Измените этот чат на канал. Он сохранит рабочую область, историю, Canvas, участников и срок жизни."
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Change time"
+msgstr "Изменить время"
+
+#. placeholder {0}: sendTimePhrase(replacing.at)
+#: src/features/messages/MessageComposer.tsx
+msgid "Change time, {0}"
+msgstr "Изменить время: {0}"
+
 #: src/app/PluginAccessReview.tsx
 msgid "Change your files"
 msgstr "Изменение ваших файлов"
@@ -4083,6 +4250,10 @@ msgstr "Изменения"
 #: src/features/solo/WorkspaceSettings.tsx
 msgid "Changes are confirmed, but the saved draft couldn’t be cleared on this device. Retry to finish without resending confirmed changes."
 msgstr "Изменения подтверждены, но сохранённый черновик не удалось удалить на этом устройстве. Повторите попытку, чтобы завершить без повторной отправки подтверждённых изменений."
+
+#: src/app/PluginCredentials.tsx
+msgid "Changes from credential forms won’t show here:"
+msgstr "Изменения в формах учётных данных не отобразятся здесь:"
 
 #: src/bundled/channels/CanvasDiff.tsx
 msgid "Changes from current version"
@@ -4261,6 +4432,10 @@ msgstr "Каналы"
 msgid "Channels could not be read."
 msgstr "Не удалось прочитать каналы."
 
+#: src/app/CommunityLocalSettings.tsx
+msgid "Channels, messages and images this device saved from this community. Buzz loads them again as needed. Clearing also cancels uploads in progress."
+msgstr "Каналы, сообщения и изображения, которые это устройство сохранило из этого сообщества. Buzz загружает их заново при необходимости. Очистка также отменяет текущие загрузки."
+
 #: src/features/messages/ChannelJoinNotice.tsx
 msgid "chat"
 msgstr "чат"
@@ -4333,8 +4508,13 @@ msgid "Chat selection changed. Try sharing again."
 msgstr "Выбор чата изменился. Повторите, чтобы поделиться."
 
 #: src/bundled/channels/SoloChatMenu.tsx
+#: src/features/solo/SoloDraft.tsx
 msgid "Chat settings"
 msgstr "Настройки чата"
+
+#: src/features/solo/SoloDraft.tsx
+msgid "Chat settings and draft location"
+msgstr "Настройки чата и расположение черновика"
 
 #: src/bundled/channels/SoloHeading.tsx
 msgid "Chat wasn’t moved"
@@ -4353,7 +4533,6 @@ msgid "Chat: no tools."
 msgstr "Chat: без инструментов."
 
 #: src/app/shell/SearchChoices.tsx
-#: src/bundled/channels/SoloChatMenu.tsx
 #: src/bundled/channels/SoloWorkspaces.tsx
 msgid "Chats"
 msgstr "Чаты"
@@ -4471,7 +4650,11 @@ msgstr "Проверьте соединение и повторите попыт
 msgid "Check your connection. We’ll keep trying."
 msgstr "Проверьте соединение. Продолжаем попытки."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/communities/CommunityPicker.tsx
+msgid "Check your identity"
+msgstr "Проверьте свою идентичность"
+
+#: src/features/pairing/PairingSettings.tsx
 msgid "Check your phone"
 msgstr "Проверьте телефон"
 
@@ -4479,7 +4662,7 @@ msgstr "Проверьте телефон"
 msgid "Check-ins"
 msgstr "Отчёты"
 
-#: src/app/Settings.tsx
+#: src/app/plugin-rules.ts
 msgid "Checking access…"
 msgstr "Проверка доступа…"
 
@@ -4512,6 +4695,10 @@ msgstr "Проверка текущего доступа…"
 msgid "Checking deletion…"
 msgstr "Проверка удаления…"
 
+#: src/features/updates/UpdateSettings.tsx
+msgid "Checking for a newer update…"
+msgstr "Проверяем наличие более новой версии…"
+
 #: src/features/messages/FileAttachment.tsx
 msgid "Checking for a saved copy of {displayName}"
 msgstr "Проверяем наличие сохранённой копии {displayName}"
@@ -4520,6 +4707,14 @@ msgstr "Проверяем наличие сохранённой копии {dis
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "Checking for a saved key…"
 msgstr "Проверяю сохранённый ключ…"
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Checking for a webhook gateway…"
+msgstr "Проверяю шлюз webhook…"
+
+#: src/features/updates/UpdateAction.tsx
+msgid "Checking for updates"
+msgstr "Проверяем обновления"
 
 #: src/app/PluginUpdates.tsx
 msgid "Checking for updates. Try again when the check finishes."
@@ -4603,7 +4798,7 @@ msgstr "Проверяем, какие из его агентов в этом с
 msgid "Checking your account…"
 msgstr "Проверяем ваш аккаунт…"
 
-#: src/bundled/pairing/MobileApp.tsx
+#: src/features/pairing/MobileApp.tsx
 msgid "Checking your Builderlab account…"
 msgstr "Проверяем вашу учётную запись Builderlab…"
 
@@ -4616,14 +4811,21 @@ msgstr "Проверяем вход в Builderlab…"
 msgid "Checking your current status…"
 msgstr "Проверяем ваш текущий статус…"
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Checking your role in this channel…"
+msgstr "Проверяю вашу роль в этом канале…"
+
 #: src/features/federated-identity/CommunitySignIn.tsx
 #: src/features/federated-identity/LaunchSignIn.tsx
 msgid "Checking your sign-in…"
 msgstr "Проверяем ваш вход…"
 
+#: src/app/DecisionsSettings.tsx
+#: src/app/PluginCredentials.tsx
 #: src/app/Settings.tsx
 #: src/bundled/agents/AgentDefaults.tsx
 #: src/bundled/repos/ResourcePicker.tsx
+#: src/features/agents/InterruptedNotice.tsx
 #: src/features/messages/FileAttachment.tsx
 msgid "Checking…"
 msgstr "Проверка…"
@@ -4660,6 +4862,10 @@ msgstr "Выберите канал"
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Choose a channel before editing."
 msgstr "Выберите канал, прежде чем редактировать."
+
+#: src/features/updates/UpdateSettings.tsx
+msgid "Choose a channel, then check for updates."
+msgstr "Выберите канал, затем проверьте обновления."
 
 #: src/bundled/channels/ChannelsPage.tsx
 #: src/features/drafts-sent/DraftsSentPage.tsx
@@ -4915,6 +5121,10 @@ msgstr "Выберите идентичность в Buzz для восстан�
 msgid "Choose thinking"
 msgstr "Выбрать уровень размышлений"
 
+#: src/app/DecisionsSettings.tsx
+msgid "Choose which provider answers each community’s decisions, or turn them off."
+msgstr "Выберите, какой провайдер отвечает за решения каждого сообщества, или выключите их."
+
 #: src/features/solo/WorkspaceControl.tsx
 msgid "Choose workspace"
 msgstr "Выбрать рабочую область"
@@ -5012,9 +5222,15 @@ msgstr "Claude работает с вашим API-ключом Anthropic."
 msgid "Claude's review folder is unreadable"
 msgstr "Каталог проверок Claude недоступен для чтения"
 
+#: src/app/PluginCredentials.tsx
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 msgid "Clear"
 msgstr "Очистить"
+
+#. placeholder {0}: slot.label
+#: src/app/PluginCredentials.tsx
+msgid "Clear {0}"
+msgstr "Очистить: {0}"
 
 #: src/shared/design-system/ui/SearchField.tsx
 msgid "Clear {clearLabel}"
@@ -5027,6 +5243,10 @@ msgstr "Сбросить фильтр {lowerLabel}"
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Clear all"
 msgstr "Сбросить всё"
+
+#: src/app/CommunityLocalSettings.tsx
+msgid "Clear cache"
+msgstr "Очистить кэш"
 
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "Clear draft"
@@ -5083,6 +5303,7 @@ msgstr "Настройка часов не сохранена"
 #: src/bundled/feedback/FeedbackDialog.tsx
 #: src/bundled/goose/tabs.tsx
 #: src/bundled/voice-notes/VoiceCapture.tsx
+#: src/features/host/SecretEntryForm.tsx
 #: src/features/messages/MessageManagement.tsx
 #: src/features/solo/ConvertToChannel.tsx
 #: src/features/solo/NewWorkspace.tsx
@@ -5219,7 +5440,7 @@ msgstr "Код"
 msgid "Code block"
 msgstr "Блок кода"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Codes match"
 msgstr "Коды совпадают"
 
@@ -5336,6 +5557,7 @@ msgstr "Коммит: "
 msgid "Communication"
 msgstr "Коммуникации"
 
+#: src/app/DecisionsSettings.tsx
 #: src/bundled/agents/AgentDetails.tsx
 #: src/bundled/builderlab/BuilderlabSettings.tsx
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
@@ -5361,6 +5583,7 @@ msgstr "Сообщества, которыми вы владеете"
 msgid "community"
 msgstr "сообщество"
 
+#: src/app/plugin-categories.ts
 #: src/app/settings-sections.ts
 #: src/bundled/relay-staff/Feedback.tsx
 #: src/bundled/relay-staff/Reports.tsx
@@ -5371,7 +5594,7 @@ msgstr "Сообщество"
 #: src/app/CommunityLocalSettings.tsx
 #: src/bundled/builderlab/communities/CommunityAddress.tsx
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Community address"
 msgstr "Адрес сообщества"
 
@@ -5433,6 +5656,7 @@ msgid "Community session"
 msgstr "Сессия сообщества"
 
 #: src/app/IdentitySettings.tsx
+#: src/bundled/builderlab/index.tsx
 msgid "Community sign-ins"
 msgstr "Входы в сообщества"
 
@@ -5571,7 +5795,7 @@ msgstr "Подключить {candidateName}"
 msgid "Connect Buzz identity"
 msgstr "Подключить идентичность Buzz"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Connect the Buzz mobile app to this community. Pairing is secured with end-to-end encryption and a verification code."
 msgstr "Подключите мобильное приложение Buzz к этому сообществу. Синхронизация защищена сквозным шифрованием и кодом подтверждения."
 
@@ -5606,6 +5830,10 @@ msgstr "Подключитесь к сообществу, чтобы просм�
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Connect to a community to view this profile."
 msgstr "Подключитесь к сообществу, чтобы открыть этот профиль."
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Connect to this channel to manage its webhooks."
+msgstr "Подключитесь к этому каналу, чтобы управлять его webhook-подписками."
 
 #: src/app/shell/PageSearch.tsx
 msgid "Connect to this community to search messages."
@@ -5853,7 +6081,7 @@ msgstr "Чат преобразован в канал."
 
 #: src/app/CommunityAddress.tsx
 #: src/bundled/moderation/CommunityAdmin.tsx
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 #: src/shared/CopyFeedback.tsx
 msgid "Copied"
 msgstr "Скопировано"
@@ -5898,7 +6126,7 @@ msgstr "Скопировать блок кода"
 
 #: src/features/communities/CommunityPickerItem.tsx
 msgid "Copy community URL"
-msgstr "Скопировать адрес сообщества"
+msgstr "Копировать URL сообщества"
 
 #: src/app/CommunityAddress.tsx
 msgid "Copy community URL, {host}"
@@ -5964,7 +6192,7 @@ msgstr "Скопировать npub"
 msgid "Copy ownership proof"
 msgstr "Скопировать доказательство владения"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Copy pairing code"
 msgstr "Скопировать код синхронизации"
 
@@ -6093,7 +6321,27 @@ msgstr "Не удалось прикрепить файлы."
 msgid "Could not attach this voice note. Close and try again."
 msgstr "Не удалось прикрепить эту голосовую заметку. Закройте и повторите."
 
-#: src/app/Settings.tsx
+#: src/features/messages/useVoiceCapture.tsx
+msgid "Could not attach voice note."
+msgstr "Не удалось прикрепить голосовую заметку."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "could not be confirmed as one person or agent"
+msgstr "не удалось подтвердить как одного человека или агента"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "could not be tagged here"
+msgstr "не удалось отметить здесь"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "could not be tagged: a message can tag at most 32 recipients"
+msgstr "не удалось отметить: сообщение может содержать не более 32 получателей"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "could not be tagged: the message would be too long"
+msgstr "не удалось отметить: сообщение получилось бы слишком длинным"
+
+#: src/app/plugin-rules.ts
 msgid "Could not check access. Open details to try again."
 msgstr "Не удалось проверить доступ. Откройте подробности, чтобы повторить."
 
@@ -6252,6 +6500,7 @@ msgid "Could not load this profile."
 msgstr "Не удалось загрузить этот профиль."
 
 #: src/features/messages/MessageComposer.tsx
+#: src/features/solo/SoloDraft.tsx
 msgid "Could not load your agents. Retry."
 msgstr "Не удалось загрузить ваших агентов. Повторите попытку."
 
@@ -6312,6 +6561,10 @@ msgstr "Не удалось прочитать сохранённые модел
 #: src/bundled/claude-code/tabs.tsx
 msgid "Could not read the Claude session"
 msgstr "Не удалось прочитать сеанс Claude"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Could not read the clipboard image."
+msgstr "Не удалось прочитать изображение из буфера обмена."
 
 #: src/bundled/codex/tabs.tsx
 msgid "Could not read the Codex session"
@@ -6380,11 +6633,11 @@ msgstr "Не удалось сохранить модель и уровень р
 
 #: src/features/messages/follow-up-storage.ts
 msgid "Could not save queued message delivery. Try again."
-msgstr "Не удалось сохранить доставку сообщения из очереди. Попробуйте ещё раз."
+msgstr "Не удалось сохранить отправку сообщения из очереди. Попробуйте ещё раз."
 
 #: src/features/messages/follow-up-storage.ts
 msgid "Could not save queued message ordering. Try again."
-msgstr "Не удалось сохранить порядок очереди. Попробуйте ещё раз."
+msgstr "Не удалось сохранить порядок сообщений из очереди. Попробуйте ещё раз."
 
 #: src/bundled/builderlab/agents/registration.ts
 msgid "Could not save the pending creation. No new agent was registered."
@@ -6393,6 +6646,10 @@ msgstr "Не удалось сохранить незавершённое соз
 #: src/features/messages/follow-up-storage.ts
 msgid "Could not save the queued message. Your draft has been kept."
 msgstr "Не удалось сохранить сообщение из очереди. Ваш черновик сохранён."
+
+#: src/features/communities/service.ts
+msgid "Could not save this community on this device. Try again."
+msgstr "Не удалось сохранить это сообщество на этом устройстве. Попробуйте ещё раз."
 
 #: src/features/messages/MessageComposer.tsx
 msgid "Could not save this draft on this device. Your edits are kept here."
@@ -6472,6 +6729,14 @@ msgstr "Не удалось проверить, в архиве ли он: {reas
 msgid "Couldn’t check your latest status. Your draft is unchanged."
 msgstr "Не удалось проверить ваш последний статус. Черновик не изменён."
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Couldn't check your role in this channel."
+msgstr "Не удалось проверить вашу роль в этом канале."
+
+#: src/app/CommunityLocalSettings.tsx
+msgid "Couldn’t clear the cache. Try again."
+msgstr "Не удалось очистить кэш. Попробуйте ещё раз."
+
 #: src/bundled/workflows/WorkflowDeletionNotices.tsx
 msgid "Couldn't confirm deletion"
 msgstr "Не удалось подтвердить удаление"
@@ -6547,7 +6812,7 @@ msgstr "Не удалось скопировать содержимое памя
 msgid "Couldn’t copy the memory name."
 msgstr "Не удалось скопировать название памяти."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Couldn’t copy the pairing code."
 msgstr "Не удалось скопировать код синхронизации."
 
@@ -6579,7 +6844,7 @@ msgstr "Не удалось скопировать. Выделите доказ�
 msgid "Couldn’t copy. Select the URL and copy it."
 msgstr "Не удалось скопировать. Выделите URL и скопируйте его."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Couldn’t copy. Try again"
 msgstr "Не удалось скопировать. Попробуйте ещё раз"
 
@@ -6701,9 +6966,17 @@ msgstr "Не удалось загрузить агентов. Попробуй�
 msgid "Couldn’t load all joined conversations."
 msgstr "Не удалось загрузить все диалоги, в которых вы состоите."
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Couldn't load archived integrations."
+msgstr "Не удалось загрузить архивные интеграции."
+
 #: src/bundled/channels/MessagesSidebar.tsx
 msgid "Couldn’t load channels."
 msgstr "Не удалось загрузить каналы."
+
+#: src/features/agents/InterruptedNotice.tsx
+msgid "Couldn’t load details"
+msgstr "Не удалось загрузить сведения"
 
 #: src/bundled/builderlab/adapter-type/ModelSettings.tsx
 msgid "Couldn’t load models"
@@ -6759,7 +7032,11 @@ msgstr "Не удалось отметить как прочитанное"
 
 #: src/features/communities/CommunityPickerItem.tsx
 msgid "Couldn’t mark everything as read."
-msgstr "Не удалось пометить всё прочитанным."
+msgstr "Не удалось отметить всё как прочитанное."
+
+#: src/features/communities/CommunityPickerItem.tsx
+msgid "Couldn’t mark these as read."
+msgstr "Не удалось отметить эти как прочитанные."
 
 #: src/bundled/inbox/InboxPage.tsx
 msgid "Couldn't mark unread"
@@ -6795,7 +7072,7 @@ msgstr "Не удалось открыть его в браузере. Попр�
 
 #: src/features/messages/ThreadPanel.tsx
 msgid "Couldn’t open that message."
-msgstr "Не удалось открыть то сообщение."
+msgstr "Не удалось открыть это сообщение."
 
 #: src/features/conversation/MessageLink.tsx
 msgid "Couldn’t open the link in your browser."
@@ -6812,6 +7089,10 @@ msgstr "Не удалось открыть ваш сохранённый вхо�
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Couldn’t publish {agentName}. {reason}"
 msgstr "Не удалось опубликовать {agentName}. {reason}"
+
+#: src/features/messages/MessageActionBar.tsx
+msgid "Couldn’t quote. Select the text and try again."
+msgstr "Не удалось процитировать. Выделите текст и попробуйте ещё раз."
 
 #. placeholder {0}: agent.name
 #: src/features/messages/useBringAgents.tsx
@@ -6870,9 +7151,24 @@ msgstr "Не удалось удалить {name} с этого устройст
 msgid "Couldn’t remove {name} from this device. Try again."
 msgstr "Не удалось удалить {name} с этого устройства. Попробуйте ещё раз."
 
+#: src/features/messages/SmallCard.tsx
+msgid "Couldn’t remove the preview."
+msgstr "Не удалось удалить предпросмотр."
+
+#. placeholder {0}: error.message
+#: src/features/messages/SmallCard.tsx
+msgid "Couldn’t remove the preview. {0}"
+msgstr "Не удалось удалить предпросмотр. {0}"
+
 #: src/features/identity/KeyRestore.tsx
 msgid "Couldn’t restore your key"
 msgstr "Не удалось восстановить ваш ключ"
+
+#. placeholder {0}: named(entry.agent)
+#. placeholder {1}: error instanceof Error ? error.message : String(error)
+#: src/features/messages/ActivityGroupActions.tsx
+msgid "Couldn’t retry {0}. {1}"
+msgstr "Не удалось повторить {0}. {1}"
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "Couldn’t retry {name}. {detail}"
@@ -6889,10 +7185,6 @@ msgstr "Не удалось сохранить команду {teamErrorName}. �
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Couldn't save team {teamErrorName}. Imported {came}; add them in Teams."
 msgstr "Не удалось сохранить команду {teamErrorName}. Импортировано: {came}; добавьте их в «Команды»."
-
-#: src/app/CommunityLocalSettings.tsx
-msgid "Couldn’t save the display name. Try again."
-msgstr "Не удалось сохранить отображаемое имя. Попробуйте ещё раз."
 
 #: src/bundled/channels/SoloWorkspaces.tsx
 msgid "Couldn’t save the move for {failedMoveSectionName}. {failedMoveError}"
@@ -7043,6 +7335,10 @@ msgstr "Создавайте агентов на вкладке «Агенты»
 msgid "Create an agent"
 msgstr "Создать агента"
 
+#: src/bundled/typesafe/TypeSafeSettings.tsx
+msgid "Create an API key at"
+msgstr "Создайте ключ API на"
+
 #: src/features/solo/NewWorkspace.tsx
 msgid "Create and move"
 msgstr "Создать и переместить"
@@ -7062,7 +7358,7 @@ msgstr "Создать сообщество"
 msgid "Create link"
 msgstr "Создать ссылку"
 
-#: src/bundled/channels/ChannelInventory.tsx
+#: src/bundled/channels/MoveToSubmenu.tsx
 msgid "Create new…"
 msgstr "Создать новый…"
 
@@ -7116,7 +7412,7 @@ msgstr "Создание и сохранение workflow недоступно �
 msgid "Creating invite link…"
 msgstr "Создание ссылки-приглашения…"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Creating pairing code…"
 msgstr "Создаю код синхронизации…"
 
@@ -7127,6 +7423,10 @@ msgstr "Создание…"
 #: src/bundled/builderlab/agents/client.ts
 msgid "Creation was not confirmed. Retry the same name to recover the original request."
 msgstr "Создание не подтверждено. Повторите запрос с тем же именем, чтобы восстановить исходный запрос."
+
+#: src/app/PluginCredentials.tsx
+msgid "Credentials"
+msgstr "Учётные данные"
 
 #: src/bundled/workflows/CronExpressionInput.tsx
 msgid "Cron expression"
@@ -7196,6 +7496,10 @@ msgstr "Своя дата и время"
 msgid "Custom emoji"
 msgstr "Свои эмодзи"
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "custom expression"
+msgstr "Произвольное выражение"
+
 #: src/features/agents/ModelFamilyMenu.tsx
 #: src/features/agents/ModelPicker.tsx
 msgid "Custom model"
@@ -7213,6 +7517,10 @@ msgstr "Свои настройки"
 #: src/bundled/channels/SidebarViewMenus.tsx
 msgid "Custom…"
 msgstr "Своё…"
+
+#: src/app/plugin-categories.ts
+msgid "Customization"
+msgstr "Персонализация"
 
 #: src/bundled/terminal/TerminalSettings.tsx
 msgid "Customize your terminal."
@@ -7253,13 +7561,30 @@ msgstr "День месяца"
 msgid "Days"
 msgstr "Дни"
 
+#: src/app/DecisionsSettings.tsx
+msgid "Decision provider for {name}"
+msgstr "Провайдер решений для {name}"
+
 #: src/app/settings-sections.ts
 msgid "Decisions API"
 msgstr "Decisions API"
 
+#: src/bundled/builderlab/decisions.tsx
+msgid "Decisions are not available with device-bound sign-in."
+msgstr "Decisions недоступны при входе, привязанном к устройству."
+
+#. placeholder {0}: unsaved.name
 #: src/app/DecisionsSettings.tsx
-msgid "Decisions API Provider"
-msgstr "Провайдер API решений"
+msgid "Decisions are off in {0} until Buzz restarts."
+msgstr "Решения выключены в {0} до перезапуска Buzz."
+
+#: src/app/DecisionsSettings.tsx
+msgid "Decisions are off in this community"
+msgstr "Решения выключены в этом сообществе"
+
+#: src/app/DecisionsSettings.tsx
+msgid "Decisions choice wasn’t saved"
+msgstr "Выбор решений не сохранён"
 
 #: src/app/PluginAccessReview.tsx
 msgid "Declared access changes"
@@ -7451,6 +7776,10 @@ msgstr "Удалить рабочую область"
 msgid "Deleted"
 msgstr "Удалено"
 
+#: src/app/PluginCredentials.tsx
+msgid "Deletes this identity’s saved plugin credentials across its profiles in this plugin home. Other identities keep theirs."
+msgstr "Удаляет сохранённые учётные данные плагинов этой учётной записи во всех её профилях в этом плагине. Другие учётные записи сохранят свои."
+
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
 msgid "Deleting {noun}…"
 msgstr "Удаление {noun}…"
@@ -7566,14 +7895,14 @@ msgstr "Подробности о {rowName}"
 msgid "Details the agent can look up as needed."
 msgstr "Детали, которые агент может подгружать по мере необходимости."
 
+#: src/features/agents/InterruptedNotice.tsx
+msgid "Details unavailable"
+msgstr "Сведения недоступны"
+
 #: src/app/DeveloperSettings.tsx
 #: src/app/settings-sections.ts
 msgid "Developer"
 msgstr "Разработчик"
-
-#: src/app/plugin-categories.ts
-msgid "Developer tools & integrations"
-msgstr "Инструменты разработчика и интеграции"
 
 #: src/bundled/mesh-compute/CommunityMesh.tsx
 msgid "Devices"
@@ -7615,7 +7944,7 @@ msgstr "Diff урезан."
 
 #: src/features/messages/MessageRow.tsx
 msgid "Diff truncated. View the full diff at the source repository."
-msgstr "Дифф сокращён. Полный дифф — в исходном репозитории."
+msgstr "Дифф обрезан. Полный дифф — в исходном репозитории."
 
 #: src/bundled/diffs/DiffMessage.tsx
 msgid "Diff: {title}"
@@ -7736,6 +8065,11 @@ msgstr "Скрыть автоматические изменения плаги�
 msgid "Dismiss connection setup for {candidateName}"
 msgstr "Скрыть настройку подключения для {candidateName}"
 
+#. placeholder {0}: named(entry.agent)
+#: src/features/messages/ActivityGroupActions.tsx
+msgid "Dismiss error from {0}"
+msgstr "Скрыть ошибку от {0}"
+
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "Dismiss error from {name}"
 msgstr "Скрыть ошибку от {name}"
@@ -7789,14 +8123,9 @@ msgstr "Скрытие этого уведомления снимет блоки
 msgid "Dismissing…"
 msgstr "Скрытие…"
 
-#: src/app/CommunityLocalSettings.tsx
 #: src/features/communities/ProfileFields.tsx
 msgid "Display name"
 msgstr "Отображаемое имя"
-
-#: src/app/CommunityLocalSettings.tsx
-msgid "Display name saved on this device."
-msgstr "Отображаемое имя сохранено на этом устройстве."
 
 #: src/app/shell/SearchResults.tsx
 msgid "DM"
@@ -7827,6 +8156,18 @@ msgstr "Значки в Dock доступны только в установле
 msgid "Dock unread badge"
 msgstr "Значок непрочитанных уведомлений в Dock"
 
+#: src/features/messages/DocumentEditor.tsx
+msgid "Document content"
+msgstr "Содержимое документа"
+
+#: src/features/messages/DocumentEditor.tsx
+msgid "Document formatting"
+msgstr "Форматирование документа"
+
+#: src/app/plugin-categories.ts
+msgid "Documents"
+msgstr "Документы"
+
 #: src/bundled/workflows/WorkflowConditions.tsx
 msgid "Does not contain"
 msgstr "Не содержит"
@@ -7846,6 +8187,14 @@ msgstr "Не очищать"
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Don’t remind me again"
 msgstr "Больше не напоминать"
+
+#: src/features/agents/InterruptedNotice.tsx
+msgid "Don’t resume"
+msgstr "Не возобновлять"
+
+#: src/features/communities/CommunityPicker.tsx
+msgid "Don’t see your communities? You might be signed in with a different identity."
+msgstr "Не видите своих сообществ? Возможно, вы вошли с другой идентичностью."
 
 #: src/features/messages/useBringAgents.tsx
 msgid "Don't send"
@@ -7921,6 +8270,12 @@ msgid "Downloaded only from:"
 msgstr "Скачивается только из:"
 
 #. placeholder {0}: status.version
+#: src/features/updates/UpdateAction.tsx
+msgid "Downloading {0}"
+msgstr "Загрузка {0}"
+
+#. placeholder {0}: refresh.state === "downloading" ? refresh.version : ""
+#. placeholder {0}: status.version
 #: src/features/updates/UpdateSettings.tsx
 msgid "Downloading {0}…"
 msgstr "Загрузка {0}…"
@@ -7966,9 +8321,17 @@ msgstr "Скачается при запуске раздачи"
 msgid "draft"
 msgstr "черновик"
 
+#: src/features/messages/ReplySummary.tsx
+msgid "Draft"
+msgstr "Черновик"
+
 #: src/features/drafts-sent/DraftPreview.tsx
 msgid "Draft for {title}"
 msgstr "Черновик для {title}"
+
+#: src/features/messages/ReplySummary.tsx
+msgid "Draft reply"
+msgstr "Ответ-черновик"
 
 #: src/bundled/workflows/WorkflowChannel.tsx
 msgid "Draft retained. Review the error below before continuing."
@@ -8014,6 +8377,10 @@ msgstr "Перетащите эмодзи или используйте стре
 #: src/features/panels/ResizeHandle.tsx
 msgid "Drag to resize · Double-click to reset"
 msgstr "Перетащите, чтобы изменить размер · Двойной щелчок — сброс"
+
+#: src/app/shell/AllPlugins.tsx
+msgid "Drag, or use the arrow keys, to reorder"
+msgstr "Перетащите или используйте стрелки, чтобы изменить порядок."
 
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Drawing the card…"
@@ -8107,6 +8474,7 @@ msgstr "Более ранний ответ недоступен в загруж�
 #: src/bundled/channels/ChannelSettingsPanel.tsx
 #: src/bundled/channels/ChannelTemplateSettings.tsx
 #: src/features/agents/ActivityTranscript.tsx
+#: src/features/messages/MessageComposer.tsx
 msgid "Edit"
 msgstr "Редактирование"
 
@@ -8227,6 +8595,10 @@ msgstr "Редактирование недоступно в этом соеди
 msgid "Editing message"
 msgstr "Правка сообщения"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Editing message scheduled for"
+msgstr "Изменение сообщения, запланированного на"
+
 #: src/app/ShortcutSettings.tsx
 msgid "Editing messages"
 msgstr "Редактирование сообщений"
@@ -8277,6 +8649,10 @@ msgstr "Положение эмодзи"
 #: src/features/profiles/AvatarEditor.tsx
 msgid "Emoji size"
 msgstr "Размер эмодзи"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Emoticon preference wasn’t saved"
+msgstr "Настройка эмодзи не сохранена"
 
 #: src/bundled/channels/ChannelTemplateSettings.tsx
 msgid "Empty"
@@ -8392,6 +8768,15 @@ msgstr "Наказание выполнено"
 msgid "Enforcing…"
 msgstr "Выполняется наказание…"
 
+#: src/app/plugin-categories.ts
+msgid "Engineering"
+msgstr "Инженерия"
+
+#. placeholder {0}: shot.caption
+#: src/app/MarketplaceDemo.tsx
+msgid "Enlarge screenshot: {0}"
+msgstr "Увеличить скриншот: {0}"
+
 #: src/features/conversation/ComposerCompletions.tsx
 msgid "Enter"
 msgstr "Enter"
@@ -8473,7 +8858,7 @@ msgstr "Введите одно имя семейства шрифта, до 64 
 msgid "Enter the application's 64-character hexadecimal public key, different from your own key."
 msgstr "Введите 64-символьный шестнадцатеричный публичный ключ приложения, отличный от вашего ключа."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Enter your community’s https:// or wss:// address."
 msgstr "Введите адрес вашего сообщества в формате https:// или wss://."
 
@@ -8563,6 +8948,10 @@ msgstr "Каждый участник следует этим инструкци
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Everyone gets their own copy. Later changes won’t sync."
 msgstr "Каждый получает свою копию. Поздние изменения не синхронизируются."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Everyone in #{channelName}"
+msgstr "Все в #{channelName}"
 
 #: src/features/solo/labels.ts
 msgid "Everyone in this community can read each chat’s full history, Canvas, workspace folders, and agent instructions."
@@ -8717,7 +9106,7 @@ msgstr "Очень высокий"
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "failed"
-msgstr "не удалось"
+msgstr "Сбой"
 
 #: src/app/ClientMetricsPanel.tsx
 #: src/features/agents/ActivityTranscript.tsx
@@ -8764,8 +9153,8 @@ msgstr "Не удалось загрузить изображение эмодз
 msgid "Fast"
 msgstr "Быстрые"
 
-#: src/bundled/channels/ChannelInventory.tsx
 #: src/bundled/channels/CreateChannelDialog.tsx
+#: src/bundled/channels/MoveToSubmenu.tsx
 #: src/bundled/channels/sidebar-sections.ts
 msgid "Favorites"
 msgstr "Избранное"
@@ -8817,6 +9206,10 @@ msgstr "Файл недоступен"
 #: src/app/PluginAccessReview.tsx
 msgid "File writes:"
 msgstr "Запись файлов:"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Files can’t be attached here."
+msgstr "Здесь нельзя прикреплять файлы."
 
 #: src/bundled/github/index.tsx
 msgid "Files changed"
@@ -8966,7 +9359,7 @@ msgstr "Завершено"
 msgid "Finished requests"
 msgstr "Завершённые запросы"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Finishing pairing on your phone…"
 msgstr "Завершаю синхронизацию на телефоне…"
 
@@ -9151,7 +9544,7 @@ msgstr "Из конфигурации goose"
 msgid "From goose config ({0})"
 msgstr "Из конфигурации goose ({0})"
 
-#: src/bundled/pairing/MobileApp.tsx
+#: src/features/pairing/MobileApp.tsx
 msgid "from its app store"
 msgstr "из его магазина"
 
@@ -9200,11 +9593,11 @@ msgstr "Общий доступ"
 msgid "General access recovery"
 msgstr "Восстановление общего доступа"
 
-#: src/bundled/pairing/MobileApp.tsx
+#: src/features/pairing/MobileApp.tsx
 msgid "Get Buzz on your phone"
 msgstr "Buzz на телефоне"
 
-#: src/bundled/pairing/MobileApp.tsx
+#: src/features/pairing/MobileApp.tsx
 msgid "Get it on {storeName}"
 msgstr "Скачать из {storeName}"
 
@@ -9364,9 +9757,17 @@ msgstr "Значение заголовка {ordinal}"
 msgid "Header names must be unique."
 msgstr "Имена заголовков должны быть уникальными."
 
+#: src/app/PluginAccessReview.tsx
+msgid "Header:"
+msgstr "Заголовок:"
+
 #: src/bundled/workflows/WorkflowWebhookFields.tsx
 msgid "Headers"
 msgstr "Заголовки"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Headers the plugin may also set:"
+msgstr "Заголовки, которые плагин также может задавать:"
 
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Here’s a copy of my agent, {agentName}. Choose the card to add it to your agents."
@@ -9601,6 +10002,10 @@ msgstr "Значки"
 msgid "ID"
 msgstr "ID"
 
+#: src/app/PluginAccessReview.tsx
+msgid "ID:"
+msgstr "ID:"
+
 #: src/app/Settings.tsx
 msgid "Identifier"
 msgstr "Идентификатор"
@@ -9649,7 +10054,7 @@ msgstr "Если повторная попытка не поможет, пере
 msgid "If that doesn’t work, contact support."
 msgstr "Если это не сработает, свяжитесь с поддержкой."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "If your phone asks for a code, enter these digits and finish confirming on your phone. If it shows a code, check that the digits match. Then choose Codes match here to send your Buzz identity."
 msgstr "Если телефон запросит код, введите эти цифры и завершите подтверждение на телефоне. Если он показывает код, сверьте цифры. Затем здесь выберите «Коды совпадают», чтобы отправить вашу идентичность Buzz."
 
@@ -9674,6 +10079,7 @@ msgstr "Иллюстрация текущего режима, акцента, к
 msgid "image"
 msgstr "изображение"
 
+#: src/features/messages/ImageViewer.tsx
 #: src/features/messages/MediaReviewViewer.tsx
 #: src/features/messages/MessageAttachments.tsx
 #: src/features/profiles/AvatarEditor.tsx
@@ -9737,6 +10143,7 @@ msgstr "Загрузка изображений недоступна в этом
 msgid "Image URL copied"
 msgstr "URL изображения скопирован"
 
+#: src/features/messages/ImageViewer.tsx
 #: src/features/messages/MediaReviewViewer.tsx
 msgid "Image viewer"
 msgstr "Просмотр изображений"
@@ -9777,6 +10184,7 @@ msgid "Import an agent"
 msgstr "Импорт агента"
 
 #: src/bundled/agents/AgentsPage.tsx
+#: src/features/messages/useOldAgentMentions.tsx
 msgid "Import as"
 msgstr "Импортировать как"
 
@@ -9838,7 +10246,7 @@ msgstr "Импортируем ваш ключ…"
 
 #: src/features/messages/ThreadPanel.tsx
 msgid "In"
-msgstr "в"
+msgstr "В"
 
 #: src/bundled/relay-staff/Reports.tsx
 msgid "in "
@@ -9888,6 +10296,10 @@ msgstr "На встрече"
 #: src/bundled/builderlab/agents/RemoteAgents.tsx
 msgid "In Agents"
 msgstr "В «Агенты»"
+
+#: src/features/agents/InterruptedNotice.tsx
+msgid "In channel"
+msgstr "В канале"
 
 #: src/app/shell/SearchFilterGuide.tsx
 msgid "In March"
@@ -9977,7 +10389,7 @@ msgstr "Установить"
 msgid "Install {0} plugins"
 msgstr "Установить плагины: {0}"
 
-#: src/bundled/pairing/MobileApp.tsx
+#: src/features/pairing/MobileApp.tsx
 msgid "Install Buzz on your phone{storeNote}, then sign in with Builderlab{asEmail}."
 msgstr "Установите Buzz на телефон{storeNote}, затем войдите через Builderlab{asEmail}."
 
@@ -9989,6 +10401,11 @@ msgstr "Установить интеграцию"
 #: src/features/updates/UpdateSettings.tsx
 msgid "Install older version"
 msgstr "Установить более старую версию"
+
+#. placeholder {0}: status.version
+#: src/features/updates/UpdateAction.tsx
+msgid "Install older version {0}"
+msgstr "Установить более старую версию {0}"
 
 #: src/app/ManagedPlugins.tsx
 #: src/app/PluginImport.tsx
@@ -10051,6 +10468,14 @@ msgstr "Инструкции и контекст для агентов, рабо
 msgid "Instructions must be empty or contain up to {MAX_INSTRUCTIONS_LENGTH} characters of nonblank text."
 msgstr "Инструкции должны быть пустыми или содержать до {MAX_INSTRUCTIONS_LENGTH} символов непустого текста."
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Integration"
+msgstr "Интеграция"
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Integrations that post into {target}."
+msgstr "Интеграции, которые публикуют в {target}."
+
 #: src/bundled/watching/Tab.tsx
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Interest"
@@ -10075,6 +10500,10 @@ msgstr "Размер интерфейса"
 #: src/app/AppearanceSettings.tsx
 msgid "Interface size wasn’t saved"
 msgstr "Размер интерфейса не сохранён"
+
+#: src/features/agents/InterruptedNotice.tsx
+msgid "Interrupted conversations"
+msgstr "Прерванные диалоги"
 
 #: src/bundled/mesh-compute/ShareModelPicker.tsx
 msgid "Invalid Mesh model catalog"
@@ -10245,6 +10674,10 @@ msgstr "Теперь он включён. Выключить или удалит
 msgid "It's pinned at the top of Buzz, with your DM as its home."
 msgstr "Оно закреплено сверху в Buzz, а ваш личный чат — его дом."
 
+#: src/features/updates/UpdateSettings.tsx
+msgid "It's the newest release."
+msgstr "Это последний выпуск."
+
 #: src/app/ShortcutSettings.tsx
 #: src/features/messages/ComposerFormattingTools.tsx
 msgid "Italic"
@@ -10276,7 +10709,7 @@ msgstr "его другом сообществе"
 
 #: src/features/communities/CommunityPicker.tsx
 msgid "Its relay didn’t confirm the leave, so you may still be a member. You can remove {leavingName} from this device instead, along with its saved drafts and reading positions. This doesn’t change your membership."
-msgstr "Ретранслятор не подтвердил выход, поэтому вы всё ещё можете быть участником. Вместо этого вы можете удалить {leavingName} с этого устройства вместе с сохранёнными черновиками и позициями чтения. Это не изменит ваше участие."
+msgstr "Его relay не подтвердил выход, так что вы можете ещё состоять участником. Вместо этого можно удалить {leavingName} с этого устройства вместе с сохранёнными черновиками и позициями чтения. Это не изменит ваше членство."
 
 #: src/bundled/agents/AgentDetails.tsx
 msgid "Its Remove didn't finish, so it stays stopped here. Remove it again to finish."
@@ -10314,6 +10747,10 @@ msgstr "Присоединитесь к {placeWord}, чтобы отправля
 #: src/features/identity/Welcome.tsx
 msgid "Join a community"
 msgstr "Вступить в сообщество"
+
+#: src/bundled/typesafe/index.tsx
+msgid "Join a community to add its TypeSafe API key."
+msgstr "Присоединитесь к сообществу, чтобы добавить его ключ TypeSafe API."
 
 #: src/bundled/huddles/HuddleLauncher.tsx
 msgid "Join active huddle ({participantCount, plural, one {# participant} other {# participants}})"
@@ -10360,6 +10797,10 @@ msgstr "Встанет в очередь на слияние при готовн
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "JSON file"
 msgstr "Файл JSON"
+
+#: src/app/plugin-categories.ts
+msgid "Just for fun"
+msgstr "Для развлечения"
 
 #: src/shared/relative-timestamp.ts
 msgid "just now"
@@ -10543,9 +10984,10 @@ msgstr "Подробнее"
 msgid "Leave"
 msgstr "Покинуть"
 
+#. placeholder {0}: communityName(community)
 #: src/app/CommunityDepartureSettings.tsx
-msgid "Leave {communityName}?"
-msgstr "Покинуть {communityName}?"
+msgid "Leave {0}?"
+msgstr "Покинуть {0}?"
 
 #: src/features/communities/CommunityPicker.tsx
 msgid "Leave {leavingName}?"
@@ -10673,6 +11115,10 @@ msgstr "Ссылка скопирована."
 #: src/features/messages/ComposerLinkDialog.tsx
 msgid "Link destination"
 msgstr "Назначение ссылки"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Link preference wasn’t saved"
+msgstr "Настройка ссылок не сохранена"
 
 #: src/features/conversation/MessageLink.tsx
 msgid "Link preview"
@@ -10855,6 +11301,10 @@ msgstr "Загрузка провайдеров goose…"
 msgid "Loading history…"
 msgstr "Загрузка истории…"
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Loading integrations…"
+msgstr "Загрузка интеграций…"
+
 #: src/bundled/repos/ResourcePicker.tsx
 msgid "Loading issues and pull requests…"
 msgstr "Загрузка issue и pull request…"
@@ -10968,6 +11418,10 @@ msgstr "Загрузка настроек…"
 #: src/bundled/agents/AgentBrowse.tsx
 msgid "Loading shared agents…"
 msgstr "Загрузка общих агентов…"
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Loading subscriptions…"
+msgstr "Загрузка подписок…"
 
 #: src/app/ManagedPlugins.tsx
 msgid "Loading the recommended plugin list…"
@@ -11168,6 +11622,7 @@ msgstr "Управлять участниками {name}"
 #: src/app/PluginUpdates.tsx
 #: src/app/settings-sections.ts
 #: src/app/Settings.tsx
+#: src/app/shell/AllPlugins.tsx
 #: src/bundled/agents/AgentDetails.tsx
 #: src/bundled/agents/AgentsPage.tsx
 #: src/bundled/builderlab/adapter-type/Activity.tsx
@@ -11266,7 +11721,7 @@ msgstr "Markdown, который копируется в каждый новый
 
 #: src/features/communities/CommunityPickerItem.tsx
 msgid "Marked all as read."
-msgstr "Всё помечено прочитанным."
+msgstr "Всё отмечено как прочитанное."
 
 #: src/bundled/inbox/InboxPage.tsx
 msgid "Marked as read"
@@ -11590,7 +12045,7 @@ msgstr "Удаление сообщения"
 
 #: src/features/messages/follow-up-queue.ts
 msgid "Message delivery is unavailable."
-msgstr "Доставка сообщений недоступна."
+msgstr "Отправка сообщений недоступна."
 
 #: src/app/AppearanceSettings.tsx
 msgid "Message density"
@@ -11635,6 +12090,11 @@ msgstr "Предпросмотр сообщения"
 #: src/features/direct-messages/RecipientPicker.tsx
 msgid "Message recipients"
 msgstr "Получатели сообщения"
+
+#. placeholder {0}: sendTimePhrase(at)
+#: src/features/messages/MessageComposer.tsx
+msgid "Message scheduled for {0}"
+msgstr "Сообщение запланировано на {0}"
 
 #. placeholder {0}: search.error.reason
 #: src/app/shell/SearchResults.tsx
@@ -11739,6 +12199,14 @@ msgstr "Сообщения, которые вы отправляете в это
 msgid "Messages you start and don’t send wait here."
 msgstr "Здесь ждут сообщения, которые вы начали, но не отправили."
 
+#: src/app/PluginAccessReview.tsx
+msgid "Methods:"
+msgstr "Методы:"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Methods: any"
+msgstr "Методы: любые"
+
 #: src/bundled/huddles/HuddleAudioSettings.tsx
 msgid "Microphone"
 msgstr "Микрофон"
@@ -11759,8 +12227,8 @@ msgstr "Свернуть Huddle в компактный режим"
 msgid "Minimize window"
 msgstr "Свернуть окно"
 
-#: src/bundled/pairing/index.tsx
-#: src/bundled/pairing/MobileApp.tsx
+#: src/app/settings-sections.ts
+#: src/features/pairing/MobileApp.tsx
 msgid "Mobile app"
 msgstr "Мобильное приложение"
 
@@ -11917,19 +12385,22 @@ msgstr "Сначала новые"
 msgid "Most relevant"
 msgstr "По релевантности"
 
+#: src/app/AppearanceSettings.tsx
+msgid "Mouse-wheel scrolling through messages glides instead of jumping. Trackpad scrolling is unchanged, and Reduce motion turns this off."
+msgstr "Сообщения прокручиваются колесом мыши плавно, без рывков. Прокрутка трекпадом не меняется, а «Уменьшение движения» отключает это."
+
 #: src/app/shell/SearchChoices.tsx
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Move"
 msgstr "Перенос"
 
-#. placeholder {0}: channel.name
-#: src/bundled/channels/ChannelInventory.tsx
-msgid "Move {0} to workspace"
-msgstr "Переместить {0} в рабочую область"
-
 #: src/bundled/agents/AgentSettingsHost.tsx
 msgid "Move {agentName} to {migrationTargetTitle}?"
 msgstr "Переместить {agentName} в {migrationTargetTitle}?"
+
+#: src/bundled/channels/MoveToSubmenu.tsx
+msgid "Move {channelName} to workspace"
+msgstr "Переместить {channelName} в рабочую область"
 
 #: src/bundled/agents/AgentSettingsHost.tsx
 msgid "Move agent?"
@@ -11958,17 +12429,13 @@ msgstr "Переместить вниз"
 msgid "Move inline"
 msgstr "Переместить во встроенный вид"
 
-#: src/bundled/channels/SoloChatMenu.tsx
+#: src/bundled/channels/MoveToSubmenu.tsx
 msgid "Move to"
 msgstr "Переместить в"
 
 #: src/features/solo/NewWorkspace.tsx
 msgid "Move to new workspace"
 msgstr "Переместить в новую рабочую область"
-
-#: src/bundled/channels/ChannelInventory.tsx
-msgid "Move to…"
-msgstr "Переместить в…"
 
 #: src/bundled/channels/SidebarSection.tsx
 #: src/bundled/channels/SoloWorkspaces.tsx
@@ -12138,6 +12605,10 @@ msgstr "Новые и существующие подключения остан
 msgid "New channel"
 msgstr "Новый канал"
 
+#: src/app/AppearanceSettings.tsx
+msgid "New channel opens with Private turned on, so only members you add have access. You can still turn it off before creating a channel."
+msgstr "Новый канал открывается с включённым режимом «Приватный», поэтому доступ есть только у добавленных вами участников. Вы всё ещё можете выключить его до создания канала."
+
 #: src/app/shell/NewMenu.tsx
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/channels/ChannelInventory.tsx
@@ -12167,6 +12638,10 @@ msgstr "В «Новом чате» сохранилось более ранне�
 #: src/bundled/channels/SoloWorkspaces.tsx
 msgid "New chat in {name}"
 msgstr "Новый чат в {name}"
+
+#: src/features/solo/EmbeddedNewChat.tsx
+msgid "New chat is unavailable while this community is connecting."
+msgstr "Новый чат недоступен, пока это сообщество подключается."
 
 #: src/bundled/channels/SoloInventory.tsx
 msgid "New chat or workspace"
@@ -12288,7 +12763,6 @@ msgid "New workflow"
 msgstr "Новый workflow"
 
 #: src/app/shell/NewMenu.tsx
-#: src/bundled/channels/SoloChatMenu.tsx
 #: src/bundled/channels/SoloInventory.tsx
 #: src/features/solo/NewWorkspace.tsx
 msgid "New workspace"
@@ -12329,6 +12803,10 @@ msgstr "Следующее медиа"
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "Next Monday at 9am"
 msgstr "В понедельник в 9:00"
+
+#: src/app/MarketplaceDemo.tsx
+msgid "Next screenshot"
+msgstr "Следующий скриншот"
 
 #: src/app/shell/PageSearch.tsx
 msgid "Next search result"
@@ -12485,7 +12963,7 @@ msgstr "Нет диалога с названием “{operatorChannel}”."
 msgid "No current step details received."
 msgstr "Детали текущего шага не получены."
 
-#. placeholder {0}: import { I18nProvider } from "@lingui/react"; import { Trans, useLingui } from "@lingui/react/macro"; import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, } from "react"; import { DEFAULT_DECISION_PROVIDER, DEFAULT_DECISION_PROVIDERS, statusOf, type DecisionsService, } from "../features/decisions/service"; import { SettingsSectionLink } from "../features/navigation/SettingsSectionLink"; import { OwnedContribution } from "../plugins/OwnedContribution"; import typesafeMark from "../shared/assets/typesafe-mark.png"; import { BuilderlabLogoIcon, WarningCircleIcon, } from "../shared/design-system/icons"; import { Dialog } from "../shared/design-system/ui/Dialog"; import { Button } from "../shared/design-system/ui/Button"; import { Field } from "../shared/design-system/ui/Field"; import { Header, InlineHeader } from "../shared/design-system/ui/Header"; import { Radio, RadioGroup } from "../shared/design-system/ui/RadioGroup"; import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup"; import { Select } from "../shared/design-system/ui/Select"; /** Chooses the provider that answers decisions on this device and shows the * selected provider's own settings. Providers are plugins. One picked before * it is ready shows its settings, but the choice is saved only once it is * ready, so a working provider keeps answering until then. The choice is * hidden only when one provider is registered and already answering when * Settings opens. */ export function DecisionsSettings({ decisions, active, onSection, }: { decisions: Pick< DecisionsService, "backend" | "subscribe" | "setBackend" | "providers" >; active(): boolean; onSection?: ((section: string) => void) | undefined; }) { const { i18n, t } = useLingui(); const backend = useSyncExternalStore( decisions.subscribe, decisions.backend, decisions.backend, ); const providers = useSyncExternalStore( decisions.subscribe, decisions.providers, decisions.providers, ); const [picked, setPicked] = useState<string>(); const pending = providers.find((provider) => provider.key === picked); // Re-read on every change: a provider's status is its own. const pendingReady = useSyncExternalStore( decisions.subscribe, () => pending !== undefined && statusOf(pending) === "ready", () => false, ); useEffect(() => { if (!pending || !pendingReady) return; setPicked(undefined); decisions.setBackend(pending.key); }, [pending, pendingReady, decisions]); const selected = pending && pending.key !== backend ? pending : undefined; const current = providers.find((provider) => provider.key === backend); const builderlab = providers.find( (p) => p.key === DEFAULT_DECISION_PROVIDERS[0], ); const ownKey = providers.find((p) => p.key === DEFAULT_DECISION_PROVIDER); const combined = !!builderlab && !!ownKey && providers.length === 2; const builderlabStatus = useSyncExternalStore( decisions.subscribe, () => combined && current?.key === builderlab.key ? statusOf(builderlab) : undefined, () => undefined, ); const shown = combined ? current : (selected ?? current); const choose = (value: string) => { if (!active()) return; const next = providers.find((provider) => provider.key === value); if (!next) return; if (statusOf(next) === "ready" || next.key === backend) { setPicked(undefined); decisions.setBackend(next.key); } else setPicked(next.key); }; // With no provider answering, even a lone one must be choosable: decisions // never move to a provider the user did not choose. Once offered, the choice // stays for this visit, so choosing does not remove the focused control. const [offered, setOffered] = useState(false); const needsChoice = providers.length > 1 || backend === undefined; if (needsChoice && !offered) setOffered(true); const choosable = needsChoice || (offered && providers.length > 0); // A provider can go away while its controls have focus, for example when // a sign-out removes Builderlab. The service notifies before React // re-renders, so the old controls are still in the page: note whether // focus is in this section, then hand it to the selected provider's radio, // or the section itself, if the update dropped it. const section = useRef<HTMLElement>(null); const setupForm = useRef<HTMLDivElement>(null); const hadFocus = useRef(false); useEffect( () => decisions.subscribe(() => { hadFocus.current ||= !!section.current?.contains( document.activeElement, ); }), [decisions], ); useLayoutEffect(() => { if (!hadFocus.current) return; hadFocus.current = false; const element = section.current; const focused = document.activeElement; if ( !element || (focused && focused !== document.body && focused.isConnected) ) return; const radio = element.querySelector<HTMLElement>( '[role="radio"][aria-checked="true"]', ); (radio ?? element).focus({ preventScroll: true }); }); return ( <section ref={section} tabIndex={-1} aria-labelledby="decisions-settings-title" > <Header id="decisions-settings-title" title="Decisions API" subtitle={ <> <strong>Agents</strong>, <strong>plugins</strong> and features like{" "} <strong>Attention</strong> can use this API for quick, inexpensive judgments, such as whether a watched event should wake your agent. Your chosen provider handles these questions and receives the message text sent with them, which may come from private channels. </> } /> {providers.length === 0 ? ( // The host uses the reactive i18n without an app-wide provider; only // the Trans subtrees need Lingui's React context, so provide the // existing host instance just here. <I18nProvider i18n={i18n}> <p role="status" className="mt-4 text-body-sm text-secondary"> <Trans> No decision provider is turned on. Turn one on in{" "} <SettingsSectionLink section="plugins" open={onSection}> {t`Manage plugins`} </SettingsSectionLink> . </Trans> </p> </I18nProvider> ) : ( <div data-buzz-ui="" className="mt-section-gap flex flex-col items-start gap-section-gap" > {choosable && !combined && ( <div className="w-full max-w-md"> <InlineHeader title={t`Decisions API Provider`} /> <Field label={t`Decisions API Provider`} labelVisibility="hidden" nativeLabel={false} > <RadioGroup aria-label={t`Decisions API Provider`} value={shown?.key ?? ""} onValueChange={choose} > {providers.map((provider) => ( <Radio key={provider.key} value={provider.key} variant="card" label={provider.label} description={provider.description} /> ))} </RadioGroup> </Field> </div> )} {combined && ( <div className="w-full"> <SettingsGroup> <Select label="Decision provider" leading={ shown?.key === builderlab.key ? ( <BuilderlabLogoIcon size={20} aria-hidden="true" /> ) : ( <span aria-hidden="true" style={{ width: 20, height: 20, display: "inline-block", backgroundColor: "currentColor", maskImage: `url(${typesafeMark})`, maskSize: "contain", maskPosition: "center", maskRepeat: "no-repeat", }} /> ) } valueSuffix={ shown?.key === builderlab.key && builderlabStatus === "needs-setup" ? ( <WarningCircleIcon size={16} className="ml-2 text-danger" aria-label="Unavailable for this account" /> ) : undefined } variant="preference" value={shown?.key ?? ""} disabled={!active()} onValueChange={choose} groups={[ { label: "Providers", options: [ { value: builderlab.key, label: "Builderlab", description: builderlabStatus === "needs-setup" ? "Unavailable for this account" : undefined, leading: builderlabStatus === "needs-setup" ? ( <WarningCircleIcon size={20} className="text-danger" aria-hidden="true" /> ) : ( <BuilderlabLogoIcon size={20} aria-hidden="true" /> ), }, { value: ownKey.key, label: "TypeSafe", leading: ( <span aria-hidden="true" style={{ width: 20, height: 20, display: "inline-block", backgroundColor: "currentColor", maskImage: `url(${typesafeMark})`, maskSize: "contain", maskPosition: "center", maskRepeat: "no-repeat", }} /> ), }, ], }, ]} /> {shown?.key === builderlab.key && builderlabStatus === "needs-setup" && ( <p role="status" className="m-0 py-4 text-body-sm text-secondary" > Decisions API isn’t available for this Builderlab account. Use your own TypeSafe key or contact your account administrator. </p> )} {shown?.key === ownKey.key && shown.Settings && ( <div className="grid gap-4 py-4"> <OwnedContribution entry={shown} registry={{ snapshot: decisions.providers }} fallback={ <p role="alert">TypeSafe settings are unavailable.</p> } > {(entry, owned) => { const Settings = entry.Settings; return ( Settings && ( <Settings active={() => active() && owned()} grouped={false} /> ) ); }} </OwnedContribution> </div> )} </SettingsGroup> </div> )} {shown && !combined && ( <div className="w-full"> {shown.showSettingsHeading !== false && ( <InlineHeader title={shown.label} /> )} {shown.Settings && ( // A provider's settings are plugin code: if they fail, only // this part does, and Manage plugins can turn it off. <OwnedContribution entry={shown} registry={{ snapshot: decisions.providers }} fallback={ <I18nProvider i18n={i18n}> <p role="alert" className="text-body-sm text-secondary"> <Trans> {/* The label is raw plugin data. A non-string value is rendered as a literal React node; a raw string would pass through the rich renderer's tag parse. */} {shown.label} settings are unavailable. You can turn its plugin off in{" "} <SettingsSectionLink section="plugins" open={onSection} > {t`Manage plugins`} </SettingsSectionLink> . </Trans> </p> </I18nProvider> } > {(entry, owned) => { const Settings = entry.Settings; return ( Settings && ( <Settings active={() => active() && owned()} /> ) ); }} </OwnedContribution> )} </div> )} </div> )} {combined && selected?.Settings && ( <Dialog open visit title={ selected.key === ownKey.key ? "Connect TypeSafe" : "Set up Builderlab" } description={ selected.key === ownKey.key ? ( <> Create an API key at{" "} <Button variant="link" size="text" nativeButton={false} role="link" render={ <a href="https://console.typesafe.ai/keys" target="_blank" rel="noreferrer" /> } > console.typesafe.ai </Button>{" "} and paste it below. </> ) : ( "Complete account setup to use Builderlab for decision requests." ) } dismissOnOutsideClick onOpenChange={(open) => !open && setPicked(undefined)} initialFocus={ selected.key === ownKey.key ? () => setupForm.current?.querySelector<HTMLInputElement>( "input:not([readonly])", ) ?? null : undefined } finalFocus={() => section.current?.querySelector<HTMLElement>('[role="combobox"]') ?? section.current } > <div ref={setupForm}> <OwnedContribution entry={selected} registry={{ snapshot: decisions.providers }} fallback={<p role="alert">TypeSafe settings are unavailable.</p>} > {(entry, owned) => { const Settings = entry.Settings; return ( Settings && ( <Settings active={() => active() && owned()} grouped={false} /> ) ); }} </OwnedContribution> </div> </Dialog> )} </section> ); } 
+#. placeholder {0}: import { I18nProvider } from "@lingui/react"; import { Trans, useLingui } from "@lingui/react/macro"; import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode, } from "react"; import { DECISIONS_OFF, DEFAULT_DECISION_PROVIDER, DEFAULT_DECISION_PROVIDERS, statusOf, type DecisionProvider, type DecisionProviderStatus, type DecisionsService, type RegisteredProvider, } from "../features/decisions/service"; import { SettingsSectionLink } from "../features/navigation/SettingsSectionLink"; import { OwnedContribution } from "../plugins/OwnedContribution"; import typesafeMark from "../shared/assets/typesafe-mark.png"; import { BuilderlabLogoIcon } from "../shared/design-system/icons"; import { Header, InlineHeader } from "../shared/design-system/ui/Header"; import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup"; import { Select } from "../shared/design-system/ui/Select"; import { PreferenceRow } from "../shared/design-system/ui/PreferenceRow"; import { Avatar } from "../shared/design-system/ui/Avatar"; import { Button } from "../shared/design-system/ui/Button"; import { ToastNotice } from "../shared/design-system/ui/Toast"; import type { Membership } from "../features/communities/service"; import { communityDestination } from "../features/communities/destination"; import { communityIcon } from "../features/communities/community-icon"; import { communityName } from "../features/communities/names"; const BUILDERLAB = DEFAULT_DECISION_PROVIDERS[0]; type Status = DecisionProviderStatus | "unavailable"; /** One community's row, as Settings shows it. */ type CommunityState = Readonly<{ /** The provider in its menu: the one that answers, or `DECISIONS_OFF` * when none does. */ shown: string; /** The provider that answers now, or "" when none does. */ answering: string; /** The user chose Off here, rather than its provider being unavailable. */ chosenOff: boolean; status: Status; /** The choice in effect here, which `unsaved` retries saving. */ chosen: string; /** That choice is in effect but wasn't saved: a restart would lose it. */ unsaved: boolean; /** Provider key -> whether it can be chosen here. */ offered: Readonly<Record<string, boolean>>; }>; const offeredIn = (provider: DecisionProvider, community: string) => { try { return provider.offered?.(community) ?? true; } catch { return false; } }; /** Chooses, for each joined community, the provider that answers its * decisions, and shows whether that provider can answer there: Builderlab's * availability follows the community's sign-in server, which communities on * one server share, and each community has its own TypeSafe key. * Providers are plugins. Each community's menu offers the providers that * can be set up there; a chosen provider that cannot answer says why, and * no other answers in its place. With no communities, it lists each * provider's settings. */ export function DecisionsSettings({ decisions, active, onSection, memberships = [], }: { decisions: Pick< DecisionsService, | "backend" | "status" | "subscribe" | "setBackend" | "providers" | "chosenIn" | "unsavedIn" >; active(): boolean; onSection?: ((section: string) => void) | undefined; memberships?: readonly Membership[] | undefined; }) { const { t, i18n } = useLingui(); const providers = useSyncExternalStore( decisions.subscribe, decisions.providers, decisions.providers, ); const communities = memberships.flatMap((membership) => { try { return [ { membership, name: communityName(membership), url: communityDestination(membership.id).url, }, ]; } catch { return []; } }); // One string, so the external store compares states, not new arrays. // Re-read on every change: a provider's status is its own. const state = JSON.parse( useSyncExternalStore( decisions.subscribe, () => { const registered = decisions.providers(); return JSON.stringify({ providers: registered.map((provider) => statusOf(provider)), communities: communities.map(({ url }): CommunityState => { const answering = decisions.backend(url) ?? ""; return { // Decisions are off wherever no provider answers: turned off // there, or the chosen provider's plugin is off. The choice // itself is kept, so it returns with its plugin. shown: answering || DECISIONS_OFF, answering, chosenOff: decisions.chosenIn(url) === DECISIONS_OFF, status: decisions.status(url), chosen: decisions.chosenIn(url) ?? "", unsaved: decisions.unsavedIn(url), offered: Object.fromEntries( registered.map((provider) => [ provider.key, offeredIn(provider, url), ]), ), }; }), }); }, () => JSON.stringify({ providers: [], communities: [] }), ), ) as { providers: DecisionProviderStatus[]; communities: CommunityState[] }; const label = (key: string) => providers.find((provider) => provider.key === key)?.label ?? key; const choose = (key: string, community: string) => { if (active()) decisions.setBackend(key, community); }; // Off that isn't saved would turn decisions back on after a restart, so // say so until a retry saves it. const unsavedIndex = state.communities.findIndex((row) => row.unsaved); const unsaved = unsavedIndex < 0 ? undefined : { name: communities[unsavedIndex]?.name, url: communities[unsavedIndex]?.url, row: state.communities[unsavedIndex], }; /** What a community's row says under its name, if anything. */ const note = (row: CommunityState) => { if (row.shown === DECISIONS_OFF) return t`Decisions are off in this community`; if (row.offered[row.answering] === false) return t`${label(row.answering)} isn’t offered in this community`; if (row.status === "checking") return t`Checking…`; if (row.status === "needs-setup") return t`Set up ${label(row.answering)} to use decisions here`; return undefined; }; const settingsOf = ( provider: RegisteredProvider, community: string | undefined, ) => provider.Settings && ( // A provider's settings are plugin code: if they fail, only this part // does, and Manage plugins can turn it off. <OwnedContribution entry={provider} registry={{ snapshot: decisions.providers }} fallback={ <I18nProvider i18n={i18n}> <p role="alert" className="m-0 py-4 text-body-sm text-secondary"> <Trans> {/* The label is raw plugin data. A non-string value is rendered as a literal React node; a raw string would pass through the rich renderer's tag parse. */} {provider.label} settings are unavailable. You can turn its plugin off in{" "} <SettingsSectionLink section="plugins" open={onSection}> {t`Manage plugins`} </SettingsSectionLink> . </Trans> </p> </I18nProvider> } > {(entry, owned) => { const Settings = entry.Settings; return ( Settings && ( <div className="grid gap-4 py-4 empty:hidden"> <Settings active={() => active() && owned()} grouped={false} {...(community === undefined ? {} : { community })} /> </div> ) ); }} </OwnedContribution> ); // A provider can go away while its controls have focus, for example when // a sign-out removes Builderlab. The service notifies before React // re-renders, so the old controls are still in the page: note whether // focus is in this section, then hand it to the section itself if the // update dropped it. const section = useRef<HTMLElement>(null); const hadFocus = useRef(false); useEffect( () => decisions.subscribe(() => { hadFocus.current ||= !!section.current?.contains( document.activeElement, ); }), [decisions], ); useLayoutEffect(() => { if (!hadFocus.current) return; hadFocus.current = false; const element = section.current; const focused = document.activeElement; if ( !element || (focused && focused !== document.body && focused.isConnected) ) return; element.focus({ preventScroll: true }); }); return ( <section ref={section} tabIndex={-1} aria-labelledby="decisions-settings-title" > <Header id="decisions-settings-title" title="Decisions API" subtitle={ <> <strong>Agents</strong>, <strong>plugins</strong> and features like{" "} <strong>Attention</strong> can use this API for quick, inexpensive judgments, such as whether a watched event should wake your agent. The provider you choose for a community handles its questions and receives the message text sent with them, which may come from private channels. </> } /> {providers.length === 0 && ( // The host uses the reactive i18n without an app-wide provider; only // the Trans subtrees need Lingui's React context, so provide the // existing host instance just here. <I18nProvider i18n={i18n}> <p role="status" className="mt-4 text-body-sm text-secondary"> <Trans> No decision provider is turned on. Turn one on in{" "} <SettingsSectionLink section="plugins" open={onSection}> {t`Manage plugins`} </SettingsSectionLink> . </Trans> </p> </I18nProvider> )} {communities.length === 0 ? ( <div data-buzz-ui="" className="mt-section-gap flex w-full flex-col gap-4" > {providers.map((provider, index) => { const status = state.providers[index]; return ( <SettingsGroup key={provider.key}> <PreferenceRow icon={providerMark(provider.key, 24)} title={provider.label} subtitle={ <span role="status"> {status === "ready" || status === "unconfirmed" ? t`Ready` : status === "checking" ? t`Checking…` : t`Not set up`} </span> } /> {settingsOf(provider, undefined)} </SettingsGroup> ); })} </div> ) : ( <div data-buzz-ui="" className="mt-section-gap flex w-full flex-col gap-4" > <InlineHeader title={t`Communities`} subtitle={t`Choose which provider answers each community’s decisions, or turn them off.`} /> {communities.map(({ membership, name, url }, index) => { const row = state.communities[index]; const current = providers.find( (provider) => provider.key === row?.shown, ); const subtitle = row && note(row); return ( <SettingsGroup key={url}> <PreferenceRow icon={ <Avatar src={communityIcon( membership.publishedIcon ?? membership.icon, )} alt="" fallback={name} shape="squircle" size="small" /> } title={name} subtitle={subtitle && <span role="status">{subtitle}</span>} trailing={({ "aria-describedby": describedBy }) => ( <Select label={t`Decision provider for ${name}`} variant="compact" describedBy={describedBy} leading={current && providerMark(current.key, 20)} // Off by choice is selected; off because its provider // is unavailable shows Off unselected, so choosing Off // saves it. value={ row?.answering || (row?.chosenOff ? DECISIONS_OFF : "") } placeholder={t`Off`} disabled={!active()} onValueChange={(key) => choose(key, url)} groups={[ ...(providers.length === 0 ? [] : [ { label: t`Providers`, options: providers.map((provider) => { const offered = row?.offered[provider.key] ?? false; return { value: provider.key, label: provider.label, leading: providerMark(provider.key, 20), disabled: !offered && provider.key !== row?.shown, description: offered ? undefined : t`Not offered in this community`, }; }), }, ]), { label: "", separator: true, options: [ { value: DECISIONS_OFF, label: t`Off`, }, ], }, ]} /> )} /> {/* Where the provider isn't offered, the row says so, and its setup can't help. */} {current && row?.offered[current.key] !== false && settingsOf(current, url)} </SettingsGroup> ); })} </div> )} {active() && unsaved?.row && unsaved.url && ( <ToastNotice title={t`Decisions choice wasn’t saved`} description={ unsaved.row.chosen === DECISIONS_OFF ? t`Decisions are off in ${unsaved.name} until Buzz restarts.` : t`${unsaved.name} keeps this choice until Buzz restarts.` } > <Button type="button" size="sm" onClick={() => unsaved.row && unsaved.url && choose(unsaved.row.chosen, unsaved.url) } > {t`Retry saving decisions choice`} </Button> </ToastNotice> )} </section> ); } /** The bundled providers' marks; other providers have none. */ function providerMark(key: string, size: number): ReactNode { if (key === BUILDERLAB) return <BuilderlabLogoIcon size={size} aria-hidden="true" />; if (key === DEFAULT_DECISION_PROVIDER) return ( <span aria-hidden="true" style={{ width: size, height: size, display: "inline-block", backgroundColor: "currentColor", maskImage: `url(${typesafeMark})`, maskSize: "contain", maskPosition: "center", maskRepeat: "no-repeat", }} /> ); return undefined; } 
 #: src/app/DecisionsSettings.tsx
 msgid "No decision provider is turned on. Turn one on in <0>{0}</0>."
 msgstr "Поставщик Decisions API не включён. Включите его в <0>{0}</0>."
@@ -12699,6 +13177,10 @@ msgstr "Открытий пока нет"
 msgid "No other conversations saved in this app yet."
 msgstr "В этом приложении пока нет других сохранённых диалогов."
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "No other integrations are available to subscribe to."
+msgstr "Другие интеграции для подписки недоступны."
+
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "No other matching people or agents."
 msgstr "Нет других подходящих людей или агентов."
@@ -12736,6 +13218,10 @@ msgstr "Нет закреплённых сообщений"
 msgid "No plugin found at this URL."
 msgstr "Плагин по этому URL не найден."
 
+#: src/app/shell/AllPlugins.tsx
+msgid "No plugin pages to open."
+msgstr "Нет страниц плагинов для открытия."
+
 #: src/app/ManagedPlugins.tsx
 msgid "No plugin source found."
 msgstr "Источник плагина не найден."
@@ -12747,6 +13233,11 @@ msgstr "Плагины не найдены"
 #: src/app/Settings.tsx
 msgid "No plugins match"
 msgstr "Нет подходящих плагинов"
+
+#. placeholder {0}: query.trim()
+#: src/app/shell/AllPlugins.tsx
+msgid "No plugins match “{0}”."
+msgstr "Нет подходящих плагинов по запросу «{0}»."
 
 #: src/app/Settings.tsx
 msgid "No plugins yet"
@@ -12953,6 +13444,10 @@ msgstr "Не присоединились"
 msgid "Not now"
 msgstr "Позже"
 
+#: src/app/DecisionsSettings.tsx
+msgid "Not offered in this community"
+msgstr "Недоступен в этом сообществе"
+
 #: src/bundled/relay-staff/DirectActions.tsx
 msgid "Not on the community roster"
 msgstr "Нет в составе сообщества"
@@ -12985,9 +13480,21 @@ msgstr "Не отправлено"
 msgid "Not sent. Try again."
 msgstr "Не отправлено. Попробуйте ещё раз."
 
+#: src/app/PluginCredentials.tsx
+msgid "Not set"
+msgstr "Не задано"
+
+#: src/app/DecisionsSettings.tsx
+msgid "Not set up"
+msgstr "Не настроено"
+
 #: src/app/IdentitySettings.tsx
 msgid "Not signed in"
 msgstr "Вход не выполнен"
+
+#: src/bundled/builderlab/decisions.tsx
+msgid "Not signed in to Builderlab for this community."
+msgstr "Вы не вошли в Builderlab для этого сообщества."
 
 #: src/bundled/relay-staff/ui.tsx
 msgid "Not the community you're connected to."
@@ -13087,11 +13594,11 @@ msgstr "Только наблюдаемые сообщения — не точн
 
 #: src/features/messages/MessageRow.tsx
 msgid "Observed unread replies; may be out of date. Not an exact total."
-msgstr "Наблюдаются непрочитанные ответы; данные могут быть неактуальными. Не точное число."
+msgstr "Наблюдались непрочитанные ответы; могут быть устаревшими. Не точное количество."
 
 #: src/features/messages/MessageRow.tsx
 msgid "Observed unread replies. Not an exact total."
-msgstr "Наблюдаются непрочитанные ответы. Не точное число."
+msgstr "Наблюдались непрочитанные ответы. Не точное количество."
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "of"
@@ -13106,6 +13613,7 @@ msgid "Of the prompts with cache counts"
 msgstr "Среди промптов со счётчиками кэша"
 
 #: src/app/AgentSettings.tsx
+#: src/app/DecisionsSettings.tsx
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "Off"
 msgstr "Выкл."
@@ -13251,6 +13759,10 @@ msgstr "В сети"
 msgid "Only {place} members can read."
 msgstr "Читать могут только участники {place}."
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Only a channel manager can change this channel's subscriptions."
+msgstr "Только управляющий каналом может менять подписки этого канала."
+
 #: src/features/solo/WorkspaceSettings.tsx
 msgid "Only a chat you can edit can change its name or lifetime."
 msgstr "Изменить имя или срок жизни можно только в чате, который вы можете редактировать."
@@ -13376,6 +13888,7 @@ msgid "Open"
 msgstr "Открыть"
 
 #. placeholder {0}: page.label
+#. placeholder {0}: row.label
 #: src/app/shell/SearchResults.tsx
 msgid "Open {0}"
 msgstr "Открыть {0}"
@@ -13402,7 +13915,7 @@ msgstr "Открыть {name}"
 
 #: src/features/communities/CommunityPickerItem.tsx
 msgid "Open {name} to mark it as read."
-msgstr "Откройте {name}, чтобы отметить его прочитанным."
+msgstr "Откройте {name}, чтобы отметить его как прочитанное."
 
 #. placeholder {0}: presentation.description
 #: src/bundled/workflows/WorkflowLanding.tsx
@@ -13466,7 +13979,7 @@ msgstr "Откройте настольную версию Buzz, чтобы ис
 msgid "Open Buzz Desktop to use your local shell. The browser cannot start a terminal on your computer."
 msgstr "Откройте Buzz Desktop, чтобы использовать локальный shell. Браузер не может запустить терминал на вашем компьютере."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Open Buzz on your phone and choose Add community to scan the code shown here."
 msgstr "Откройте Buzz на телефоне и выберите «Добавить сообщество», чтобы отсканировать показанный здесь код."
 
@@ -13624,6 +14137,7 @@ msgid "Open settings"
 msgstr "Открыть настройки"
 
 #: src/app/ShortcutSettings.tsx
+#: src/features/messages/LinkPreviews.tsx
 msgid "Open Settings"
 msgstr "Открыть настройки"
 
@@ -13642,7 +14156,7 @@ msgstr "Открыть системные настройки"
 msgid "Open tab pane"
 msgstr "Открыть панель вкладок"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Open the Buzz desktop app to pair your phone."
 msgstr "Откройте десктоп-приложение Buzz, чтобы синхронизировать телефон."
 
@@ -13670,6 +14184,10 @@ msgstr "Открывать ветки в"
 #: src/bundled/inbox/index.tsx
 msgid "Open threads in Activity"
 msgstr "Открыть треды в «Активности»"
+
+#: src/features/messages/InlineThreadIntro.tsx
+msgid "Open threads inline"
+msgstr "Открывать треды встроенно"
 
 #: src/bundled/channels/ChannelActivityPopover.tsx
 msgid "Open unread {noun} from {name}: {preview}"
@@ -13719,7 +14237,7 @@ msgstr "Открываем Buzz…"
 msgid "Opening conversation…"
 msgstr "Открытие диалога…"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Opening your account…"
 msgstr "Открываю вашу учётную запись…"
 
@@ -13779,8 +14297,7 @@ msgstr "Исходное сообщение недоступно."
 msgid "Original text is kept until you edit. Form changes may reformat YAML. Schedules use UTC."
 msgstr "Исходный текст сохраняется до правки. Изменения в форме могут переформатировать YAML. Расписания используют UTC."
 
-#: src/app/Settings.tsx
-#: src/app/shell/SearchSettings.tsx
+#: src/app/plugin-categories.ts
 #: src/bundled/usage/UsagePage.tsx
 #: src/features/agents/ModelFamilyMenu.tsx
 #: src/features/messages/ReportMessageDialog.tsx
@@ -13814,7 +14331,7 @@ msgstr "Видимые другие узлы"
 
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "Other programs you run, agent shells included, can read the saved key."
-msgstr "Другие ваши программы, включая shell агентов, могут читать сохранённый ключ."
+msgstr "Другие программы, которые вы запускаете, включая оболочки агентов, могут прочитать сохранённый ключ."
 
 #: src/bundled/mesh-compute/ComputeActivity.tsx
 msgid "Other sharing nodes"
@@ -13853,10 +14370,20 @@ msgstr "Просрочено"
 msgid "overdue since {nextAt}"
 msgstr "просрочено с {nextAt}"
 
+#: src/features/messages/WorkflowByline.tsx
+msgid "owned by"
+msgstr "принадлежит"
+
 #: src/bundled/channels/MemberAdministration.tsx
+#: src/bundled/webhooks/IdentityName.tsx
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Owner"
 msgstr "Владелец"
+
+#. placeholder {0}: identity(owner).name
+#: src/bundled/webhooks/integrations.ts
+msgid "Owner {0}"
+msgstr "Владелец {0}"
 
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Owner:"
@@ -13892,20 +14419,20 @@ msgstr "Страницы"
 msgid "Pages and conversations are still available."
 msgstr "Страницы и разговоры по-прежнему доступны."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Pair another phone"
 msgstr "Синхронизировать другой телефон"
 
-#: src/bundled/pairing/index.tsx
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/app/settings-sections.ts
+#: src/features/pairing/PairingSettings.tsx
 msgid "Pair mobile"
 msgstr "Синхронизировать мобильное"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Pair your mobile app"
 msgstr "Синхронизируйте мобильное приложение"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Paired"
 msgstr "Синхронизировано"
 
@@ -13913,23 +14440,23 @@ msgstr "Синхронизировано"
 msgid "Paired command-line tools"
 msgstr "Сопряжённые командно-строчные инструменты"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Pairing code"
 msgstr "Код синхронизации"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Pairing code copied."
 msgstr "Код синхронизации скопирован."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Pairing steps"
 msgstr "Шаги синхронизации"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Pairing uses this app’s native identity and is unavailable with the development broker. Restart with BUZZ_DEV_VIEWER empty to use native sign-in."
 msgstr "Синхронизация использует нативную идентичность этого приложения и недоступна с dev-брокером. Перезапустите с пустым BUZZ_DEV_VIEWER, чтобы использовать нативный вход."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Pairing was canceled."
 msgstr "Синхронизация отменена."
 
@@ -14059,6 +14586,19 @@ msgstr "Вставьте ссылку на ваше сообщество. «Да
 msgid "Paste your private key to sign in to Buzz. You can also select or drop a text file with your key."
 msgstr "Вставьте приватный ключ, чтобы войти в Buzz. Также можно выбрать или перетащить текстовый файл с ключом."
 
+#. placeholder {0}: policy.pathPrefixes.join(", ")
+#: src/features/host/SecretEntryForm.tsx
+msgid "Paths starting with {0}"
+msgstr "Пути, начинающиеся с {0}"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Paths starting with:"
+msgstr "Пути, начинающиеся с:"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Paths: any"
+msgstr "Пути: любые"
+
 #: src/bundled/github/AuthorSettings.tsx
 msgid "Patterns are JavaScript regular expressions without backreferences, lookaround or escapes JavaScript reads as plain letters, such as q."
 msgstr "Шаблоны — это регулярные выражения JavaScript без обратных ссылок, lookaround и экранирований, которые JavaScript читает как обычные буквы (например, q)."
@@ -14112,10 +14652,6 @@ msgstr "Ожидание"
 #: src/features/direct-messages/RecipientPicker.tsx
 msgid "People"
 msgstr "Люди"
-
-#: src/app/plugin-categories.ts
-msgid "People & communities"
-msgstr "Люди и сообщества"
 
 #: src/bundled/huddles/HuddleLauncher.tsx
 msgid "People added here can join this Huddle and its thread. The original chat stays private."
@@ -14191,7 +14727,7 @@ msgstr "Запрошено разрешение"
 msgid "Personal space"
 msgstr "Личное пространство"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Phone paired"
 msgstr "Телефон синхронизирован"
 
@@ -14234,6 +14770,11 @@ msgstr "Аватары, внимание, сохранённая память и
 #: src/features/messages/MessageManagement.tsx
 msgid "Pin"
 msgstr "Закрепить"
+
+#. placeholder {0}: plugin.label
+#: src/app/shell/AllPlugins.tsx
+msgid "Pin {0}"
+msgstr "Закрепить {0}"
 
 #: src/bundled/channels/pins-panel.tsx
 msgid "Pin a message from its More menu to keep it here."
@@ -14342,6 +14883,11 @@ msgstr "Предпросмотр импорта плагина"
 msgid "Plugin installation wasn’t confirmed. Check the preview and try again."
 msgstr "Установка плагина не подтверждена. Проверьте предпросмотр и повторите попытку."
 
+#. placeholder {0}: policy.requestHeaders.join(", ")
+#: src/features/host/SecretEntryForm.tsx
+msgid "Plugin may also set {0}"
+msgstr "Плагин также может задавать {0}"
+
 #: src/app/PluginUpdates.tsx
 msgid "Plugin recovery actions"
 msgstr "Действия по восстановлению плагина"
@@ -14445,9 +14991,12 @@ msgstr "Подготовка…"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 #: src/bundled/channels/ChannelSidebarItem.tsx
-#: src/features/messages/MessageRow.tsx
 msgid "Presence: {presence}"
 msgstr "Статус: {presence}"
+
+#: src/features/messages/MessageRow.tsx
+msgid "Presence: {status}"
+msgstr "Статус: {status}"
 
 #: src/features/messages/TypingIndicator.tsx
 msgid "Press Down Arrow for working agents and conversation actions."
@@ -14523,6 +15072,10 @@ msgstr "Предыдущее изображение"
 msgid "Previous media"
 msgstr "Предыдущее медиа"
 
+#: src/app/MarketplaceDemo.tsx
+msgid "Previous screenshot"
+msgstr "Предыдущий скриншот"
+
 #: src/app/shell/PageSearch.tsx
 msgid "Previous search result"
 msgstr "Предыдущий результат поиска"
@@ -14578,10 +15131,6 @@ msgstr "Процесс {0}:"
 msgid "Processing"
 msgstr "Обработка"
 
-#: src/app/plugin-categories.ts
-msgid "Productivity"
-msgstr "Продуктивность"
-
 #: src/features/messages/ReportMessageDialog.tsx
 msgid "Profanity or hate speech"
 msgstr "Оскорбления или разжигание ненависти"
@@ -14604,6 +15153,10 @@ msgstr "Детали профиля"
 #: src/app/AppearanceSettings.tsx
 msgid "Profile picture size"
 msgstr "Размер аватара"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Profile picture size wasn’t saved"
+msgstr "Размер аватара не сохранён"
 
 #: src/app/ProfileSettings.tsx
 msgid "Profile preview"
@@ -14673,6 +15226,10 @@ msgstr "Модель провайдера по умолчанию"
 #: src/bundled/goose/tabs.tsx
 msgid "Provider model"
 msgstr "Модель провайдера"
+
+#: src/app/DecisionsSettings.tsx
+msgid "Providers"
+msgstr "Провайдеры"
 
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 #: src/features/channels/general-access.ts
@@ -14803,7 +15360,7 @@ msgstr "В очереди"
 
 #: src/features/messages/QueuedFollowUps.tsx
 msgid "Queued follow-ups"
-msgstr "Сообщения в очереди"
+msgstr "Очередь сообщений"
 
 #: src/bundled/github/PullChecklist.tsx
 msgid "Queued for merge"
@@ -14815,15 +15372,15 @@ msgstr "В очереди на слияние в "
 
 #: src/features/messages/follow-up-storage.ts
 msgid "Queued message ordering is unavailable. Try again."
-msgstr "Порядок сообщений в очереди недоступен. Попробуйте ещё раз."
+msgstr "Порядок сообщений из очереди недоступен. Попробуйте ещё раз."
 
 #: src/features/messages/follow-up-queue.ts
 msgid "Queued message storage is unavailable."
-msgstr "Хранилище очереди сообщений недоступно."
+msgstr "Хранилище сообщений из очереди недоступно."
 
 #: src/features/messages/follow-up-storage.ts
 msgid "Queued message storage is unavailable. Try again."
-msgstr "Хранилище очереди недоступно. Попробуйте ещё раз."
+msgstr "Хранилище сообщений из очереди недоступно. Попробуйте ещё раз."
 
 #: src/features/user-status/StatusEditor.tsx
 msgid "Quick statuses"
@@ -14898,7 +15455,7 @@ msgstr "Читать сообщения и ветки."
 
 #: src/features/communities/CommunityPickerItem.tsx
 msgid "Read state can’t sync on this connection."
-msgstr "Состояние прочтения не синхронизируется на этом соединении."
+msgstr "Состояние прочтения не синхронизируется на этом подключении."
 
 #: src/bundled/channels/SoloHeading.tsx
 msgid "Read state couldn’t be saved"
@@ -14906,7 +15463,7 @@ msgstr "Не удалось сохранить статус прочитанно
 
 #: src/bundled/channels/SoloChatMenu.tsx
 msgid "Read state couldn’t be saved. Try again."
-msgstr "Не удалось сохранить статус прочитанности. Попробуйте ещё раз."
+msgstr "Не удалось сохранить состояние прочтения. Попробуйте ещё раз."
 
 #: src/bundled/channels/UnreadBadge.tsx
 msgid "Read sync: {syncCapability} · {syncStatus}"
@@ -15016,6 +15573,7 @@ msgstr "Читает файлы и находит папки с полным д�
 msgid "Reads like a topic"
 msgstr "Похоже на тему"
 
+#: src/app/DecisionsSettings.tsx
 #: src/features/messages/ComposerAttachments.tsx
 msgid "Ready"
 msgstr "Готово"
@@ -15083,7 +15641,7 @@ msgstr "Недавние сессии"
 
 #: src/bundled/channels/ChannelInventory.tsx
 msgid "Recent sorting may be out of date."
-msgstr "Недавняя сортировка может быть неактуальна."
+msgstr "Сортировка недавней активности может быть устаревшей."
 
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Recent workflows"
@@ -15140,7 +15698,7 @@ msgstr "Переподключение. Активность обновится,
 
 #: src/features/messages/ThreadPanel.tsx
 msgid "Reconnecting. Thread refreshes when the connection is back."
-msgstr "Переподключение. Тред обновится, когда соединение восстановится."
+msgstr "Переподключение. Ветка обновится, когда связь восстановится."
 
 #: src/bundled/voice-notes/index.tsx
 msgid "Record voice note"
@@ -15153,6 +15711,14 @@ msgstr "Записанное событие"
 #: src/bundled/voice-notes/VoiceNoteRecorder.tsx
 msgid "Recording voice note"
 msgstr "Запись голосовой заметки"
+
+#: src/features/messages/QueuedFollowUps.tsx
+msgid "Recover queued message"
+msgstr "Восстановить сообщение из очереди"
+
+#: src/features/messages/QueuedFollowUps.tsx
+msgid "Recovered. Send when ready."
+msgstr "Восстановлено. Отправьте, когда будете готовы."
 
 #: src/bundled/channels/LiveStatus.tsx
 msgid "recovering automatically after rate limiting; awaiting confirmation"
@@ -15196,7 +15762,7 @@ msgstr "Обновите сохранённые настройки рабоче�
 
 #: src/features/messages/ThreadPanel.tsx
 msgid "Refresh thread"
-msgstr "Обновить тред"
+msgstr "Обновить ветку"
 
 #: src/features/agents/TranscriptPanel.tsx
 msgid "Refresh transcript"
@@ -15358,6 +15924,11 @@ msgstr "Удалить {0}"
 msgid "Remove {0} ({1})"
 msgstr "Убрать {0} ({1})"
 
+#. placeholder {0}: communityName(community)
+#: src/app/CommunityDepartureSettings.tsx
+msgid "Remove {0} from this device?"
+msgstr "Удалить {0} с этого устройства?"
+
 #. placeholder {0}: scope.label
 #: src/app/shell/SearchChoices.tsx
 msgid "Remove {0} search scope"
@@ -15370,10 +15941,6 @@ msgstr "Убрать {agentName} из {place}?"
 #: src/bundled/channels/ChannelSidebarRow.tsx
 msgid "Remove {channelName} from DMs"
 msgstr "Убрать {channelName} из личных чатов"
-
-#: src/app/CommunityDepartureSettings.tsx
-msgid "Remove {communityName} from this device?"
-msgstr "Удалить {communityName} с этого устройства?"
 
 #: src/features/messages/ComposerAttachments.tsx
 msgid "Remove {fileName}"
@@ -15463,9 +16030,17 @@ msgstr "Удалите сообщество из Buzz на этом устрой
 msgid "Remove explicit mention of {0} ({1})"
 msgstr "Убрать явное упоминание {0} ({1})"
 
+#: src/features/messages/ComposerForward.tsx
+msgid "Remove forwarded message"
+msgstr "Убрать пересланное сообщение"
+
 #: src/bundled/channels/MemberAdministration.tsx
 msgid "Remove from {place}"
 msgstr "Удалить из {place}"
+
+#: src/bundled/channels/MoveToSubmenu.tsx
+msgid "Remove from {removeTarget}"
+msgstr "Удалить из {removeTarget}"
 
 #: src/bundled/bestie/PrivateChannels.tsx
 msgid "Remove from all"
@@ -15524,6 +16099,15 @@ msgstr "Убрать упоминание {0} {1}"
 msgid "Remove message from this device?"
 msgstr "Удалить сообщение с этого устройства?"
 
+#: src/features/messages/SmallCard.tsx
+msgid "Remove preview"
+msgstr "Убрать предпросмотр"
+
+#. placeholder {0}: hostOf(url)
+#: src/features/messages/SmallCard.tsx
+msgid "Remove preview of {0}"
+msgstr "Убрать предпросмотр {0}"
+
 #: src/features/messages/QueuedFollowUps.tsx
 msgid "Remove queued message"
 msgstr "Удалить сообщение из очереди"
@@ -15550,7 +16134,7 @@ msgstr "Уберите этот канал, чтобы выбрать друго
 
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "Remove TypeSafe API key?"
-msgstr "Удалить API-ключ TypeSafe?"
+msgstr "Удалить ключ TypeSafe API?"
 
 #: src/bundled/watching/Tab.tsx
 msgid "Remove unreadable {slug}"
@@ -15658,6 +16242,11 @@ msgstr "Переоткрыть жалобу"
 msgid "Reopening does not reverse any enforcement action."
 msgstr "Переоткрытие не отменяет ни одного выполненного наказания."
 
+#. placeholder {0}: plugin.label
+#: src/app/shell/AllPlugins.tsx
+msgid "Reorder {0}"
+msgstr "Изменить порядок: {0}"
+
 #: src/bundled/workflows/WorkflowScheduleFields.tsx
 msgid "Repeat on"
 msgstr "Повторять по"
@@ -15665,6 +16254,16 @@ msgstr "Повторять по"
 #: src/bundled/workflows/WorkflowScheduleFields.tsx
 msgid "Repeats"
 msgstr "Повтор"
+
+#: src/app/PluginCredentials.tsx
+#: src/features/host/SecretEntryForm.tsx
+msgid "Replace"
+msgstr "Заменить"
+
+#. placeholder {0}: slot.label
+#: src/app/PluginCredentials.tsx
+msgid "Replace {0}"
+msgstr "Заменить {0}"
 
 #: src/bundled/claude-code/auth.tsx
 msgid "Replace API key"
@@ -15712,7 +16311,7 @@ msgstr "Ответить в ветке на выбранное сообщени�
 
 #: src/features/messages/ThreadPanel.tsx
 msgid "Reply target is no longer available."
-msgstr "Цель ответа больше не доступна."
+msgstr "Цель ответа больше недоступна."
 
 #: src/features/messages/MessageComposer.tsx
 msgid "Reply to thread"
@@ -15806,6 +16405,10 @@ msgstr "Тело запроса (необязательно)"
 msgid "Request changes"
 msgstr "Запросить изменения"
 
+#: src/features/host/SecretEntryForm.tsx
+msgid "Request details"
+msgstr "Сведения о запросе"
+
 #: src/bundled/github/ResolvePull.tsx
 msgid "Requested"
 msgstr "Запрошено"
@@ -15869,6 +16472,7 @@ msgid "Reserved by Buzz"
 msgstr "Зарезервировано Buzz"
 
 #: src/app/ClientMetricsPanel.tsx
+#: src/app/PluginCredentials.tsx
 #: src/app/ShortcutSettings.tsx
 #: src/shared/design-system/ui/SwapWorkspaceExperiment.tsx
 msgid "Reset"
@@ -15887,9 +16491,13 @@ msgstr "Сбросить все горячие сочетания"
 msgid "Reset interface size"
 msgstr "Сбросить размер интерфейса"
 
-#: src/app/CommunityLocalSettings.tsx
-msgid "Reset name"
-msgstr "Сбросить имя"
+#: src/app/PluginCredentials.tsx
+msgid "Reset saved credentials"
+msgstr "Сбросить сохранённые учётные данные"
+
+#: src/app/PluginCredentials.tsx
+msgid "Reset saved credentials?"
+msgstr "Сбросить сохранённые учётные данные?"
 
 #. placeholder {0}: row.origin === "host" ? shortLabel(row.title) : row.title
 #: src/app/ShortcutSettings.tsx
@@ -16005,8 +16613,25 @@ msgid "Result groups"
 msgstr "Группы результатов"
 
 #: src/bundled/watching/WatchRow.tsx
+#: src/features/agents/InterruptedNotice.tsx
 msgid "Resume"
 msgstr "Продолжить"
+
+#: src/features/agents/InterruptedNotice.tsx
+msgid "Resume interrupted agent?"
+msgstr "Продолжить прерванного агента?"
+
+#: src/features/agents/InterruptedNotice.tsx
+msgid "Resume interrupted agents?"
+msgstr "Продолжить прерванных агентов?"
+
+#: src/features/agents/InterruptedNotice.tsx
+msgid "Resumed interrupted agent"
+msgstr "Возобновлён прерванный агент"
+
+#: src/features/agents/InterruptedNotice.tsx
+msgid "Resumed interrupted agents"
+msgstr "Возобновлены прерванные агенты"
 
 #: src/bundled/mesh-compute/ComputeActivity.tsx
 msgid "Retries"
@@ -16034,12 +16659,14 @@ msgstr "Повторы"
 #: src/bundled/relay-staff/Reports.tsx
 #: src/bundled/relay-staff/ui.tsx
 #: src/bundled/repos/ResourcePicker.tsx
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
 #: src/features/agents/AgentConfigHistory.tsx
 #: src/features/agents/AgentManage.tsx
 #: src/features/channel-navigation/ChannelNavigationState.tsx
 #: src/features/channel-navigation/SidebarSectionSources.tsx
 #: src/features/communities/FindCommunity.tsx
 #: src/features/drafts-sent/DraftsSentPage.tsx
+#: src/features/messages/ActivityGroupActions.tsx
 #: src/features/messages/ComposerAttachments.tsx
 #: src/features/messages/MediaReviewViewer.tsx
 #: src/features/messages/MessageManagement.tsx
@@ -16051,6 +16678,8 @@ msgid "Retry"
 msgstr "Повторить"
 
 #. placeholder {0}: item.file.name
+#. placeholder {0}: named(entry.agent)
+#: src/features/messages/ActivityGroupActions.tsx
 #: src/features/messages/ComposerAttachments.tsx
 msgid "Retry {0}"
 msgstr "Повторить {0}"
@@ -16239,7 +16868,7 @@ msgstr "Повторить загрузку старых сообщений"
 
 #: src/features/messages/ThreadPanel.tsx
 msgid "Retry older replies"
-msgstr "Повторить загрузку старых ответов"
+msgstr "Повторить более ранние ответы"
 
 #: src/features/messages/attachment-draft.ts
 msgid "Retry or remove this file."
@@ -16278,6 +16907,7 @@ msgid "Retry repositories"
 msgstr "Повторить репозитории"
 
 #: src/bundled/channels/ChannelsPage.tsx
+#: src/features/solo/EmbeddedNewChat.tsx
 msgid "Retry restoring message"
 msgstr "Повторить восстановление сообщения"
 
@@ -16303,6 +16933,10 @@ msgstr "Повторить сохранение акцентного цвета"
 msgid "Retry saving appearance"
 msgstr "Повторить сохранение внешнего вида"
 
+#: src/app/AppearanceSettings.tsx
+msgid "Retry saving channel privacy preference"
+msgstr "Повторить сохранение настройки приватности канала"
+
 #: src/app/NotificationSettings.tsx
 msgid "Retry saving choices"
 msgstr "Повторить сохранение"
@@ -16310,6 +16944,14 @@ msgstr "Повторить сохранение"
 #: src/app/AppearanceSettings.tsx
 msgid "Retry saving clock preference"
 msgstr "Повторить сохранение настройки часов"
+
+#: src/app/DecisionsSettings.tsx
+msgid "Retry saving decisions choice"
+msgstr "Повторить сохранение выбора решений"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Retry saving emoticon preference"
+msgstr "Повторить сохранение настройки эмодзи"
 
 #: src/app/AppearanceSettings.tsx
 msgid "Retry saving follow-up behavior"
@@ -16331,6 +16973,10 @@ msgstr "Повторить сохранение языка"
 msgid "Retry saving latest message preference"
 msgstr "Повторить сохранение настройки последнего сообщения"
 
+#: src/app/AppearanceSettings.tsx
+msgid "Retry saving link preference"
+msgstr "Повторить сохранение настройки ссылок"
+
 #: src/app/AgentSettings.tsx
 msgid "Retry saving mentioned agents"
 msgstr "Повторить сохранение упомянутых агентов"
@@ -16348,12 +16994,20 @@ msgid "Retry saving message width"
 msgstr "Повторить сохранение ширины сообщений"
 
 #: src/app/AppearanceSettings.tsx
+msgid "Retry saving profile picture size"
+msgstr "Повторить сохранение размера аватара"
+
+#: src/app/AppearanceSettings.tsx
 msgid "Retry saving search preference"
 msgstr "Повторить сохранение настройки поиска"
 
 #: src/app/ShortcutSettings.tsx
 msgid "Retry saving shortcuts"
 msgstr "Повторить сохранение горячих сочетаний"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Retry saving smooth scrolling"
+msgstr "Повторить сохранение плавной прокрутки"
 
 #: src/app/AppearanceSettings.tsx
 msgid "Retry saving spelling correction"
@@ -16411,7 +17065,7 @@ msgstr "Сначала повторите ожидающее переслани�
 
 #: src/features/messages/ThreadPanel.tsx
 msgid "Retry thread"
-msgstr "Повторить загрузку треда"
+msgstr "Повторить ветку"
 
 #: src/bundled/feedback/FeedbackDialog.tsx
 msgid "Retry to send."
@@ -16453,6 +17107,10 @@ msgstr "Показать спойлер"
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
 msgid "Reveal webhook secret"
 msgstr "Показать secret webhook"
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Revert"
+msgstr "Откатить"
 
 #: src/features/agents/AgentConfigHistory.tsx
 msgid "Revert to this"
@@ -16760,7 +17418,6 @@ msgstr "То же самое, что и текущая версия."
 msgid "Saturday"
 msgstr "Суббота"
 
-#: src/app/CommunityLocalSettings.tsx
 #: src/app/ProfileSettings.tsx
 #: src/bundled/agents/AgentDetails.tsx
 #: src/bundled/agents/AgentsPage.tsx
@@ -16771,7 +17428,9 @@ msgstr "Суббота"
 #: src/bundled/mesh-compute/MeshAgentTab.tsx
 #: src/bundled/relay-staff/Feedback.tsx
 #: src/features/agents/AgentSaveButton.tsx
+#: src/features/host/SecretEntryForm.tsx
 #: src/features/messages/ComposerLinkDialog.tsx
+#: src/features/messages/MessageComposer.tsx
 msgid "Save"
 msgstr "Сохранить"
 
@@ -16813,6 +17472,10 @@ msgstr "Сохранить эмодзи"
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Save enabled workflow"
 msgstr "Сохранить включённый workflow"
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Save filter"
+msgstr "Сохранить фильтр"
 
 #: src/app/CommunityRepositoriesSettings.tsx
 msgid "Save folder"
@@ -16858,6 +17521,10 @@ msgstr "Сохраните незавершённые формы и остано
 msgid "Save up to 16 MiB at a time in host-selected private storage, without file-reading access."
 msgstr "Сохранение до 16 МиБ за раз в приватном хранилище, выбранном host, без доступа на чтение файлов."
 
+#: src/app/PluginCredentials.tsx
+msgid "Saved"
+msgstr "Сохранено"
+
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Saved {agentName} to {path}."
 msgstr "{agentName} сохранён в {path}."
@@ -16884,7 +17551,7 @@ msgstr "Сохранённое одобрение недоступно"
 
 #: src/features/messages/QueuedFollowUps.tsx
 msgid "Saved before restart. Send when ready."
-msgstr "Сохранено перед перезапуском. Отправьте, когда будете готовы."
+msgstr "Сохранено до перезапуска. Отправьте, когда будете готовы."
 
 #: src/bundled/builderlab/adapter-type/index.ts
 msgid "Saved Builderlab agent identity is invalid."
@@ -16897,6 +17564,16 @@ msgstr "Сохранённый Canvas"
 #: src/app/IdentitySettings.tsx
 msgid "Saved communities for this host"
 msgstr "Сохранённые сообщества для этого host"
+
+#. placeholder {0}: slot.id
+#: src/app/PluginAccessReview.tsx
+msgid "Saved credential {0}"
+msgstr "Сохранённые учётные данные {0}"
+
+#. placeholder {0}: slot.id
+#: src/app/PluginAccessReview.tsx
+msgid "Saved credential {0}:"
+msgstr "Сохранённые учётные данные {0}:"
 
 #: src/app/DeveloperSettings.tsx
 msgid "Saved for this worktree, including browser relay diagnostics."
@@ -16914,13 +17591,21 @@ msgstr "Сохранённый ключ"
 msgid "Saved model and effort choices are still loading. Try sending again shortly."
 msgstr "Сохранённый выбор модели и уровня размышлений ещё загружается. Попробуйте отправить снова чуть позже."
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Saved model and effort choices changed. Check them and send again."
+msgstr "Сохранённые выбор модели и уровня усилий изменились. Проверьте их и отправьте снова."
+
+#: src/app/PluginCredentials.tsx
+msgid "Saved plugin credentials are unavailable"
+msgstr "Сохранённые учётные данные плагинов недоступны"
+
 #: src/bundled/channels/CanvasHistory.tsx
 msgid "Saved revisions"
 msgstr "Сохранённые ревизии"
 
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "Saved securely on this computer."
-msgstr "Безопасно сохранено на этом компьютере."
+msgstr "Надёжно сохранён на этом компьютере."
 
 #: src/features/solo/WorkspaceSettings.tsx
 msgid "Saved settings changed while this draft was open. Your draft is kept; copy it before reloading."
@@ -17013,7 +17698,7 @@ msgstr "Безопасно сохраняем вашу идентичность�
 msgid "Saving…"
 msgstr "Сохранение…"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Scan QR code"
 msgstr "Отсканировать QR-код"
 
@@ -17021,11 +17706,11 @@ msgstr "Отсканировать QR-код"
 msgid "Scan this QR code to open the invite link"
 msgstr "Отсканируйте этот QR-код, чтобы открыть ссылку-приглашение"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Scan this QR code with Buzz on your phone"
 msgstr "Отсканируйте этот QR-код в Buzz на телефоне"
 
-#: src/bundled/pairing/MobileApp.tsx
+#: src/features/pairing/MobileApp.tsx
 msgid "Scan with your phone to get Buzz from {storeName}"
 msgstr "Отсканируйте с телефона, чтобы получить Buzz из {storeName}"
 
@@ -17035,6 +17720,23 @@ msgstr "Отсканируйте с телефона, чтобы получит�
 msgid "Schedule"
 msgstr "Расписание"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Schedule messages from the main window."
+msgstr "Планируйте сообщения из главного окна."
+
+#. placeholder {0}: sendTimePhrase(at)
+#: src/features/messages/MessageComposer.tsx
+msgid "Scheduled for {0}"
+msgstr "Запланировано на {0}"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "Scheduled message updated"
+msgstr "Отложенное сообщение обновлено"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Scrolling preference wasn’t saved"
+msgstr "Настройка прокрутки не сохранена"
+
 #: src/app/shell/PageSearch.tsx
 #: src/app/shell/SearchChoices.tsx
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
@@ -17043,6 +17745,10 @@ msgstr "Расписание"
 #: src/shared/design-system/ui/SearchField.tsx
 msgid "Search"
 msgstr "Поиск"
+
+#: src/app/plugin-categories.ts
+msgid "Search & catch up"
+msgstr "Поиск и накопившееся"
 
 #: src/app/shell/SearchResults.tsx
 msgid "Search again"
@@ -17248,11 +17954,11 @@ msgstr "Выберите канал, чтобы читать его."
 msgid "Select a community"
 msgstr "Выберите сообщество"
 
-#: src/app/Settings.tsx
+#: src/app/plugin-rules.ts
 msgid "Select a community on a relay where you have staff access."
 msgstr "Выберите сообщество на relay, где у вас есть доступ персонала."
 
-#: src/app/Settings.tsx
+#: src/app/plugin-rules.ts
 msgid "Select a community to check access."
 msgstr "Выберите сообщество, чтобы проверить доступ."
 
@@ -17272,7 +17978,7 @@ msgstr "Выберите сообщество, чтобы использоват
 msgid "Select a community to use this avatar."
 msgstr "Выберите сообщество, чтобы использовать этот аватар."
 
-#: src/app/Settings.tsx
+#: src/app/plugin-rules.ts
 msgid "Select a community where you’re an owner or admin."
 msgstr "Выберите сообщество, где вы владелец или администратор."
 
@@ -17443,6 +18149,14 @@ msgstr "Отправка: {audienceNames}. Изменить агентов"
 msgid "Sending to channel"
 msgstr "Отправка в канал"
 
+#: src/features/messages/QueuedFollowUps.tsx
+msgid "Sending was interrupted. Check the conversation, then recover it to edit or send it again."
+msgstr "Отправка прервалась. Проверьте беседу, затем восстановите сообщение, чтобы изменить его или отправить снова."
+
+#: src/features/messages/follow-up-queue.ts
+msgid "Sending was interrupted. Check the conversation, then recover it."
+msgstr "Отправка прервалась. Проверьте беседу, затем восстановите сообщение."
+
 #: src/features/agents/AgentConnectionSetup.tsx
 #: src/features/messages/QueuedFollowUps.tsx
 msgid "Sending…"
@@ -17461,7 +18175,7 @@ msgstr "{agentName} отправлен: {deliveredNames}."
 
 #: src/features/messages/MessageRow.tsx
 msgid "Sent from "
-msgstr "Отправлено с "
+msgstr "Отправлено из "
 
 #: src/features/drafts-sent/DraftPreview.tsx
 msgid "Sent message in {title}"
@@ -17470,6 +18184,15 @@ msgstr "Отправленное сообщение в {title}"
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "Sent messages could not be loaded."
 msgstr "Не удалось загрузить отправленные сообщения."
+
+#. placeholder {0}: policy.origins.join(", ")
+#: src/features/host/SecretEntryForm.tsx
+msgid "Sent only to {0}"
+msgstr "Отправляется только по адресам: {0}"
+
+#: src/app/PluginAccessReview.tsx
+msgid "Sent only to:"
+msgstr "Отправляется только:"
 
 #: src/bundled/relay-staff/Reports.tsx
 msgid "Sent verbatim to the affected user and posted publicly in the room."
@@ -17512,6 +18235,15 @@ msgstr "Область сессии"
 #: src/bundled/usage/UsagePage.tsx
 msgid "Sessions"
 msgstr "Сессии"
+
+#: src/app/PluginCredentials.tsx
+msgid "Set"
+msgstr "Задать"
+
+#. placeholder {0}: slot.label
+#: src/app/PluginCredentials.tsx
+msgid "Set {0}"
+msgstr "Задать {0}"
 
 #: src/bundled/workflows/WorkflowForm.tsx
 msgid "Set a duration…"
@@ -17563,9 +18295,18 @@ msgstr "Настроить"
 msgid "Set up {0} on the Settings tab."
 msgstr "Настройте {0} на вкладке Settings."
 
+#. placeholder {0}: label(row.answering)
+#: src/app/DecisionsSettings.tsx
+msgid "Set up {0} to use decisions here"
+msgstr "Настройте {0}, чтобы использовать решения здесь"
+
 #: src/bundled/agents/AgentDefaults.tsx
 msgid "Set up {title}"
 msgstr "Настроить {title}"
+
+#: src/features/messages/LinkPreviews.tsx
+msgid "Set up {title} for previews"
+msgstr "Настроить {title} для предпросмотров"
 
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "Set up a local harness for Automatic, or choose Custom to select another harness."
@@ -17598,6 +18339,10 @@ msgstr "Настроить общий compute"
 #: src/bundled/builderlab/agents/client.ts
 msgid "Set up your Buzz identity before creating an agent."
 msgstr "Настройте вашу идентичность Buzz перед созданием агента."
+
+#: src/app/PluginCredentials.tsx
+msgid "Set up your identity first"
+msgstr "Сначала настройте учётную запись"
 
 #: src/features/identity/ProfileStep.tsx
 msgid "Set up your profile"
@@ -17800,7 +18545,7 @@ msgstr "Сократите текст и попробуйте ещё раз."
 #: src/app/AppearanceSettings.tsx
 #: src/features/messages/MessageRow.tsx
 msgid "Show"
-msgstr "Показывать"
+msgstr "Показать"
 
 #: src/app/UnreadIndicatorSettings.tsx
 msgid "Show a dot for other unread messages"
@@ -17984,14 +18729,6 @@ msgstr "Показываю то, что удалось прочитать ран
 msgid "Showing your latest {SENT_LIMIT} messages."
 msgstr "Показаны ваши последние {SENT_LIMIT} сообщений."
 
-#: src/features/communities/CommunityPicker.tsx
-msgid "Shown as {leavingLocalName} on this device"
-msgstr "Отображается как {leavingLocalName} на этом устройстве"
-
-#: src/app/CommunityDepartureSettings.tsx
-msgid "Shown as {localName} on this device"
-msgstr "Отображается как {localName} на этом устройстве"
-
 #: src/bundled/github/SoloPull.tsx
 msgid "Shown in the sidebar for this chat."
 msgstr "Показывается в боковой панели этого чата."
@@ -18054,6 +18791,10 @@ msgstr "Войдите как {email}, чтобы сделать резервн�
 #: src/bundled/builderlab/adapter-type/SignInFooter.tsx
 msgid "Sign in as {email} to edit this agent."
 msgstr "Войдите как {email}, чтобы редактировать этого агента."
+
+#: src/bundled/builderlab/decisions.tsx
+msgid "Sign in from"
+msgstr "Войдите через"
 
 #: src/features/identity/RestoreIdentity.tsx
 msgid "Sign in in your browser to find your backups…"
@@ -18281,6 +19022,10 @@ msgstr "Пропущенные папки"
 msgid "Small"
 msgstr "Маленький"
 
+#: src/app/AppearanceSettings.tsx
+msgid "Smooth mouse-wheel scrolling"
+msgstr "Плавная прокрутка колесом мыши"
+
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "Snooze"
 msgstr "Отложить"
@@ -18440,6 +19185,10 @@ msgstr "Звук"
 msgid "Source"
 msgstr "Источник"
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "source agent"
+msgstr "исходный агент"
+
 #: src/bundled/watching/WatchRow.tsx
 msgid "Source details for {labelTitle}"
 msgstr "Детали источника для {labelTitle}"
@@ -18521,7 +19270,7 @@ msgstr "Создать Huddle"
 msgid "Start a huddle?"
 msgstr "Создать Huddle?"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Start a new pairing"
 msgstr "Начать новую синхронизацию"
 
@@ -18553,6 +19302,10 @@ msgstr "Начать с шаблона"
 #: src/bundled/huddles/HuddleLauncher.tsx
 msgid "Start huddle"
 msgstr "Создать Huddle"
+
+#: src/app/AppearanceSettings.tsx
+msgid "Start new channels as private"
+msgstr "Начать новые каналы как приватные"
 
 #: src/bundled/channels/ChannelTemplateSettings.tsx
 msgid "Start new channels with your agents, teams and a Canvas already in place."
@@ -18680,7 +19433,7 @@ msgstr "Текст статуса"
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "status unknown"
-msgstr "статус неизвестен"
+msgstr "Статус неизвестен"
 
 #: src/features/agents/ActivityTranscript.tsx
 msgid "Status unknown"
@@ -18752,6 +19505,7 @@ msgid "Stop"
 msgstr "Остановить"
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
+#: src/features/messages/ActivityGroupActions.tsx
 msgid "Stop {name}"
 msgstr "Остановить {name}"
 
@@ -18835,9 +19589,21 @@ msgstr "Автор"
 msgid "submitter:"
 msgstr "автор:"
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Subscribe"
+msgstr "Подписаться"
+
 #: src/bundled/channels/conversation-rows.ts
 msgid "Subscribed channels"
 msgstr "Каналы с подпиской"
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Subscription detail"
+msgstr "Сведения о подписке"
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Subscriptions"
+msgstr "Подписки"
 
 #: src/bundled/github/index.tsx
 msgid "Summary"
@@ -18932,6 +19698,7 @@ msgid "Tag an agent to send"
 msgstr "Упомяните агента для отправки"
 
 #: src/features/messages/MessageComposer.tsx
+#: src/features/solo/SoloDraft.tsx
 msgid "Tag an agent to send."
 msgstr "Упомяните агента, чтобы отправить."
 
@@ -19087,6 +19854,10 @@ msgstr "Этот адрес Buzz уже занят."
 msgid "That doesn’t look like a valid nsec. Paste an nsec1 key."
 msgstr "Это не похоже на корректный nsec. Вставьте ключ nsec1."
 
+#: src/bundled/typesafe/key.ts
+msgid "That is not a community"
+msgstr "Это не сообщество"
+
 #: src/features/identity/KeyImport.tsx
 msgid "That isn’t the key linked to this account. It expects"
 msgstr "Это не тот ключ, который привязан к этому аккаунту. Ожидается"
@@ -19101,7 +19872,7 @@ msgstr "Похоже на приватный ключ. Никогда не вс�
 
 #: src/features/messages/ThreadPanel.tsx
 msgid "That message is no longer available."
-msgstr "То сообщение больше не доступно."
+msgstr "Это сообщение больше недоступно."
 
 #: src/bundled/builderlab/communities/api.ts
 msgid "That person needs a connected Buzz identity before you can transfer ownership to them."
@@ -19111,7 +19882,7 @@ msgstr "У этого человека должна быть подключён�
 msgid "That phrase"
 msgstr "Эта фраза"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "The account was sent, but your phone hasn’t confirmed. It may already be paired."
 msgstr "Учётная запись отправлена, но телефон ещё не подтвердил. Возможно, он уже синхронизирован."
 
@@ -19128,6 +19899,10 @@ msgstr "Не удалось выполнить действие."
 msgid "The adapter selects a workspace for each conversation session."
 msgstr "Адаптер выбирает рабочую область для каждой сессии разговора."
 
+#: src/features/agents/turn-folder-fallback.ts
+msgid "The agent could not start this turn. Check its configuration and retry."
+msgstr "Не удалось запустить этот ход агента. Проверьте его настройки и повторите попытку."
+
 #: src/bundled/codex/tabs.tsx
 msgid "The agent may use apps and plugins that are installed in Codex."
 msgstr "Агент может использовать приложения и плагины, установленные в Codex."
@@ -19136,9 +19911,17 @@ msgstr "Агент может использовать приложения и �
 msgid "The agent order couldn't be saved on this device. Try again."
 msgstr "Порядок агентов не удалось сохранить на этом устройстве. Попробуйте ещё раз."
 
+#: src/features/agents/turn-folder-fallback.ts
+msgid "The agent workspace could not be verified. Check it and retry."
+msgstr "Рабочую область агента не удалось проверить. Проверьте её и повторите попытку."
+
 #: src/app/DeveloperSettings.tsx
 msgid "The Agents page shows no agents or teams here, as a first visit would."
 msgstr "Страница Agents здесь не показывает агентов и команд, как при первом визите."
+
+#: src/features/agents/turn-folder-fallback.ts
+msgid "The assigned conversation folder could not be verified. Check it and retry."
+msgstr "Назначенную папку беседы не удалось проверить. Проверьте её и повторите попытку."
 
 #: src/features/identity/backup-failure.ts
 msgid "The backup was interrupted."
@@ -19217,6 +20000,10 @@ msgstr "Не удалось сохранить подтверждённое им
 msgid "The connection failed."
 msgstr "Подключение не удалось."
 
+#: src/app/PluginAccessReview.tsx
+msgid "the credential alone"
+msgstr "только учётные данные"
+
 #: src/bundled/channels/CanvasHistory.tsx
 msgid "The current Canvas could not be read, so this version cannot be compared with it."
 msgstr "Текущий Canvas не удалось прочитать, поэтому сравнить с ним эту версию нельзя."
@@ -19263,7 +20050,7 @@ msgstr "Папка, в которой работает goose. Для домаш�
 
 #: src/features/messages/follow-up-queue.ts
 msgid "The follow-up queue is full. Send or remove a queued message first."
-msgstr "Очередь заполнена. Сначала отправьте или удалите сообщение из очереди."
+msgstr "Очередь сообщений заполнена. Сначала отправьте или удалите сообщение из очереди."
 
 #: src/app/ExternalIdentityAuthorization.tsx
 msgid "The holder of this key can act as your agent, including directing your Buzz coding agents to run commands as you. This permission has no time or event-kind limits."
@@ -19322,6 +20109,14 @@ msgstr "Список участников устарел. Повторите, п
 msgid "The message can't be edited right now"
 msgstr "Сообщение сейчас нельзя редактировать"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "The message changed while it waited. Check it and send again."
+msgstr "Сообщение изменилось, пока ждало. Проверьте его и отправьте снова."
+
+#: src/features/agents/turn-folder-fallback.ts
+msgid "The message's agent conversation changed. Review it and send a new message."
+msgstr "Беседа агента для этого сообщения изменилась. Проверьте её и отправьте новое сообщение."
+
 #: src/app/ManagedPlugins.tsx
 msgid "The plugin at {wantedPath} is {candidateId}, not {wantedId}."
 msgstr "Плагин по пути {wantedPath} — это {candidateId}, а не {wantedId}."
@@ -19377,6 +20172,10 @@ msgstr "Предложенные настройки совпадают с сох
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 msgid "The recipient has reached their community limit."
 msgstr "У получателя достигнут лимит сообществ."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "The recipients"
+msgstr "Получатели"
 
 #: src/features/solo/SoloDraft.tsx
 msgid "The recovered prompt could not be saved."
@@ -19446,6 +20245,10 @@ msgstr "Репозиторий вернул коммит {commit}, а не ре�
 #: src/bundled/workflows/WorkflowOperations.tsx
 msgid "The request could not be completed. Try again."
 msgstr "Не удалось выполнить запрос. Попробуйте ещё раз."
+
+#: src/features/solo/SoloDraft.tsx
+msgid "The requested agent is unavailable. Choose an available agent."
+msgstr "Запрошенный агент недоступен. Выберите доступного агента."
 
 #: src/features/agents/ExternalAuthorizationDialog.tsx
 msgid "The requesting app supplies its name. Authorize it only if you started setup in that app."
@@ -19719,11 +20522,11 @@ msgstr "Этот браузер не может подготовить форм�
 
 #: src/features/messages/follow-up-storage.ts
 msgid "This browser cannot safely send saved queued messages."
-msgstr "Этот браузер не может безопасно отправить сохранённые сообщения из очереди."
+msgstr "Этот браузер не может безопасно отправлять сохранённые сообщения из очереди."
 
 #: src/features/messages/follow-up-storage.ts
 msgid "This browser cannot safely send saved queued messages. Use a current browser."
-msgstr "Этот браузер не может безопасно отправить сохранённые сообщения из очереди. Используйте актуальный браузер."
+msgstr "Этот браузер не может безопасно отправлять сохранённые сообщения из очереди. Используйте актуальный браузер."
 
 #: src/app/NotificationSettings.tsx
 msgid "This build can’t show system notifications."
@@ -19736,6 +20539,10 @@ msgstr "У этой учётной записи Builderlab уже есть др�
 #: src/bundled/builderlab/communities/api.ts
 msgid "This Builderlab account can't manage Buzz identities right now. Try signing in again."
 msgstr "Эта учётная запись Builderlab сейчас не может управлять идентичностями Buzz. Попробуйте войти снова."
+
+#: src/bundled/builderlab/decisions.tsx
+msgid "This Builderlab account can’t use decisions. For access, contact your account administrator."
+msgstr "Эта учётная запись Builderlab не может использовать Decisions. За доступом обратитесь к администратору учётной записи."
 
 #: src/bundled/builderlab/agents/client.ts
 msgid "This Builderlab account cannot manage remote agents."
@@ -19778,8 +20585,9 @@ msgid "This changes what they can do in this {place}."
 msgstr "Это изменит то, что они могут делать в этом {place}."
 
 #: src/bundled/channels/ChannelInventory.tsx
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
 msgid "this channel"
-msgstr "этого канала"
+msgstr "этот канал"
 
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "This channel is archived, so its workflows can't run."
@@ -19793,6 +20601,10 @@ msgstr "этот чат"
 msgid "This chat can’t be renamed."
 msgstr "Этот чат нельзя переименовать."
 
+#: src/features/solo/SoloDraft.tsx
+msgid "This chat couldn't be saved on this device. Your draft is kept."
+msgstr "Не удалось сохранить этот чат на этом устройстве. Ваш черновик сохранён."
+
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "This chat is already View only. Its link will be posted in {chosenChannelName}. "
 msgstr "Этот чат уже «Только просмотр». Его ссылка будет опубликована в {chosenChannelName}. "
@@ -19805,6 +20617,14 @@ msgstr "Этим чатом управляет {title}."
 #: src/features/messages/follow-up-queue.ts
 msgid "This chat is no longer available for sending."
 msgstr "Этот чат больше не доступен для отправки."
+
+#: src/features/solo/SoloDraft.tsx
+msgid "This chat's plugin can't use one of these agents. Choose another agent."
+msgstr "Плагин этого чата не может использовать одного из этих агентов. Выберите другого агента."
+
+#: src/features/solo/SoloDraft.tsx
+msgid "This chat's plugin is unavailable. Your draft is saved."
+msgstr "Плагин этого чата недоступен. Ваш черновик сохранён."
 
 #: src/app/AppearanceSettings.tsx
 #: src/features/messages/autocorrect-preference.ts
@@ -19829,6 +20649,10 @@ msgstr "В этом коммите нет плагина по пути {0}."
 msgid "this community"
 msgstr "это сообщество"
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "This community can't list channel subscriptions."
+msgstr "Это сообщество не может показывать список подписок каналов."
+
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "This community can’t send agents in messages."
 msgstr "В этом сообществе нельзя отправлять агентов в сообщениях."
@@ -19844,6 +20668,10 @@ msgstr "Это сообщество не приняло вашу учётную 
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "This community does not publish a member list, so it has no member administration."
 msgstr "Это сообщество не публикует список участников, поэтому управление ими здесь недоступно."
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "This community doesn't have a webhook gateway."
+msgstr "У этого сообщества нет шлюза webhook."
 
 #: src/features/agents/MemoryPanel.tsx
 msgid "This community doesn't let you read this agent's memory."
@@ -19892,6 +20720,10 @@ msgstr "Защищённый ключ этого компьютера для в�
 #: src/bundled/composer/lab/ComposerStateGallery.tsx
 msgid "This connection can read but cannot send messages."
 msgstr "Это подключение может читать, но не может отправлять сообщения."
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "This connection can't change channel members, so subscriptions can't be changed here."
+msgstr "Это соединение не может менять участников канала, поэтому подписки нельзя здесь изменить."
 
 #: src/bundled/builderlab/adapter-type/Activity.tsx
 msgid "this conversation"
@@ -19988,6 +20820,10 @@ msgstr "Это устройство"
 msgid "This device can't run message filters, so every message in these channels wakes the agent."
 msgstr "Это устройство не может выполнять фильтры сообщений, поэтому каждое сообщение в этих каналах будит агента."
 
+#: src/bundled/typesafe/TypeSafeSettings.tsx
+msgid "this device’s secure storage"
+msgstr "защищённое хранилище этого устройства"
+
 #: src/bundled/mermaid/MermaidDiagram.tsx
 msgid "This diagram couldn't be drawn."
 msgstr "Эту диаграмму не удалось отрисовать."
@@ -20006,7 +20842,7 @@ msgstr "В этом черновике нет текста для копиров
 
 #: src/features/messages/follow-up-queue.ts
 msgid "This edit is no longer available."
-msgstr "Это изменение больше не доступно."
+msgstr "Это изменение больше недоступно."
 
 #: src/bundled/workflows/WorkflowConditions.tsx
 msgid "This expression cannot be represented by Basic conditions. Replacing it clears the expression; cancel to keep it unchanged."
@@ -20016,6 +20852,10 @@ msgstr "Это выражение нельзя выразить базовыми
 #: src/app/ManagedPlugins.tsx
 msgid "This folder has no plugin at {0}."
 msgstr "В этой папке нет плагина по пути {0}."
+
+#: src/features/host/SecretEntryForm.tsx
+msgid "This form is no longer open"
+msgstr "Эта форма больше не открыта"
 
 #: src/bundled/huddles/HuddleDiscussionView.tsx
 msgid "This Huddle conversation is read-only."
@@ -20082,13 +20922,17 @@ msgstr "Эта ссылка не работает"
 msgid "This linked chat draft is unavailable. Start again from its source."
 msgstr "Этот черновик связанного чата недоступен. Начните заново из источника."
 
+#: src/bundled/typesafe/TypeSafeSettings.tsx
+msgid "this Mac’s Keychain"
+msgstr "keychain этого Mac"
+
 #: src/features/messages/MessageManagement.tsx
 msgid "This may already have reached the conversation. Retry sends the same operation; dismissing does not undo it."
 msgstr "Возможно, это уже дошло до диалога. Повтор выполняет ту же операцию; скрытие не отменяет её."
 
 #: src/features/messages/follow-up-queue.ts
 msgid "This message changed in another window. Your edit has been kept."
-msgstr "Сообщение изменилось в другом окне. Ваше изменение сохранено."
+msgstr "Это сообщение изменилось в другом окне. Ваше изменение сохранено."
 
 #: src/features/messages/useMessageEdit.ts
 msgid "This message changed while you were editing. Copy your changes, then cancel and reopen it."
@@ -20100,7 +20944,7 @@ msgstr "Это сообщение не удалось открыть."
 
 #: src/features/messages/follow-up-queue.ts
 msgid "This message has already been sent or removed. Your edit has been kept."
-msgstr "Сообщение уже отправлено или удалено. Ваше изменение сохранено."
+msgstr "Это сообщение уже отправлено или удалено. Ваше изменение сохранено."
 
 #: src/features/messages/MessageComposer.tsx
 #: src/features/messages/useMessageEdit.ts
@@ -20109,7 +20953,7 @@ msgstr "Это сообщение больше не доступно для ре
 
 #: src/features/messages/follow-up-queue.ts
 msgid "This message is owned by another window. Reload to recover its delivery."
-msgstr "Это сообщение обрабатывается в другом окне. Обновите, чтобы вернуть доставку."
+msgstr "Это сообщение принадлежит другому окну. Перезагрузите, чтобы восстановить его доставку."
 
 #: src/features/messages/delivery.ts
 msgid "This message is too old to retry. If it’s not in the conversation, send it again as a new message."
@@ -20124,13 +20968,14 @@ msgid "This message isn’t available. It may have been deleted."
 msgstr "Это сообщение недоступно. Возможно, оно было удалено."
 
 #: src/features/messages/follow-up-queue.ts
-msgid "This message may already be sending in another window. Reload to recover its delivery. If it was interrupted before sending, check the conversation before removing this row and sending again."
-msgstr "Это сообщение уже может отправляться в другом окне. Обновите, чтобы вернуть доставку. Если отправка прервалась, проверьте диалог, прежде чем удалять эту запись и отправлять снова."
+msgid "This message was already handed off for delivery in another window. Reload to see it in the conversation. If it says “Delivery not yet confirmed,” use Retry there."
+msgstr "Это сообщение уже передано на доставку в другом окне. Перезагрузите, чтобы увидеть его в беседе. Если там написано «Доставка ещё не подтверждена», нажмите «Повторить» там."
 
 #: src/features/messages/MessageManagement.tsx
 msgid "This message wasn’t sent. Deleting it removes it from this device. This cannot be undone."
 msgstr "Сообщение не было отправлено. Его удаление уберёт его с этого устройства. Действие необратимо."
 
+#: src/features/messages/follow-up-queue.ts
 #: src/features/messages/MessageManagement.tsx
 msgid "This message’s delivery changed. Cancel to see its current status."
 msgstr "Статус доставки этого сообщения изменился. Отмените, чтобы увидеть текущий статус."
@@ -20142,10 +20987,6 @@ msgstr "Эта модель недоступна. Выберите другую 
 #: src/app/shell/SearchResults.tsx
 msgid "This month"
 msgstr "Этот месяц"
-
-#: src/app/CommunityLocalSettings.tsx
-msgid "This name is only visible to you. Other users can’t see your display name for this community."
-msgstr "Это имя видно только вам. Другие пользователи не видят ваше отображаемое имя для этого сообщества."
 
 #: src/bundled/agents/ExternalConnectionSettings.tsx
 msgid "This older approval gives limited access, which no longer works. Update the app and start setup again to approve full agent access."
@@ -20234,6 +21075,10 @@ msgstr "Этот pull request больше недоступен."
 msgid "This queued message is no longer available to edit."
 msgstr "Это сообщение из очереди больше не доступно для редактирования."
 
+#: src/features/messages/follow-up-queue.ts
+msgid "This queued message is no longer available to recover."
+msgstr "Это сообщение из очереди больше нельзя восстановить."
+
 #: src/features/messages/MessageComposer.tsx
 msgid "This recipient is no longer available. Remove it or refresh choices."
 msgstr "Этот получатель больше недоступен. Удалите его или обновите варианты."
@@ -20259,12 +21104,8 @@ msgid "This relay is not allowed by this build’s relay policy."
 msgstr "Этот relay не разрешён политикой relay этой сборки."
 
 #: src/bundled/typesafe/TypeSafeSettings.tsx
-msgid "This removes the key from this device’s secure storage. Add a key again to keep using TypeSafe."
-msgstr "Это удалит ключ из защищённого хранилища этого устройства. Добавьте ключ заново, чтобы продолжить использовать TypeSafe."
-
-#: src/bundled/typesafe/TypeSafeSettings.tsx
-msgid "This removes the key from this Mac’s Keychain. Add a key again to keep using TypeSafe."
-msgstr "Это удалит ключ из keychain этого Mac. Добавьте ключ заново, чтобы продолжить использовать TypeSafe."
+msgid "This removes this community’s key from {storage}. Add a key again to keep using TypeSafe here."
+msgstr "Это удалит ключ этого сообщества из {storage}. Добавьте ключ ещё раз, чтобы и дальше использовать TypeSafe здесь."
 
 #: src/app/PluginImport.tsx
 msgid "This repository has no plugin at {path}. Nothing was installed."
@@ -20300,11 +21141,15 @@ msgstr "Эта ревизия — недействительная конфиг�
 
 #: src/features/messages/ThreadPanel.tsx
 msgid "This saved draft does not identify a thread root. Open its origin to check the destination."
-msgstr "В этом сохранённом черновике не указан корень ветки. Откройте его источник, чтобы проверить назначение."
+msgstr "Сохранённый черновик не определяет корень ветки. Откройте его исходное место, чтобы проверить назначение."
 
 #: src/bundled/workflows/WorkflowScheduleFields.tsx
 msgid "This schedule won’t run in some months."
 msgstr "Это расписание не будет срабатывать в некоторых месяцах."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "This scheduled message can no longer be edited."
+msgstr "Это отложенное сообщение больше нельзя изменить."
 
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
 msgid "This secret is no longer available from this session."
@@ -20312,11 +21157,11 @@ msgstr "Этот secret больше не доступен из этой сес�
 
 #: src/bundled/channels/ChannelInventory.tsx
 msgid "this section"
-msgstr "этого раздела"
+msgstr "этот раздел"
 
 #: src/features/communities/CommunityPicker.tsx
 msgid "This sends a leave request to the community’s relay, then removes {leavingName} from this device along with its saved drafts and reading positions. Rejoining may need a new invite."
-msgstr "Это отправит запрос на выход в relay сообщества, а затем удалит {leavingName} с этого устройства вместе с сохранёнными черновиками и позициями чтения. Для повторного входа может потребоваться новое приглашение."
+msgstr "Это отправит relay сообщества запрос на выход, затем удалит {leavingName} с этого устройства вместе с сохранёнными черновиками и позициями чтения. Для повторного входа может понадобиться новое приглашение."
 
 #: src/bundled/mesh-compute/ComputeActivity.tsx
 msgid "This session"
@@ -20437,15 +21282,17 @@ msgstr "ветка"
 #: src/bundled/channels/useConversationTabs.tsx
 #: src/bundled/huddles/HuddleDiscussionView.tsx
 #: src/bundled/mesh-compute/MeshTranscriptTab.tsx
+#: src/features/agents/InterruptedNotice.tsx
 #: src/features/messages/MessageRow.tsx
 #: src/features/messages/ThreadPanel.tsx
 #: src/features/panels/useTabDrag.tsx
 msgid "Thread"
 msgstr "Ветка"
 
+#. placeholder {0}: sentFromThread.excerpt
 #: src/features/messages/MessageRow.tsx
-msgid "Thread — {sentFromExcerpt}"
-msgstr "Ветка — {sentFromExcerpt}"
+msgid "Thread — {0}"
+msgstr "Ветка — {0}"
 
 #: src/bundled/channels/useConversationTabs.tsx
 msgid "Thread · {name}"
@@ -20485,11 +21332,11 @@ msgstr "Достигнут предел истории ветки."
 
 #: src/features/messages/MessageRow.tsx
 msgid "Thread marked unread"
-msgstr "Ветка помечена непрочитанной"
+msgstr "Ветка отмечена как непрочитанная"
 
 #: src/features/messages/MessageRow.tsx
 msgid "Thread marked unread on this device only"
-msgstr "Ветка помечена непрочитанной только на этом устройстве"
+msgstr "Ветка отмечена как непрочитанная только на этом устройстве"
 
 #: src/bundled/huddles/HuddleDiscussionView.tsx
 #: src/features/messages/ThreadPanel.tsx
@@ -20736,6 +21583,7 @@ msgstr "Попробуйте"
 #: src/app/App.tsx
 #: src/app/IdentitySettings.tsx
 #: src/app/ManagedPlugins.tsx
+#: src/app/PluginCredentials.tsx
 #: src/app/PluginImport.tsx
 #: src/app/RecoveryScreen.tsx
 #: src/bundled/agents/AgentBrowse.tsx
@@ -20751,7 +21599,6 @@ msgstr "Попробуйте"
 #: src/bundled/channels/pins-panel.tsx
 #: src/bundled/emoji/GifPicker.tsx
 #: src/bundled/goose/tabs.tsx
-#: src/bundled/pairing/PairingSettings.tsx
 #: src/bundled/usage/UsagePage.tsx
 #: src/features/browser/BrowserHostView.tsx
 #: src/features/federated-identity/CommunitySignIn.tsx
@@ -20760,6 +21607,7 @@ msgstr "Попробуйте"
 #: src/features/identity/Welcome.tsx
 #: src/features/messages/MessageComposer.tsx
 #: src/features/messages/ThreadPanel.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Try again"
 msgstr "Попробовать ещё раз"
 
@@ -20928,15 +21776,15 @@ msgstr "Тип недоступен"
 
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "TypeSafe API key"
-msgstr "API-ключ TypeSafe"
+msgstr "Ключ TypeSafe API"
 
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "TypeSafe did not accept your key. Replace it to keep using TypeSafe."
-msgstr "TypeSafe не принял ваш ключ. Замените его, чтобы продолжать использовать TypeSafe."
+msgstr "TypeSafe не принял ваш ключ. Замените его, чтобы и дальше использовать TypeSafe."
 
 #: src/bundled/typesafe/key.ts
 msgid "TypeSafe runs only in the desktop app"
-msgstr "TypeSafe работает только в десктоп-приложении"
+msgstr "TypeSafe работает только в десктопном приложении"
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
 #: src/bundled/channels/ChannelLifecycleActions.tsx
@@ -21039,7 +21887,6 @@ msgstr "Отменить"
 msgid "Undo changes"
 msgstr "Отменить изменения"
 
-#: src/bundled/channels/ChannelInventory.tsx
 #: src/features/channel-navigation/WorkspaceComposition.tsx
 msgid "Unfiled"
 msgstr "Без раздела"
@@ -21081,6 +21928,10 @@ msgstr "Неизвестный автор"
 msgid "Unknown Builderlab route"
 msgstr "Неизвестный маршрут Builderlab"
 
+#: src/features/agents/InterruptedNotice.tsx
+msgid "Unknown channel"
+msgstr "Неизвестный канал"
+
 #: src/features/messages/background-upload.ts
 msgid "Unknown error"
 msgstr "Неизвестная ошибка"
@@ -21089,6 +21940,8 @@ msgstr "Неизвестная ошибка"
 msgid "Unknown member"
 msgstr "Неизвестный участник"
 
+#: src/bundled/webhooks/IdentityName.tsx
+#: src/bundled/webhooks/integrations.ts
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Unknown owner"
 msgstr "Неизвестный владелец"
@@ -21149,6 +22002,11 @@ msgstr "Отвяжите текущий ключ аккаунта и подкл�
 msgid "Unpin"
 msgstr "Открепить"
 
+#. placeholder {0}: plugin.label
+#: src/app/shell/AllPlugins.tsx
+msgid "Unpin {0}"
+msgstr "Открепить {0}"
+
 #: src/features/messages/MessageManagement.tsx
 msgid "Unpin from channel"
 msgstr "Открепить из канала"
@@ -21160,6 +22018,7 @@ msgstr "Открепить из ЛС"
 #: src/app/shell/SearchChoices.tsx
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/inbox/InboxFilters.tsx
+#: src/features/messages/MessageListRow.tsx
 msgid "Unread"
 msgstr "Непрочитанное"
 
@@ -21214,6 +22073,10 @@ msgstr "Неотправленный черновик"
 #: src/app/Settings.tsx
 msgid "Unsigned"
 msgstr "Без подписи"
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Unsubscribe"
+msgstr "Отписаться"
 
 #: src/bundled/github/index.tsx
 msgid "Unsupported GitHub link."
@@ -21290,6 +22153,11 @@ msgstr "Обновить ветку"
 msgid "Update channel"
 msgstr "Канал обновлений"
 
+#. placeholder {0}: refresh.message
+#: src/features/updates/UpdateSettings.tsx
+msgid "Update check failed: {0}"
+msgstr "Не удалось проверить обновления: {0}"
+
 #: src/bundled/claude-code/tabs.tsx
 msgid "Update Claude"
 msgstr "Обновить Claude"
@@ -21336,6 +22204,11 @@ msgstr "Обновить статус"
 msgid "Update this community’s profile. Other community profiles stay unchanged."
 msgstr "Обновите профиль этого сообщества. Профили других сообществ не изменятся."
 
+#. placeholder {0}: status.version
+#: src/features/updates/UpdateAction.tsx
+msgid "Update to {0}"
+msgstr "Обновить до {0}"
+
 #: src/app/PluginUpdates.tsx
 msgid "updated"
 msgstr "обновил"
@@ -21344,9 +22217,17 @@ msgstr "обновил"
 msgid "Updated"
 msgstr "Обновлено"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "Updated and sending now"
+msgstr "Обновлено и отправляется сейчас"
+
 #: src/app/ManagedPlugins.tsx
 msgid "Updates follow the recommendation from {source}."
 msgstr "Обновления следуют рекомендации от {source}."
+
+#: src/features/updates/UpdateAction.tsx
+msgid "Updating Buzz"
+msgstr "Обновление Buzz"
 
 #: src/app/PluginImport.tsx
 msgid "Updating plugin…"
@@ -21474,6 +22355,11 @@ msgstr "Использовать другой аккаунт"
 msgid "Use a saved copy of your private key to restore this ID. Keep it somewhere safe. If you lose every copy, you can’t recover this ID."
 msgstr "Используйте сохранённую копию приватного ключа, чтобы восстановить этот ID. Храните её в надёжном месте. Если потеряете все копии, восстановить этот ID будет невозможно."
 
+#. placeholder {0}: slot.label
+#: src/app/PluginAccessReview.tsx
+msgid "Use a saved credential for {0}"
+msgstr "Использовать сохранённые учётные данные для {0}"
+
 #: src/bundled/mesh-compute/MeshAgentTab.tsx
 msgid "Use an absolute path."
 msgstr "Используйте абсолютный путь."
@@ -21526,7 +22412,7 @@ msgstr "Вместо этого использовать вычисления в
 msgid "Use default"
 msgstr "По умолчанию"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Use existing Buzz account"
 msgstr "Использовать существующую учётную запись Buzz"
 
@@ -21581,7 +22467,7 @@ msgstr "Укажите не более 20 папок рабочей област
 
 #: src/bundled/builderlab/decisions.tsx
 msgid "Use your Builderlab account."
-msgstr "Используйте вашу учётную запись Builderlab."
+msgstr "Используйте свою учётную запись Builderlab."
 
 #: src/features/communities/CommunityDialog.tsx
 msgid "Use your identity across communities. Your profile and conversations stay separate in each one."
@@ -21589,7 +22475,7 @@ msgstr "Используйте свою идентичность в разных
 
 #: src/bundled/typesafe/index.tsx
 msgid "Use your own TypeSafe API key."
-msgstr "Используйте собственный API-ключ TypeSafe."
+msgstr "Использовать свой ключ TypeSafe API."
 
 #: src/bundled/focus/FocusSettings.tsx
 msgid "Used by the Focus shortcut, ⌥F by default, and selected when you open Focus from the profile menu."
@@ -21606,6 +22492,11 @@ msgstr "Используется для доступа"
 #: src/app/AppearanceSettings.tsx
 msgid "Username"
 msgstr "Имя пользователя"
+
+#. placeholder {0}: size(usage)
+#: src/app/CommunityLocalSettings.tsx
+msgid "Uses {0} on this device."
+msgstr "Использует {0} на этом устройстве."
 
 #: src/bundled/builderlab/login/Login.tsx
 msgid "Uses your {provider} sign-in."
@@ -21631,17 +22522,26 @@ msgstr "В отпуске"
 msgid "Value"
 msgstr "Значение"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/app/PluginAccessReview.tsx
+msgid "Value:"
+msgstr "Значение:"
+
+#: src/features/pairing/PairingSettings.tsx
 msgid "Verification code {codeDigits}. {verificationInstructions}"
 msgstr "Код подтверждения {codeDigits}. {verificationInstructions}"
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Verify the code on your phone"
 msgstr "Подтвердите код на телефоне"
 
 #: src/features/agents/AgentConfigHistory.tsx
 msgid "Version"
 msgstr "Версия"
+
+#. placeholder {0}: status.version
+#: src/features/updates/UpdateSettings.tsx
+msgid "Version {0} is installed. Buzz will restart when it's idle."
+msgstr "Версия {0} установлена. Buzz перезапустится, когда будет простаивать."
 
 #. placeholder {0}: status.version
 #: src/features/updates/UpdateSettings.tsx
@@ -21716,10 +22616,15 @@ msgstr "Управление громкостью видео"
 msgid "View"
 msgstr "Просмотр"
 
+#. placeholder {0}: agent.name
+#: src/features/messages/AgentResponsePreview.tsx
+msgid "View {0} profile"
+msgstr "Открыть профиль {0}"
+
 #. placeholder {0}: agentName(onlyActivity.pubkey)
 #: src/features/messages/MessageRow.tsx
 msgid "View {0}’s activity"
-msgstr "Показать активность {0}"
+msgstr "Просмотреть активность {0}"
 
 #: src/app/Settings.tsx
 msgid "View {displayName} details"
@@ -21744,11 +22649,11 @@ msgstr "Просмотр {title}"
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 #: src/features/messages/MessageRow.tsx
 msgid "View activity"
-msgstr "Показать активность"
+msgstr "Просмотреть активность"
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "View activity for {name}"
-msgstr "Показать активность {name}"
+msgstr "Просмотр активности {name}"
 
 #: src/bundled/builderlab/agents/RemoteAgents.tsx
 msgid "View Agent"
@@ -21756,7 +22661,7 @@ msgstr "Просмотр агента"
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "View agent activity: {participants}"
-msgstr "Показать активность агентов: {participants}"
+msgstr "Просмотр активности агентов: {participants}"
 
 #: src/bundled/github/PullChecklist.tsx
 msgid "View all checks"
@@ -21821,6 +22726,10 @@ msgstr "Посмотреть профиль"
 msgid "View the full diff at the source repository."
 msgstr "Посмотрите полный diff в исходном репозитории."
 
+#: src/features/messages/ReplySummary.tsx
+msgid "View thread"
+msgstr "Открыть ветку"
+
 #: src/features/messages/MessageRow.tsx
 msgid "View thread: {replyCount, plural, one {# reply} other {# replies}}"
 msgstr "Ветка: {replyCount, plural, one {# ответ} few {# ответа} many {# ответов} other {# ответов}}"
@@ -21829,6 +22738,7 @@ msgstr "Ветка: {replyCount, plural, one {# ответ} few {# ответа}
 #: src/bundled/codex/tabs.tsx
 #: src/bundled/goose/tabs.tsx
 #: src/features/agents/OpenedConversation.tsx
+#: src/features/messages/ActivityGroupActions.tsx
 #: src/features/messages/MessageRow.tsx
 msgid "View transcript"
 msgstr "Показать запись"
@@ -21855,6 +22765,10 @@ msgstr "Показать неизменённые заявления"
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "View workflow"
 msgstr "Просмотр workflow"
+
+#: src/features/messages/WorkflowByline.tsx
+msgid "View workflow owner {ownerName} profile"
+msgstr "Открыть профиль владельца workflow {ownerName}"
 
 #: src/app/shell/SearchResults.tsx
 msgid "View-only chat"
@@ -21924,11 +22838,11 @@ msgstr "Ожидание: чтение с диска или запрос к се
 
 #: src/features/communities/CommunityPickerItem.tsx
 msgid "Waiting for {name} to connect."
-msgstr "Ждём подключения к {name}."
+msgstr "Ожидание подключения {name}."
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "Waiting for activity details"
-msgstr "Ожидание деталей активности"
+msgstr "Ожидание сведений об активности"
 
 #: src/bundled/mesh-compute/MeshHelpers.tsx
 msgid "Waiting for agents to be available in this community."
@@ -22031,6 +22945,10 @@ msgstr "Шлюз webhook:"
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
 msgid "Webhook ready"
 msgstr "Webhook готов"
+
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "Webhook subscriptions"
+msgstr "Подписки webhook"
 
 #: src/bundled/webhooks/WebhookSettings.tsx
 #: src/bundled/workflows/WorkflowWebhookFields.tsx
@@ -22211,12 +23129,17 @@ msgstr "Слова в имени"
 msgid "Work in a new worktree"
 msgstr "Работать в новом worktree"
 
+#: src/app/plugin-categories.ts
+msgid "Work management"
+msgstr "Управление работой"
+
 #: src/bundled/workflows/WorkflowDeletionNotices.tsx
 msgid "workflow"
 msgstr "workflow"
 
 #: src/bundled/channels/ChannelActivityPopover.tsx
 #: src/features/messages/MessageRow.tsx
+#: src/features/messages/WorkflowByline.tsx
 msgid "Workflow"
 msgstr "Рабочий процесс"
 
@@ -22248,6 +23171,10 @@ msgstr "Редактор workflow"
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Workflow filters"
 msgstr "Фильтры workflow"
+
+#: src/features/messages/WorkflowByline.tsx
+msgid "Workflow message details"
+msgstr "Подробности сообщения workflow"
 
 #: src/bundled/workflows/WorkflowEditor.tsx
 msgid "Workflow name"
@@ -22293,7 +23220,7 @@ msgstr "Здесь отображаются workflow, которые вы соз
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 msgid "working"
-msgstr "работает"
+msgstr "Работает"
 
 #: src/bundled/channels/ChannelActivityPopover.tsx
 #: src/bundled/claude-code/tabs.tsx
@@ -22322,7 +23249,6 @@ msgstr "рабочая область"
 #: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/agents/AgentSettingsHost.tsx
 #: src/bundled/builderlab/adapter-type/Instructions.tsx
-#: src/bundled/channels/SoloChatMenu.tsx
 #: src/bundled/claude-code/tabs.tsx
 #: src/bundled/codex/tabs.tsx
 #: src/bundled/goose/tabs.tsx
@@ -22518,6 +23444,10 @@ msgstr "Не удалось открыть это приложение"
 msgid "You can’t post in {title} anymore. Your draft is still saved."
 msgstr "Вы больше не можете отправлять сообщения в {title}. Ваш черновик всё ещё сохранён."
 
+#: src/bundled/webhooks/ChannelSubscriptions.tsx
+msgid "You can't read this channel's subscriptions."
+msgstr "Вы не можете читать подписки этого канала."
+
 #: src/features/messages/useBringAgents.tsx
 msgid "You cannot add people to this channel, so it will not be added to it."
 msgstr "Вы не можете добавить людей в этот канал, поэтому он не будет добавлен в него."
@@ -22654,11 +23584,7 @@ msgstr "Ваша учётная запись {server} (вы вошли как {a
 msgid "Your account does not have access to this community. Contact its administrator."
 msgstr "У вашей учётной записи нет доступа к этому сообществу. Обратитесь к его администратору."
 
-#: src/app/CommunityLocalSettings.tsx
-msgid "Your account is unavailable. Open Local settings again."
-msgstr "Ваш аккаунт недоступен. Откройте локальные настройки снова."
-
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Your account was sent. Check that it’s signed in on your phone."
 msgstr "Ваша учётная запись отправлена. Убедитесь, что с неё выполнен вход на телефоне."
 
@@ -22671,6 +23597,7 @@ msgid "Your account’s key isn’t on this device. Try restoring it from a back
 msgstr "Ключа вашего аккаунта нет на этом устройстве. Попробуйте восстановить его из резервной копии или введите его приватный ключ."
 
 #: src/app/shell/SearchResults.tsx
+#: src/features/messages/AgentDeclineNotes.tsx
 msgid "Your agent"
 msgstr "Ваш агент"
 
@@ -22863,7 +23790,7 @@ msgstr "Ваш ключ не был сохранён в резервную ко�
 
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "Your key will be stored securely on this computer."
-msgstr "Ваш ключ будет надёжно храниться на этом компьютере."
+msgstr "Ваш ключ будет надёжно сохранён на этом компьютере."
 
 #: src/bundled/agents/AgentShareDialog.tsx
 msgid "Your latest changes aren’t in the Marketplace yet."
@@ -22905,7 +23832,7 @@ msgstr "Ваш микрофон включится, и {voiceAgentName} прис
 msgid "Your microphone will turn on, and others in this conversation can join."
 msgstr "Ваш микрофон включится, и другие участники этого диалога смогут присоединиться."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Your mobile app will connect after you verify the code."
 msgstr "Мобильное приложение подключится, когда вы подтвердите код."
 
@@ -22954,7 +23881,7 @@ msgstr "Ваш владелец не может открывать ветки в
 msgid "Your people, your agents, one place."
 msgstr "Ваши люди, ваши агенты — в одном месте."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Your phone is paired."
 msgstr "Телефон синхронизирован."
 
@@ -23004,7 +23931,7 @@ msgstr "Ваши удалённые агенты"
 msgid "Your reopen went through, but the report has since been {now}."
 msgstr "Ваше переоткрытие прошло, но жалоба с тех пор {now}."
 
-#: src/bundled/pairing/PairingSettings.tsx
+#: src/features/pairing/PairingSettings.tsx
 msgid "Your saved Buzz account doesn’t match this account. Open the matching account before pairing."
 msgstr "Сохранённая учётная запись Buzz не совпадает с этой. Откройте совпадающую учётную запись перед синхронизацией."
 
@@ -23063,6 +23990,11 @@ msgstr "Ваше несохранённое изменение {agentName} бу�
 #: src/bundled/agents/AgentTabs.tsx
 msgid "Your unsaved changes will be lost if you switch tabs."
 msgstr "Несохранённые изменения будут потеряны при переключении вкладок."
+
+#: src/bundled/webhooks/IdentityName.tsx
+#: src/bundled/webhooks/integrations.ts
+msgid "Yours"
+msgstr "Ваш"
 
 #. placeholder {0}: describe(draft, group)
 #: src/bundled/claude-code/tabs.tsx

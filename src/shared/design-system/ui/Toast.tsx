@@ -112,6 +112,7 @@ export function ToastProvider({
   portalContainer?: HTMLElement | undefined;
 }) {
   const id = useId();
+  const { t } = useLingui();
   // WebKitGTK can crash while compositing an animated blur on a toast.
   const skipBlur =
     globalThis.navigator?.platform?.startsWith("Linux") &&
@@ -219,7 +220,7 @@ export function ToastProvider({
           expand={false}
           visibleToasts={Infinity}
           hotkey={["F6"]}
-          customAriaLabel="App notifications"
+          customAriaLabel={t`App notifications`}
           className={
             skipBlur
               ? "buzz-toast-viewport buzz-toast-no-blur"

@@ -2796,7 +2796,7 @@ export function SearchResults({
               ...(matches ? { matches } : {}),
               icon: presentation?.icon ?? GearIcon,
               ...(presentation?.image ? { image: presentation.image } : {}),
-              action: `Open ${row.label}`,
+              action: t`Open ${row.label}`,
               run: () => {
                 if (answer.current())
                   return choose(row.key, () =>

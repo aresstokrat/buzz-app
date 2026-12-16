@@ -1,6 +1,10 @@
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import { type Ref, useContext, useSyncExternalStore } from "react";
 import { AgentsContext } from "../features/agents/react";
 import type { RegisteredAgentType } from "../features/agents/service";
+import { i18n } from "../features/localization/service";
 
 import { pluginSection } from "../features/agent-harness/sections";
 import type { PluginManifest } from "../plugins/api";
@@ -66,25 +70,32 @@ function ProgramDetails({
   program: string;
   args: readonly string[];
 }) {
+  const { t } = useLingui();
   return (
     <>
       <p className="mb-2 mt-1">
-        Program: <code className={styles.sourcePath}>{program}</code>
+        {t`Program: `}
+        <code className={styles.sourcePath}>{program}</code>
       </p>
-      <p className="mb-1 mt-0">Arguments{args.length ? ":" : ": none"}</p>
+      <p className="mb-1 mt-0">
+        {args.length ? t`Arguments:` : t`Arguments: none`}
+      </p>
       {args.length > 0 && (
         <ol className="m-0 list-decimal space-y-2 pl-6">
-          {args.map((argument, index) => (
-            <li
-              // biome-ignore lint/suspicious/noArrayIndexKey: Argument position is its identity; repeated values are valid.
-              key={index}
-              aria-label={`Argument ${index + 1}`}
-            >
-              <pre className="m-0 whitespace-pre-wrap break-words">
-                <code className={styles.sourcePath}>{argument}</code>
-              </pre>
-            </li>
-          ))}
+          {args.map((argument, index) => {
+            const position = index + 1;
+            return (
+              <li
+                // biome-ignore lint/suspicious/noArrayIndexKey: Argument position is its identity; repeated values are valid.
+                key={index}
+                aria-label={t`Argument ${position}`}
+              >
+                <pre className="m-0 whitespace-pre-wrap break-words">
+                  <code className={styles.sourcePath}>{argument}</code>
+                </pre>
+              </li>
+            );
+          })}
         </ol>
       )}
     </>
@@ -102,10 +113,11 @@ function ExecutableArtifactDetails({
 }: {
   artifact: CommandArtifact;
 }) {
+  const { t } = useLingui();
   return (
     <div className="mt-2 break-all">
       <p className="m-0">
-        Executable artifact: <code>{artifact.path}</code>
+        {t`Executable artifact:`} <code>{artifact.path}</code>
       </p>
       <p className="m-0">
         SHA-256: <code>{artifact.sha256}</code>
@@ -124,84 +136,101 @@ function hostDeclarations(
   types: readonly RegisteredAgentType[],
 ) {
   return [
-    ...(manifest.host?.agentExecution ?? []).map((harness) => ({
-      key: `agentExecution:${harness}`,
-      signature: `Agent execution: ${harness}`,
-      title: "Agent execution:",
-      label: `Run ${types.find((type) => type.key === harness)?.title ?? harness} on another host`,
-      hint: "Can run native agent code and read files on that host. Buzz keeps the agent's identity.",
-      icon: PlugIcon,
-      details: <code className={styles.sourcePath}>{harness}</code>,
-    })),
-    ...(manifest.host?.agentHooks ?? []).map((harness) => ({
-      key: `agentHooks:${harness}`,
-      signature: `Agent hooks: ${harness}`,
-      title: "Agent hooks:",
-      label: `Observe and influence ${types.find((type) => type.key === harness)?.title ?? harness}`,
-      hint: "Can read hook events and change or block agent actions.",
-      icon: PlugIcon,
-      details: <code className={styles.sourcePath}>{harness}</code>,
-    })),
+    ...(manifest.host?.agentExecution ?? []).map((harness) => {
+      const agent =
+        types.find((type) => type.key === harness)?.title ?? harness;
+      return {
+        key: `agentExecution:${harness}`,
+        signature: `Agent execution: ${harness}`,
+        title: msg`Agent execution:`,
+        label: msg`Run ${agent} on another host`,
+        hint: msg`Can run native agent code and read files on that host. Buzz keeps the agent's identity.`,
+        icon: PlugIcon,
+        details: <code className={styles.sourcePath}>{harness}</code>,
+      };
+    }),
+    ...(manifest.host?.agentHooks ?? []).map((harness) => {
+      const agent =
+        types.find((type) => type.key === harness)?.title ?? harness;
+      return {
+        key: `agentHooks:${harness}`,
+        signature: `Agent hooks: ${harness}`,
+        title: msg`Agent hooks:`,
+        label: msg`Observe and influence ${agent}`,
+        hint: msg`Can read hook events and change or block agent actions.`,
+        icon: PlugIcon,
+        details: <code className={styles.sourcePath}>{harness}</code>,
+      };
+    }),
     ...(manifest.host?.agentPromptSections ?? []).map((id) => {
       const section = pluginSection(id);
       const title = section?.title ?? id;
       return {
         key: `agentPromptSections:${id}`,
         signature: `Agent instructions: ${id}`,
-        title: "Agent instructions:",
-        name: `Agent instructions ${title}`,
-        label: `Replace the ${title} instructions for agents`,
-        hint: "Can replace this part of the base instructions in chats it manages.",
+        title: msg`Agent instructions:`,
+        name: msg`Agent instructions ${title}`,
+        label: msg`Replace the ${title} instructions for agents`,
+        hint: msg`Can replace this part of the base instructions in chats it manages.`,
         icon: PlugIcon,
         details: (
           <p className="m-0">
-            In a chat this plugin manages, agents get the plugin’s text for{" "}
-            {title} in place of the text Buzz gives them.
+            {i18n._(
+              msg`In a chat this plugin manages, agents get the plugin’s text for ${title} in place of the text Buzz gives them.`,
+            )}
             {section?.owner &&
-              " Your own choice for this part in Settings → Agent setup still applies there."}{" "}
-            When this plugin first manages a Codex chat that an earlier Buzz
-            version started, that chat starts over once, without its earlier
-            context; on another computer, it asks for a new session.
+              i18n._(
+                msg` Your own choice for this part in Settings → Agent setup still applies there.`,
+              )}{" "}
+            {i18n._(
+              msg`When this plugin first manages a Codex chat that an earlier Buzz version started, that chat starts over once, without its earlier context; on another computer, it asks for a new session.`,
+            )}
           </p>
         ),
       };
     }),
-    ...(manifest.host?.commands ?? []).map((command) => ({
-      key: `command:${command.id}`,
-      signature: `Command ${command.id}: ${JSON.stringify([command.program, ...command.args])} · artifact: ${JSON.stringify(command.artifact ?? null)} · input: ${command.maxInputBytes === undefined ? "none" : `up to ${command.maxInputBytes} bytes`} · output: up to ${command.maxOutputBytes ?? 4096} bytes`,
-      title: `Command ${command.id}:`,
-      label: `Run ${command.program}`,
-      hint: "Run a program on your computer.",
-      icon: TerminalWindowIcon,
-      details: (
-        <>
-          <ProgramDetails program={command.program} args={command.args} />
-          {command.artifact ? (
-            <ExecutableArtifactDetails artifact={command.artifact} />
-          ) : (
+    ...(manifest.host?.commands ?? []).map((command) => {
+      const program = command.program;
+      return {
+        key: `command:${command.id}`,
+        signature: `Command ${command.id}: ${JSON.stringify([program, ...command.args])} · artifact: ${JSON.stringify(command.artifact ?? null)} · input: ${command.maxInputBytes === undefined ? "none" : `up to ${command.maxInputBytes} bytes`} · output: up to ${command.maxOutputBytes ?? 4096} bytes`,
+        title: msg`Command ${command.id}:`,
+        label: msg`Run ${program}`,
+        hint: msg`Run a program on your computer.`,
+        icon: TerminalWindowIcon,
+        details: (
+          <>
+            <ProgramDetails program={program} args={command.args} />
+            {command.artifact ? (
+              <ExecutableArtifactDetails artifact={command.artifact} />
+            ) : (
+              <p className="mb-0 mt-2">
+                {i18n._(
+                  msg`Buzz resolves the program without an executable hash pin.`,
+                )}
+              </p>
+            )}
             <p className="mb-0 mt-2">
-              Buzz resolves the program without an executable hash pin.
+              {command.maxInputBytes === undefined
+                ? i18n._(msg`Input: none`)
+                : i18n._(msg`Input: up to ${command.maxInputBytes} bytes`)}
             </p>
-          )}
-          <p className="mb-0 mt-2">
-            Input:{" "}
-            {command.maxInputBytes === undefined
-              ? "none"
-              : `up to ${command.maxInputBytes} bytes`}
-          </p>
-          <p className="m-0">
-            Output: up to {command.maxOutputBytes ?? 4096} bytes
-          </p>
-        </>
-      ),
-    })),
+            <p className="m-0">
+              {i18n._(
+                msg`Output: up to ${command.maxOutputBytes ?? 4096} bytes`,
+              )}
+            </p>
+          </>
+        ),
+      };
+    }),
     ...(manifest.host?.networkOrigins ?? []).map((origin) => ({
       key: `origin:${origin}`,
       signature: `HTTPS origin: ${origin}`,
-      title: "HTTPS origin:",
-      name: `HTTPS origin ${origin}`,
-      label: `Connect to ${origin}`,
-      hint: "Buzz can make HTTPS requests to this address for the plugin.",
+      title: msg`HTTPS origin:`,
+      name: msg`HTTPS origin ${origin}`,
+      label: msg`Connect to ${origin}`,
+      hint: msg`Buzz can make HTTPS requests to this address for the plugin.`,
       icon: GlobeIcon,
       details: <code className={styles.sourcePath}>{origin}</code>,
     })),
@@ -210,43 +239,51 @@ function hostDeclarations(
       return {
         key: `secret:${slot.id}`,
         signature: `Saved credential ${slot.id}: ${JSON.stringify(policy)}`,
-        title: `Saved credential ${slot.id}:`,
-        name: `Saved credential ${slot.id}`,
-        label: `Use a saved credential for ${slot.label}`,
+        title: msg`Saved credential ${slot.id}:`,
+        name: msg`Saved credential ${slot.id}`,
+        label: msg`Use a saved credential for ${slot.label}`,
         icon: LockIcon,
         details: (
           <>
             <p className="m-0">
-              ID: <code className={styles.sourcePath}>{slot.id}</code>
+              {i18n._(msg`ID:`)}{" "}
+              <code className={styles.sourcePath}>{slot.id}</code>
             </p>
-            <p className="mb-1 mt-2">Sent only to:</p>
+            <p className="mb-1 mt-2">{i18n._(msg`Sent only to:`)}</p>
             <CodeList items={policy.origins} />
             <p className="mb-1 mt-2">
-              Methods{policy.methods.length ? ":" : ": any"}
+              {policy.methods.length
+                ? i18n._(msg`Methods:`)
+                : i18n._(msg`Methods: any`)}
             </p>
             {policy.methods.length > 0 && <CodeList items={policy.methods} />}
             <p className="mb-1 mt-2">
-              Paths{policy.pathPrefixes.length ? " starting with:" : ": any"}
+              {policy.pathPrefixes.length
+                ? i18n._(msg`Paths starting with:`)
+                : i18n._(msg`Paths: any`)}
             </p>
             {policy.pathPrefixes.length > 0 && (
               <CodeList items={policy.pathPrefixes} />
             )}
             <p className="mb-0 mt-2">
-              Header: <code className={styles.sourcePath}>{slot.header}</code>
+              {i18n._(msg`Header:`)}{" "}
+              <code className={styles.sourcePath}>{slot.header}</code>
             </p>
             <p className="m-0">
-              Value:{" "}
+              {i18n._(msg`Value:`)}{" "}
               {slot.scheme ? (
                 <code
                   className={styles.sourcePath}
                 >{`${slot.scheme} <credential>`}</code>
               ) : (
-                "the credential alone"
+                i18n._(msg`the credential alone`)
               )}
             </p>
             {policy.requestHeaders.length > 0 && (
               <>
-                <p className="mb-1 mt-2">Headers the plugin may also set:</p>
+                <p className="mb-1 mt-2">
+                  {i18n._(msg`Headers the plugin may also set:`)}
+                </p>
                 <CodeList items={policy.requestHeaders} />
               </>
             )}
@@ -260,19 +297,15 @@ function hostDeclarations(
             key: "publicImages",
             signature:
               "Public images: any public HTTPS site · images returned only · no cookies",
-            title: "Public images:",
-            label: "Contact any public website for images",
-            hint: "The plugin picks the address, so it can send what it knows to any site in that address. Only images come back, without your cookies.",
+            title: msg`Public images:`,
+            label: msg`Contact any public website for images`,
+            hint: msg`The plugin picks the address, so it can send what it knows to any site in that address. Only images come back, without your cookies.`,
             icon: GlobeIcon,
             details: (
               <p className="m-0">
-                Each request goes to port 443 on a public address and follows no
-                redirect: the plugin sees where a redirect points and decides
-                whether to ask again. Only PNG, JPEG, GIF, WebP and AVIF images
-                are returned. The address check can't recognize internal sites
-                that resolve to public addresses, such as those reached through
-                a company VPN, so the plugin has to refuse those itself. Sites
-                see your IP address.
+                {i18n._(
+                  msg`Each request goes to port 443 on a public address and follows no redirect: the plugin sees where a redirect points and decides whether to ask again. Only PNG, JPEG, GIF, WebP and AVIF images are returned. The address check can't recognize internal sites that resolve to public addresses, such as those reached through a company VPN, so the plugin has to refuse those itself. Sites see your IP address.`,
+                )}
               </p>
             ),
           },
@@ -284,20 +317,15 @@ function hostDeclarations(
             key: "publicPages",
             signature:
               "Public pages: any public HTTPS site · title, description and image only · no cookies",
-            title: "Public pages:",
-            label: "Contact any public website for link previews",
-            hint: "The plugin picks the address, so it can send what it knows to any site in that address. Only a page's title, description, site name, image and icon come back, without your cookies.",
+            title: msg`Public pages:`,
+            label: msg`Contact any public website for link previews`,
+            hint: msg`The plugin picks the address, so it can send what it knows to any site in that address. Only a page's title, description, site name, image and icon come back, without your cookies.`,
             icon: GlobeIcon,
             details: (
               <p className="m-0">
-                Each request goes to port 443 on a public address and follows no
-                redirect: the plugin sees where a redirect points and decides
-                whether to ask again. Buzz reads at most the page's head and
-                returns only its preview fields, never the page itself. The
-                address check can't recognize internal sites that resolve to
-                public addresses, such as those reached through a company VPN,
-                so the plugin has to refuse those itself. Sites see your IP
-                address.
+                {i18n._(
+                  msg`Each request goes to port 443 on a public address and follows no redirect: the plugin sees where a redirect points and decides whether to ask again. Buzz reads at most the page's head and returns only its preview fields, never the page itself. The address check can't recognize internal sites that resolve to public addresses, such as those reached through a company VPN, so the plugin has to refuse those itself. Sites see your IP address.`,
+                )}
               </p>
             ),
           },
@@ -309,19 +337,15 @@ function hostDeclarations(
             key: "webhookGateway",
             signature:
               "Webhook gateway: the gateway a community advertises · create, update, list and delete your webhooks · signed as you",
-            title: "Webhook gateway:",
-            label: "Create, list and delete your webhooks in a community",
-            hint: "Buzz can create, update, list and delete your webhooks at the webhook gateway a community advertises, signed as you.",
+            title: msg`Webhook gateway:`,
+            label: msg`Create, list and delete your webhooks in a community`,
+            hint: msg`Buzz can create, update, list and delete your webhooks at the webhook gateway a community advertises, signed as you.`,
             icon: GlobeIcon,
             details: (
               <p className="m-0">
-                The plugin names one of your communities rather than an address,
-                and Buzz checks that it is one. A plugin that gets around that
-                check could name another relay. Buzz reads the relay's info for
-                its webhook gateway, then creates, updates, lists and deletes
-                your webhooks there, signing each request with your identity.
-                Settings the plugin sends, including a provider's secret, go to
-                the gateway.
+                {i18n._(
+                  msg`The plugin names one of your communities rather than an address, and Buzz checks that it is one. A plugin that gets around that check could name another relay. Buzz reads the relay's info for its webhook gateway, then creates, updates, lists and deletes your webhooks there, signing each request with your identity. Settings the plugin sends, including a provider's secret, go to the gateway.`,
+                )}
               </p>
             ),
           },
@@ -332,113 +356,124 @@ function hostDeclarations(
           {
             key: "deviceSettingWrites",
             signature: "Device settings: change Buzz's own preferences",
-            title: "Buzz settings:",
-            label: "Change Buzz settings on this device",
-            hint: "Can change Buzz's appearance, clock, name and conversation preferences, as if you changed them in Settings.",
+            title: msg`Buzz settings:`,
+            label: msg`Change Buzz settings on this device`,
+            hint: msg`Can change Buzz's appearance, clock, name and conversation preferences, as if you changed them in Settings.`,
             icon: GearIcon,
             details: (
               <p className="m-0">
-                These are the settings your agents can change for you. Every
-                plugin can read them; this lets the plugin change them too.
+                {i18n._(
+                  msg`These are the settings your agents can change for you. Every plugin can read them; this lets the plugin change them too.`,
+                )}
               </p>
             ),
           },
         ]
       : []),
-    ...(manifest.host?.federatedIdentity?.operations ?? []).map(
-      (operation) => ({
+    ...(manifest.host?.federatedIdentity?.operations ?? []).map((operation) => {
+      // The macro captures template values, so an optional authority is
+      // hoisted to a string before it becomes a placeholder.
+      const federatedAuthority =
+        manifest.host?.federatedIdentity?.authority ?? "";
+      return {
         key: `federated:${operation.method} ${operation.path}`,
-        signature: `Federated authority ${manifest.host?.federatedIdentity?.authority}: ${operation.method} ${operation.path}`,
-        title: `Federated authority ${manifest.host?.federatedIdentity?.authority}:`,
+        signature: `Federated authority ${federatedAuthority}: ${operation.method} ${operation.path}`,
+        title: msg`Federated authority ${federatedAuthority}:`,
         label: `${operation.method} ${operation.path}`,
-        hint: "Buzz can call this route with your community session for the plugin.",
+        hint: msg`Buzz can call this route with your community session for the plugin.`,
         icon: GlobeIcon,
         details: <code className={styles.sourcePath}>{operation.path}</code>,
-      }),
-    ),
-    ...(manifest.host?.processes ?? []).map((process) => ({
-      key: `process:${process.id}`,
-      signature: `Process ${process.id}: ${JSON.stringify([process.program, ...(process.args ?? [])])}${process.bundled ? " (bundled with Buzz)" : ""}${process.chosen ? " (any program the plugin names)" : ""} · artifact: ${JSON.stringify(process.artifact ?? null)} · managed: ${JSON.stringify(process.managed ? { ...process.managed, origins: manifest.host?.networkOrigins ?? [] } : null)} and any further arguments · stdin, full user access`,
-      title: `Process ${process.id}:`,
-      label: process.chosen
-        ? "Start any program the plugin names"
-        : `Start ${process.program}`,
-      hint: "Can start a background process with additional arguments, using your account’s full access.",
-      icon: TerminalWindowIcon,
-      details: (
-        <>
-          {process.chosen ? (
-            <p className="mb-0 mt-1">
-              Starts a program the plugin names, by name on PATH or by its path,
-              with any arguments and standard input, using your account’s full
-              access.
-            </p>
-          ) : (
-            <ProgramDetails
-              program={process.program}
-              args={process.args ?? []}
-            />
-          )}
-          {process.bundled && <p className="mb-0 mt-2">Bundled with Buzz.</p>}
-          {process.artifact && (
-            <ExecutableArtifactDetails artifact={process.artifact} />
-          )}
-          {process.managed && (
-            <div className="mt-2 break-all">
-              <p className="m-0">
-                Copy Buzz installs per version:{" "}
-                <code>
-                  {process.managed.dir}/&lt;version&gt;/
-                  {process.managed.entry ?? process.program}
-                </code>
+      };
+    }),
+    ...(manifest.host?.processes ?? []).map((process) => {
+      const program = process.program;
+      return {
+        key: `process:${process.id}`,
+        signature: `Process ${process.id}: ${JSON.stringify([process.program, ...(process.args ?? [])])}${process.bundled ? " (bundled with Buzz)" : ""}${process.chosen ? " (any program the plugin names)" : ""} · artifact: ${JSON.stringify(process.artifact ?? null)} · managed: ${JSON.stringify(process.managed ? { ...process.managed, origins: manifest.host?.networkOrigins ?? [] } : null)} and any further arguments · stdin, full user access`,
+        title: msg`Process ${process.id}:`,
+        label: process.chosen
+          ? msg`Start any program the plugin names`
+          : msg`Start ${program}`,
+        hint: msg`Can start a background process with additional arguments, using your account’s full access.`,
+        icon: TerminalWindowIcon,
+        details: (
+          <>
+            {process.chosen ? (
+              <p className="mb-0 mt-1">
+                {i18n._(
+                  msg`Starts a program the plugin names, by name on PATH or by its path, with any arguments and standard input, using your account’s full access.`,
+                )}
               </p>
-              <p className="m-0">
-                Downloaded only from:{" "}
-                {manifest.host?.networkOrigins?.length
-                  ? manifest.host.networkOrigins.map((origin, index) => (
-                      <span key={origin}>
-                        {index > 0 && ", "}
-                        <code>{origin}</code>
-                      </span>
-                    ))
-                  : "none"}
+            ) : (
+              <ProgramDetails
+                program={process.program}
+                args={process.args ?? []}
+              />
+            )}
+            {process.bundled && (
+              <p className="mb-0 mt-2">{i18n._(msg`Bundled with Buzz.`)}</p>
+            )}
+            {process.artifact && (
+              <ExecutableArtifactDetails artifact={process.artifact} />
+            )}
+            {process.managed && (
+              <div className="mt-2 break-all">
+                <p className="m-0">
+                  {i18n._(msg`Copy Buzz installs per version:`)}{" "}
+                  <code>
+                    {process.managed.dir}/&lt;version&gt;/
+                    {process.managed.entry ?? process.program}
+                  </code>
+                </p>
+                <p className="m-0">
+                  {i18n._(msg`Downloaded only from:`)}{" "}
+                  {manifest.host?.networkOrigins?.length
+                    ? manifest.host.networkOrigins.map((origin, index) => (
+                        <span key={origin}>
+                          {index > 0 && ", "}
+                          <code>{origin}</code>
+                        </span>
+                      ))
+                    : i18n._(msg`none`)}
+                </p>
+                {!!process.managed.envFolders?.length && (
+                  <p className="m-0">
+                    {i18n._(msg`May read the folder these variables name:`)}{" "}
+                    <code>{process.managed.envFolders.join(", ")}</code>
+                  </p>
+                )}
+                {!!process.managed.envPresence?.length && (
+                  <p className="m-0">
+                    {i18n._(msg`May check whether these variables are set:`)}{" "}
+                    <code>{process.managed.envPresence.join(", ")}</code>
+                  </p>
+                )}
+              </div>
+            )}
+            {!process.chosen && (
+              <p className="mb-0 mt-2">
+                {i18n._(
+                  msg`Allows further arguments and standard input, with your account’s full access.`,
+                )}
               </p>
-              {!!process.managed.envFolders?.length && (
-                <p className="m-0">
-                  May read the folder these variables name:{" "}
-                  <code>{process.managed.envFolders.join(", ")}</code>
-                </p>
-              )}
-              {!!process.managed.envPresence?.length && (
-                <p className="m-0">
-                  May check whether these variables are set:{" "}
-                  <code>{process.managed.envPresence.join(", ")}</code>
-                </p>
-              )}
-            </div>
-          )}
-          {!process.chosen && (
-            <p className="mb-0 mt-2">
-              Allows further arguments and standard input, with your account’s
-              full access.
-            </p>
-          )}
-        </>
-      ),
-    })),
+            )}
+          </>
+        ),
+      };
+    }),
     ...(manifest.host?.mcp
       ? [
           {
             key: "mcp",
             signature:
               "MCP servers: tools served to local agents over loopback HTTP",
-            title: "MCP servers:",
-            label: "Provide tools to local agents",
-            hint: "Exposes plugin tools through Buzz’s local MCP server.",
+            title: msg`MCP servers:`,
+            label: msg`Provide tools to local agents`,
+            hint: msg`Exposes plugin tools through Buzz’s local MCP server.`,
             icon: PlugIcon,
             details: (
               <p className="m-0">
-                Tools served to local agents over loopback HTTP.
+                {i18n._(msg`Tools served to local agents over loopback HTTP.`)}
               </p>
             ),
           },
@@ -450,18 +485,15 @@ function hostDeclarations(
             key: "managedFiles",
             signature:
               "Managed files: temporary private saves · no file reading",
-            title: "Managed files:",
-            label: "Save temporary plugin files",
-            hint: "Save up to 16 MiB at a time in host-selected private storage, without file-reading access.",
+            title: msg`Managed files:`,
+            label: msg`Save temporary plugin files`,
+            hint: msg`Save up to 16 MiB at a time in host-selected private storage, without file-reading access.`,
             icon: FolderOpenIcon,
             details: (
               <p className="m-0">
-                Shared storage is limited to 64 MiB and 16 files; any plugin can
-                fill it. Files normally remain for 24 hours, survive plugin
-                unload and app restart, and are removed on a later save after
-                expiry. Explicit app-data erase or user deletion can remove them
-                sooner. This does not grant file reading or arbitrary-path
-                writes.
+                {i18n._(
+                  msg`Shared storage is limited to 64 MiB and 16 files; any plugin can fill it. Files normally remain for 24 hours, survive plugin unload and app restart, and are removed on a later save after expiry. Explicit app-data erase or user deletion can remove them sooner. This does not grant file reading or arbitrary-path writes.`,
+                )}
               </p>
             ),
           },
@@ -473,14 +505,15 @@ function hostDeclarations(
             key: "files",
             signature:
               "Files: read any file and resolve folders · full user access",
-            title: "Files:",
-            label: "Read your files",
-            hint: "Can read any file your account can, and create folders it resolves.",
+            title: msg`Files:`,
+            label: msg`Read your files`,
+            hint: msg`Can read any file your account can, and create folders it resolves.`,
             icon: FolderOpenIcon,
             details: (
               <p className="m-0">
-                Reads files and resolves folders with your account’s full
-                access.
+                {i18n._(
+                  msg`Reads files and resolves folders with your account’s full access.`,
+                )}
               </p>
             ),
           },
@@ -491,20 +524,22 @@ function hostDeclarations(
           {
             key: "fileWrites",
             signature: `File writes: write, copy, link and remove any file · private folders: ${JSON.stringify(manifest.host.privateFolders ?? [])} · full user access`,
-            title: "File writes:",
-            label: "Change your files",
-            hint: "Can write, copy, link and remove any file your account can, never through a link.",
+            title: msg`File writes:`,
+            label: msg`Change your files`,
+            hint: msg`Can write, copy, link and remove any file your account can, never through a link.`,
             icon: FolderOpenIcon,
             details: (
               <>
                 <p className="m-0">
-                  Writes, copies, links and removes files with your account’s
-                  full access. It never writes through a link.
+                  {i18n._(
+                    msg`Writes, copies, links and removes files with your account’s full access. It never writes through a link.`,
+                  )}
                 </p>
                 {!!manifest.host.privateFolders?.length && (
                   <p className="m-0">
-                    Fully manages, and may delete anything in, Buzz’s private
-                    folders{" "}
+                    {i18n._(
+                      msg`Fully manages, and may delete anything in, Buzz’s private folders`,
+                    )}{" "}
                     <code>{manifest.host.privateFolders.join(", ")}</code>.
                   </p>
                 )}
@@ -536,6 +571,7 @@ export function pluginAccessIncreases(
 }
 
 function ComputerAccessAccordion({ accordionKey }: { accordionKey: string }) {
+  const { t } = useLingui();
   return (
     <Accordion
       animate
@@ -551,27 +587,26 @@ function ComputerAccessAccordion({ accordionKey }: { accordionKey: string }) {
                 aria-hidden="true"
               />
               <span>
-                <span className="block font-medium">Computer access</span>
+                <span className="block font-medium">{t`Computer access`}</span>
                 <span className="block text-muted">
-                  Can access files and run programs on your computer.
+                  {t`Can access files and run programs on your computer.`}
                 </span>
               </span>
             </span>
           ),
           content: (
             <section
-              aria-label="Plugin safety"
+              aria-label={t`Plugin safety`}
               className="max-w-prose pl-8 text-body"
             >
-              <h4 className="mb-2 mt-0 text-label">Access beyond this list</h4>
+              <h4 className="mb-2 mt-0 text-label">
+                {t`Access beyond this list`}
+              </h4>
               <p className="m-0">
-                Plugins aren’t sandboxed. They can access your computer beyond
-                these declarations, even when no additional capabilities are
-                listed.
+                {t`Plugins aren’t sandboxed. They can access your computer beyond these declarations, even when no additional capabilities are listed.`}
               </p>
               <p className="mb-0 mt-3 text-muted">
-                These declarations describe what the plugin asks Buzz to do.
-                They don’t limit what its code can do.
+                {t`These declarations describe what the plugin asks Buzz to do. They don’t limit what its code can do.`}
               </p>
             </section>
           ),
@@ -586,8 +621,9 @@ export function PluginBatchAccessReview({
 }: {
   manifests: readonly PluginManifest[];
 }) {
+  const { t } = useLingui();
   return (
-    <section aria-label="Computer access" className="text-body-sm">
+    <section aria-label={t`Computer access`} className="text-body-sm">
       <ComputerAccessAccordion accordionKey="computer-batch" />
       <div className="mt-4 flex flex-col gap-4">
         {manifests.map((manifest) => (
@@ -596,7 +632,7 @@ export function PluginBatchAccessReview({
             <PluginAccessReview
               manifest={manifest}
               declarationsOnly
-              declarationsLabel={`${manifest.name} declared scopes`}
+              declarationsLabel={t`${manifest.name} declared scopes`}
             />
           </section>
         ))}
@@ -622,6 +658,7 @@ export function PluginAccessReview({
   unchangedTrigger?: Ref<HTMLButtonElement>;
   onShowUnchanged?: () => void;
 }) {
+  const { t } = useLingui();
   const agents = useContext(AgentsContext);
   const types = useSyncExternalStore(
     agents?.subscribe ?? noSubscribe,
@@ -664,8 +701,12 @@ export function PluginAccessReview({
     const previous = changed
       ? previousDetails.find((item) => item.key === grant.key)
       : undefined;
-    const changeLabel = changed ? (previous ? " (changed)" : " (added)") : "";
+    const changeLabel = changed ? (previous ? t` (changed)` : t` (added)`) : "";
     const Icon = grant.icon;
+    const detailName =
+      "name" in grant
+        ? t(grant.name as MessageDescriptor)
+        : t(grant.title as MessageDescriptor).slice(0, -1);
     return {
       value: grant.signature,
       title: (
@@ -673,32 +714,38 @@ export function PluginAccessReview({
           <Icon size={20} aria-hidden="true" className="shrink-0 text-muted" />
           <span className="min-w-0">
             <span className="block font-medium">
-              {removed ? "Removed: " : ""}
-              {grant.label}
+              {removed ? t`Removed: ` : ""}
+              {typeof grant.label === "string" ? grant.label : t(grant.label)}
               {changeLabel}
             </span>
             {"hint" in grant && (
-              <span className="block text-muted">{grant.hint}</span>
+              <span className="block text-muted">
+                {typeof grant.hint === "string" ? grant.hint : t(grant.hint)}
+              </span>
             )}
           </span>
         </span>
       ),
       content: (
         <section
-          aria-label={`${removed ? "Removed " : ""}${"name" in grant ? grant.name : grant.title.slice(0, -1)} details`}
+          aria-label={
+            removed
+              ? t`Removed ${detailName} details`
+              : t`${detailName} details`
+          }
           // biome-ignore lint/a11y/noNoninteractiveTabindex: Scroll owner supports keyboard access to long command details.
           tabIndex={0}
           className={styles.technicalDetails}
         >
           <p className="m-0 font-medium">
-            {grant.title}
+            {typeof grant.title === "string" ? grant.title : t(grant.title)}
             {changeLabel}
           </p>
           {previous && (
             <>
-              <p className="mb-2 mt-3 text-label">Previously</p>
+              <p className="mb-2 mt-3 text-label">{t`Previously`}</p>
               {previous.details}
-              <p className="mb-2 mt-3 text-label">After this update</p>
+              <p className="mb-2 mt-3 text-label">{t`After this update`}</p>
             </>
           )}
           {grant.details}
@@ -707,7 +754,7 @@ export function PluginAccessReview({
     };
   }
   const allDeclarations = (
-    <section aria-label={declarationsLabel ?? "Declared scopes"}>
+    <section aria-label={declarationsLabel ?? t`Declared scopes`}>
       {(updating ? unchangedDetails : declaredDetails).length ? (
         <Accordion
           animate
@@ -717,41 +764,41 @@ export function PluginAccessReview({
           )}
         />
       ) : (
-        <p className="m-0">No additional capabilities declared.</p>
+        <p className="m-0">{t`No additional capabilities declared.`}</p>
       )}
     </section>
   );
 
   if (unchangedOnly || declarationsOnly) return allDeclarations;
   return (
-    <section aria-label="Computer access" className="text-body-sm">
+    <section aria-label={t`Computer access`} className="text-body-sm">
       {updating && (
-        <section aria-label="Declared access changes" className="mb-4">
+        <section aria-label={t`Declared access changes`} className="mb-4">
           <p className="mt-0 mb-2 text-label">
             {hasAccessChanges
-              ? "Declared access changes"
-              : "No declared access changes"}
+              ? t`Declared access changes`
+              : t`No declared access changes`}
           </p>
           {(
             [
-              ["Added", addedDetails],
-              ["Changed", changedDetails],
-              ["Removed", removedDetails],
+              { id: "added", label: t`Added`, grants: addedDetails },
+              { id: "changed", label: t`Changed`, grants: changedDetails },
+              { id: "removed", label: t`Removed`, grants: removedDetails },
             ] as const
           ).map(
-            ([label, grants]) =>
+            ({ id, label, grants }) =>
               grants.length > 0 && (
                 <section
-                  key={label}
-                  aria-label={`${label} declarations`}
+                  key={id}
+                  aria-label={t`${label} declarations`}
                   className="mt-3"
                 >
                   <p className="mt-0 mb-2 text-label">{label}</p>
                   <Accordion
                     animate
-                    key={`${manifest.id}-${label}`}
+                    key={`${manifest.id}-${id}`}
                     items={grants.map((grant) =>
-                      scopeItem(grant, label === "Removed"),
+                      scopeItem(grant, id === "removed"),
                     )}
                   />
                 </section>
@@ -761,8 +808,7 @@ export function PluginAccessReview({
       )}
       {updating ? (
         <p className="mt-0 mb-4 text-body-sm text-muted" role="note">
-          Plugins can access your computer beyond these declarations. Only
-          update code you trust.
+          {t`Plugins can access your computer beyond these declarations. Only update code you trust.`}
         </p>
       ) : (
         <ComputerAccessAccordion accordionKey={`computer-${manifest.id}`} />
@@ -775,7 +821,7 @@ export function PluginAccessReview({
               size="inline"
               onClick={onShowUnchanged}
             >
-              View unchanged declarations
+              {t`View unchanged declarations`}
             </Button>
           )
         : allDeclarations}

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
 import { createPortal } from "react-dom";
 import { ForwardDisclosure } from "./ForwardDisclosure";
 import { pastedForward } from "./forward-clipboard";
@@ -376,10 +377,10 @@ function wellFormedRecipient(
 }
 /** Why a pending mention returned to prose, as the send it held tells it. */
 const pendingRefusals = {
-  unresolved: "could not be confirmed as one person or agent",
-  unavailable: "could not be tagged here",
-  limit: "could not be tagged: a message can tag at most 32 recipients",
-  length: "could not be tagged: the message would be too long",
+  unresolved: msg`could not be confirmed as one person or agent`,
+  unavailable: msg`could not be tagged here`,
+  limit: msg`could not be tagged: a message can tag at most 32 recipients`,
+  length: msg`could not be tagged: the message would be too long`,
 } as const;
 type PendingRefusal = { name: string; reason: keyof typeof pendingRefusals };
 function subscribeRecovery(
@@ -2241,7 +2242,7 @@ function Composer({
     // A release moves only text, so files wait for the confirmed target.
     if (sendHeld.current) {
       refuseAttachment(
-        "Attach files after the page confirms where replies go.",
+        t`Attach files after the page confirms where replies go.`,
       );
       return;
     }
@@ -2250,7 +2251,7 @@ function Composer({
         submission?.attachments
           ? t`Create this conversation before attaching files.`
           : submission
-            ? "Files can’t be attached here."
+            ? t`Files can’t be attached here.`
             : t`Uploads are unavailable on this connection.`,
       );
       return;
@@ -2674,7 +2675,7 @@ function Composer({
     )
       return;
     if (editing.target || replacingRef.current) {
-      setError("Finish or cancel your current edit first.");
+      setError(t`Finish or cancel your current edit first.`);
       input.current.focus();
       return;
     }
@@ -3851,7 +3852,7 @@ function Composer({
             const names = prose
               .filter((chip) => chip.reason === reason)
               .map((chip) => `@${chip.name}`);
-            return names.length ? [`${names.join(", ")} ${says}.`] : [];
+            return names.length ? [`${names.join(", ")} ${t(says)}.`] : [];
           },
         );
         setError(
@@ -3917,7 +3918,7 @@ function Composer({
       if (wait.signal.aborted || !live.current || !permitted.current) return;
       if (valueRef.current !== clicked || files() !== clickedFiles) {
         setError(
-          "The message changed while it waited. Check it and send again.",
+          t`The message changed while it waited. Check it and send again.`,
         );
         return;
       }
@@ -3926,7 +3927,7 @@ function Composer({
         picksRevision.current !== shownPicksVersion
       ) {
         setError(
-          "Saved model and effort choices changed. Check them and send again.",
+          t`Saved model and effort choices changed. Check them and send again.`,
         );
         return;
       }
@@ -4327,7 +4328,7 @@ function Composer({
         if (at !== undefined) {
           const main = fullSession(sender);
           if (!main?.scheduledSends)
-            throw new Error("Schedule messages from the main window.");
+            throw new Error(t`Schedule messages from the main window.`);
           const rootId = sourceRootId ?? threadRootId;
           const template = rootId
             ? main.messages.replyTemplate(
@@ -4361,8 +4362,8 @@ function Composer({
               .then(() => {
                 notify(
                   replaced.at <= Date.now() / 1000
-                    ? "Updated and sending now"
-                    : "Scheduled message updated",
+                    ? t`Updated and sending now`
+                    : t`Scheduled message updated`,
                   "success",
                 );
                 return "";
@@ -4370,36 +4371,40 @@ function Composer({
           // No row appears until it is sent, so there is no id to report.
           return main.scheduledSends.schedule(template, at).then(
             (id) => {
-              notify(`Message scheduled for ${sendTimePhrase(at)}`, "success", {
-                label: "Edit",
-                onClick: () => {
-                  const scheduled = main.scheduledSends;
-                  const item = scheduled
-                    ?.snapshot()
-                    .schedules.find((entry) => entry.id === id);
-                  if (
-                    !scheduled?.limits.accepting ||
-                    !item ||
-                    item.state !== "pending" ||
-                    item.unconfirmed ||
-                    !item.message
-                  ) {
-                    notify(
-                      "This scheduled message can no longer be edited.",
-                      "info",
-                    );
-                    return;
-                  }
-                  requestScheduledEdit(item);
-                  if (!presentedRef.current)
-                    onOpenLink?.(
-                      conversationLink(
-                        item.channelId ?? channelId,
-                        item.rootId,
-                      ),
-                    );
+              notify(
+                t`Message scheduled for ${sendTimePhrase(at)}`,
+                "success",
+                {
+                  label: t`Edit`,
+                  onClick: () => {
+                    const scheduled = main.scheduledSends;
+                    const item = scheduled
+                      ?.snapshot()
+                      .schedules.find((entry) => entry.id === id);
+                    if (
+                      !scheduled?.limits.accepting ||
+                      !item ||
+                      item.state !== "pending" ||
+                      item.unconfirmed ||
+                      !item.message
+                    ) {
+                      notify(
+                        t`This scheduled message can no longer be edited.`,
+                        "info",
+                      );
+                      return;
+                    }
+                    requestScheduledEdit(item);
+                    if (!presentedRef.current)
+                      onOpenLink?.(
+                        conversationLink(
+                          item.channelId ?? channelId,
+                          item.rootId,
+                        ),
+                      );
+                  },
                 },
-              });
+              );
               return "";
             },
             (error: unknown) => {
@@ -5040,8 +5045,8 @@ function Composer({
         audience={
           forwardAudience ??
           (channelType === "dm" || channelType === "solo" || solo
-            ? "The recipients"
-            : `Everyone in #${channelName}`)
+            ? t`The recipients`
+            : t`Everyone in #${channelName}`)
         }
       />
     ) : null;
@@ -5169,7 +5174,7 @@ function Composer({
                     refuseAttachment(
                       typeof error === "string"
                         ? error
-                        : "Could not read the clipboard image.",
+                        : t`Could not read the clipboard image.`,
                     );
                 })
                 .finally(() => {
@@ -5296,12 +5301,12 @@ function Composer({
               <div className={styles.replyContext}>
                 <PencilSimpleIcon size={18} aria-hidden="true" />
                 <div>
-                  Editing message scheduled for{" "}
+                  {t`Editing message scheduled for`}{" "}
                   <Button
                     ref={setReplacingTime}
                     variant="link"
                     size="inline"
-                    aria-label={`Change time, ${sendTimePhrase(replacing.at)}`}
+                    aria-label={t`Change time, ${sendTimePhrase(replacing.at)}`}
                     disabled={sending || !retimeable?.limits.accepting}
                     onClick={() => setRetiming(true)}
                   >
@@ -5313,8 +5318,8 @@ function Composer({
                     anchor={replacingTime}
                     open={retiming}
                     onOpenChange={setRetiming}
-                    title="Change time"
-                    confirmLabel="Save"
+                    title={t`Change time`}
+                    confirmLabel={t`Save`}
                     initial={
                       replacing.at > Date.now() / 1000
                         ? replacing.at
@@ -5327,14 +5332,14 @@ function Composer({
                       if (replacingRef.current?.id === replacing.id)
                         setReplacing({ ...replacingRef.current, at });
                       setRetiming(false);
-                      notify(`Scheduled for ${sendTimePhrase(at)}`, "success");
+                      notify(t`Scheduled for ${sendTimePhrase(at)}`, "success");
                     }}
                   />
                 )}
                 <IconButton
                   type="button"
                   size="sm"
-                  aria-label="Cancel edit"
+                  aria-label={t`Cancel edit`}
                   disabled={sending}
                   onClick={closeScheduledEdit}
                   icon={<XIcon size={16} aria-hidden="true" />}

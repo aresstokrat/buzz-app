@@ -6,6 +6,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
+import { useLingui } from "@lingui/react/macro";
 import { resolveMatch, type Contribution } from "../../plugins/contributions";
 import {
   ContributionBoundary,
@@ -96,6 +97,7 @@ function LinkPreviewSetup({
   title: string;
   onOpenSettings(): void;
 }) {
+  const { t } = useLingui();
   return (
     <button
       type="button"
@@ -103,8 +105,12 @@ function LinkPreviewSetup({
       onClick={onOpenSettings}
       data-link-preview-setup
     >
-      <span className={styles.setupTitle}>Set up {title} for previews</span>{" "}
-      <span className={styles.setupDetail}>{hostOf(url)} · Open Settings</span>
+      <span className={styles.setupTitle}>
+        {t`Set up ${title} for previews`}
+      </span>{" "}
+      <span className={styles.setupDetail}>
+        {hostOf(url)} · {t`Open Settings`}
+      </span>
     </button>
   );
 }

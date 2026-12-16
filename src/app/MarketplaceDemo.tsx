@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useRef, useState } from "react";
 import { useMediaCorners } from "../features/messages/use-media-corners";
 import videoStyles from "../features/messages/VideoPlayer.module.css";
@@ -16,6 +17,7 @@ export function MarketplaceMediaCarousel({
 }: {
   listing: PluginMedia;
 }) {
+  const { t } = useLingui();
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -28,7 +30,7 @@ export function MarketplaceMediaCarousel({
     setIndex((current) => (current + offset + count) % count);
   return (
     <section
-      aria-label={`${name} screenshots`}
+      aria-label={t`${name} screenshots`}
       className={`grid min-w-0 gap-1 ${styles.publisherMediaCarousel}`}
       onKeyDown={(event) => {
         // The viewer is portalled out of Settings, but React still bubbles
@@ -42,7 +44,7 @@ export function MarketplaceMediaCarousel({
       <button
         ref={trigger}
         type="button"
-        aria-label={`Enlarge screenshot: ${shot.caption}`}
+        aria-label={t`Enlarge screenshot: ${shot.caption}`}
         data-color-mode="dark"
         className={`relative block w-full cursor-pointer overflow-hidden p-0 ${styles.pluginMediaImage}`}
         onClick={() => setOpen(true)}
@@ -69,7 +71,7 @@ export function MarketplaceMediaCarousel({
           <IconButton
             size="compact"
             variant="ghost"
-            aria-label="Previous screenshot"
+            aria-label={t`Previous screenshot`}
             icon={<CaretLeftIcon size={16} />}
             onClick={() => move(-1)}
           />
@@ -84,7 +86,7 @@ export function MarketplaceMediaCarousel({
           <IconButton
             size="compact"
             variant="ghost"
-            aria-label="Next screenshot"
+            aria-label={t`Next screenshot`}
             icon={<CaretRightIcon size={16} />}
             onClick={() => move(1)}
           />

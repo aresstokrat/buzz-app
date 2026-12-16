@@ -1,3 +1,5 @@
+import { useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
 import {
   isAttachmentFilenameTitle,
   isThreadTitleLine,
@@ -400,6 +402,7 @@ function PresenceAvatar({
   pubkey: string;
   size: NonNullable<ComponentProps<typeof Avatar>["size"]>;
 }) {
+  const { t } = useLingui();
   const status = usePresenceStatus(presence, pubkey);
   return (
     <Avatar
@@ -408,8 +411,8 @@ function PresenceAvatar({
         status === "unknown"
           ? ""
           : shape === "squircle"
-            ? "Agent"
-            : `${name} avatar`
+            ? t`Agent`
+            : t`${name} avatar`
       }
       fallback={name}
       size={size}
@@ -438,6 +441,7 @@ function PresenceAvatarButton({
 }) {
   const status = usePresenceStatus(presence, pubkey);
   const presenceId = useId();
+  const { t } = useLingui();
   return (
     <IconButton
       {...button}
@@ -454,7 +458,7 @@ function PresenceAvatarButton({
           />
           {status !== "unknown" && (
             <span className="sr-only select-none" id={presenceId}>
-              Presence: {status}
+              {t`Presence: ${status}`}
             </span>
           )}
         </>
@@ -525,6 +529,7 @@ function MessageRowContent({
   onOpenMediaReview,
   agentPubkeys,
 }: MessageContentProps) {
+  const { t } = useLingui();
   const [avatarFocused, setAvatarFocused] = useState(false);
   const sentFromThread = broadcastRoot
     ? { rootId: broadcastRoot, excerpt: broadcastExcerpt }
@@ -693,22 +698,35 @@ function MessageRowContent({
   const showTime = useMessageTimeVisible(references?.channels, row.channelId);
   const unreadLabel =
     threadUnread?.manual === "local-only"
-      ? "Thread marked unread on this device only"
+      ? t`Thread marked unread on this device only`
       : threadUnread?.manual === "remote"
-        ? "Thread marked unread"
+        ? t`Thread marked unread`
         : (threadUnread?.observedCount ?? 0) > 0
-          ? `Observed unread replies${threadUnread?.freshness === "stale" ? "; may be out of date" : ""}. Not an exact total.`
+          ? threadUnread?.freshness === "stale"
+            ? t`Observed unread replies; may be out of date. Not an exact total.`
+            : t`Observed unread replies. Not an exact total.`
           : undefined;
+  const workingNames = threadAgents
+    .map(({ pubkey, name }) => resolveName(pubkey, name))
+    .join(", ");
   const workingLabel = threadAgents.length
-    ? `${threadAgents
-        .map(({ pubkey, name }) => resolveName(pubkey, name))
-        .join(", ")} ${threadWaiting ? "waiting" : "working"}`
+    ? threadWaiting
+      ? t`${workingNames} waiting`
+      : t`${workingNames} working`
     : undefined;
   const firstThreadAgent = threadAgents[0];
+  const firstThreadAgentName = firstThreadAgent
+    ? resolveName(firstThreadAgent.pubkey, firstThreadAgent.name)
+    : undefined;
+  const threadAgentCount = threadAgents.length;
   const threadWorkingLabel =
-    threadAgents.length === 1 && firstThreadAgent
-      ? `${resolveName(firstThreadAgent.pubkey, firstThreadAgent.name)} is ${threadWaiting ? "waiting" : "working"}`
-      : `${threadAgents.length} agents are ${threadWaiting ? "waiting" : "working"}`;
+    threadAgentCount === 1 && firstThreadAgent
+      ? threadWaiting
+        ? t`${firstThreadAgentName} is waiting`
+        : t`${firstThreadAgentName} is working`
+      : threadWaiting
+        ? t`${threadAgentCount} agents are waiting`
+        : t`${threadAgentCount} agents are working`;
   const name = resolveName(
     row.authorId,
     profile?.name ?? row.authorId.slice(0, 10),
@@ -797,7 +815,7 @@ function MessageRowContent({
       <MenuSubmenu>
         <MenuSubmenuTrigger>
           {activityIcon}
-          View activity
+          {t`View activity`}
         </MenuSubmenuTrigger>
         <MenuSubmenuPopup>
           {activityViews.map(({ pubkey, view }) => (
@@ -812,8 +830,8 @@ function MessageRowContent({
         <MenuItem onClick={() => openActivity(onlyActivity.view)}>
           {activityIcon}
           {own
-            ? `View ${agentName(onlyActivity.pubkey)}’s activity`
-            : "View activity"}
+            ? t`View ${agentName(onlyActivity.pubkey)}’s activity`
+            : t`View activity`}
         </MenuItem>
       )
     );
@@ -831,13 +849,17 @@ function MessageRowContent({
     agentAuthor && (!stackPrevious || latestDetails) ? row.authorId : undefined,
   );
   // The viewer's own agents do not need an owner attribution.
+  const ownerName =
+    owner?.profile && !owner.profile.nameIsFallback
+      ? resolveName(owner.id, owner.profile.name)
+      : undefined;
   const ownerLabel =
     owner &&
     !stackPrevious &&
     owner.id !== viewer &&
     owner.profile &&
     !owner.profile.nameIsFallback
-      ? `${resolveName(owner.id, owner.profile.name)}’s agent`
+      ? t`${ownerName}’s agent`
       : undefined;
   const shown = shownRow ?? row;
   const timeReply =
@@ -1016,7 +1038,7 @@ function MessageRowContent({
       <MenuIcon>
         <FlagIcon />
       </MenuIcon>
-      Report
+      {t`Report`}
     </MenuItem>
   );
   /** False when the action is gone or no longer matches this row. */
@@ -1295,7 +1317,7 @@ function MessageRowContent({
       </>
     ) : row.diff ? (
       <div>
-        <p className="text-label-sm">{row.diff.filePath || "Diff"}</p>
+        <p className="text-label-sm">{row.diff.filePath || t`Diff`}</p>
         {row.diff.description && (
           <p className="text-body-sm">{row.diff.description}</p>
         )}
@@ -1305,13 +1327,13 @@ function MessageRowContent({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: The raw scroll owner must support keyboard scrolling.
           tabIndex={0}
           role="region"
-          aria-label="Raw diff"
+          aria-label={t`Raw diff`}
         >
-          {row.content || "No diff content"}
+          {row.content || t`No diff content`}
         </pre>
         {row.diff.truncated && (
           <p className="text-body-sm">
-            Diff truncated. View the full diff at the source repository.
+            {t`Diff truncated. View the full diff at the source repository.`}
           </p>
         )}
       </div>
@@ -1377,8 +1399,8 @@ function MessageRowContent({
   const avatar = row.workflowOwnerId ? (
     <span className={styles.nestedAvatar}>
       <Avatar
-        alt="Workflow"
-        fallback="Workflow"
+        alt={t`Workflow`}
+        fallback={t`Workflow`}
         fallbackContent={<LightningIcon size={16} />}
         shape="squircle"
         size={avatarSize}
@@ -1413,7 +1435,7 @@ function MessageRowContent({
                 : "sm"
           }
           shape="round"
-          aria-label={`View ${name} profile`}
+          aria-label={t`View ${name} profile`}
           picture={picture}
           name={name}
           avatarSize={avatarSize}
@@ -1572,6 +1594,7 @@ function MessageRowContent({
     ? row.participants.filter((id) => id !== row.authorId)
     : row.participants;
   const renderMessageSummary = (activity?: MessageSummaryActivity) => {
+    const replyCount = row.replyCount;
     const remainingThreadAgents = threadAgents.filter(
       (agent) => !activity?.participants.includes(agent.pubkey),
     );
@@ -1611,7 +1634,7 @@ function MessageRowContent({
             type="button"
             aria-label={
               row.replyCount > 0
-                ? `View thread: ${row.replyCount} ${row.replyCount === 1 ? "reply" : "replies"}${unreadLabel ? `. ${unreadLabel}` : ""}${workingLabel ? `. ${workingLabel}` : ""}${activity ? `. ${activity.label}` : ""}${threadDraft ? ". Draft reply" : ""}`
+                ? `${t`View thread: ${plural(replyCount, { one: "# reply", other: "# replies" })}`}${unreadLabel ? `. ${unreadLabel}` : ""}${workingLabel ? `. ${workingLabel}` : ""}${activity ? `. ${activity.label}` : ""}${threadDraft ? ". Draft reply" : ""}`
                 : `View thread: ${[
                     ...(activity
                       ? [remainingWorkingLabel, activity.label]
@@ -2050,7 +2073,7 @@ function MessageRowContent({
             </div>
             {sentFromThread && (
               <div className={styles.sentFromThread}>
-                Sent from{" "}
+                {t`Sent from `}
                 <MessageLink
                   url={`buzz://message?${new URLSearchParams({ channel: row.channelId, id: sentFromThread.rootId, thread: sentFromThread.rootId })}`}
                   registry={extensions?.links}
@@ -2060,8 +2083,8 @@ function MessageRowContent({
                   onOpenLink={openLink}
                   label={
                     sentFromThread.excerpt
-                      ? `Thread — ${sentFromThread.excerpt}`
-                      : "Thread"
+                      ? t`Thread — ${sentFromThread.excerpt}`
+                      : t`Thread`
                   }
                 />
               </div>
@@ -2090,7 +2113,7 @@ function MessageRowContent({
                         <Button
                           variant="subtle"
                           size="inline"
-                          title="Open video"
+                          title={t`Open video`}
                           type="button"
                           onClick={() => onMediaTime(timeReply.anchor.seconds)}
                         >
@@ -2303,6 +2326,7 @@ const focusStops =
 function AgentsMessageRow(
   props: InternalMessageRowProps & { failure?: boolean },
 ) {
+  const { t } = useLingui();
   const {
     row,
     session,
@@ -2425,6 +2449,8 @@ function AgentsMessageRow(
       />
     </span>
   );
+  const toggleLabel = open ? t`Collapse` : t`Show`;
+  const authorName = author.name;
   const content = (
     <FullMessageRow
       {...props}
@@ -2441,7 +2467,7 @@ function AgentsMessageRow(
               expanded={open}
               onToggle={() => setOpen((value) => !value)}
               trigger={trigger}
-              label={`${open ? "Collapse" : "Show"} activity history: ${author.name}: Couldn’t finish`}
+              label={t`${toggleLabel} activity history: ${authorName}: Couldn’t finish`}
               summary={<ActivityOutcome state="error" />}
               expandedSummary={<ActivityOutcome state="error" />}
               actions={
@@ -2451,7 +2477,7 @@ function AgentsMessageRow(
                   <IconButton
                     size="sm"
                     variant="subtle"
-                    aria-label="View transcript"
+                    aria-label={t`View transcript`}
                     icon={<InfoIcon aria-hidden="true" />}
                     onClick={() => {
                       const target = profileActivityViewTarget(author.pubkey);
@@ -2537,7 +2563,7 @@ function AgentsMessageRow(
                   />
                 )}
                 {active && <TypingDots size="message" />}
-                {open && bubble && "Collapse"}
+                {open && bubble && t`Collapse`}
                 {!open && (
                   <span className={styles.audiencePreviewText}>
                     <ShimmerText active={active}>{visiblePreview}</ShimmerText>
@@ -3282,6 +3308,7 @@ function PinnedLineMark({
   row: ChannelMessage;
   continuation?: boolean;
 }) {
+  const { t } = useLingui();
   const openPinned = useContext(OpenPinnedMessagesContext);
   const pins = usePinnedMessages(session, row.channelId);
   if (!pins.set.has(row.id)) return null;
@@ -3292,8 +3319,8 @@ function PinnedLineMark({
           size="xs"
           variant="glyph"
           data-message-pin=""
-          aria-label="View pinned messages"
-          title="View pinned messages"
+          aria-label={t`View pinned messages`}
+          title={t`View pinned messages`}
           icon={<PinIcon size={12} aria-hidden="true" />}
           onClick={(event) => {
             event.stopPropagation();

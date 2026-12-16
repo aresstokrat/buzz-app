@@ -261,12 +261,12 @@ export const apply: PluginModule["apply"] = (ctx) => {
       // without them, only the build's, on this plugin's card.
       openIdentity
         ? {
-            label: "Community sign-ins",
+            label: i18n._(msg`Community sign-ins`),
             section: "identity",
             open: openIdentity,
           }
         : {
-            label: "Builderlab settings",
+            label: i18n._(msg`Builderlab settings`),
             section: "block.builderlab/login",
             open: openSettings,
           },

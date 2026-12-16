@@ -467,15 +467,15 @@ export function AllPlugins({
             {pinned.length === 0 && rest.length === 0 && (
               <p className={`${styles.empty} text-body-sm`} role="status">
                 {searching
-                  ? `No plugins match “${query.trim()}”.`
-                  : "No plugin pages to open."}
+                  ? t`No plugins match “${query.trim()}”.`
+                  : t`No plugin pages to open.`}
               </p>
             )}
           </div>
           {onManage && (
             <div className={styles.manage}>
               <NavigationItem
-                label="Manage plugins"
+                label={t`Manage plugins`}
                 icon={<GearIcon size={14} aria-hidden="true" />}
                 aria-current={managing ? "page" : undefined}
                 onClick={() => {
@@ -517,6 +517,7 @@ function PluginRow({
   onOpen: (key: string) => void;
   onTogglePin: () => void;
 }) {
+  const { t } = useLingui();
   const drag = useDraggable({ id: plugin.key, disabled: !draggable });
   const drop = useDroppable({ id: plugin.key, disabled: !draggable });
   const { setNodeRef: setDragRef } = drag;
@@ -544,8 +545,8 @@ function PluginRow({
             <IconButton
               ref={drag.setActivatorNodeRef}
               data-plugin-grip=""
-              aria-label={`Reorder ${plugin.label}`}
-              title="Drag, or use the arrow keys, to reorder"
+              aria-label={t`Reorder ${plugin.label}`}
+              title={t`Drag, or use the arrow keys, to reorder`}
               size="sm"
               variant="glyph"
               icon={<GripVerticalIcon size={16} aria-hidden="true" />}
@@ -579,7 +580,9 @@ function PluginRow({
         >
           <IconButton
             data-plugin-pin=""
-            aria-label={`${plugin.pinned ? "Unpin" : "Pin"} ${plugin.label}`}
+            aria-label={
+              plugin.pinned ? t`Unpin ${plugin.label}` : t`Pin ${plugin.label}`
+            }
             aria-pressed={plugin.pinned}
             size="sm"
             variant="glyph"

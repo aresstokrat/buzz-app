@@ -373,7 +373,7 @@ function MessageActionBarControls({
                       if (target?.isConnected)
                         target.focus({ preventScroll: true });
                       setNotice({
-                        text: "Couldn’t quote. Select the text and try again.",
+                        text: t`Couldn’t quote. Select the text and try again.`,
                         error: true,
                       });
                     }

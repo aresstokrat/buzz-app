@@ -15,6 +15,7 @@ import {
   type Ref,
 } from "react";
 import { createPortal } from "react-dom";
+import { useLingui } from "@lingui/react/macro";
 import { EditableInput } from "./EditableInput";
 import { ComposerFormattingTools } from "./ComposerFormattingTools";
 import { ComposerLinkDialog } from "./ComposerLinkDialog";
@@ -163,6 +164,7 @@ function DocumentFormattingToolbar({
   children: ReactNode;
   action?: ReactNode;
 }) {
+  const { t } = useLingui();
   const present = useIsPresent();
   const instant: boolean = usePresenceData();
   const hidden = { opacity: 0, y: instant ? "0rem" : "0.75rem" };
@@ -172,7 +174,7 @@ function DocumentFormattingToolbar({
         ref={surfaceRef}
         layout={instant ? false : "position"}
         className={styles.editorToolbar}
-        aria-label="Document formatting"
+        aria-label={t`Document formatting`}
         aria-hidden={!present || undefined}
         inert={!present}
         initial={hidden}
@@ -265,6 +267,7 @@ export function DocumentEditor({
   onSourceChange,
   linkVisit = false,
 }: HostDocumentEditorProps) {
+  const { t } = useLingui();
   const field = variant === "field";
   const [content, setContent] = useState(() =>
     documentContent(value, field, !!images),
@@ -455,7 +458,7 @@ export function DocumentEditor({
     >
       <section
         className={`${styles.editorBody} text-message`}
-        aria-label="Document content"
+        aria-label={t`Document content`}
       >
         <div hidden={!editing}>
           {source ? (
