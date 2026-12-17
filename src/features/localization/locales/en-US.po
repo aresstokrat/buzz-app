@@ -1242,14 +1242,6 @@ msgstr "{name}’s avatar"
 msgid "{name}’s chat"
 msgstr "{name}’s chat"
 
-#: src/features/user-status/StatusExpiration.tsx
-msgid "{nameLabel} date"
-msgstr "{nameLabel} date"
-
-#: src/features/user-status/StatusExpiration.tsx
-msgid "{nameLabel} time"
-msgstr "{nameLabel} time"
-
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "{names} are in the {place}."
 msgstr "{names} are in the {place}."
@@ -2965,6 +2957,10 @@ msgstr "Approve merging these changes"
 #: src/bundled/github/PullChecklist.tsx
 msgid "Approved by {approved}"
 msgstr "Approved by {approved}"
+
+#: src/bundled/agents/ExternalConnectionSettings.tsx
+msgid "Approved."
+msgstr "Approved."
 
 #: src/bundled/agents/ExternalConnectionSettings.tsx
 msgid "Approved. The app can restore this connection."
@@ -5134,10 +5130,6 @@ msgstr "Choose different image"
 #: src/bundled/agents/AgentAvatarPicker.tsx
 msgid "Choose emoji"
 msgstr "Choose emoji"
-
-#: src/features/user-status/StatusExpiration.tsx
-msgid "Choose expiration date"
-msgstr "Choose expiration date"
 
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Choose file"
@@ -9144,10 +9136,6 @@ msgstr "Expand diff"
 #: src/features/solo/workspace.ts
 msgid "Expected workspace defaults"
 msgstr "Expected workspace defaults"
-
-#: src/features/user-status/StatusExpiration.tsx
-msgid "Expiration time"
-msgstr "Expiration time"
 
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Expires after"

@@ -1242,14 +1242,6 @@ msgstr "Аватар {name}"
 msgid "{name}’s chat"
 msgstr "чат {name}"
 
-#: src/features/user-status/StatusExpiration.tsx
-msgid "{nameLabel} date"
-msgstr "Дата: {nameLabel}"
-
-#: src/features/user-status/StatusExpiration.tsx
-msgid "{nameLabel} time"
-msgstr "Время: {nameLabel}"
-
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "{names} are in the {place}."
 msgstr "{names} — в {place}."
@@ -2965,6 +2957,10 @@ msgstr "Одобрить слияние этих изменений"
 #: src/bundled/github/PullChecklist.tsx
 msgid "Approved by {approved}"
 msgstr "Одобрено: {approved}"
+
+#: src/bundled/agents/ExternalConnectionSettings.tsx
+msgid "Approved."
+msgstr "Разрешено."
 
 #: src/bundled/agents/ExternalConnectionSettings.tsx
 msgid "Approved. The app can restore this connection."
@@ -5134,10 +5130,6 @@ msgstr "Выбрать другое изображение"
 #: src/bundled/agents/AgentAvatarPicker.tsx
 msgid "Choose emoji"
 msgstr "Выбрать эмодзи"
-
-#: src/features/user-status/StatusExpiration.tsx
-msgid "Choose expiration date"
-msgstr "Выбрать дату истечения"
 
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Choose file"
@@ -9144,10 +9136,6 @@ msgstr "Развернуть diff"
 #: src/features/solo/workspace.ts
 msgid "Expected workspace defaults"
 msgstr "Ожидались настройки рабочей области по умолчанию"
-
-#: src/features/user-status/StatusExpiration.tsx
-msgid "Expiration time"
-msgstr "Время истечения"
 
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "Expires after"
