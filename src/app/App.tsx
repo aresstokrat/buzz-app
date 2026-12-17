@@ -1107,6 +1107,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
                 shortcuts={services.shortcuts}
                 shortcutBindings={services.shortcutBindings}
                 notifications={services.notifications}
+                shadowReports={services.shadowReports}
                 updates={services.updates}
                 installSchedule={services.installSchedule}
                 navigation={request}
