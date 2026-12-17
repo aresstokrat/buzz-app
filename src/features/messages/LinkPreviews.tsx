@@ -7,7 +7,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useLingui } from "@lingui/react/macro";
-import { resolveMatch, type Contribution } from "../../plugins/contributions";
+import type { Contribution } from "../../plugins/contributions";
+import { resolveLink } from "../conversation/link-claims";
 import {
   ContributionBoundary,
   contributionKey,
@@ -211,7 +212,7 @@ function claims(
   return (
     links
       .flatMap(({ url, at }) => {
-        const renderer = resolveMatch(renderers, url);
+        const renderer = resolveLink(url, renderers);
         return renderer ? [{ url, at, renderer }] : [];
       })
       // Links, not drawn cards, fill the places, so an empty card never pulls

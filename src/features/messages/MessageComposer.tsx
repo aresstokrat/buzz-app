@@ -124,7 +124,11 @@ import { channelIconClass } from "../../shared/inline-reference";
 import { useVoiceCapture } from "./useVoiceCapture";
 import { registerPendingSave, useUnsavedEdits } from "./unsaved-edits";
 import { ComposerAttachments } from "./ComposerAttachments";
-import { ComposerLinkPreviews, useSettledLinks } from "./ComposerLinkPreviews";
+import {
+  ComposerLinkPreviews,
+  draftLinkSource,
+  useSettledLinks,
+} from "./ComposerLinkPreviews";
 import {
   attachmentDraft,
   MAX_ATTACHMENT_FILES,
@@ -2564,8 +2568,8 @@ function Composer({
     onDraftSaved?.(pending.sent);
   }
   useEffect(() => {
-    if (outbox?.supports(9)) void session.emoji.ensure();
-  }, [session, outbox]);
+    if (!replyHeld && outbox?.supports(9)) void session.emoji.ensure();
+  }, [session, outbox, replyHeld]);
   useLayoutEffect(() => {
     // Delivery closes while the input is still disabled. Focus only after React
     // has committed the restored, editable draft; preserve its saved selection.
@@ -4860,8 +4864,9 @@ function Composer({
       "forum"
       ? fullSession(session)
       : undefined;
+  const linkSource = useMemo(() => draftLinkSource(value), [value]);
   const [settledLinks, settleLinks] = useSettledLinks(
-    editing.target ? undefined : draft,
+    editing.target ? undefined : linkSource.text,
   );
   const linked = !!extensions?.linkPreviews && !!settledLinks;
   const [linksDrawn, setLinksDrawn] = useState(false);
@@ -5401,13 +5406,18 @@ function Composer({
                     <ComposerLinkPreviews
                       settled={settledLinks}
                       settle={settleLinks}
-                      current={() => valueRef.current.text}
+                      current={() => draftLinkSource(valueRef.current).text}
                       registry={extensions.linkPreviews}
                       settings={extensions.settings}
                       communityOrigin={splitPartition(scope)?.communityOrigin}
                       onOpenLink={(url) => onOpenLink?.(url) ?? false}
                       onDrawn={setLinksDrawn}
-                      replace={({ start, end, text }) => {
+                      replace={(edit) => {
+                        const mapped = draftLinkSource(valueRef.current).edit(
+                          edit,
+                        );
+                        if (!mapped) return false;
+                        const { start, end, text } = mapped;
                         const replaced = !!input.current?.insertText(
                           text,
                           undefined,

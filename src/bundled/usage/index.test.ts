@@ -18,6 +18,7 @@ it("registers the card runtimes ask before they record a one-off turn", () => {
         return () => {};
       },
     },
+    conversation: { registerTool: () => {} },
     effect: (body: () => () => void) => body(),
   } as never);
   expect(registered).toEqual([USAGE_CARD]);
@@ -41,6 +42,7 @@ it("renames the Usage card when the language changes", () => {
         return remove;
       },
     },
+    conversation: { registerTool: () => {} },
     effect: (body: () => () => void) => void cleanups.push(body()),
   } as never);
   expect(titles).toEqual(["Usage"]);

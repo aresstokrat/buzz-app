@@ -166,6 +166,7 @@ function usageCard(
         Card = card.component;
       },
     },
+    conversation: { registerTool: () => {} },
     effect: vi.fn(),
   } as unknown as Parameters<PluginModule["apply"]>[0]);
   return {
