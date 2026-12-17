@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it } from "vitest";
 import { USAGE_CARD, usageOn } from "../../features/agents/standalone-sessions";
 import { localization } from "../../features/localization/service";
 import { apply } from "./index";
@@ -30,25 +30,26 @@ it("registers the card runtimes ask before they record a one-off turn", () => {
 });
 
 it("renames the Usage card when the language changes", () => {
-  const titles: string[] = [];
-  const removes: (() => void)[] = [];
+  // Observe the contribution's current title — the value Settings search
+  // matches — through a store-shaped mock instead of counting register /
+  // disposer calls, which are internal registry operations, not an I/O
+  // boundary (AGENTS.md).
+  const current = new Map<string, string>();
   const cleanups: (() => void)[] = [];
   apply({
     settingsCards: {
       register: (card: { id: string; title: string }) => {
-        titles.push(card.title);
-        const remove = vi.fn();
-        removes.push(remove);
-        return remove;
+        current.set(card.id, card.title);
+        return () => {
+          if (current.get(card.id) === card.title) current.delete(card.id);
+        };
       },
     },
     conversation: { registerTool: () => {} },
     effect: (body: () => () => void) => void cleanups.push(body()),
   } as never);
-  expect(titles).toEqual(["Usage"]);
+  expect(current.get("usage")).toBe("Usage");
   localization.setLocale("ru-RU");
-  expect(titles).toEqual(["Usage", "Использование"]);
-  // The startup registration leaves before the renamed one takes its place.
-  expect(removes[0]).toHaveBeenCalledOnce();
+  expect(current.get("usage")).toBe("Использование");
   for (const cleanup of cleanups) cleanup();
 });

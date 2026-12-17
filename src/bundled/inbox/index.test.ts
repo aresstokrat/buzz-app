@@ -70,13 +70,17 @@ it("opens the Activity page with filters from four chords, including from the co
 });
 
 it("renames the Activity page when the language changes", () => {
-  const removes: (() => void)[] = [];
+  // Observe the contribution's current title — the value PageSearch matches —
+  // through a store-shaped mock instead of counting register/disposer calls,
+  // which are internal registry operations, not an I/O boundary (AGENTS.md).
+  const current = new Map<string, string>();
   const pages = {
-    register: vi.fn((_page: { title: string }) => {
-      const remove = vi.fn();
-      removes.push(remove);
-      return remove;
-    }),
+    register: (page: { id: string; title: string }) => {
+      current.set(page.id, page.title);
+      return () => {
+        if (current.get(page.id) === page.title) current.delete(page.id);
+      };
+    },
   };
   const cleanups: (() => void)[] = [];
   apply({
@@ -86,12 +90,9 @@ it("renames the Activity page when the language changes", () => {
     shortcuts: { register: vi.fn() },
     effect: (body: () => () => void) => void cleanups.push(body()),
   } as unknown as Parameters<typeof apply>[0]);
-  expect(pages.register.mock.calls[0]?.[0].title).toBe("Activity");
+  expect(current.get("inbox")).toBe("Activity");
   localization.setLocale("ru-RU");
-  expect(pages.register).toHaveBeenCalledTimes(2);
-  expect(pages.register.mock.calls[1]?.[0].title).toBe("Активность");
-  // The startup registration leaves before the renamed one takes its place.
-  expect(removes[0]).toHaveBeenCalledOnce();
+  expect(current.get("inbox")).toBe("Активность");
   for (const cleanup of cleanups) cleanup();
 });
 
