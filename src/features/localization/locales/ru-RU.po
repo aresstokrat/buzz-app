@@ -1565,7 +1565,7 @@ msgstr "{type} · {detailScope}"
 
 #: src/features/messages/TypingIndicator.tsx
 msgid "{typingCount, plural, one { is typing} other { are typing}}"
-msgstr "{typingCount, plural, one {печатает} few {печатают} many {печатают} other {печатают}}"
+msgstr "{typingCount, plural, one { печатает} few { печатают} many { печатают} other { печатают}}"
 
 #: src/features/messages/ThreadPanel.tsx
 msgid "{unreadCount} new in available replies"
