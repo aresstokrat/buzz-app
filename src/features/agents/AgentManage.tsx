@@ -1,13 +1,14 @@
 // Owner actions on an agent that every surface showing it offers: the
 // Agents Build view and the profile panel.
 import { useLingui } from "@lingui/react/macro";
-import { msg } from "@lingui/core/macro";
+import { msg, plural } from "@lingui/core/macro";
 import type { MessageDescriptor } from "@lingui/core";
 import { useRef, useState, type ReactNode } from "react";
 import { TrashIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
+import { useToastNotification } from "../../shared/design-system/ui/Toast";
 import type { Agent, Agents } from "./service";
 
 const message = (error: unknown) =>
@@ -57,6 +58,7 @@ export function AgentDelete({
   trigger?: (open: () => void) => ReactNode;
 }) {
   const { t } = useLingui();
+  const notify = useToastNotification();
   const cancel = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -79,9 +81,19 @@ export function AgentDelete({
     setError("");
     setForgot(false);
     try {
-      await agents.remove(agent.key);
+      const removal = await agents.remove(agent.key);
       setConfirming(false);
       onRemoved();
+      // Gone from every channel it could check. The few the owner can no
+      // longer open are not a failure, but not a full success either.
+      const unchecked = removal?.unchecked.length ?? 0;
+      if (unchecked)
+        notify(
+          // The English plural forms stay identical so the rendered sentence
+          // matches upstream; the Russian forms carry the numeral agreement.
+          t`${agent.name} was removed from all channels except ${plural(unchecked, { one: "# you can no longer open", other: "# you can no longer open" })}.`,
+          "info",
+        );
     } catch (reason) {
       setError(message(reason));
       setRemoving(false);

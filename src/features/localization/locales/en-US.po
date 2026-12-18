@@ -515,6 +515,11 @@ msgstr "{0} unread. Marked unread"
 msgid "{0} unread. Marked unread on this device only"
 msgstr "{0} unread. Marked unread on this device only"
 
+#. placeholder {0}: agent.name
+#: src/features/agents/AgentManage.tsx
+msgid "{0} was removed from all channels except {unchecked, plural, one {# you can no longer open} other {# you can no longer open}}."
+msgstr "{0} was removed from all channels except {unchecked, plural, one {# you can no longer open} other {# you can no longer open}}."
+
 #. placeholder {0}: names(agents)
 #: src/features/agents/InterruptedNotice.tsx
 msgid "{0} were stopped {causeList}."
@@ -5791,6 +5796,10 @@ msgstr "Commuting"
 msgid "Compact"
 msgstr "Compact"
 
+#: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
+msgid "Compact rows"
+msgstr "Compact rows"
+
 #: src/app/AppearanceSettings.tsx
 msgid "Compact shows conversations as a flat list that fits more messages on screen."
 msgstr "Compact shows conversations as a flat list that fits more messages on screen."
@@ -7300,6 +7309,10 @@ msgstr "Couldn't save team {teamErrorName}. Imported {came}; add them in Teams."
 #: src/bundled/channels/SoloWorkspaces.tsx
 msgid "Couldn’t save the move for {failedMoveSectionName}. {failedMoveError}"
 msgstr "Couldn’t save the move for {failedMoveSectionName}. {failedMoveError}"
+
+#: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
+msgid "Couldn’t save this choice on this device. Try again."
+msgstr "Couldn’t save this choice on this device. Try again."
 
 #: src/features/solo/DefaultLifetimeSettings.tsx
 msgid "Couldn’t save this on this device. Try again."
@@ -9834,6 +9847,10 @@ msgstr "Goose model"
 #: src/bundled/agents/RemoteAgentIntroduction.tsx
 msgid "Got a weird idea? I’m listening."
 msgstr "Got a weird idea? I’m listening."
+
+#: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
+msgid "Gutter marks"
+msgstr "Gutter marks"
 
 #: src/bundled/composer/lab/ComposerStateGallery.tsx
 msgid "Hard-to-reach states of the same production composer."
@@ -21540,6 +21557,10 @@ msgstr "Thread reply"
 #: src/bundled/mesh-compute/meshAgentPresets.ts
 msgid "Thread summarizer"
 msgstr "Thread summarizer"
+
+#: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
+msgid "Thread titles and agent relays"
+msgstr "Thread titles and agent relays"
 
 #: src/bundled/github/PullChecklist.tsx
 #: src/bundled/inbox/InboxFilters.tsx

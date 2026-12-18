@@ -515,6 +515,11 @@ msgstr "{0} непрочитано. Помечено непрочитанным"
 msgid "{0} unread. Marked unread on this device only"
 msgstr "{0} непрочитано. Помечено непрочитанным только на этом устройстве"
 
+#. placeholder {0}: agent.name
+#: src/features/agents/AgentManage.tsx
+msgid "{0} was removed from all channels except {unchecked, plural, one {# you can no longer open} other {# you can no longer open}}."
+msgstr "{0} удалён из всех каналов, кроме {unchecked, plural, one {# канала, который вы больше не можете открыть} few {# каналов, которые вы больше не можете открыть} many {# каналов, которые вы больше не можете открыть} other {# каналов, которые вы больше не можете открыть}}."
+
 #. placeholder {0}: names(agents)
 #: src/features/agents/InterruptedNotice.tsx
 msgid "{0} were stopped {causeList}."
@@ -5791,6 +5796,10 @@ msgstr "В дороге"
 msgid "Compact"
 msgstr "Компактно"
 
+#: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
+msgid "Compact rows"
+msgstr "Компактные строки"
+
 #: src/app/AppearanceSettings.tsx
 msgid "Compact shows conversations as a flat list that fits more messages on screen."
 msgstr "В режиме «Компактно» разговоры показаны плоским списком, в котором на экране помещается больше сообщений."
@@ -7300,6 +7309,10 @@ msgstr "Не удалось сохранить команду {teamErrorName}. �
 #: src/bundled/channels/SoloWorkspaces.tsx
 msgid "Couldn’t save the move for {failedMoveSectionName}. {failedMoveError}"
 msgstr "Не удалось сохранить перемещение для {failedMoveSectionName}. {failedMoveError}"
+
+#: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
+msgid "Couldn’t save this choice on this device. Try again."
+msgstr "Не удалось сохранить этот выбор на этом устройстве. Попробуйте ещё раз."
 
 #: src/features/solo/DefaultLifetimeSettings.tsx
 msgid "Couldn’t save this on this device. Try again."
@@ -9834,6 +9847,10 @@ msgstr "Модель Goose"
 #: src/bundled/agents/RemoteAgentIntroduction.tsx
 msgid "Got a weird idea? I’m listening."
 msgstr "Есть странная идея? Я слушаю."
+
+#: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
+msgid "Gutter marks"
+msgstr "Метки на полях"
 
 #: src/bundled/composer/lab/ComposerStateGallery.tsx
 msgid "Hard-to-reach states of the same production composer."
@@ -21540,6 +21557,10 @@ msgstr "Ответ во ветке"
 #: src/bundled/mesh-compute/meshAgentPresets.ts
 msgid "Thread summarizer"
 msgstr "Суммаризатор треда"
+
+#: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
+msgid "Thread titles and agent relays"
+msgstr "Заголовки тредов и ретрансляторы агентов"
 
 #: src/bundled/github/PullChecklist.tsx
 #: src/bundled/inbox/InboxFilters.tsx
