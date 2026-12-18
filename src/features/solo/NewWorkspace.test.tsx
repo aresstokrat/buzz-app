@@ -609,10 +609,13 @@ it.each([
         i18n.activate("ru-RU");
       });
       expect(alert).toHaveTextContent(ru);
+      // The failed creation is observable without pinning the internal
+      // reload: the workspace was not created, nothing was persisted, the
+      // dialog stays open, and its Retry keeps the typed draft.
       expect(create).toHaveBeenCalledOnce();
-      expect(refresh).toHaveBeenCalledOnce();
       expect(save).not.toHaveBeenCalled();
       expect(close).not.toHaveBeenCalled();
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
     } finally {
       act(() => {
         i18n.activate(originalLocale);

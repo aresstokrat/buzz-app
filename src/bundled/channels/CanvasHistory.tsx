@@ -71,7 +71,10 @@ export function CanvasHistory({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [full, setFull] = useState(false);
-  const [notice, setNotice] = useState("");
+  // Loaded counts stay data; the notice translates at render so a language
+  // change never re-runs the loading lifetime below.
+  const [loadedCount, setLoadedCount] = useState<number>();
+  const [exhausted, setExhausted] = useState(false);
   const generation = useRef(0);
   const refreshButton = useRef<HTMLButtonElement>(null);
   const rows = useRef<HTMLDivElement>(null);
@@ -139,22 +142,17 @@ export function CanvasHistory({
                 (row) => row.id === (revision ?? previous?.id),
               ) ?? result.revisions[0],
           );
-        const loadedCount = result.revisions.length;
-        setNotice(
-          loadedCount
-            ? plural(loadedCount, {
-                one: "# revision loaded",
-                other: "# revisions loaded",
-              })
-            : t`No more revisions.`,
-        );
+        setLoadedCount(result.revisions.length || undefined);
+        setExhausted(!result.revisions.length);
       } catch (reason) {
         if (current === generation.current) setError(String(reason));
       } finally {
         if (current === generation.current) setLoading(false);
       }
     },
-    [canvas, channelId, t],
+    // The translator stays out of the lifetime: a locale change must not
+    // replace accumulated pages or reset the selected revision.
+    [canvas, channelId],
   );
   useEffect(() => {
     void load(undefined, initialRequest, initialRevision);
@@ -196,7 +194,15 @@ export function CanvasHistory({
         >
           {t`Refresh history`}
         </Button>
-        <span role="status">{loading ? t`Loading history…` : notice}</span>
+        <span role="status">
+          {loading
+            ? t`Loading history…`
+            : loadedCount
+              ? t`${plural(loadedCount, { one: "# revision loaded", other: "# revisions loaded" })}`
+              : exhausted
+                ? t`No more revisions.`
+                : ""}
+        </span>
       </div>
       {page && !page.revisions.length && <p>{t`No saved revisions.`}</p>}
       {page && page.revisions.length > 0 && (

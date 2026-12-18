@@ -221,7 +221,7 @@ function MessageActionBarControls({
     release: () => void;
   };
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const active = useConversationPresentation();
   const [open, setOpen] = useState(false);
   const [selection, setSelection] =
@@ -354,6 +354,7 @@ function MessageActionBarControls({
           {selection && (
             <>
               <MenuItem
+                lang={i18n.locale}
                 disabled={copying}
                 onClick={() =>
                   void copy(() => selection.text, t`Text`, selection.html)
@@ -362,9 +363,10 @@ function MessageActionBarControls({
                 <MenuIcon>
                   <CopyIcon />
                 </MenuIcon>
-                Copy highlight
+                {t`Copy highlight`}
               </MenuItem>
               <MenuItem
+                lang={i18n.locale}
                 onClick={() => {
                   setHandingOffFocus(true);
                   afterClose.current = () => {
@@ -383,17 +385,18 @@ function MessageActionBarControls({
                 <MenuIcon>
                   <QuotesIcon />
                 </MenuIcon>
-                Quote highlight
+                {t`Quote highlight`}
               </MenuItem>
               {contextLink && (
                 <MenuItem
+                  lang={i18n.locale}
                   disabled={copying}
                   onClick={() => void copy(() => contextLink, t`Link URL`)}
                 >
                   <MenuIcon>
                     <LinkIcon />
                   </MenuIcon>
-                  Copy link URL
+                  {t`Copy link URL`}
                 </MenuItem>
               )}
             </>
@@ -403,6 +406,7 @@ function MessageActionBarControls({
         <MenuSection>
           {children && onReply && (
             <MenuItem
+              lang={i18n.locale}
               disabled={replyDisabled}
               onClick={() => {
                 setHandingOffFocus(true);
@@ -417,6 +421,7 @@ function MessageActionBarControls({
           )}
           {onForward && (
             <MenuItem
+              lang={i18n.locale}
               disabled={!link}
               title={!link ? t`Message link unavailable` : undefined}
               onClick={() => {
@@ -441,6 +446,7 @@ function MessageActionBarControls({
           )}
           {onSendToChannel && (
             <MenuItem
+              lang={i18n.locale}
               onClick={() => {
                 try {
                   onSendToChannel();
@@ -464,6 +470,7 @@ function MessageActionBarControls({
           )}
           {menuItems?.share}
           <MenuItem
+            lang={i18n.locale}
             disabled={copying}
             onClick={() => void copy(copyText, t`Message`)}
           >
@@ -473,6 +480,7 @@ function MessageActionBarControls({
             {t`Copy message`}
           </MenuItem>
           <MenuItem
+            lang={i18n.locale}
             disabled={!link || copying}
             onClick={() => {
               if (link) void copy(() => link, t`Link`);

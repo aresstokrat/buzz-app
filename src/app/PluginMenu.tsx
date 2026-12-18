@@ -1,4 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
+import {
+  PluginSetupDialog,
+  usePluginReview,
+  type PluginSetup,
+} from "../features/marketplace/PluginProductDialog";
 import { useRef, useState } from "react";
 import type { PluginInfo } from "../plugins/types";
 import type { PluginManager } from "../plugins/manager";
@@ -22,16 +27,20 @@ export function PluginMenu({
   plugins,
   busy,
   label,
-  toggle,
+  productDialog,
+  setup,
   onRemoved,
+  onReinstall,
   openUpdateSettings = false,
 }: {
   plugin: PluginInfo;
   plugins: PluginManager;
   busy: boolean;
   label?: string;
+  productDialog?: HTMLElement | undefined;
+  setup?: PluginSetup | undefined;
   onRemoved?: () => void;
-  toggle?: { label: string; disabled: boolean; run(): void };
+  onReinstall?: ((trigger: HTMLElement | null) => void) | undefined;
   openUpdateSettings?: boolean;
 }) {
   const { t } = useLingui();
@@ -50,9 +59,11 @@ export function PluginMenu({
   const [confirmRollback, setConfirmRollback] = useState(false);
   const [rollingBack, setRollingBack] = useState(false);
   const [rollbackError, setRollbackError] = useState<string | null>(null);
+  const [showSetup, setShowSetup] = useState(false);
   const [showAccess, setShowAccess] = useState(false);
   const name = plugin.manifest.name;
   const triggerLabel = label ?? t`More plugin actions`;
+  usePluginReview(!!productDialog && (showAccess || (showSetup && !!setup)));
   if (plugin.source !== "external") return null;
   const updates =
     plugin.updateSource && !("url" in plugin.updateSource)
@@ -82,7 +93,7 @@ export function PluginMenu({
           align="end"
           aria-label={t`Plugin actions`}
           finalFocus={
-            confirmDelete || confirmRollback || showAccess
+            confirmDelete || confirmRollback || showAccess || showSetup
               ? false
               : deleteTrigger
           }
@@ -90,6 +101,11 @@ export function PluginMenu({
           <MenuItem onClick={() => setShowAccess(true)}>
             {t`Review access`}
           </MenuItem>
+          {setup && (
+            <MenuItem onClick={() => setShowSetup(true)}>
+              {t`Review setup steps`}
+            </MenuItem>
+          )}
           {updates && (
             <MenuCheckboxItem
               ref={updateChoice}
@@ -105,9 +121,9 @@ export function PluginMenu({
               {t`Check for updates automatically`}
             </MenuCheckboxItem>
           )}
-          {toggle && (
-            <MenuItem disabled={toggle.disabled} onClick={toggle.run}>
-              {toggle.label}
+          {onReinstall && (
+            <MenuItem onClick={() => onReinstall(deleteTrigger.current)}>
+              Reinstall
             </MenuItem>
           )}
           {plugin.source === "external" && plugin.previous && (
@@ -135,7 +151,19 @@ export function PluginMenu({
           )}
         </MenuPopup>
       </MenuRoot>
+      {setup && showSetup && (
+        <PluginSetupDialog
+          container={productDialog}
+          setup={setup}
+          onDone={() => setShowSetup(false)}
+          finalFocus={deleteTrigger}
+        />
+      )}
       <Dialog
+        container={productDialog}
+        placement={productDialog ? "inline" : undefined}
+        size={productDialog ? "medium" : "default"}
+        closeVariant={productDialog ? "glass" : "subtle"}
         open={showAccess}
         onOpenChange={setShowAccess}
         title={t`What this plugin can do`}

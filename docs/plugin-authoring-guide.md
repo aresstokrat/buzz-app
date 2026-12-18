@@ -221,6 +221,18 @@ The host returns after the local journal commits. Reuse the same ID for a
 retry. It belongs to this plugin, community, account and calling agent.
 Changing any part of the intent under the same ID fails.
 
+When saving a conversation destination for future replies, use the captured
+relay session's optional `registerMessageAddress({ channel, root, replyTo? })`.
+Call it while the host still has the signed root and any nested reply. The
+host verifies the exact address and saves it for this account and community.
+`registered` confirms the local save. `needs-recovery` means the host saved
+a short-lived request to look up missing events in the background.
+Only active streams and forums with confirmed local access support registration.
+The host returns `unavailable` for invalid routes, other conversations, cached
+or pending channels, and a full recovery queue. Registration grants no posting
+access and makes no foreground relay request. With older hosts, skip registration
+and use the existing send path.
+
 To learn before other work whether a message can be admitted, call
 `messageDelivery.postingAccess?.(caller, { channel, root?, replyTo? })`. It
 answers `allowed`, `denied` or `unknown` for one of the owner's agents and
@@ -788,6 +800,23 @@ On older hosts, `sendHeld` can still queue a held event and return its ID.
 If you require the local receipt, check for
 `sendHeldWithReceipt` and stop before enqueue when it is absent.
 
+### Send a held message that waits for the relay
+
+Use `session.outbox.sendHeldWaitingWithReceipt` when a message needs both a
+local receipt and an async publication check. For example, a review plugin
+can queue a message while it confirms the shared review target. The arguments
+and result match `sendHeldWithReceipt`. Check that the method exists before
+enqueueing if your plugin requires this behavior.
+
+While the event is within the relay's 15-minute validity window, the host
+finishes the hold and the membership checks before it starts the publish
+deadline. Dismissal can end this wait, and a rejected hold fails the attempt.
+The transcript stays quiet during the wait and after a relay acknowledgment.
+Failure and uncertain delivery still show feedback. Retry uses the same
+event and calls the hold again. After a reload, pass a new hold to `retry`.
+After the validity window, retry follows the expired-event rules below and
+still needs the hold.
+
 ### Send a message that waits for the relay
 
 `session.outbox.send` fails a message when the relay does not answer within
@@ -1246,6 +1275,55 @@ floating-action placement, so a grouped reader should keep its fallback on
 hosts without the marker. Omitted, null and detached refs use the normal action
 bounds. Wheel input over floating actions follows their nearest scroll
 container, independently of this prop.
+
+## Raised message previews
+
+A workspace can float a recent message over its content. A notification
+inbox can show the same preview above a list. Check both capabilities first.
+Older hosts omit the bubble and can ignore `preview`, so use a safe local
+summary if either is missing.
+
+```tsx
+const { MessageBubble, MessageBody } = ctx.conversation.ui;
+if (!MessageBubble || MessageBody.supportsPreview !== true)
+  return <span>New message</span>;
+
+return (
+  <MessageBubble own={own}>
+    <MessageBody
+      preview
+      row={row}
+      session={session}
+      scope={session.scope}
+      participantProfiles={session.profiles.snapshot()}
+      media={session.media}
+      onOpenLink={openLink}
+      canOpenLink={canOpenLink}
+    />
+  </MessageBubble>
+);
+```
+
+Pass the original loaded message and its session. Set `own` for the viewer's
+own messages, accounting for verified relay attribution. The bubble supplies
+the raised fill, ink, padding and shadow in either chat density. It adds no
+actions. The caller decides which messages to show and owns placement,
+attachments and controls. Clip inside the bubble and keep clipped anchors
+out of the tab order. The ordinary body's `lines` clamp does not apply here.
+
+Preview uses message Markdown, keeps spoilers masked and shows only the brief
+of a details message. It uses displayable fallback text or a neutral label
+for structured messages. Above 4,096 UTF-16 code units of Markdown source,
+it shows a neutral label without parsing the message. This limit applies
+before extracting a brief and counts a forward's note and copy together.
+Links with blank labels are omitted.
+
+Preview mounts no plugin renderers, media, copy controls
+or hover cards. Links use local access evidence without requesting lookups.
+On activation, `onOpenLink` can handle a link by returning true. Otherwise
+Buzz routes valid internal destinations in the session and leaves ordinary
+web links to the browser. Unavailable references stay text. Without
+`preview`, the ordinary body can still show interactive plugin content.
 
 ## Message cards
 

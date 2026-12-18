@@ -1,10 +1,25 @@
 import { useLingui } from "@lingui/react/macro";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { PluginRows, publisherRow } from "./PluginShelf";
+import { PluginListingRow } from "../features/marketplace/PluginListingRow";
+import { usePluginReview } from "../features/marketplace/PluginProductDialog";
+import { checkoutDescription } from "./PluginCheckout";
+import { PluginDetailHeader } from "./PluginDetailHeader";
+import { PublisherPluginOverview } from "./PublisherMarketplace";
+import {
+  publisherCatalogName,
+  type PublisherMarketplaceListing,
+} from "../features/marketplace/publisher-catalog";
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { Button } from "../shared/design-system/ui/Button";
 import { Dialog } from "../shared/design-system/ui/Dialog";
 import { InlineHeader } from "../shared/design-system/ui/Header";
 import { PreferenceRow } from "../shared/design-system/ui/PreferenceRow";
-import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { Switch } from "../shared/design-system/ui/Switch";
 import { gitScope } from "../plugins/git-scope";
 import { installOnly, offeredManaged } from "../plugins/managed";
@@ -16,6 +31,7 @@ import type {
   ManagedPlugins as ManagedPolicy,
   ManagedState,
   PluginInfo,
+  ReviewedUrlUpdate,
 } from "../plugins/types";
 import { PluginAccessReview } from "./PluginAccessReview";
 import type { UrlPluginSource } from "../features/navigation/targets";
@@ -51,24 +67,91 @@ const location = (entry: ReviewEntry) =>
           ...(entry.path === "." ? [] : [entry.path]),
         ].join(" · ");
 
+export function managedPluginListing(
+  entry: ManagedEntry,
+  listings: readonly PublisherMarketplaceListing[] | null | undefined,
+) {
+  if (!("sha256" in entry)) return undefined;
+  const candidates = listings?.filter(
+    ({ artifact }) =>
+      artifact.id === entry.id && artifact.sha256 === entry.sha256,
+  );
+  if (!candidates?.length) return undefined;
+  const exact = candidates.filter(({ artifact }) => artifact.url === entry.url);
+  if (exact.length === 1) return exact[0];
+  // A single mirror can supply metadata, but setup is outside the artifact digest.
+  if (candidates.length === 1 && candidates[0]) {
+    const { setup: _setup, ...metadata } = candidates[0];
+    return metadata;
+  }
+  return undefined;
+}
+
+export function searchManagedPlugins(
+  managed: ManagedPolicy | undefined,
+  listings: readonly PublisherMarketplaceListing[] | null | undefined,
+  query = "",
+) {
+  if (managed?.status !== "ready") return [];
+  const match = query.trim().toLowerCase();
+  return managed.plugins.filter((entry) => {
+    if (!offeredManaged(entry, managed.source)) return false;
+    if (!match) return true;
+    const listing = managedPluginListing(entry, listings);
+    return [
+      entry.id,
+      listing?.name,
+      listing?.tagline,
+      listing?.description,
+    ].some((value) => value?.toLowerCase().includes(match));
+  });
+}
+
 export function ManagedPlugins({
   plugins,
   managed,
+  listings,
+  installCounts,
+  matchingRows,
+  detailId,
+  onBrowse,
   catalog,
   busy,
   authorizeGit,
   holdReview,
+  productDialog,
+  productVisit,
+  renderProduct,
+  onProductInstalled,
 }: {
   plugins: PluginManager;
   managed: ManagedPolicy | undefined;
+  detailId?: string;
+  matchingRows?: readonly ManagedEntry[];
+  onBrowse?: ((id: string, trigger: HTMLButtonElement) => void) | undefined;
+  installCounts?: ReadonlyMap<string, number> | undefined;
+  listings?: readonly PublisherMarketplaceListing[] | null | undefined;
   catalog: Catalog;
   busy: boolean;
   authorizeGit?: Authorize | undefined;
   holdReview?: (() => () => void) | undefined;
+  productDialog?: HTMLElement | undefined;
+  productVisit?: boolean | undefined;
+  renderProduct?:
+    | ((body: ReactNode, returning?: boolean) => ReactNode)
+    | undefined;
+  onProductInstalled?:
+    | ((
+        outcome: "installed" | "updated",
+        name: string,
+        listing?: PublisherMarketplaceListing,
+      ) => void)
+    | undefined;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const [reviewingId, setReviewingId] = useState<string>();
   const trigger = useRef<HTMLElement | null>(null);
+  const reviewed = useRef(false);
   if (!plugins.imports || !managed) return null;
   const path = managed.status === "invalid" ? managed.path : "";
   const source = managed.status === "ready" ? managed.source : "";
@@ -103,14 +186,108 @@ export function ManagedPlugins({
       }
       authorizeGit={authorizeGit}
       holdReview={holdReview}
+      productDialog={productDialog}
+      visit={productVisit}
+      onInstalled={(outcome, name) =>
+        onProductInstalled?.(
+          outcome,
+          name,
+          outcome === "installed" && reviewingEntry
+            ? managedPluginListing(reviewingEntry, listings)
+            : undefined,
+        )
+      }
       returnFocus={() => trigger.current}
       onClose={() => setReviewingId(undefined)}
     />
   ) : null;
-  const rows =
-    managed.status === "ready"
-      ? managed.plugins.filter((entry) => offeredManaged(entry, managed.source))
-      : [];
+  const rows = matchingRows ?? searchManagedPlugins(managed, listings);
+  const reviewAction = (
+    entry: ManagedEntry,
+    name: string,
+    compact = false,
+    hovered = false,
+  ) => {
+    const label =
+      entry.state === "missing"
+        ? t`Install`
+        : compact
+          ? t`Update`
+          : t`Review update`;
+    return (
+      <Button
+        size="sm"
+        variant={
+          hovered || (!compact && entry.state === "missing")
+            ? "prominent"
+            : "subtle"
+        }
+        disabled={busy}
+        aria-label={t`${label} ${name}`}
+        data-plugin-install-action={renderProduct ? "" : undefined}
+        onClick={(event) => {
+          trigger.current = event.currentTarget;
+          if (onBrowse) onBrowse(entry.id, event.currentTarget);
+          else {
+            reviewed.current = true;
+            setReviewingId(entry.id);
+          }
+        }}
+      >
+        {label}
+      </Button>
+    );
+  };
+  if (detailId !== undefined) {
+    if (renderProduct && review) return review;
+    const entry =
+      managed.status === "ready"
+        ? managed.plugins.find((item) => item.id === detailId)
+        : undefined;
+    if (!entry) {
+      const unavailable = (
+        <p role="status">{t`This recommendation is unavailable.`}</p>
+      );
+      return renderProduct ? renderProduct(unavailable) : unavailable;
+    }
+    const listing = managedPluginListing(entry, listings);
+    const name = listing?.name ?? entry.id;
+    const provenance = (
+      <span className={styles.pluginInstallBadge}>
+        {t`Recommended by ${source}`}
+      </span>
+    );
+    const action =
+      offeredManaged(entry, source) &&
+      entry.state !== "other" &&
+      reviewAction(entry, name);
+    const body = listing ? (
+      <PublisherPluginOverview
+        key={listing.slug}
+        installed={entry.state !== "missing"}
+        listing={listing}
+        action={action}
+        provenance={provenance}
+      />
+    ) : (
+      <section aria-label={name} className="flex flex-col gap-4">
+        <PluginDetailHeader
+          name={name}
+          description={location(entry)}
+          provenance={provenance}
+        />
+        {action && <div>{action}</div>}
+      </section>
+    );
+    return renderProduct ? (
+      renderProduct(body, reviewed.current)
+    ) : (
+      <>
+        {body}
+        {review}
+      </>
+    );
+  }
   const section =
     managed.status === "loading" ? (
       <section
@@ -118,6 +295,7 @@ export function ManagedPlugins({
         className={styles.pluginCoreSection}
       >
         <InlineHeader
+          size="large"
           id="managed-plugins-title"
           title={t`Recommended plugins`}
         />
@@ -131,6 +309,7 @@ export function ManagedPlugins({
         className={styles.pluginCoreSection}
       >
         <InlineHeader
+          size="large"
           id="managed-plugins-title"
           title={t`Recommended plugins unavailable`}
           actions={
@@ -154,6 +333,7 @@ export function ManagedPlugins({
         className={styles.pluginCoreSection}
       >
         <InlineHeader
+          size="large"
           id="managed-plugins-title"
           title={t`Recommended plugins unavailable`}
         />
@@ -163,74 +343,83 @@ export function ManagedPlugins({
         </p>
       </section>
     ) : rows.length || managed.problems.length ? (
-      <section
-        aria-labelledby="managed-plugins-title"
-        className={styles.pluginCoreSection}
+      <PluginRows
+        labelledBy="managed-plugins-title"
+        layout={onBrowse ? "plain" : "rows"}
+        header={
+          <InlineHeader
+            size="large"
+            id="managed-plugins-title"
+            title={
+              <span className={styles.pluginCategoryTitle}>
+                {rows.length
+                  ? t`Recommended by ${source}`
+                  : t`Recommended plugins`}
+              </span>
+            }
+          />
+        }
+        notice={
+          managed.problems.length > 0 && (
+            <div role="status" className="mt-3 text-body-sm text-muted">
+              <p className="m-0">
+                {t`Some entries in the managed plugin file were ignored:`}
+              </p>
+              <ul className="mb-0 mt-1 list-disc space-y-1 break-words pl-4">
+                {managed.problems.map((problem) => (
+                  <li key={problem}>{problem}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
       >
-        <InlineHeader
-          id="managed-plugins-title"
-          title={
-            rows.length ? t`Recommended by ${source}` : t`Recommended plugins`
-          }
-        />
-        {rows.length > 0 && (
-          <SettingsGroup>
-            {rows.map((entry) => {
-              const id = entry.id;
-              const loc = location(entry);
-              return (
-                <PreferenceRow
-                  key={entry.id}
-                  title={entry.id}
-                  subtitle={
-                    entry.state === "other"
-                      ? t`Installed from a different source. Remove it to review the recommended version. ${loc}`
-                      : entry.state === "outdated"
-                        ? t`Update recommended. ${loc}`
-                        : loc
-                  }
-                  trailing={
-                    entry.state === "other" ? undefined : (
-                      <Button
-                        size="sm"
-                        variant={
-                          entry.state === "missing" ? "prominent" : "subtle"
-                        }
-                        disabled={busy}
-                        aria-label={
-                          entry.state === "missing"
-                            ? t`Review and install ${id}`
-                            : t`Review update ${id}`
-                        }
-                        onClick={(event) => {
-                          trigger.current = event.currentTarget;
-                          setReviewingId(entry.id);
-                        }}
-                      >
-                        {entry.state === "missing"
-                          ? t`Review and install`
-                          : t`Review update`}
-                      </Button>
-                    )
-                  }
-                />
-              );
-            })}
-          </SettingsGroup>
-        )}
-        {managed.problems.length > 0 && (
-          <div role="status" className="mt-3 text-body-sm text-muted">
-            <p className="m-0">
-              {t`Some entries in the managed plugin file were ignored:`}
-            </p>
-            <ul className="mb-0 mt-1 list-disc space-y-1 break-words pl-4">
-              {managed.problems.map((problem) => (
-                <li key={problem}>{problem}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </section>
+        {rows.length > 0 &&
+          rows.map((entry) => {
+            const listing = managedPluginListing(entry, listings);
+            const row = listing
+              ? publisherRow(listing, installCounts, i18n)
+              : undefined;
+            const name = row?.title ?? entry.id;
+            const description = row?.subtitle ?? location(entry);
+            const status =
+              entry.state === "other"
+                ? t`Installed from a different source. Remove it to review the recommended version.`
+                : entry.state === "outdated"
+                  ? t`Update recommended.`
+                  : "";
+            const subtitle = [status, description].filter(Boolean).join(" ");
+            return onBrowse ? (
+              <PluginListingRow
+                key={entry.id}
+                title={name}
+                marketplace={listing ? publisherCatalogName : undefined}
+                subtitle={subtitle}
+                metadata={row?.metadata}
+                label={t`View ${name} recommendation`}
+                logo={row?.logo}
+                previewMedia={listing}
+                onOpen={(event) => onBrowse(entry.id, event.currentTarget)}
+                action={
+                  entry.state === "other"
+                    ? undefined
+                    : (hovered) => reviewAction(entry, name, true, hovered)
+                }
+              />
+            ) : (
+              <PreferenceRow
+                key={entry.id}
+                title={name}
+                subtitle={subtitle}
+                trailing={
+                  entry.state === "other"
+                    ? undefined
+                    : reviewAction(entry, name)
+                }
+              />
+            );
+          })}
+      </PluginRows>
     ) : null;
   // The review stays at one position so a changing group never remounts it mid-install.
   return (
@@ -238,66 +427,6 @@ export function ManagedPlugins({
       {section}
       {review}
     </>
-  );
-}
-
-/** Details-page replacement for the generic update check, which would follow the reference tip. */
-export function ManagedPluginUpdate({
-  plugins,
-  catalog,
-  busy,
-  source,
-  entry,
-  authorizeGit,
-  holdReview,
-  returnFocus,
-}: {
-  plugins: PluginManager;
-  catalog: Catalog;
-  busy: boolean;
-  source: string;
-  entry: ManagedEntry;
-  authorizeGit?: Authorize | undefined;
-  holdReview?: (() => () => void) | undefined;
-  returnFocus?: () => HTMLElement | null;
-}) {
-  const { t } = useLingui();
-  const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  return (
-    <section aria-label={t`Managed updates`} className="flex flex-col gap-2">
-      <p className="m-0 text-body-sm text-muted">
-        {entry.state === "outdated"
-          ? t`${source} recommends a different version of this plugin.`
-          : t`Updates follow the recommendation from ${source}.`}
-      </p>
-      {entry.state === "outdated" && (
-        <div>
-          <Button
-            ref={trigger}
-            size="sm"
-            variant="prominent"
-            disabled={busy}
-            onClick={() => setOpen(true)}
-          >
-            {t`Review update`}
-          </Button>
-        </div>
-      )}
-      {open && (
-        <ManagedPluginReview
-          plugins={plugins}
-          catalog={catalog}
-          busy={busy}
-          source={source}
-          entry={entry}
-          authorizeGit={authorizeGit}
-          holdReview={holdReview}
-          returnFocus={() => returnFocus?.() ?? trigger.current}
-          onClose={() => setOpen(false)}
-        />
-      )}
-    </section>
   );
 }
 
@@ -331,8 +460,11 @@ export function ManagedPluginReview({
   requestedBy,
   refusal,
   recheck,
+  reviewedUpdate,
   confirm,
   returnFocus,
+  productDialog,
+  visit,
   onInstalled,
   onOpen,
   onClose,
@@ -349,19 +481,25 @@ export function ManagedPluginReview({
   requestedBy?: Readonly<{ name: string; reason: string }> | undefined;
   /** Refuses the install as the review opens, before downloading anything. */
   refusal?: string | undefined;
+  reviewedUpdate?: ReviewedUrlUpdate;
   /** Run as the owner confirms; a returned reason refuses the install. */
   recheck?: (() => string | undefined) | undefined;
   /** Marks the install as confirmed until the returned function runs. */
   confirm?: (() => () => void) | undefined;
   returnFocus: () => HTMLElement | false | null;
+  productDialog?: HTMLElement | undefined;
+  visit?: boolean | undefined;
   /** Reports whether the install added the plugin or replaced one present as it started. */
-  onInstalled?: (outcome: "installed" | "updated") => void;
+  onInstalled?:
+    | ((outcome: "installed" | "updated", name: string) => void)
+    | undefined;
   /** Shows the installed plugin a refusal names. */
   onOpen?: (() => void) | undefined;
   onClose: () => void;
 }) {
   const { t } = useLingui();
   const cancel = useRef<HTMLButtonElement>(null);
+  usePluginReview(!!productDialog);
   const imports = plugins.imports;
   const key = entry && entryKey(entry);
   useEffect(() => holdReview?.(), [holdReview]);
@@ -390,7 +528,9 @@ export function ManagedPluginReview({
       const wantedId = wanted.id;
       try {
         if ("url" in wanted) {
-          const preview = await imports.url(wanted.url, wanted.sha256);
+          const preview = reviewedUpdate
+            ? await imports.url(wanted.url, wanted.sha256, reviewedUpdate)
+            : await imports.url(wanted.url, wanted.sha256);
           if (!preview) throw new Error(t`No plugin found at this URL.`);
           if (!current.active) {
             discard(preview.token);
@@ -503,7 +643,9 @@ export function ManagedPluginReview({
   const candidate = ready
     ? review.preview.candidates.find((item) => item.path === review.path)
     : undefined;
-  const updating = !!existing;
+  const updating = !!existing || !!reviewedUpdate;
+  const reinstall =
+    reviewedUpdate && reviewedUpdate.installed.sha256 === reviewedUpdate.sha256;
   const sameRevision = !!candidate && candidate.revision === existing?.revision;
   const rollbackWarning =
     existing?.source === "external"
@@ -568,7 +710,10 @@ export function ManagedPluginReview({
       await imports?.discard(value).catch(() => {});
       if (!alreadyInstalled && enable)
         await plugins.change("enable", wanted.id);
-      onInstalled?.(alreadyInstalled ? "updated" : "installed");
+      onInstalled?.(
+        alreadyInstalled ? "updated" : "installed",
+        candidate.manifest.name,
+      );
       onClose();
     } finally {
       unconfirm?.();
@@ -579,10 +724,21 @@ export function ManagedPluginReview({
 
   const busy = installing || managing || !ready;
   const requestedByName = requestedBy?.name;
+  const placement = productDialog ? "inline" : undefined;
   const name = candidate?.manifest.name ?? entry?.id ?? "plugin";
+  const access = candidate && (
+    <PluginAccessReview
+      manifest={candidate.manifest}
+      previousManifest={existing?.manifest}
+    />
+  );
   if ((refusal || opened) && !installing)
     return (
       <Dialog
+        placement={placement}
+        closeVariant={productDialog ? "glass" : "subtle"}
+        container={productDialog}
+        visit={!!visit}
         open={!opened}
         onOpenChange={(next) => {
           if (!next) onClose();
@@ -593,7 +749,7 @@ export function ManagedPluginReview({
         initialFocus={cancel}
         title={t`Already installed`}
         description={refusal}
-        size="compact"
+        size={productDialog ? "medium" : "compact"}
         dismissOnOutsideClick
         finalFocus={returnFocus}
         actions={
@@ -618,6 +774,10 @@ export function ManagedPluginReview({
     );
   return (
     <Dialog
+      placement={placement}
+      closeVariant={productDialog ? "glass" : "subtle"}
+      container={productDialog}
+      visit={!!visit}
       open
       onOpenChange={(next) => {
         if (!next) onClose();
@@ -626,7 +786,11 @@ export function ManagedPluginReview({
       title={
         ready ? (
           updating ? (
-            t`Update ${name}`
+            reinstall ? (
+              t`Reinstall ${name}`
+            ) : (
+              t`Update ${name}`
+            )
           ) : (
             <>
               {t`Review `}
@@ -640,14 +804,29 @@ export function ManagedPluginReview({
           t`Review ${name}`
         )
       }
-      description={
+      description={checkoutDescription(
+        productDialog && ready && candidate && entry
+          ? {
+              id: candidate.manifest.id,
+              source:
+                "folder" in entry
+                  ? importLocation(review.preview, review.path)
+                  : location(entry),
+              release:
+                "url" in entry
+                  ? { label: "SHA-256", value: entry.sha256 }
+                  : review.preview.commit
+                    ? { label: "Commit", value: review.preview.commit }
+                    : undefined,
+            }
+          : undefined,
         ready && !updating
           ? requestedBy
             ? t`Requested by ${requestedByName}. Only install code you trust.`
             : t`Recommended by ${source}. Only install code you trust.`
-          : undefined
-      }
-      size={ready && updating ? "compact" : "wide"}
+          : undefined,
+      )}
+      size={productDialog ? "medium" : ready && updating ? "compact" : "wide"}
       preventClose={installing}
       dismissOnOutsideClick
       finalFocus={returnFocus}
@@ -673,7 +852,11 @@ export function ManagedPluginReview({
             </Button>
           )}
           <Button ref={cancel} disabled={installing} onClick={onClose}>
-            {ready ? t`Cancel` : t`Close`}
+            {productDialog && !reviewedUpdate
+              ? t`Back to plugin`
+              : ready
+                ? t`Cancel`
+                : t`Close`}
           </Button>
           {ready && (
             <Button
@@ -682,7 +865,11 @@ export function ManagedPluginReview({
               loading={installing}
               onClick={() => void install()}
             >
-              {updating ? t`Update` : t`Install plugin`}
+              {reinstall
+                ? t`Reinstall`
+                : updating
+                  ? t`Update`
+                  : t`Install plugin`}
             </Button>
           )}
         </>
@@ -718,22 +905,26 @@ export function ManagedPluginReview({
                 {t`This update switches this plugin from Git to a packaged download. The URL below replaces its saved Git source.`}
               </p>
             )}
-          <code className={`${importStyles.sourcePath} break-all`}>
-            {/* A folder as this review read it, which is what installs. */}
-            {"folder" in entry
-              ? importLocation(review.preview, review.path)
-              : location(entry)}
-          </code>
-          {/* Hashes break anywhere; the folder note is prose. */}
-          <p
-            className={`mb-4 mt-1 ${"folder" in entry ? "break-words" : "break-all"} text-caption text-muted`}
-          >
-            {"url" in entry
-              ? `SHA-256: ${entry.sha256}`
-              : "folder" in entry
-                ? t`Edits to the plugin in this folder update live.`
-                : `Commit: ${review.preview.commit}`}
-          </p>
+          {!productDialog && (
+            <>
+              <code className={`${importStyles.sourcePath} break-all`}>
+                {/* A folder as this review read it, which is what installs. */}
+                {"folder" in entry
+                  ? importLocation(review.preview, review.path)
+                  : location(entry)}
+              </code>
+              {/* Hashes break anywhere; the folder note is prose. */}
+              <p
+                className={`mb-4 mt-1 ${"folder" in entry ? "break-words" : "break-all"} text-caption text-muted`}
+              >
+                {"url" in entry
+                  ? `SHA-256: ${entry.sha256}`
+                  : "folder" in entry
+                    ? t`Edits to the plugin in this folder update live.`
+                    : `Commit: ${review.preview.commit}`}
+              </p>
+            </>
+          )}
           {requestedSource && (
             <p className="mb-4 mt-0 break-words">{requestedSource}</p>
           )}
@@ -743,15 +934,12 @@ export function ManagedPluginReview({
             </p>
           ) : (
             <>
-              {sameRevision && (
+              {sameRevision && !reinstall && (
                 <p className="mb-4 mt-0">
                   {t`This plugin’s code already matches this revision. Updating records ${source}’s recommended source and keeps the plugin as it is.`}
                 </p>
               )}
-              <PluginAccessReview
-                manifest={candidate.manifest}
-                previousManifest={existing?.manifest}
-              />
+              {access}
               {rollbackWarning && (
                 <p className="mb-0 mt-4">{rollbackWarning}</p>
               )}
@@ -776,7 +964,10 @@ export function UrlPluginInstallReview({
   holdReview,
   request,
   returnFocus,
+  productDialog,
+  visit,
   onOpenInstalled,
+  onInstalled,
   onClose,
 }: {
   plugins: PluginManager;
@@ -796,8 +987,11 @@ export function UrlPluginInstallReview({
       }>
     | undefined;
   returnFocus: () => HTMLElement | null;
+  productDialog?: HTMLElement | undefined;
+  visit?: boolean | undefined;
   /** Shows the installed plugin when a different source already holds it. */
   onOpenInstalled?: ((id: string) => void) | undefined;
+  onInstalled?: (() => void) | undefined;
   onClose?: (() => void) | undefined;
 }) {
   const { t } = useLingui();
@@ -855,14 +1049,19 @@ export function UrlPluginInstallReview({
       }
       confirm={request && (() => request.confirm(request.id))}
       returnFocus={returnFocus}
-      onInstalled={(outcome) => request?.settle(request.id, outcome)}
+      productDialog={productDialog}
+      visit={visit}
+      onInstalled={(outcome) => {
+        request?.settle(request.id, outcome);
+        if (outcome === "installed") onInstalled?.();
+      }}
       onOpen={onOpenInstalled && (() => onOpenInstalled(source.id))}
       onClose={close}
     />
   );
 }
 
-/** Details for a plugin installed from a pinned artifact URL, which has no update check. */
+/** The saved package stays pinned until the user reviews a replacement. */
 export function UrlPluginDetails({
   source,
 }: {
@@ -882,7 +1081,7 @@ export function UrlPluginDetails({
         {source.sha256}
       </p>
       <p className="m-0 text-muted">
-        {t`This plugin was installed from a single pinned file. To update it, install the newer version from the plugin marketplace or a new install link.`}
+        {t`Buzz saved this exact release. Check Installed for publisher updates or open a new install link to review a different release.`}
       </p>
     </section>
   );

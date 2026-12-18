@@ -402,6 +402,11 @@ msgstr "{0} details"
 msgid "{0} failed"
 msgstr "{0} failed"
 
+#. placeholder {0}: setup.name
+#: src/features/marketplace/PluginProductDialog.tsx
+msgid "{0} installed"
+msgstr "{0} installed"
+
 #. placeholder {0}: current.manifest.name
 #. placeholder {1}: saved ? saved.root : unknownSource
 #. placeholder {2}: source.url
@@ -409,10 +414,25 @@ msgstr "{0} failed"
 msgid "{0} is already installed from {1}; remove it first to install it from {2}."
 msgstr "{0} is already installed from {1}; remove it first to install it from {2}."
 
+#. placeholder {0}: setup.name
+#: src/features/marketplace/PluginProductDialog.tsx
+msgid "{0} is disabled. "
+msgstr "{0} is disabled. "
+
 #. placeholder {0}: file.name
 #: src/features/messages/attachment-draft.ts
 msgid "{0} is empty."
 msgstr "{0} is empty."
+
+#. placeholder {0}: setup.name
+#: src/features/marketplace/PluginProductDialog.tsx
+msgid "{0} is enabled. "
+msgstr "{0} is enabled. "
+
+#. placeholder {0}: setup.name
+#: src/features/marketplace/PluginProductDialog.tsx
+msgid "{0} is installed. Follow these steps to finish setup."
+msgstr "{0} is installed. Follow these steps to finish setup."
 
 #. placeholder {0}: feature.title
 #: src/bundled/bestie/BestieTab.tsx
@@ -438,6 +458,11 @@ msgstr "{0} isn’t ready on this computer."
 #: src/app/DecisionsSettings.tsx
 msgid "{0} keeps this choice until Buzz restarts."
 msgstr "{0} keeps this choice until Buzz restarts."
+
+#. placeholder {0}: listing.name
+#: src/app/MarketplaceDemo.tsx
+msgid "{0} media"
+msgstr "{0} media"
 
 #. placeholder {0}: messageCount ?? hits
 #: src/app/shell/SearchResults.tsx
@@ -489,6 +514,11 @@ msgstr "{0} settings"
 #: src/app/DecisionsSettings.tsx
 msgid "{0} settings are unavailable. You can turn its plugin off in <0>{1}</0>."
 msgstr "{0} settings are unavailable. You can turn its plugin off in <0>{1}</0>."
+
+#. placeholder {0}: setup.name
+#: src/features/marketplace/PluginProductDialog.tsx
+msgid "{0} setup steps"
+msgstr "{0} setup steps"
 
 #. placeholder {0}: provider.name
 #: src/bundled/goose/tabs.tsx
@@ -692,6 +722,10 @@ msgstr "{costPerDay} a day"
 msgid "{count, plural, one {# draft} other {# drafts}}"
 msgstr "{count, plural, one {# draft} other {# drafts}}"
 
+#: src/app/PluginShelf.tsx
+msgid "{count, plural, one {# install} other {# installs}}"
+msgstr "{count, plural, one {# install} other {# installs}}"
+
 #: src/app/shell/SearchResults.tsx
 #: src/bundled/agents/AgentsPage.tsx
 msgid "{count, plural, one {# member} other {# members}}"
@@ -700,6 +734,10 @@ msgstr "{count, plural, one {# member} other {# members}}"
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "{count, plural, one {# message after yours} other {# messages after yours}}, {from}"
 msgstr "{count, plural, one {# message after yours} other {# messages after yours}}, {from}"
+
+#: src/app/PluginShelf.tsx
+msgid "{count, plural, one {# plugin} other {# plugins}}"
+msgstr "{count, plural, one {# plugin} other {# plugins}}"
 
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "{count, plural, one {# reply after yours} other {# replies after yours}}, {from}"
@@ -976,6 +1014,10 @@ msgstr "{kindLabel} · {repositoryName}"
 msgid "{label} (unavailable)"
 msgstr "{label} (unavailable)"
 
+#: src/app/ManagedPlugins.tsx
+msgid "{label} {name}"
+msgstr "{label} {name}"
+
 #: src/bundled/workflows/cronExpression.ts
 msgid "{label} contains “{atom}”, which is not a supported value."
 msgstr "{label} contains “{atom}”, which is not a supported value."
@@ -1176,10 +1218,6 @@ msgstr "{name} rec."
 #: src/app/shell/SearchResults.tsx
 msgid "{name} replied in a thread"
 msgstr "{name} replied in a thread"
-
-#: src/app/MarketplaceDemo.tsx
-msgid "{name} screenshots"
-msgstr "{name} screenshots"
 
 #: src/bundled/agents/BestieChoice.tsx
 msgid "{name} stays in Agents, with your chats in your DMs. Its check-ins stop. Its memory rules and private channels stay; turn them off in its Former Bestie tab on the device it runs on."
@@ -1464,10 +1502,6 @@ msgstr "{skipped, plural, one {# skipped} other {# skipped}}"
 msgid "{skipped} opens not timed: no visible messages to paint."
 msgstr "{skipped} opens not timed: no visible messages to paint."
 
-#: src/app/ManagedPlugins.tsx
-msgid "{source} recommends a different version of this plugin."
-msgstr "{source} recommends a different version of this plugin."
-
 #: src/features/messages/ComposerAttachments.tsx
 msgid "{statusWord} {fileName}"
 msgstr "{statusWord} {fileName}"
@@ -1745,6 +1779,7 @@ msgstr "A file couldn’t upload. Follow the guidance on each file that shows an
 msgid "a JSON file"
 msgstr "a JSON file"
 
+#: src/app/LinkedPluginOverview.tsx
 #: src/app/Settings.tsx
 msgid "A link"
 msgstr "A link"
@@ -3388,6 +3423,10 @@ msgstr "Back"
 msgid "Back to {0}"
 msgstr "Back to {0}"
 
+#: src/app/PublisherMarketplace.tsx
+msgid "Back to {publisherCatalogName}"
+msgstr "Back to {publisherCatalogName}"
+
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "Back to agent settings"
 msgstr "Back to agent settings"
@@ -3415,6 +3454,10 @@ msgstr "Back to feedback"
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Back to members"
 msgstr "Back to members"
+
+#: src/app/ManagedPlugins.tsx
+msgid "Back to plugin"
+msgstr "Back to plugin"
 
 #: src/bundled/claude-code/tabs.tsx
 #: src/bundled/codex/tabs.tsx
@@ -3930,6 +3973,10 @@ msgstr "Buzz Plugins"
 msgid "Buzz resolves the program without an executable hash pin."
 msgstr "Buzz resolves the program without an executable hash pin."
 
+#: src/app/ManagedPlugins.tsx
+msgid "Buzz saved this exact release. Check Installed for publisher updates or open a new install link to review a different release."
+msgstr "Buzz saved this exact release. Check Installed for publisher updates or open a new install link to review a different release."
+
 #: src/app/PluginAccessReview.tsx
 msgid "Buzz settings:"
 msgstr "Buzz settings:"
@@ -3958,7 +4005,9 @@ msgstr "Buzzin’"
 msgid "by"
 msgstr "by"
 
+#. placeholder {0}: listing.owner
 #. placeholder {0}: plugin.publisher
+#: src/app/PluginShelf.tsx
 #: src/app/Settings.tsx
 msgid "By {0}"
 msgstr "By {0}"
@@ -4232,11 +4281,15 @@ msgstr "Capture timings"
 msgid "Categories"
 msgstr "Categories"
 
-#: src/app/PluginOverview.tsx
+#: src/app/PublisherMarketplace.tsx
 #: src/app/Settings.tsx
 #: src/bundled/relay-staff/Feedback.tsx
 msgid "Category"
 msgstr "Category"
+
+#: src/app/PluginShelf.tsx
+msgid "Category previews"
+msgstr "Category previews"
 
 #: src/features/profiles/AvatarEditor.tsx
 msgid "Centered"
@@ -4627,6 +4680,10 @@ msgstr "Chats"
 #: src/features/solo/DefaultLifetimeSettings.tsx
 msgid "Chats you start with New chat in this community begin with this lifetime. You can change it in a chat’s settings."
 msgstr "Chats you start with New chat in this community begin with this lifetime. You can change it in a chat’s settings."
+
+#: src/app/Settings.tsx
+msgid "Check access again"
+msgstr "Check access again"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Check access and share"
@@ -5415,6 +5472,7 @@ msgstr "Clock preference wasn’t saved"
 #: src/bundled/goose/tabs.tsx
 #: src/bundled/voice-notes/VoiceCapture.tsx
 #: src/features/host/SecretEntryForm.tsx
+#: src/features/marketplace/PluginProductDialog.tsx
 #: src/features/messages/MessageManagement.tsx
 #: src/features/solo/ConvertToChannel.tsx
 #: src/features/solo/NewWorkspace.tsx
@@ -6239,6 +6297,10 @@ msgstr "Copy code"
 msgid "Copy code block"
 msgstr "Copy code block"
 
+#: src/features/marketplace/PluginProductDialog.tsx
+msgid "Copy command"
+msgstr "Copy command"
+
 #: src/features/communities/CommunityPickerItem.tsx
 msgid "Copy community URL"
 msgstr "Copy community URL"
@@ -6254,6 +6316,10 @@ msgstr "Copy full body"
 #: src/app/IdentityBadge.tsx
 msgid "Copy full Buzz ID"
 msgstr "Copy full Buzz ID"
+
+#: src/features/messages/MessageActionBar.tsx
+msgid "Copy highlight"
+msgstr "Copy highlight"
 
 #: src/features/messages/ImageReviewStage.tsx
 #: src/features/messages/MediaContextMenu.tsx
@@ -6273,11 +6339,16 @@ msgstr "Copy key"
 #: src/bundled/huddles/HuddleLauncher.tsx
 #: src/bundled/moderation/CommunityAdmin.tsx
 #: src/features/conversation/MessageLink.tsx
+#: src/features/marketplace/PluginProductDialog.tsx
 #: src/features/messages/ComposerLinkMenu.tsx
 #: src/features/messages/ForwardMessage.tsx
 #: src/features/messages/MessageActionBar.tsx
 msgid "Copy link"
 msgstr "Copy link"
+
+#: src/features/messages/MessageActionBar.tsx
+msgid "Copy link URL"
+msgstr "Copy link URL"
 
 #: src/features/messages/MessageActionBar.tsx
 msgid "Copy message"
@@ -6328,6 +6399,10 @@ msgstr "Copy text"
 #: src/app/ExternalIdentityAuthorization.tsx
 msgid "Copy this public key from the application’s identity settings."
 msgstr "Copy this public key from the application’s identity settings."
+
+#: src/features/marketplace/PluginProductDialog.tsx
+msgid "Copy to clipboard"
+msgstr "Copy to clipboard"
 
 #: src/app/CommunityLocalSettings.tsx
 #: src/bundled/workflows/WorkflowWebhookSecretDialog.tsx
@@ -6892,6 +6967,10 @@ msgstr "Couldn’t copy image"
 msgid "Couldn’t copy image. Try again."
 msgstr "Couldn’t copy image. Try again."
 
+#: src/features/marketplace/PluginProductDialog.tsx
+msgid "Couldn’t copy setup instructions. Try again."
+msgstr "Couldn’t copy setup instructions. Try again."
+
 #: src/features/messages/MessageComposer.tsx
 msgid "Couldn’t copy text"
 msgstr "Couldn’t copy text"
@@ -6918,6 +6997,7 @@ msgstr "Couldn’t copy the link."
 msgid "Couldn’t copy the link. Try again from the link menu."
 msgstr "Couldn’t copy the link. Try again from the link menu."
 
+#: src/features/marketplace/PluginProductDialog.tsx
 #: src/features/messages/ComposerLinkMenu.tsx
 #: src/features/messages/ForwardMessage.tsx
 msgid "Couldn’t copy the link. Try again."
@@ -7117,6 +7197,14 @@ msgstr "Couldn’t load settings"
 #: src/bundled/agents/AgentBrowse.tsx
 msgid "Couldn’t load shared agents."
 msgstr "Couldn’t load shared agents."
+
+#: src/app/LinkedPluginOverview.tsx
+msgid "Couldn’t load the Marketplace catalog."
+msgstr "Couldn’t load the Marketplace catalog."
+
+#: src/app/PublisherMarketplace.tsx
+msgid "Couldn’t load this catalog. Check your connection and try again."
+msgstr "Couldn’t load this catalog. Check your connection and try again."
 
 #: src/features/messages/ForwardMessage.tsx
 msgid "Couldn’t load this message. It may have been deleted, or you no longer have access."
@@ -7967,6 +8055,10 @@ msgstr "Delivery not yet confirmed."
 msgid "Delivery not yet confirmed. {deliveryError}"
 msgstr "Delivery not yet confirmed. {deliveryError}"
 
+#: src/bundled/watching/WatchRow.tsx
+msgid "Delivery uncertain"
+msgstr "Delivery uncertain"
+
 #: src/app/AppearanceSettings.tsx
 msgid "Density"
 msgstr "Density"
@@ -8047,6 +8139,7 @@ msgstr "Diagnostics"
 #: src/bundled/diffs/DiffMessage.tsx
 #: src/bundled/workflows/WorkflowLanding.tsx
 #: src/features/messages/MessageRow.tsx
+#: src/features/messages/PluginMessageBody.tsx
 msgid "Diff"
 msgstr "Diff"
 
@@ -8165,6 +8258,18 @@ msgstr "Discard voice note"
 msgid "Discard your draft and reload the saved Canvas?"
 msgstr "Discard your draft and reload the saved Canvas?"
 
+#: src/app/Settings.tsx
+msgid "Discover plugins built by the Buzz community."
+msgstr "Discover plugins built by the Buzz community."
+
+#: src/app/Settings.tsx
+msgid "Discover plugins recommended for your workspace."
+msgstr "Discover plugins recommended for your workspace."
+
+#: src/app/PublisherMarketplace.tsx
+msgid "Discover popular plugins and integrations for your workspace."
+msgstr "Discover popular plugins and integrations for your workspace."
+
 #: src/app/ClientMetricsPanel.tsx
 msgid "Disk"
 msgstr "Disk"
@@ -8178,6 +8283,7 @@ msgstr "Disk, late"
 #: src/bundled/relay-staff/Reports.tsx
 #: src/features/agents/AgentConnectionSetup.tsx
 #: src/features/channel-navigation/ChannelNavigationState.tsx
+#: src/features/marketplace/PluginProductDialog.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -8288,7 +8394,7 @@ msgstr "Dock unread badge"
 msgid "docs"
 msgstr "docs"
 
-#: src/app/PluginOverview.tsx
+#: src/app/PublisherMarketplace.tsx
 msgid "Docs"
 msgstr "Docs"
 
@@ -8912,11 +9018,6 @@ msgstr "Enforcing…"
 msgid "Engineering"
 msgstr "Engineering"
 
-#. placeholder {0}: shot.caption
-#: src/app/MarketplaceDemo.tsx
-msgid "Enlarge screenshot: {0}"
-msgstr "Enlarge screenshot: {0}"
-
 #: src/features/conversation/ComposerCompletions.tsx
 msgid "Enter"
 msgstr "Enter"
@@ -9022,6 +9123,14 @@ msgstr "Errors"
 #: src/bundled/relay-staff/Reports.tsx
 msgid "Escalate"
 msgstr "Escalate"
+
+#: src/app/Settings.tsx
+msgid "Essential"
+msgstr "Essential"
+
+#: src/app/Settings.tsx
+msgid "Essentials"
+msgstr "Essentials"
 
 #: src/bundled/usage/UsagePage.tsx
 msgid "Estimated cost"
@@ -9170,11 +9279,24 @@ msgstr "Expires in {left} s"
 msgid "Explicit mentions"
 msgstr "Explicit mentions"
 
+#: src/app/PluginShelf.tsx
+msgid "Explore all"
+msgstr "Explore all"
+
+#: src/app/PluginShelf.tsx
+msgid "Explore all · {title} {count, plural, one {# plugin} other {# plugins}}"
+msgstr "Explore all · {title} {count, plural, one {# plugin} other {# plugins}}"
+
+#: src/app/Settings.tsx
+msgid "Explore order"
+msgstr "Explore order"
+
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Explore the marketplace"
 msgstr "Explore the marketplace"
 
 #: src/app/plugin-categories.ts
+#: src/app/Settings.tsx
 msgid "Explore the plugins that come with Buzz."
 msgstr "Explore the plugins that come with Buzz."
 
@@ -9572,6 +9694,10 @@ msgstr "Folders"
 msgid "Folders skipped ({skippedCount})"
 msgstr "Folders skipped ({skippedCount})"
 
+#: src/features/marketplace/PluginProductDialog.tsx
+msgid "Follow these steps to finish setup."
+msgstr "Follow these steps to finish setup."
+
 #: src/features/messages/MessageManagement.tsx
 msgid "Follow thread"
 msgstr "Follow thread"
@@ -9651,6 +9777,7 @@ msgstr "Forward message"
 msgid "Forward to {destinationName}"
 msgstr "Forward to {destinationName}"
 
+#: src/features/messages/PluginMessageBody.tsx
 #: src/features/messages/QueuedFollowUps.tsx
 msgid "Forwarded message"
 msgstr "Forwarded message"
@@ -10046,6 +10173,10 @@ msgstr "HTTPS origin {origin}"
 #: src/app/PluginAccessReview.tsx
 msgid "HTTPS origin:"
 msgstr "HTTPS origin:"
+
+#: src/features/messages/PluginMessageBody.tsx
+msgid "Huddle"
+msgstr "Huddle"
 
 #: src/bundled/huddles/HuddleCapsule.tsx
 msgid "Huddle audio isn’t available on this server. A relay administrator needs to check its configuration."
@@ -10529,6 +10660,10 @@ msgid "Input: up to {0} bytes"
 msgstr "Input: up to {0} bytes"
 
 #: src/app/AgentPluginRequests.tsx
+#: src/app/LinkedPluginOverview.tsx
+#: src/app/ManagedPlugins.tsx
+#: src/app/PublisherMarketplace.tsx
+#: src/features/marketplace/PluginListingRow.tsx
 msgid "Install"
 msgstr "Install"
 
@@ -10537,9 +10672,17 @@ msgstr "Install"
 msgid "Install {0} plugins"
 msgstr "Install {0} plugins"
 
+#: src/features/marketplace/PluginListingRow.tsx
+msgid "Install {name}"
+msgstr "Install {name}"
+
 #: src/features/pairing/MobileApp.tsx
 msgid "Install Buzz on your phone{storeNote}, then sign in with Builderlab{asEmail}."
 msgstr "Install Buzz on your phone{storeNote}, then sign in with Builderlab{asEmail}."
+
+#: src/app/PublisherMarketplace.tsx
+msgid "Install counts unavailable. Showing alphabetical order."
+msgstr "Install counts unavailable. Showing alphabetical order."
 
 #: src/bundled/claude-code/tabs.tsx
 #: src/bundled/codex/tabs.tsx
@@ -10565,14 +10708,15 @@ msgid "installed"
 msgstr "installed"
 
 #: src/app/PluginRequestCard.tsx
+#: src/app/PluginShelf.tsx
 #: src/app/Settings.tsx
 #: src/bundled/mesh-compute/ShareModelPicker.tsx
 msgid "Installed"
 msgstr "Installed"
 
 #: src/app/ManagedPlugins.tsx
-msgid "Installed from a different source. Remove it to review the recommended version. {loc}"
-msgstr "Installed from a different source. Remove it to review the recommended version. {loc}"
+msgid "Installed from a different source. Remove it to review the recommended version."
+msgstr "Installed from a different source. Remove it to review the recommended version."
 
 #: src/app/PluginUpdates.tsx
 msgid "installed or updated"
@@ -11548,9 +11692,17 @@ msgstr "Loading Pi's providers…"
 msgid "Loading pinned messages…"
 msgstr "Loading pinned messages…"
 
+#: src/app/LinkedPluginOverview.tsx
+msgid "Loading plugin details…"
+msgstr "Loading plugin details…"
+
 #: src/app/shell/NavigationControls.tsx
 msgid "Loading plugin panel"
 msgstr "Loading plugin panel"
+
+#: src/app/PublisherMarketplace.tsx
+msgid "Loading plugins…"
+msgstr "Loading plugins…"
 
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Loading profile…"
@@ -11712,6 +11864,10 @@ msgstr "Main thread and reads"
 msgid "Main thread blocked 50 ms or more: {longTasks} times, {longTaskTotal} in total"
 msgstr "Main thread blocked 50 ms or more: {longTasks} times, {longTaskTotal} in total"
 
+#: src/app/PublisherMarketplace.tsx
+msgid "Maintainers"
+msgstr "Maintainers"
+
 #: src/bundled/agents/BestieChoice.tsx
 msgid "Make {replacingName} your bestie?"
 msgstr "Make {replacingName} your bestie?"
@@ -11755,6 +11911,16 @@ msgstr "Make your Bestie"
 #: src/features/messages/ReportMessageDialog.tsx
 msgid "Malware or scam"
 msgstr "Malware or scam"
+
+#: src/app/LinkedPluginOverview.tsx
+#: src/app/PublisherMarketplace.tsx
+#: src/features/marketplace/PluginListingRow.tsx
+msgid "Manage"
+msgstr "Manage"
+
+#: src/features/marketplace/PluginListingRow.tsx
+msgid "Manage {name}"
+msgstr "Manage {name}"
 
 #: src/bundled/builderlab/login/Login.tsx
 msgid "Manage account"
@@ -11832,10 +11998,6 @@ msgstr "Managed files:"
 msgid "Managed plugin source"
 msgstr "Managed plugin source"
 
-#: src/app/ManagedPlugins.tsx
-msgid "Managed updates"
-msgstr "Managed updates"
-
 #: src/bundled/channels/ChannelActivityPopover.tsx
 msgid "Mark {noun} from {name} as read"
 msgstr "Mark {noun} from {name} as read"
@@ -11905,6 +12067,7 @@ msgstr "Marked unread"
 msgid "Marked unread on this device only"
 msgstr "Marked unread on this device only"
 
+#: src/app/Settings.tsx
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Marketplace"
 msgstr "Marketplace"
@@ -12163,6 +12326,7 @@ msgstr "Mesh needs recovery.{cause} Shutdown could not be confirmed. Restart Buz
 #: src/bundled/workflows/workflowConditionExpression.ts
 #: src/bundled/workflows/WorkflowLanding.tsx
 #: src/features/messages/MessageActionBar.tsx
+#: src/features/messages/PluginMessageBody.tsx
 #: src/features/profiles/ProfilePeek.tsx
 #: src/shared/design-system/ui/Composer.tsx
 msgid "Message"
@@ -12536,6 +12700,10 @@ msgstr "More plugin actions"
 msgid "More plugin controls"
 msgstr "More plugin controls"
 
+#: src/app/PublisherMarketplace.tsx
+msgid "More plugins"
+msgstr "More plugins"
+
 #: src/bundled/github/PullChecklist.tsx
 msgid "More pull request actions"
 msgstr "More pull request actions"
@@ -12543,6 +12711,10 @@ msgstr "More pull request actions"
 #: src/app/shell/SearchResults.tsx
 msgid "More than one conversation is named “{operatorChannel}”. Search in that conversation instead."
 msgstr "More than one conversation is named “{operatorChannel}”. Search in that conversation instead."
+
+#: src/app/Settings.tsx
+msgid "Most adopted"
+msgstr "Most adopted"
 
 #: src/app/AppearanceSettings.tsx
 #: src/app/shell/SearchResults.tsx
@@ -12938,6 +13110,10 @@ msgstr "New workflow"
 msgid "New workspace"
 msgstr "New workspace"
 
+#: src/app/Settings.tsx
+msgid "Newest"
+msgstr "Newest"
+
 #: src/bundled/workflows/WorkflowRuns.tsx
 msgid "Newest runs"
 msgstr "Newest runs"
@@ -12966,6 +13142,7 @@ msgstr "Next group"
 msgid "Next image"
 msgstr "Next image"
 
+#: src/app/MarketplaceDemo.tsx
 #: src/features/messages/MediaReviewViewer.tsx
 msgid "Next media"
 msgstr "Next media"
@@ -12973,10 +13150,6 @@ msgstr "Next media"
 #: src/bundled/reminders/RemindersPage.tsx
 msgid "Next Monday at 9am"
 msgstr "Next Monday at 9am"
-
-#: src/app/MarketplaceDemo.tsx
-msgid "Next screenshot"
-msgstr "Next screenshot"
 
 #: src/app/shell/PageSearch.tsx
 msgid "Next search result"
@@ -13400,6 +13573,10 @@ msgstr "No plugins match"
 #: src/app/shell/AllPlugins.tsx
 msgid "No plugins match “{0}”."
 msgstr "No plugins match “{0}”."
+
+#: src/app/PublisherMarketplace.tsx
+msgid "No plugins match in this catalog."
+msgstr "No plugins match in this catalog."
 
 #: src/app/Settings.tsx
 msgid "No plugins to show"
@@ -15010,6 +15187,7 @@ msgstr "Please try again."
 msgid "plugin"
 msgstr "plugin"
 
+#: src/app/LinkedPluginOverview.tsx
 #: src/app/ManagedPlugins.tsx
 #: src/app/PluginImport.tsx
 msgid "Plugin"
@@ -15039,6 +15217,7 @@ msgstr "Plugin controls"
 msgid "Plugin deletion wasn’t confirmed. Try again."
 msgstr "Plugin deletion wasn’t confirmed. Try again."
 
+#: src/app/LinkedPluginOverview.tsx
 #: src/app/Settings.tsx
 msgid "Plugin details"
 msgstr "Plugin details"
@@ -15048,9 +15227,17 @@ msgstr "Plugin details"
 msgid "Plugin folder: {0}. Only this folder is read. "
 msgstr "Plugin folder: {0}. Only this folder is read. "
 
+#: src/app/PluginCheckout.tsx
+msgid "Plugin ID"
+msgstr "Plugin ID"
+
 #: src/app/PluginImport.tsx
 msgid "Plugin import preview"
 msgstr "Plugin import preview"
+
+#: src/app/LinkedPluginOverview.tsx
+msgid "Plugin installation is available in the Buzz app."
+msgstr "Plugin installation is available in the Buzz app."
 
 #: src/app/ManagedPlugins.tsx
 #: src/app/PluginImport.tsx
@@ -15102,6 +15289,10 @@ msgstr "Plugin updates"
 #: src/bundled/channels/sidebar-sections.ts
 msgid "Plugins"
 msgstr "Plugins"
+
+#: src/app/Settings.tsx
+msgid "Plugins are up to date"
+msgstr "Plugins are up to date"
 
 #: src/app/PluginAccessReview.tsx
 msgid "Plugins aren’t sandboxed. They can access your computer beyond these declarations, even when no additional capabilities are listed."
@@ -15243,13 +15434,10 @@ msgstr "Previous identity"
 msgid "Previous image"
 msgstr "Previous image"
 
+#: src/app/MarketplaceDemo.tsx
 #: src/features/messages/MediaReviewViewer.tsx
 msgid "Previous media"
 msgstr "Previous media"
-
-#: src/app/MarketplaceDemo.tsx
-msgid "Previous screenshot"
-msgstr "Previous screenshot"
 
 #: src/app/shell/PageSearch.tsx
 msgid "Previous search result"
@@ -15566,6 +15754,10 @@ msgstr "Quick statuses"
 msgid "Quote"
 msgstr "Quote"
 
+#: src/features/messages/MessageActionBar.tsx
+msgid "Quote highlight"
+msgstr "Quote highlight"
+
 #: src/bundled/usage/UsagePage.tsx
 msgid "ran"
 msgstr "ran"
@@ -15826,6 +16018,7 @@ msgstr "Recent sorting may be out of date."
 msgid "Recent workflows"
 msgstr "Recent workflows"
 
+#: src/app/Settings.tsx
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Recently updated"
 msgstr "Recently updated"
@@ -15851,6 +16044,11 @@ msgstr "Recommended"
 msgid "Recommended and curated"
 msgstr "Recommended and curated"
 
+#. placeholder {0}: managed.source
+#: src/app/Settings.tsx
+msgid "Recommended by {0}"
+msgstr "Recommended by {0}"
+
 #: src/app/ManagedPlugins.tsx
 msgid "Recommended by {source}"
 msgstr "Recommended by {source}"
@@ -15860,6 +16058,7 @@ msgid "Recommended by {source}. Only install code you trust."
 msgstr "Recommended by {source}. Only install code you trust."
 
 #: src/app/ManagedPlugins.tsx
+#: src/app/Settings.tsx
 msgid "Recommended plugins"
 msgstr "Recommended plugins"
 
@@ -15963,6 +16162,14 @@ msgstr "Refresh workflows"
 #: src/features/agents/TranscriptPanel.tsx
 msgid "Refreshing transcript…"
 msgstr "Refreshing transcript…"
+
+#: src/app/ManagedPlugins.tsx
+msgid "Reinstall"
+msgstr "Reinstall"
+
+#: src/app/ManagedPlugins.tsx
+msgid "Reinstall {name}"
+msgstr "Reinstall {name}"
 
 #: src/bundled/workflows/WorkflowWebhookFields.tsx
 msgid "Relay default"
@@ -16822,7 +17029,9 @@ msgstr "Resumed interrupted agents"
 msgid "Retries"
 msgstr "Retries"
 
+#: src/app/LinkedPluginOverview.tsx
 #: src/app/ManagedPlugins.tsx
+#: src/app/PublisherMarketplace.tsx
 #: src/app/Settings.tsx
 #: src/bundled/agent-activity/ActivityAccessory.tsx
 #: src/bundled/agents/AgentCreateDialog.tsx
@@ -17330,14 +17539,6 @@ msgstr "Review access"
 msgid "Review access for "
 msgstr "Review access for "
 
-#: src/app/ManagedPlugins.tsx
-msgid "Review and install"
-msgstr "Review and install"
-
-#: src/app/ManagedPlugins.tsx
-msgid "Review and install {id}"
-msgstr "Review and install {id}"
-
 #: src/bundled/github/SubmitReview.tsx
 msgid "Review comment"
 msgstr "Review comment"
@@ -17366,6 +17567,10 @@ msgstr "Review Recent activity before editing."
 msgid "Review saved settings"
 msgstr "Review saved settings"
 
+#: src/app/PluginMenu.tsx
+msgid "Review setup steps"
+msgstr "Review setup steps"
+
 #: src/bundled/workflows/WorkflowForm.tsx
 msgid "Review step {issueNumber}: {issueMessage}"
 msgstr "Review step {issueNumber}: {issueMessage}"
@@ -17389,10 +17594,6 @@ msgstr "Review this workflow configuration."
 #: src/app/ManagedPlugins.tsx
 msgid "Review update"
 msgstr "Review update"
-
-#: src/app/ManagedPlugins.tsx
-msgid "Review update {id}"
-msgstr "Review update {id}"
 
 #: src/app/Settings.tsx
 msgid "Revision"
@@ -19368,8 +19569,9 @@ msgstr "Sort: Recently updated"
 msgid "Sound"
 msgstr "Sound"
 
+#: src/app/PluginCheckout.tsx
 #: src/app/PluginImport.tsx
-#: src/app/PluginOverview.tsx
+#: src/app/PublisherMarketplace.tsx
 #: src/bundled/diffs/DiffMessage.tsx
 #: src/bundled/watching/WatchRow.tsx
 msgid "Source"
@@ -20546,6 +20748,10 @@ msgstr "The workflow status could not be submitted."
 msgid "The YAML cannot be parsed. Correct it before saving."
 msgstr "The YAML cannot be parsed. Correct it before saving."
 
+#: src/app/PublisherMarketplace.tsx
+msgid "There are more steps after installing."
+msgstr "There are more steps after installing."
+
 #: src/app/PluginAccessReview.tsx
 msgid "These are the settings your agents can change for you. Every plugin can read them; this lets the plugin change them too."
 msgstr "These are the settings your agents can change for you. Every plugin can read them; this lets the plugin change them too."
@@ -21116,6 +21322,11 @@ msgstr "This link doesn’t work"
 msgid "This linked chat draft is unavailable. Start again from its source."
 msgstr "This linked chat draft is unavailable. Start again from its source."
 
+#: src/app/LinkedPluginOverview.tsx
+#: src/app/PublisherMarketplace.tsx
+msgid "This listing is absent from the current catalog."
+msgstr "This listing is absent from the current catalog."
+
 #: src/bundled/typesafe/TypeSafeSettings.tsx
 msgid "this Mac’s Keychain"
 msgstr "this Mac’s Keychain"
@@ -21240,10 +21451,6 @@ msgid "This plugin is no longer installed."
 msgstr "This plugin is no longer installed."
 
 #: src/app/ManagedPlugins.tsx
-msgid "This plugin was installed from a single pinned file. To update it, install the newer version from the plugin marketplace or a new install link."
-msgstr "This plugin was installed from a single pinned file. To update it, install the newer version from the plugin marketplace or a new install link."
-
-#: src/app/ManagedPlugins.tsx
 #: src/app/PluginImport.tsx
 msgid "This plugin will stay disabled."
 msgstr "This plugin will stay disabled."
@@ -21280,6 +21487,10 @@ msgstr "This queued message is no longer available to recover."
 #: src/features/messages/MessageComposer.tsx
 msgid "This recipient is no longer available. Remove it or refresh choices."
 msgstr "This recipient is no longer available. Remove it or refresh choices."
+
+#: src/app/ManagedPlugins.tsx
+msgid "This recommendation is unavailable."
+msgstr "This recommendation is unavailable."
 
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "This relay can’t make permanent links yet. Choose an expiry instead."
@@ -22329,9 +22540,12 @@ msgid "Up to date"
 msgstr "Up to date"
 
 #: src/app/AgentPluginRequests.tsx
+#: src/app/LinkedPluginOverview.tsx
 #: src/app/ManagedPlugins.tsx
 #: src/app/PluginImport.tsx
+#: src/app/PublisherMarketplace.tsx
 #: src/app/Settings.tsx
+#: src/features/marketplace/PluginListingRow.tsx
 msgid "Update"
 msgstr "Update"
 
@@ -22346,6 +22560,7 @@ msgstr "Update {existingName}"
 
 #: src/app/ManagedPlugins.tsx
 #: src/app/Settings.tsx
+#: src/features/marketplace/PluginListingRow.tsx
 msgid "Update {name}"
 msgstr "Update {name}"
 
@@ -22392,8 +22607,8 @@ msgid "Update plugin"
 msgstr "Update plugin"
 
 #: src/app/ManagedPlugins.tsx
-msgid "Update recommended. {loc}"
-msgstr "Update recommended. {loc}"
+msgid "Update recommended."
+msgstr "Update recommended."
 
 #: src/app/PluginImport.tsx
 msgid "Update source"
@@ -22429,10 +22644,6 @@ msgstr "Updated and sending now"
 #: src/app/Settings.tsx
 msgid "Updates follow the recommendation from {0}."
 msgstr "Updates follow the recommendation from {0}."
-
-#: src/app/ManagedPlugins.tsx
-msgid "Updates follow the recommendation from {source}."
-msgstr "Updates follow the recommendation from {source}."
 
 #: src/features/updates/UpdateAction.tsx
 msgid "Updating Buzz"
@@ -22825,6 +23036,16 @@ msgstr "Video volume controls"
 msgid "View"
 msgstr "View"
 
+#. placeholder {0}: item.name
+#: src/app/PublisherMarketplace.tsx
+msgid "View {0} listing"
+msgstr "View {0} listing"
+
+#. placeholder {0}: card.name
+#: src/app/PluginShelf.tsx
+msgid "View {0} overview"
+msgstr "View {0} overview"
+
 #. placeholder {0}: agent.name
 #: src/features/messages/AgentResponsePreview.tsx
 msgid "View {0} profile"
@@ -22843,9 +23064,17 @@ msgstr "View {lowerLabel}"
 msgid "View {name} details"
 msgstr "View {name} details"
 
+#: src/app/PluginShelf.tsx
+msgid "View {name} overview"
+msgstr "View {name} overview"
+
 #: src/features/messages/MessageRow.tsx
 msgid "View {name} profile"
 msgstr "View {name} profile"
+
+#: src/app/ManagedPlugins.tsx
+msgid "View {name} recommendation"
+msgstr "View {name} recommendation"
 
 #: src/features/messages/TypingIndicator.tsx
 msgid "View {openName} activity"
@@ -22925,6 +23154,10 @@ msgstr "View owner profile"
 #: src/features/messages/MessageRow.tsx
 msgid "View pinned messages"
 msgstr "View pinned messages"
+
+#: src/features/marketplace/PluginProductDialog.tsx
+msgid "View plugin details"
+msgstr "View plugin details"
 
 #: src/bundled/channels/MemberAdministration.tsx
 #: src/features/profiles/ProfilePeek.tsx
@@ -23113,6 +23346,10 @@ msgstr "Watch details for {rowName}"
 #: src/bundled/watching/WatchRow.tsx
 msgid "Watch status for {rowName}"
 msgstr "Watch status for {rowName}"
+
+#: src/bundled/watching/WatchRow.tsx
+msgid "Watch status for {rowName}, delivery uncertain"
+msgstr "Watch status for {rowName}, delivery uncertain"
 
 #: src/bundled/watching/WatchRow.tsx
 msgid "Watches"
@@ -23648,6 +23885,10 @@ msgstr "You can chat with me from your phone, even when this computer is off. "
 #: src/features/messages/ChannelTimeline.tsx
 msgid "You can load older messages once Buzz reconnects."
 msgstr "You can load older messages once Buzz reconnects."
+
+#: src/features/marketplace/PluginProductDialog.tsx
+msgid "You can manage it in Plugins → Installed."
+msgstr "You can manage it in Plugins → Installed."
 
 #: src/features/direct-messages/RecipientPicker.tsx
 msgid "You can message up to {maxRecipients} people at once."
