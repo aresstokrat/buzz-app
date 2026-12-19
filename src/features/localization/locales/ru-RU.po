@@ -531,7 +531,9 @@ msgid "{0} unavailable"
 msgstr "{0} недоступно"
 
 #. placeholder {0}: needs.count
+#. placeholder {0}: unread.length
 #: src/bundled/channels/UnreadBadge.tsx
+#: src/bundled/inbox/InboxPreview.tsx
 msgid "{0} unread"
 msgstr "{0} непрочитано"
 
@@ -1602,10 +1604,6 @@ msgstr "{typingCount, plural, one { печатает} few { печатают} ma
 msgid "{unreadCount} new in available replies"
 msgstr "{unreadCount} новых в доступных ответах"
 
-#: src/bundled/inbox/InboxPreview.tsx
-msgid "{unreadCount} unread"
-msgstr "{unreadCount} непрочитано"
-
 #: src/bundled/github/PullChecklist.tsx
 msgid "{unresolved, plural, one {# unresolved in the latest 100} other {# unresolved in the latest 100}}"
 msgstr "{unresolved, plural, one {# не улажено из последних 100} few {# не улажено из последних 100} many {# не улажено из последних 100} other {# не улажено из последних 100}}"
@@ -1872,6 +1870,10 @@ msgstr "Доступ сверх этого списка"
 #: src/app/plugin-rules.ts
 msgid "Access is unavailable in this build or on this relay."
 msgstr "Доступ недоступен в этой сборке или на этом relay."
+
+#: src/app/ManagedPlugins.tsx
+msgid "Access review required."
+msgstr "Требуется проверка доступа."
 
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 msgid "Access unavailable"
@@ -2776,6 +2778,10 @@ msgstr "Уже добавлено."
 #: src/bundled/relay-staff/DirectActions.tsx
 msgid "Already deleted {deletedAt}."
 msgstr "Уже удалено {deletedAt}."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "already gets every message in this DM, so you can't name them without notifying them"
+msgstr "уже получает все сообщения в этом DM, поэтому нельзя упомянуть их без уведомления"
 
 #: src/app/ManagedPlugins.tsx
 #: src/app/PluginImport.tsx
@@ -4105,10 +4111,6 @@ msgid "Can run native agent code and read files on that host. Buzz keeps the age
 msgstr "Может выполнять нативный код агента и читать файлы на этом host. Buzz сохраняет идентичность агента."
 
 #: src/app/PluginAccessReview.tsx
-msgid "Can start a background process with additional arguments, using your account’s full access."
-msgstr "Может запускать фоновый процесс с дополнительными аргументами, используя полный доступ вашего аккаунта."
-
-#: src/app/PluginAccessReview.tsx
 msgid "Can write, copy, link and remove any file your account can, never through a link."
 msgstr "Может записывать, копировать, создавать ссылки и удалять любые файлы, доступные вашему аккаунту, но никогда через ссылку."
 
@@ -4743,7 +4745,7 @@ msgstr "Проверьте другие сообщества и Buzz (Legacy) н
 msgid "Check permission"
 msgstr "Проверить разрешение"
 
-#: src/bundled/inbox/InboxPage.tsx
+#: src/bundled/inbox/ActivityLoadStatus.tsx
 msgid "Check recent activity"
 msgstr "Проверить недавнюю активность"
 
@@ -6522,6 +6524,12 @@ msgstr "Не удалось прикрепить голосовую заметк
 #: src/features/messages/MessageComposer.tsx
 msgid "could not be confirmed as one person or agent"
 msgstr "не удалось подтвердить как одного человека или агента"
+
+#. placeholder {0}: QUIET_LIMIT.charAt(0).toLowerCase()
+#. placeholder {1}: QUIET_LIMIT.slice(1)
+#: src/features/messages/MessageComposer.tsx
+msgid "could not be named: {0}{1}"
+msgstr "не удалось упомянуть: {0}{1}"
 
 #: src/features/messages/MessageComposer.tsx
 msgid "could not be tagged here"
@@ -10842,6 +10850,10 @@ msgstr "Пригласить в сообщество"
 msgid "Iris"
 msgstr "Ирис"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "is already one of the agents you're sending to, so you can't name them without notifying them. Remove them with Change agents first"
+msgstr "уже является одним из агентов, которым вы отправляете, поэтому нельзя упомянуть их без уведомления. Сначала удалите их через «Сменить агентов»"
+
 #: src/bundled/huddles/HuddleRequestView.tsx
 msgid "is calling"
 msgstr "звонит"
@@ -12097,6 +12109,10 @@ msgid "May read the folder these variables name:"
 msgstr "Может читать папку, на которую указывают эти переменные:"
 
 #: src/app/PluginAccessReview.tsx
+msgid "May receive the device-wide agent environment variables and the environment variables saved for this plugin’s own local agents. These variables often hold API keys and other secrets, and the plugin can read them through its spawned process."
+msgstr "Может получать переменные окружения агентов всего устройства, а также переменные окружения, сохранённые для собственных локальных агентов этого плагина. В этих переменных часто хранятся API-ключи и другие секреты, и плагин может читать их через запущенный процесс."
+
+#: src/app/PluginAccessReview.tsx
 msgid "MCP servers:"
 msgstr "MCP-серверы:"
 
@@ -12870,6 +12886,10 @@ msgstr "Имя проверено: {issuer}"
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Name verified by {issuerLabel}"
 msgstr "Имя подтверждено {issuerLabel}"
+
+#: src/bundled/mentions/index.tsx
+msgid "Name without notifying"
+msgstr "Упомянуть без уведомления"
 
 #: src/bundled/agents/AgentDetails.tsx
 msgid "Name your agent"
@@ -13776,6 +13796,14 @@ msgstr "Не в DM · Не получит уведомление"
 msgid "Not in this {place}"
 msgstr "Нет в этом {place}"
 
+#: src/bundled/mentions/MentionCompletion.tsx
+msgid "not in this channel"
+msgstr "не в этом канале"
+
+#: src/bundled/mentions/MentionCompletion.tsx
+msgid "not in this DM"
+msgstr "не в этом DM"
+
 #: src/bundled/channels/ChannelCompletion.tsx
 #: src/features/conversation/BuzzLinkPreview.tsx
 msgid "Not joined"
@@ -14533,8 +14561,8 @@ msgid "Open threads inline"
 msgstr "Открывать треды встроенно"
 
 #: src/bundled/channels/ChannelActivityPopover.tsx
-msgid "Open unread {noun} from {name}: {preview}"
-msgstr "Открыть непрочитанный {noun} от {name}: {preview}"
+msgid "Open unread {noun} from {name}"
+msgstr "Открыть непрочитанные {noun} от {name}"
 
 #: src/bundled/inbox/index.tsx
 msgid "Open unread in Activity"
@@ -16070,7 +16098,7 @@ msgstr "Рекомендованные плагины недоступны"
 msgid "Reconnect {index}"
 msgstr "Переподключение {index}"
 
-#: src/bundled/inbox/InboxPage.tsx
+#: src/bundled/inbox/ActivityLoadStatus.tsx
 msgid "Reconnecting. Activity refreshes when the connection is back."
 msgstr "Переподключение. Активность обновится, когда связь восстановится."
 
@@ -16111,7 +16139,7 @@ msgid "Reference code for support:"
 msgstr "Код для поддержки:"
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
-#: src/bundled/inbox/InboxPage.tsx
+#: src/bundled/inbox/ActivityLoadStatus.tsx
 #: src/bundled/mesh-compute/MeshTranscriptTab.tsx
 #: src/features/agents/MemoryPanel.tsx
 #: src/features/drafts-sent/DraftsSentPage.tsx
@@ -17095,8 +17123,7 @@ msgstr "Повторить {title}"
 msgid "Retry activation"
 msgstr "Повторить запуск"
 
-#: src/bundled/inbox/InboxPage.tsx
-#: src/bundled/inbox/InboxPreview.tsx
+#: src/bundled/inbox/ActivityLoadStatus.tsx
 msgid "Retry activity"
 msgstr "Повторить активность"
 
@@ -17859,6 +17886,10 @@ msgstr "Сохранить эмодзи"
 msgid "Save enabled workflow"
 msgstr "Сохранить включённый workflow"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Save files in host-selected private storage, up to 16 MiB at a time or 50 MiB downloaded, without file-reading access."
+msgstr "Сохранять файлы в приватном хранилище, выбранном хостом, до 16 МиБ за раз или 50 МиБ загруженных, без доступа к чтению файлов."
+
 #: src/bundled/webhooks/ChannelSubscriptions.tsx
 msgid "Save filter"
 msgstr "Сохранить фильтр"
@@ -17902,10 +17933,6 @@ msgstr "Сохранить в goose"
 #: src/app/PluginImport.tsx
 msgid "Save unfinished forms and stop active plugin workers before you update. Updating an enabled plugin reloads it immediately."
 msgstr "Сохраните незавершённые формы и остановите активные процессы плагинов перед обновлением. Обновление включённого плагина перезагружает его сразу."
-
-#: src/app/PluginAccessReview.tsx
-msgid "Save up to 16 MiB at a time in host-selected private storage, without file-reading access."
-msgstr "Сохранение до 16 МиБ за раз в приватном хранилище, выбранном host, без доступа на чтение файлов."
 
 #: src/app/PluginCredentials.tsx
 msgid "Saved"
@@ -19646,9 +19673,10 @@ msgstr "Ожидание"
 msgid "Stars"
 msgstr "Звёзды"
 
+#. placeholder {0}: process.program
 #: src/app/PluginAccessReview.tsx
-msgid "Start {program}"
-msgstr "Запускать {program}"
+msgid "Start {0}"
+msgstr "Запустить {0}"
 
 #: src/app/shell/SearchResults.tsx
 msgid "Start a direct message"
@@ -21624,6 +21652,10 @@ msgstr "Этой версии нет в загруженной истории."
 msgid "This version removed this configuration."
 msgstr "В этой версии конфигурация удалена."
 
+#: src/app/Settings.tsx
+msgid "This version’s access needs review before it takes effect."
+msgstr "Доступ этой версии требует проверки, прежде чем он вступит в силу."
+
 #: src/bundled/watching/WatchRow.tsx
 msgid "This watch no longer exists."
 msgstr "Это наблюдение больше не существует."
@@ -23578,6 +23610,10 @@ msgstr "без активности."
 #: src/bundled/github/PullChecklist.tsx
 msgid "Without merging"
 msgstr "Без слияния"
+
+#: src/bundled/mentions/MentionCompletion.tsx
+msgid "won't be notified"
+msgstr "не получит уведомление"
 
 #: src/app/shell/SearchFilterGuide.tsx
 msgid "Words in quotes match together, in that order. Put - before a word to leave it out."

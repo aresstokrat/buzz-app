@@ -94,6 +94,9 @@ type Props = {
   replyDisabled?: boolean | undefined;
   link?: string | undefined;
   copyText(): string;
+  /** This app's clipboard HTML for Copy message, when its plain text alone
+   * would paste differently. */
+  copyHtml?: (() => string | undefined) | undefined;
   quickControls?: ReactNode;
   toolbarItems?: ReactNode;
   /** Menu items by group. `share` sits between the group's built-in reply
@@ -206,6 +209,7 @@ function MessageActionBarControls({
   replyDisabled,
   link,
   copyText,
+  copyHtml,
   quickControls,
   toolbarItems,
   menuItems,
@@ -472,7 +476,7 @@ function MessageActionBarControls({
           <MenuItem
             lang={i18n.locale}
             disabled={copying}
-            onClick={() => void copy(copyText, t`Message`)}
+            onClick={() => void copy(copyText, t`Message`, copyHtml?.())}
           >
             <MenuIcon>
               <CopyIcon />

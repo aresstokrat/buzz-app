@@ -31,7 +31,10 @@ import {
   withTeams,
 } from "./mention-ranking";
 import { resolveSpaceMention } from "./resolve-space-mention";
-import { SelectedMentionContext } from "../../features/messages/selected-mention-context";
+import {
+  SelectedMentionContext,
+  ToolbarAgentsContext,
+} from "../../features/messages/selected-mention-context";
 import { DraftMentionRoster } from "../../features/messages/draft-mention-roster";
 import { mentionTerminator } from "../../features/messages/mention-draft";
 import { AgentsContext } from "../../features/agents/react";
@@ -75,6 +78,10 @@ function settle(
   }
   for (const listener of failureListeners.get(session) ?? []) listener();
 }
+/** `@.name`: the same choices, picked as names that won't be notified. */
+export function QuietMentionCompletion(props: ComposerCompletionProps) {
+  return <MentionCompletion {...props} quiet />;
+}
 export function MentionCompletion({
   session,
   scope,
@@ -83,7 +90,8 @@ export function MentionCompletion({
   inviteAgents,
   query,
   publish,
-}: ComposerCompletionProps) {
+  quiet = false,
+}: ComposerCompletionProps & { quiet?: boolean }) {
   const { t } = useLingui();
   // The host remounts this provider on every keystroke. One `@` token in one
   // composer is the chooser lifetime that keeps the last directory page.
@@ -103,6 +111,7 @@ export function MentionCompletion({
     model,
   );
   const selected = useContext(SelectedMentionContext);
+  const toolbar = useContext(ToolbarAgentsContext);
   const roster = useContext(DraftMentionRoster);
   const community = useContext(AgentsContext);
   const draftRoster = roster?.recipients;
@@ -223,8 +232,24 @@ export function MentionCompletion({
         ].flatMap((c) => [...c.aliases, c.label]),
       ) ||
       (teams.names.length > 0 && matchesMentionQuery(query.query, teams.names));
-    const matching = admitted ? choices : [];
-    const matchingTeams = admitted ? teams.choices : [];
+    // A one-to-one DM's other member gets every message there, and the Solo
+    // toolbar's agents every message sent with them picked, so they can't be
+    // named quietly; nor can you, or a team.
+    const partner =
+      channel?.channelType === "dm" && channel.members?.length === 2
+        ? channel.members.find((key) => key !== session.viewer)
+        : roster?.partner;
+    const matching = !admitted
+      ? []
+      : quiet
+        ? choices.filter(
+            ({ recipient }) =>
+              recipient.pubkey !== session.viewer &&
+              recipient.pubkey !== partner &&
+              !toolbar.includes(recipient.pubkey),
+          )
+        : choices;
+    const matchingTeams = admitted && !quiet ? teams.choices : [];
     const membershipMissing =
       !draftRoster && (!inviteAgents || !!channel) && !channel?.members;
     const membershipError = !draftRoster && list.error;
@@ -253,38 +278,50 @@ export function MentionCompletion({
           agent,
           execution,
         }) => {
-          const detail =
-            disabled ??
-            // The other verified name sits beside the detail.
-            ([
-              otherName,
-              remoteMentionDetail(execution),
-              model.managedBy.get(recipient.pubkey),
-              memberKeys.has(recipient.pubkey)
-                ? undefined
-                : inviteAgents &&
-                    !outsideMentionReferences(
-                      channel,
-                      agents.identities,
-                      recipient.pubkey,
-                    )
-                  ? parentAdmission
-                    ? t`Adds to channel`
-                    : t`Adds to chat`
-                  : outsideMentionDetail(
-                      channel,
-                      elsewhere,
-                      agent && addsAgents,
-                    ),
-            ]
-              .filter(Boolean)
-              .join(" · ") ||
-              undefined);
+          const detail = quiet
+            ? [
+                otherName,
+                memberKeys.has(recipient.pubkey)
+                  ? undefined
+                  : channel?.channelType === "dm"
+                    ? t`not in this DM`
+                    : t`not in this channel`,
+                t`won't be notified`,
+              ]
+                .filter(Boolean)
+                .join(" · ")
+            : (disabled ??
+              // The other verified name sits beside the detail.
+              ([
+                otherName,
+                remoteMentionDetail(execution),
+                model.managedBy.get(recipient.pubkey),
+                memberKeys.has(recipient.pubkey)
+                  ? undefined
+                  : inviteAgents &&
+                      !outsideMentionReferences(
+                        channel,
+                        agents.identities,
+                        recipient.pubkey,
+                      )
+                    ? parentAdmission
+                      ? t`Adds to channel`
+                      : t`Adds to chat`
+                    : outsideMentionDetail(
+                        channel,
+                        elsewhere,
+                        agent && addsAgents,
+                      ),
+              ]
+                .filter(Boolean)
+                .join(" · ") ||
+                undefined));
           return {
-            disabled,
+            // No one is added or notified, so nothing here can refuse them.
+            ...(quiet ? {} : { disabled }),
             // Every key that ends a typed name selects only the exact name.
             canSelect: (key: string) =>
-              (!mentionTerminator(key) || !teams.blocksSpace) &&
+              (quiet || !mentionTerminator(key) || !teams.blocksSpace) &&
               model.canSelect(recipient.pubkey, mentionTerminator(key)),
             id: recipient.pubkey,
             label,
@@ -307,7 +344,11 @@ export function MentionCompletion({
             ),
             // An agent tag stops a DM send whose profile check fails.
             edit: {
-              mention: agent ? { ...recipient, agent: true } : recipient,
+              mention: {
+                ...recipient,
+                ...(agent ? { agent: true as const } : {}),
+                ...(quiet ? { quiet: true as const } : {}),
+              },
             },
           };
         },
@@ -365,7 +406,7 @@ export function MentionCompletion({
     const undecided =
       admitted &&
       model.spaceId === undefined &&
-      !teams.blocksSpace &&
+      (quiet || !teams.blocksSpace) &&
       (model.pending || model.directory.loading) &&
       pendingMentionQuery(query.query) &&
       !continuedMention(
@@ -379,11 +420,17 @@ export function MentionCompletion({
         query.query,
       );
     const withdraw = publish({
-      spaceId: teams.blocksSpace ? undefined : model.spaceId,
+      spaceId: quiet
+        ? matching.find(({ recipient }) => recipient.pubkey === model.spaceId)
+            ?.recipient.pubkey
+        : teams.blocksSpace
+          ? undefined
+          : model.spaceId,
       ...(undecided
         ? {
             spacePending: {
               name: query.query,
+              ...(quiet ? { quiet: true as const } : {}),
               resolve: (signal: AbortSignal) =>
                 resolveSpaceMention(
                   session,
@@ -395,6 +442,7 @@ export function MentionCompletion({
                     elsewhere: community?.joinable(),
                     teamNames: teams.readNames,
                     fixed,
+                    ...(quiet ? { quiet } : {}),
                   },
                   query.query,
                   signal,
@@ -484,6 +532,8 @@ export function MentionCompletion({
     selected,
     community,
     fixed,
+    quiet,
+    toolbar,
     t,
   ]);
   return null;

@@ -185,7 +185,11 @@ import {
   MenuSubmenuTrigger,
 } from "../../shared/design-system/ui/Menu";
 import { useReportMessage } from "./ReportMessageDialog";
-import { messageCopyLink, messageCopyText } from "./message-copy";
+import {
+  messageCopyHtml,
+  messageCopyLink,
+  messageCopyText,
+} from "./message-copy";
 import { avatarMedia, identityPicture } from "../../shared/avatar-source";
 import { useSavedThreadDraft, useThreadDraft } from "./draft-places";
 import { useMissingThreadRoot } from "./missing-thread-roots";
@@ -1552,6 +1556,9 @@ function MessageRowContent({
       link={messageCopyLink(row, scope)}
       copyText={() =>
         messageCopyText(row, directory.profiles, directory.agents)
+      }
+      copyHtml={() =>
+        messageCopyHtml(row, directory.profiles, directory.agents)
       }
       toolbarItems={
         <RowActions

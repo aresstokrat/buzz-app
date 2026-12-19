@@ -531,7 +531,9 @@ msgid "{0} unavailable"
 msgstr "{0} unavailable"
 
 #. placeholder {0}: needs.count
+#. placeholder {0}: unread.length
 #: src/bundled/channels/UnreadBadge.tsx
+#: src/bundled/inbox/InboxPreview.tsx
 msgid "{0} unread"
 msgstr "{0} unread"
 
@@ -1602,10 +1604,6 @@ msgstr "{typingCount, plural, one { is typing} other { are typing}}"
 msgid "{unreadCount} new in available replies"
 msgstr "{unreadCount} new in available replies"
 
-#: src/bundled/inbox/InboxPreview.tsx
-msgid "{unreadCount} unread"
-msgstr "{unreadCount} unread"
-
 #: src/bundled/github/PullChecklist.tsx
 msgid "{unresolved, plural, one {# unresolved in the latest 100} other {# unresolved in the latest 100}}"
 msgstr "{unresolved, plural, one {# unresolved in the latest 100} other {# unresolved in the latest 100}}"
@@ -1872,6 +1870,10 @@ msgstr "Access beyond this list"
 #: src/app/plugin-rules.ts
 msgid "Access is unavailable in this build or on this relay."
 msgstr "Access is unavailable in this build or on this relay."
+
+#: src/app/ManagedPlugins.tsx
+msgid "Access review required."
+msgstr "Access review required."
 
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 msgid "Access unavailable"
@@ -2776,6 +2778,10 @@ msgstr "Already added."
 #: src/bundled/relay-staff/DirectActions.tsx
 msgid "Already deleted {deletedAt}."
 msgstr "Already deleted {deletedAt}."
+
+#: src/features/messages/MessageComposer.tsx
+msgid "already gets every message in this DM, so you can't name them without notifying them"
+msgstr "already gets every message in this DM, so you can't name them without notifying them"
 
 #: src/app/ManagedPlugins.tsx
 #: src/app/PluginImport.tsx
@@ -4105,10 +4111,6 @@ msgid "Can run native agent code and read files on that host. Buzz keeps the age
 msgstr "Can run native agent code and read files on that host. Buzz keeps the agent's identity."
 
 #: src/app/PluginAccessReview.tsx
-msgid "Can start a background process with additional arguments, using your account’s full access."
-msgstr "Can start a background process with additional arguments, using your account’s full access."
-
-#: src/app/PluginAccessReview.tsx
 msgid "Can write, copy, link and remove any file your account can, never through a link."
 msgstr "Can write, copy, link and remove any file your account can, never through a link."
 
@@ -4743,7 +4745,7 @@ msgstr "Check other communities and Buzz (Legacy) for agents."
 msgid "Check permission"
 msgstr "Check permission"
 
-#: src/bundled/inbox/InboxPage.tsx
+#: src/bundled/inbox/ActivityLoadStatus.tsx
 msgid "Check recent activity"
 msgstr "Check recent activity"
 
@@ -6522,6 +6524,12 @@ msgstr "Could not attach voice note."
 #: src/features/messages/MessageComposer.tsx
 msgid "could not be confirmed as one person or agent"
 msgstr "could not be confirmed as one person or agent"
+
+#. placeholder {0}: QUIET_LIMIT.charAt(0).toLowerCase()
+#. placeholder {1}: QUIET_LIMIT.slice(1)
+#: src/features/messages/MessageComposer.tsx
+msgid "could not be named: {0}{1}"
+msgstr "could not be named: {0}{1}"
 
 #: src/features/messages/MessageComposer.tsx
 msgid "could not be tagged here"
@@ -10842,6 +10850,10 @@ msgstr "Invite to community"
 msgid "Iris"
 msgstr "Iris"
 
+#: src/features/messages/MessageComposer.tsx
+msgid "is already one of the agents you're sending to, so you can't name them without notifying them. Remove them with Change agents first"
+msgstr "is already one of the agents you're sending to, so you can't name them without notifying them. Remove them with Change agents first"
+
 #: src/bundled/huddles/HuddleRequestView.tsx
 msgid "is calling"
 msgstr "is calling"
@@ -12097,6 +12109,10 @@ msgid "May read the folder these variables name:"
 msgstr "May read the folder these variables name:"
 
 #: src/app/PluginAccessReview.tsx
+msgid "May receive the device-wide agent environment variables and the environment variables saved for this plugin’s own local agents. These variables often hold API keys and other secrets, and the plugin can read them through its spawned process."
+msgstr "May receive the device-wide agent environment variables and the environment variables saved for this plugin’s own local agents. These variables often hold API keys and other secrets, and the plugin can read them through its spawned process."
+
+#: src/app/PluginAccessReview.tsx
 msgid "MCP servers:"
 msgstr "MCP servers:"
 
@@ -12870,6 +12886,10 @@ msgstr "Name verified by {issuer}"
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Name verified by {issuerLabel}"
 msgstr "Name verified by {issuerLabel}"
+
+#: src/bundled/mentions/index.tsx
+msgid "Name without notifying"
+msgstr "Name without notifying"
 
 #: src/bundled/agents/AgentDetails.tsx
 msgid "Name your agent"
@@ -13776,6 +13796,14 @@ msgstr "Not in DM · Will not be notified"
 msgid "Not in this {place}"
 msgstr "Not in this {place}"
 
+#: src/bundled/mentions/MentionCompletion.tsx
+msgid "not in this channel"
+msgstr "not in this channel"
+
+#: src/bundled/mentions/MentionCompletion.tsx
+msgid "not in this DM"
+msgstr "not in this DM"
+
 #: src/bundled/channels/ChannelCompletion.tsx
 #: src/features/conversation/BuzzLinkPreview.tsx
 msgid "Not joined"
@@ -14533,8 +14561,8 @@ msgid "Open threads inline"
 msgstr "Open threads inline"
 
 #: src/bundled/channels/ChannelActivityPopover.tsx
-msgid "Open unread {noun} from {name}: {preview}"
-msgstr "Open unread {noun} from {name}: {preview}"
+msgid "Open unread {noun} from {name}"
+msgstr "Open unread {noun} from {name}"
 
 #: src/bundled/inbox/index.tsx
 msgid "Open unread in Activity"
@@ -16070,7 +16098,7 @@ msgstr "Recommended plugins unavailable"
 msgid "Reconnect {index}"
 msgstr "Reconnect {index}"
 
-#: src/bundled/inbox/InboxPage.tsx
+#: src/bundled/inbox/ActivityLoadStatus.tsx
 msgid "Reconnecting. Activity refreshes when the connection is back."
 msgstr "Reconnecting. Activity refreshes when the connection is back."
 
@@ -16111,7 +16139,7 @@ msgid "Reference code for support:"
 msgstr "Reference code for support:"
 
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
-#: src/bundled/inbox/InboxPage.tsx
+#: src/bundled/inbox/ActivityLoadStatus.tsx
 #: src/bundled/mesh-compute/MeshTranscriptTab.tsx
 #: src/features/agents/MemoryPanel.tsx
 #: src/features/drafts-sent/DraftsSentPage.tsx
@@ -17095,8 +17123,7 @@ msgstr "Retry {title}"
 msgid "Retry activation"
 msgstr "Retry activation"
 
-#: src/bundled/inbox/InboxPage.tsx
-#: src/bundled/inbox/InboxPreview.tsx
+#: src/bundled/inbox/ActivityLoadStatus.tsx
 msgid "Retry activity"
 msgstr "Retry activity"
 
@@ -17859,6 +17886,10 @@ msgstr "Save emoji"
 msgid "Save enabled workflow"
 msgstr "Save enabled workflow"
 
+#: src/app/PluginAccessReview.tsx
+msgid "Save files in host-selected private storage, up to 16 MiB at a time or 50 MiB downloaded, without file-reading access."
+msgstr "Save files in host-selected private storage, up to 16 MiB at a time or 50 MiB downloaded, without file-reading access."
+
 #: src/bundled/webhooks/ChannelSubscriptions.tsx
 msgid "Save filter"
 msgstr "Save filter"
@@ -17902,10 +17933,6 @@ msgstr "Save to goose"
 #: src/app/PluginImport.tsx
 msgid "Save unfinished forms and stop active plugin workers before you update. Updating an enabled plugin reloads it immediately."
 msgstr "Save unfinished forms and stop active plugin workers before you update. Updating an enabled plugin reloads it immediately."
-
-#: src/app/PluginAccessReview.tsx
-msgid "Save up to 16 MiB at a time in host-selected private storage, without file-reading access."
-msgstr "Save up to 16 MiB at a time in host-selected private storage, without file-reading access."
 
 #: src/app/PluginCredentials.tsx
 msgid "Saved"
@@ -19646,9 +19673,10 @@ msgstr "Standby"
 msgid "Stars"
 msgstr "Stars"
 
+#. placeholder {0}: process.program
 #: src/app/PluginAccessReview.tsx
-msgid "Start {program}"
-msgstr "Start {program}"
+msgid "Start {0}"
+msgstr "Start {0}"
 
 #: src/app/shell/SearchResults.tsx
 msgid "Start a direct message"
@@ -21624,6 +21652,10 @@ msgstr "This version isn't in the loaded history."
 msgid "This version removed this configuration."
 msgstr "This version removed this configuration."
 
+#: src/app/Settings.tsx
+msgid "This version’s access needs review before it takes effect."
+msgstr "This version’s access needs review before it takes effect."
+
 #: src/bundled/watching/WatchRow.tsx
 msgid "This watch no longer exists."
 msgstr "This watch no longer exists."
@@ -23578,6 +23610,10 @@ msgstr "without activity."
 #: src/bundled/github/PullChecklist.tsx
 msgid "Without merging"
 msgstr "Without merging"
+
+#: src/bundled/mentions/MentionCompletion.tsx
+msgid "won't be notified"
+msgstr "won't be notified"
 
 #: src/app/shell/SearchFilterGuide.tsx
 msgid "Words in quotes match together, in that order. Put - before a word to leave it out."

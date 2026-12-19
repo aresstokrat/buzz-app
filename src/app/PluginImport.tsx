@@ -28,6 +28,8 @@ import { FolderOpenIcon } from "../shared/design-system/icons/index";
 import {
   PluginAccessReview,
   PluginBatchAccessReview,
+  pluginAccessIncreases,
+  useAgentEnvReview,
 } from "./PluginAccessReview";
 import {
   sharedPluginUpdateChecks,
@@ -606,22 +608,33 @@ export function PluginImport({
     : requested && !conflict
       ? existing
       : undefined;
+  const releaseTarget = updateId ? currentPlugin : existing;
+  const increasesEffectiveAccess = (
+    next: ImportCandidate | undefined,
+    previous: PluginInfo | undefined,
+  ) =>
+    !!next &&
+    !!previous &&
+    pluginAccessIncreases(next.manifest, previous.manifest);
   const upToDate =
     !conflict &&
     !pinError &&
     !changesReference &&
-    // An identical package can still establish a missing source. Native keeps
-    // its enabled state and existing rollback target for the same revision.
+    // An identical package can still establish a missing source or grant
+    // previously stripped access (such as `agentEnv` after an upgrade). Native
+    // keeps its enabled state and existing rollback target for the same revision.
     !(updateId && !savedSource) &&
+    !increasesEffectiveAccess(candidate, releaseTarget) &&
     !!existing &&
-    samePluginRelease(candidate, updateId ? currentPlugin : existing);
+    samePluginRelease(candidate, releaseTarget);
   const updateAvailable =
     !error &&
     !(checkError && !preview) &&
     (preview
       ? !upToDate
       : checkedRelease !== undefined
-        ? !samePluginRelease(checkedRelease, currentPlugin)
+        ? !samePluginRelease(checkedRelease, currentPlugin) ||
+          increasesEffectiveAccess(sourceCheck?.candidate, currentPlugin)
         : initialUpdateAvailable);
   useEffect(() => {
     if (!reviewRequested || loading) return;
@@ -1170,6 +1183,13 @@ export function PluginImport({
       }
     }
   }
+  const reviewPairs = batchReview
+    ? batchTargets.map((item) => [item.manifest, undefined] as const)
+    : ([[singleReviewTarget?.manifest, existing?.manifest]] as const);
+  const { deviceEnv, onRetryDeviceEnv, awaitingDeviceEnv } = useAgentEnvReview(
+    open && reviewing,
+    reviewPairs,
+  );
   if (!imports) return null;
   const fallbackPluginName = t`plugin`;
   const updatingName = currentPlugin?.manifest.name ?? fallbackPluginName;
@@ -1518,7 +1538,10 @@ export function PluginImport({
                     variant="prominent"
                     type="button"
                     disabled={
-                      blocked || retired || existing?.source === "bundled"
+                      blocked ||
+                      retired ||
+                      existing?.source === "bundled" ||
+                      awaitingDeviceEnv
                     }
                     onClick={() => void installCandidate()}
                   >
@@ -1562,6 +1585,8 @@ export function PluginImport({
             manifest={candidate.manifest}
             previousManifest={existing?.manifest}
             unchangedOnly
+            deviceEnv={deviceEnv}
+            onRetryDeviceEnv={onRetryDeviceEnv}
           />
         )}
         <div hidden={!!error || showUnchanged}>
@@ -1971,6 +1996,8 @@ export function PluginImport({
                 {batchReview && batchTargets.length > 1 && (
                   <PluginBatchAccessReview
                     manifests={batchTargets.map((item) => item.manifest)}
+                    deviceEnv={deviceEnv}
+                    onRetryDeviceEnv={onRetryDeviceEnv}
                   />
                 )}
                 {reviewing &&
@@ -1983,6 +2010,8 @@ export function PluginImport({
                       previousManifest={existing?.manifest}
                       unchangedTrigger={unchangedTrigger}
                       onShowUnchanged={() => setShowUnchanged(true)}
+                      deviceEnv={deviceEnv}
+                      onRetryDeviceEnv={onRetryDeviceEnv}
                     />
                   )}
                 {reviewing && existing?.source === "bundled" && !loading && (

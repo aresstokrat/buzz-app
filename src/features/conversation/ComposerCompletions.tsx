@@ -236,6 +236,8 @@ export function ComposerCompletions({
     /** Mentions still resolving; their `@` is no more an open query. */
     pending?: readonly Readonly<{ start: number; end: number }>[] | undefined;
     tokens?: readonly Readonly<{ start: number; end: number }>[] | undefined;
+    /** Names the draft gives without notifying them: chips all the same. */
+    quiet?: readonly Readonly<{ start: number; end: number }>[] | undefined;
   }>;
   /** `"typed"`: the key landed literally, but the edit did not. */
   replace(
@@ -279,6 +281,7 @@ export function ComposerCompletions({
       ...resolved.recipients,
       ...(resolved.pending ?? []),
       ...(resolved.tokens ?? []),
+      ...(resolved.quiet ?? []),
     ]);
   const scope = JSON.stringify(
     match && observation
