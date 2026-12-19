@@ -576,7 +576,6 @@ it.each([
       });
       const create = vi.fn(async () => {});
       const save = vi.fn(async () => {});
-      const refresh = vi.fn(async () => {});
       const close = vi.fn();
       render(
         <NewWorkspace
@@ -588,7 +587,7 @@ it.each([
               ...templateSession,
               scope: "https://relay.example.test:viewer",
               channelKit: {
-                refresh,
+                refresh: async () => {},
                 snapshot: () => snapshot,
                 save,
               },
@@ -596,10 +595,12 @@ it.each([
           }
         />,
       );
-      fireEvent.change(screen.getByRole("textbox", { name: "Name" }), {
-        target: { value: "Work" },
+      const name = screen.getByRole("textbox", { name: "Name" });
+      const instructions = screen.getByRole("textbox", {
+        name: /^Instructions/,
       });
-      fireEvent.change(screen.getByRole("textbox", { name: /^Instructions/ }), {
+      fireEvent.change(name, { target: { value: "Work" } });
+      fireEvent.change(instructions, {
         target: { value: "Keep changes small" },
       });
       fireEvent.click(screen.getByRole("button", { name: "Create" }));
@@ -609,9 +610,11 @@ it.each([
         i18n.activate("ru-RU");
       });
       expect(alert).toHaveTextContent(ru);
-      // The failed creation is observable without pinning the internal
-      // reload: the workspace was not created, nothing was persisted, the
-      // dialog stays open, and its Retry keeps the typed draft.
+      // Observable outcomes of the failed creation, without pinning the
+      // internal reload: the typed draft is kept for the retry, nothing was
+      // persisted, and the dialog stays open.
+      expect(name).toHaveValue("Work");
+      expect(instructions).toHaveValue("Keep changes small");
       expect(create).toHaveBeenCalledOnce();
       expect(save).not.toHaveBeenCalled();
       expect(close).not.toHaveBeenCalled();

@@ -154,13 +154,22 @@ export function CanvasHistory({
     // replace accumulated pages or reset the selected revision.
     [canvas, channelId],
   );
+  // Initialization reads `load` from this ref, so its lifetime depends only
+  // on the real channel/revision identity below, never on the translator or
+  // a recreated callback. Feedback the loader shows stays translated at
+  // render or through a ref at call time, so switching language cannot
+  // replay the initial load, replace accumulated pages or reset the
+  // selected revision.
+  const loadRef = useRef(load);
+  loadRef.current = load;
   useEffect(() => {
-    void load(undefined, initialRequest, initialRevision);
+    void loadRef.current(undefined, initialRequest, initialRevision);
     return () => {
       generation.current++;
     };
-    // This panel is keyed by the owning channel/session and mounted lazily.
-  }, [load, initialRequest, initialRevision]);
+    // This panel is keyed by the owning channel/session and mounted lazily,
+    // so only a real revision identity re-initializes, never a locale change.
+  }, [initialRequest, initialRevision]);
   // A head read that has failed stays failed through its retry, so Retry
   // keeps its place and focus until a read lands.
   const [headFailed, setHeadFailed] = useState(false);

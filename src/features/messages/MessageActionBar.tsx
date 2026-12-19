@@ -665,6 +665,7 @@ function MessageActionBarControls({
             {toolbarItems}
             {onReply && (
               <IconButton
+                lang={i18n.locale}
                 hint={replyDisabled ? "helpful" : "familiar"}
                 aria-label={t`Reply`}
                 title={
@@ -682,6 +683,7 @@ function MessageActionBarControls({
               />
             )}
             <IconButton
+              lang={i18n.locale}
               hint="familiar"
               aria-label={t`Copy link`}
               title={t`Copy link`}
@@ -743,6 +745,7 @@ function MessageActionBarControls({
                 }}
                 render={
                   <IconButton
+                    lang={i18n.locale}
                     hint="familiar"
                     ref={trigger}
                     aria-label={t`More message actions`}
@@ -760,6 +763,7 @@ function MessageActionBarControls({
       {notice && (
         <ToastNotice
           title={notice.text}
+          lang={i18n.locale}
           tone={notice.error ? "error" : "success"}
           timeout={notice.error ? 0 : 4000}
           onDismiss={() => setNotice(undefined)}
