@@ -38,7 +38,7 @@ import type { ShortcutBindingsSnapshot } from "../../features/shortcuts/preferen
 import type { AppServices } from "../services";
 import { HOST_SHORTCUT_ORDER } from "../shortcuts";
 import { conversationFocusTarget } from "../focus-navigation";
-import { orderPages, shellPresentation } from "./presentation";
+import { orderSearchablePages, shellPresentation } from "./presentation";
 import { matchName } from "../../features/search/match";
 import {
   DEFAULT_SEARCH_STEPS,
@@ -321,7 +321,7 @@ export function PageSearch({
   const needle = query.trim().toLowerCase();
   const searchPages: (Omit<SearchDestination, "run"> & { open: () => void })[] =
     [
-      ...orderPages(pages).map((page) => ({
+      ...orderSearchablePages(pages).map((page) => ({
         key: page.key,
         ...pagePresentation(page),
         open: () => onSelect(page.key),

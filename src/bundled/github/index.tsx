@@ -85,6 +85,7 @@ import { openGitHubLinksInBuzz } from "./link-preference";
 import { openLinksInBrowser } from "../../features/browser/link-preference";
 import { CodeRailCard, CodePanel, codeCardSizes } from "./CodePreview";
 import { createCodeReader, parseCodeLink } from "./code";
+import { parsePullDiffLink, type DiffLines } from "./pull-diff-link";
 
 /** How often an open pull request panel reads GitHub again. */
 export const REFRESH_MS = PANEL_REFRESH_MS;
@@ -121,7 +122,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
     matches: (target) =>
       !openLinksInBrowser() &&
       openGitHubLinksInBuzz() &&
-      !!parseGitHubReference(target),
+      (!!parseGitHubReference(target) ||
+        (!!gh && !!diff && !!parsePullDiffLink(target))),
     component: (props: PanelProps) => {
       const channelId = props.context?.channelId;
       return (
@@ -471,7 +473,11 @@ export function GitHubPanel({
 }) {
   const { t } = useLingui();
   const [attempt, retry] = useState(0);
-  const reference = useMemo(() => parseGitHubReference(target), [target]);
+  const diffLink = useMemo(() => parsePullDiffLink(target), [target]);
+  const reference = useMemo(
+    () => parseGitHubReference(target) ?? diffLink?.reference,
+    [target, diffLink],
+  );
   const own = useMemo(
     () => (shared ? undefined : createPullStates(gh, diff)),
     [shared, gh, diff],
@@ -483,6 +489,9 @@ export function GitHubPanel({
     <ObjectPanel
       key={`${reference.url}:${attempt}`}
       reference={reference}
+      targetFileHash={diffLink?.fileHash}
+      targetLines={diffLink?.lines}
+      filesUrl={diffLink ? target : undefined}
       gh={gh}
       diff={diff}
       states={states}
@@ -520,6 +529,9 @@ function openCommandClickInBrowser(event: MouseEvent<HTMLElement>) {
 
 function ObjectPanel({
   reference,
+  targetFileHash,
+  targetLines,
+  filesUrl,
   gh,
   diff,
   states,
@@ -530,6 +542,9 @@ function ObjectPanel({
   retry,
 }: {
   reference: GitHubReference;
+  targetFileHash?: string | undefined;
+  targetLines?: DiffLines | undefined;
+  filesUrl?: string | undefined;
   gh: GitHubCli | undefined;
   diff: GitHubDiff | undefined;
   states: PullStates;
@@ -552,13 +567,24 @@ function ObjectPanel({
   const pull = usePullPanel(states, reference.url, isPull);
   const [openFailed, setOpenFailed] = useState(false);
   const [view, setView] = useState(
-    () => memory.get(reference.url, channelId).view ?? "summary",
+    () =>
+      (targetFileHash
+        ? "changes"
+        : memory.get(reference.url, channelId).view) ?? "summary",
   );
   // Files changed stays mounted once shown, so going back to it doesn't read
   // the diff again.
   const [changesShown, setChangesShown] = useState(view === "changes");
   // The conversation likewise, so going back to Summary doesn't read it again.
   const [summaryShown, setSummaryShown] = useState(view === "summary");
+  const lastFilesUrl = useRef(filesUrl);
+  useEffect(() => {
+    if (lastFilesUrl.current === filesUrl) return;
+    lastFilesUrl.current = filesUrl;
+    if (!filesUrl) return;
+    setView("changes");
+    setChangesShown(true);
+  }, [filesUrl]);
   const other = useGitHubObject(reference, gh, !isPull);
   const loaded = isPull ? pull.loaded : other.loaded;
   // A change made here reads the conversation again too, even within the
@@ -773,6 +799,9 @@ function ObjectPanel({
             refresh={load}
             visible={showChanges}
             retry={retryChanges}
+            filesUrl={filesUrl}
+            targetFileHash={targetFileHash}
+            targetLines={targetLines}
           />
         </div>
       )}
@@ -802,7 +831,7 @@ function ObjectPanel({
                   render={
                     <a
                       className={styles.errorExternal}
-                      href={link}
+                      href={filesUrl ?? link}
                       target="_blank"
                       rel="noreferrer"
                     />
@@ -996,10 +1025,12 @@ function ObjectPanel({
                   )}
                   {!(gh && typeof loaded === "object" && loaded.checklist) && (
                     <p className={styles.conversationNote}>
-                      This conversation isn't shown here.{" "}
+                      {filesUrl
+                        ? "Sign in to the gh CLI to view file changes here. "
+                        : "This conversation isn't shown here. "}
                       <a
                         className={inlineStyles.link}
-                        href={link}
+                        href={filesUrl ?? link}
                         target="_blank"
                         rel="noreferrer"
                       >
