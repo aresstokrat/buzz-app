@@ -267,10 +267,6 @@ msgstr "· Current"
 msgid "· Thread"
 msgstr "· Thread"
 
-#: src/features/profiles/owner-label.ts
-msgid "’s agent"
-msgstr "’s agent"
-
 #: src/bundled/github/PullChecklist.tsx
 msgid "’s rules"
 msgstr "’s rules"
@@ -562,13 +558,6 @@ msgstr "{0} were stopped {causeList}."
 msgid "{0}: {reason}"
 msgstr "{0}: {reason}"
 
-#. placeholder {0}: access.label(name)
-#. placeholder {1}: detail ? `, ${detail}` : ""
-#. placeholder {2}: archives ? `. ${archives}` : ""
-#: src/bundled/channels/ChannelHeaderIdentity.tsx
-msgid "{0}{1}{2}"
-msgstr "{0}{1}{2}"
-
 #. placeholder {0}: tokens / 1000
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "{0}K tokens"
@@ -578,9 +567,21 @@ msgstr "{0}K tokens"
 msgid "{aboutLength} of {aboutMax} characters"
 msgstr "{aboutLength} of {aboutMax} characters"
 
+#: src/bundled/channels/ChannelHeaderIdentity.tsx
+msgid "{accessLabel}, {detail}"
+msgstr "{accessLabel}, {detail}"
+
+#: src/bundled/channels/ChannelHeaderIdentity.tsx
+msgid "{accessLabel}, {detail}. {archives}"
+msgstr "{accessLabel}, {detail}. {archives}"
+
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "{accessLabel}, {ownerLabel}"
 msgstr "{accessLabel}, {ownerLabel}"
+
+#: src/bundled/channels/ChannelHeaderIdentity.tsx
+msgid "{accessLabel}. {archives}"
+msgstr "{accessLabel}. {archives}"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "{action} {channelName}"

@@ -93,10 +93,20 @@ export function ChannelHeaderIdentity({
     if (temporary) return channels.demandActivity?.();
   }, [temporary, channels]);
   const hint = detail ?? access.title;
+  const accessLabel = access.label(name);
+  // Whole messages per combination: positional concatenation leaves
+  // translators no word order or punctuation to work with.
+  const ariaLabel = detail
+    ? archives
+      ? t`${accessLabel}, ${detail}. ${archives}`
+      : t`${accessLabel}, ${detail}`
+    : archives
+      ? t`${accessLabel}. ${archives}`
+      : accessLabel;
   return (
     <SurfaceButton
       {...props}
-      aria-label={t`${access.label(name)}${detail ? `, ${detail}` : ""}${archives ? `. ${archives}` : ""}`}
+      aria-label={ariaLabel}
       title={archives ? `${hint} · ${archives}` : hint}
       aria-haspopup="dialog"
       className={styles.identity}

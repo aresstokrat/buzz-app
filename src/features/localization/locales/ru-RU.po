@@ -267,10 +267,6 @@ msgstr "· Текущая"
 msgid "· Thread"
 msgstr "· Тред"
 
-#: src/features/profiles/owner-label.ts
-msgid "’s agent"
-msgstr ""
-
 #: src/bundled/github/PullChecklist.tsx
 msgid "’s rules"
 msgstr ": правила "
@@ -562,13 +558,6 @@ msgstr "{0} были остановлены — {causeList}."
 msgid "{0}: {reason}"
 msgstr "{0}: {reason}"
 
-#. placeholder {0}: access.label(name)
-#. placeholder {1}: detail ? `, ${detail}` : ""
-#. placeholder {2}: archives ? `. ${archives}` : ""
-#: src/bundled/channels/ChannelHeaderIdentity.tsx
-msgid "{0}{1}{2}"
-msgstr ""
-
 #. placeholder {0}: tokens / 1000
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "{0}K tokens"
@@ -578,9 +567,21 @@ msgstr "{0}K токенов"
 msgid "{aboutLength} of {aboutMax} characters"
 msgstr "{aboutLength} из {aboutMax} символов"
 
+#: src/bundled/channels/ChannelHeaderIdentity.tsx
+msgid "{accessLabel}, {detail}"
+msgstr "{accessLabel}, {detail}"
+
+#: src/bundled/channels/ChannelHeaderIdentity.tsx
+msgid "{accessLabel}, {detail}. {archives}"
+msgstr "{accessLabel}, {detail}. {archives}"
+
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "{accessLabel}, {ownerLabel}"
 msgstr "{accessLabel}, {ownerLabel}"
+
+#: src/bundled/channels/ChannelHeaderIdentity.tsx
+msgid "{accessLabel}. {archives}"
+msgstr "{accessLabel}. {archives}"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "{action} {channelName}"
@@ -1621,11 +1622,11 @@ msgstr "{uses} раз"
 
 #: src/features/profiles/owner-label.ts
 msgid "{visible}, open owner profile"
-msgstr ""
+msgstr "{visible}, открыть профиль владельца"
 
 #: src/features/profiles/owner-label.ts
 msgid "{visible}, open owner profile: {ownerName} (you)"
-msgstr ""
+msgstr "{visible}, открыть профиль владельца: {ownerName} (вы)"
 
 #: src/bundled/mesh-compute/CommunityMesh.tsx
 msgid "{vramGb} GB"
@@ -2784,7 +2785,7 @@ msgstr "Уже удалено {deletedAt}."
 
 #: src/features/messages/MessageComposer.tsx
 msgid "already get every message in this DM, so you can't name them without notifying them"
-msgstr ""
+msgstr "уже получают все сообщения в этом DM, поэтому нельзя упомянуть их без уведомления"
 
 #: src/features/messages/MessageComposer.tsx
 msgid "already gets every message in this DM, so you can't name them without notifying them"
@@ -3113,7 +3114,7 @@ msgstr "Архивирование {noun}…"
 
 #: src/features/messages/MessageComposer.tsx
 msgid "are already agents you're sending to, so you can't name them without notifying them. Remove them with Change agents first"
-msgstr ""
+msgstr "уже являются агентами, которым вы отправляете, поэтому нельзя упомянуть их без уведомления. Сначала удалите их через «Сменить агентов»"
 
 #: src/app/PluginAccessReview.tsx
 msgid "Argument {position}"
@@ -4075,7 +4076,7 @@ msgstr "Кэшированные данные; переподключитесь,
 
 #: src/features/communities/ProfileFields.tsx
 msgid "Cached verification from {issuer}. Your community manages this name."
-msgstr ""
+msgstr "Кэшированное подтверждение от {issuer}. Ваше сообщество управляет этим именем."
 
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Cached verification from {issuerLabel}"
@@ -12578,7 +12579,7 @@ msgstr "Свернуть окно"
 
 #: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
 msgid "Minimized messages"
-msgstr ""
+msgstr "Свёрнутые сообщения"
 
 #: src/app/settings-sections.ts
 #: src/features/pairing/MobileApp.tsx
@@ -12884,7 +12885,7 @@ msgstr "Имя проверено: {0}"
 
 #: src/features/communities/ProfileFields.tsx
 msgid "Name verified by {issuer}. Your community manages this name."
-msgstr ""
+msgstr "Имя подтверждено {issuer}. Ваше сообщество управляет этим именем."
 
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Name verified by {issuerLabel}"

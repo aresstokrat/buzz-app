@@ -5,7 +5,6 @@ import { i18n } from "../localization/service";
 /** The wording for an agent's verified owner, shared by the member list,
  * mention menu, agent profile and message bylines. */
 export const YOUR_AGENT = i18n._(msg`Your agent`);
-export const OWNER_SUFFIX = i18n._(msg`’s agent`);
 
 export const agentOwnerLabel = (
   owner: string,

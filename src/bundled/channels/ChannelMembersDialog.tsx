@@ -44,7 +44,6 @@ import type { RelaySession } from "../../features/relay/session";
 import {
   agentOwnerLabel,
   knownOwnerName,
-  OWNER_SUFFIX,
   ownerProfileButtonLabel,
   useArrivesLate,
   YOUR_AGENT,
@@ -413,7 +412,8 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
               ) : (
                 ownerName
               )}
-              {!ownAgent && OWNER_SUFFIX}
+              {!ownAgent &&
+                agentOwnerLabel(verifiedOwner, session.viewer, ownerName)}
             </span>
           )}
         </span>
