@@ -1,12 +1,16 @@
 import { useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
 import { i18n } from "../../features/localization/service";
-import type { ComponentProps } from "react";
+import { useEffect, type ComponentProps } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
+import { useHeaderChannel } from "../../features/relay/listed-channel";
+import { ClockIcon } from "../../shared/design-system/icons/index";
 import { SurfaceButton } from "../../shared/design-system/ui/SurfaceButton";
 import { SoloChatTitle } from "../../features/solo/SoloChatTitle";
 import { ChannelMemberAvatars } from "./ChannelMemberAvatars";
+import { archiveDeadline } from "./archive-countdown";
+import { useArchiveCountdown } from "./useArchiveCountdown";
 import styles from "./ChannelHeaderIdentity.module.css";
 
 type AccessChannel = Pick<
@@ -66,12 +70,34 @@ export function ChannelHeaderIdentity({
   access: ReturnType<typeof memberAccess>;
 }) {
   const { t } = useLingui();
-  const accessLabel = access.label(name);
+  // A temporary conversation always shows a clock after its name, and its
+  // hint says how long is left. The deadline follows live activity.
+  const archives = useArchiveCountdown(
+    useHeaderChannel(
+      session.channels,
+      channelId,
+      (channel) => (channel ? archiveDeadline(channel) : undefined),
+      true,
+    ),
+    Number.POSITIVE_INFINITY,
+  );
+  // The deadline counts from activity, which the sidebar may not be reading:
+  // the conversation can be hidden from it, or every card sorted A–Z.
+  const temporary = useHeaderChannel(
+    session.channels,
+    channelId,
+    (channel) => channel?.ttlSeconds !== undefined && !channel.archived,
+  );
+  const channels = session.channels;
+  useEffect(() => {
+    if (temporary) return channels.demandActivity?.();
+  }, [temporary, channels]);
+  const hint = detail ?? access.title;
   return (
     <SurfaceButton
       {...props}
-      aria-label={detail ? t`${accessLabel}, ${detail}` : accessLabel}
-      title={detail ?? access.title}
+      aria-label={t`${access.label(name)}${detail ? `, ${detail}` : ""}${archives ? `. ${archives}` : ""}`}
+      title={archives ? `${hint} · ${archives}` : hint}
       aria-haspopup="dialog"
       className={styles.identity}
     >
@@ -95,6 +121,11 @@ export function ChannelHeaderIdentity({
             name
           )}
         </span>
+        {archives && (
+          <span className={styles.archives} data-channel-temporary="">
+            <ClockIcon size={16} />
+          </span>
+        )}
       </span>
     </SurfaceButton>
   );

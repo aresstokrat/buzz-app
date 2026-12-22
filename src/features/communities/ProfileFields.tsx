@@ -33,6 +33,7 @@ export function ProfileFields({
   onBusyChange,
   showAvatar = true,
   showAbout = true,
+  showUsername = true,
   emptyAvatarStyle,
   autoFocus = false,
   nameRef,
@@ -45,6 +46,7 @@ export function ProfileFields({
   onBusyChange?(busy: boolean): void;
   showAvatar?: boolean;
   showAbout?: boolean;
+  showUsername?: boolean;
   emptyAvatarStyle?: "dotted-circle";
   /** Focuses the display name on mount, for pages whose only task is this form. */
   autoFocus?: boolean;
@@ -65,10 +67,6 @@ export function ProfileFields({
     () => (profile.about?.length ?? 0) > PROFILE_ABOUT_MAX_LENGTH,
   );
   const issuer = verifiedName?.issuerLabel ?? "";
-  const handle =
-    verifiedName?.username && verifiedName.username !== verifiedName.name
-      ? verifiedName.username
-      : undefined;
   const aboutLength = profile.about?.length ?? 0;
   const aboutMax = PROFILE_ABOUT_MAX_LENGTH;
   return (
@@ -90,9 +88,8 @@ export function ProfileFields({
         description={
           verifiedName
             ? (verifiedName.status === "checked"
-                ? t`Name verified by ${issuer}`
-                : t`Cached verification from ${issuer}`) +
-              (handle ? t` · @${handle}` : "")
+                ? t`Name verified by ${issuer}. Your community manages this name.`
+                : t`Cached verification from ${issuer}. Your community manages this name.`)
             : undefined
         }
       >
@@ -111,6 +108,11 @@ export function ProfileFields({
           }
         />
       </Field>
+      {showUsername && verifiedName?.username && (
+        <Field label="Username">
+          <Input value={`@${verifiedName.username}`} disabled />
+        </Field>
+      )}
       {(showAbout || repairAbout) && (
         <Field
           label={t`Profile description (optional)`}

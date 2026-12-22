@@ -56,6 +56,7 @@ import "../../shared/design-system/styles/scrollbars.css";
 import styles from "./Mentions.module.css";
 
 import type { ComposerToolProps } from "../../features/conversation/contracts";
+import type { InsertTeam } from "../../features/conversation/insert-team";
 import { avatarMedia } from "../../shared/avatar-source";
 
 /** Select identities from the shared relay roster, never from display-name matching. */
@@ -76,7 +77,7 @@ export function MentionPicker({
   inviteAgents?: boolean | undefined;
   audience?: ComposerToolProps["audience"];
   select: ComposerToolProps["insertMention"];
-  selectTeam?: ComposerToolProps["insertMentions"];
+  selectTeam?: InsertTeam | undefined;
   /** Return typing to the draft when the agent menu closes. */
   focusDraft?: ComposerToolProps["focus"];
 }) {
@@ -206,7 +207,7 @@ export function MentionPicker({
       setOpen(false);
       return;
     }
-    if (team.canSelect() && selectTeam?.(team.recipients)) {
+    if (team.canSelect() && selectTeam?.(team.recipients, team.name)) {
       accepted.current = true;
       setOpen(false);
     }

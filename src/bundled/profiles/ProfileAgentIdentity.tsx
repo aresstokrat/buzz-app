@@ -1,10 +1,15 @@
 import { useLingui } from "@lingui/react/macro";
 import type { PanelProps } from "../../features/panels/service";
 import { profileTarget } from "../../features/profiles/target";
+import {
+  agentOwnerLabel,
+  ownerProfileButtonLabel,
+  useArrivesLate,
+} from "../../features/profiles/owner-label";
 import type { RelaySession } from "../../features/relay/session";
 import { Button } from "../../shared/design-system/ui/Button";
 import styles from "./Profiles.module.css";
-import { useProfileName } from "./useProfileName";
+import { useProfileNames } from "./useProfileName";
 
 export function ProfileAgentIdentity({
   session,
@@ -18,48 +23,31 @@ export function ProfileAgentIdentity({
   context: PanelProps["context"];
 }) {
   const { t } = useLingui();
-  return (
-    <section aria-label={t`Agent identity`} className={styles.agentIdentity}>
-      <h3 className="text-body">{t`Managed by`}</h3>
-      <OwnerLink
-        session={session}
-        owner={owner}
-        self={owner === viewer}
-        context={context}
-      />
-    </section>
-  );
-}
-
-function OwnerLink({
-  session,
-  owner,
-  self,
-  context,
-}: {
-  session: RelaySession;
-  owner: string;
-  self: boolean;
-  context: PanelProps["context"];
-}) {
-  const { t } = useLingui();
-  const shown = useProfileName(session, owner);
-  const name = self ? t`${shown} (you)` : shown;
+  const { known } = useProfileNames(session, owner);
+  const self = owner === viewer;
+  const late = useArrivesLate(self || !!known);
+  if (!self && !known) return null;
+  const name = agentOwnerLabel(owner, viewer, known ?? "");
   const target = profileTarget(owner);
   return (
-    <div>
-      {target && context?.canOpen(target) ? (
-        <Button
-          size="compact"
-          variant="ghost"
-          aria-label={t`Open owner profile: ${name}`}
-          onClick={() => (context.push ?? context.open)(target)}
-        >
-          {name}
-        </Button>
-      ) : (
-        name
-      )}
-    </div>
+    <section
+      aria-label={t`Agent identity`}
+      className={`${styles.agentIdentity}${late && !self ? " buzz-arrive" : ""}`}
+    >
+      <div>
+        {target && context?.canOpen(target) ? (
+          <Button
+            size="compact"
+            variant="ghost"
+            aria-label={ownerProfileButtonLabel(name, known ?? "", self)}
+            onClick={() => (context.push ?? context.open)(target)}
+          >
+            {name}
+          </Button>
+        ) : (
+          name
+        )}
+      </div>
+    </section>
   );
 }

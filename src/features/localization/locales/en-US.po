@@ -28,10 +28,6 @@ msgstr " · {percent}% ({receivedGb} GB / {totalGb} GB)"
 msgid " · {skipped, plural, one {# skipped} other {# skipped}}"
 msgstr " · {skipped, plural, one {# skipped} other {# skipped}}"
 
-#: src/features/communities/ProfileFields.tsx
-msgid " · @{handle}"
-msgstr " · @{handle}"
-
 #: src/bundled/github/PullChecklist.tsx
 msgid " · approved by {approved}"
 msgstr " · approved by {approved}"
@@ -270,6 +266,10 @@ msgstr "· Current"
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "· Thread"
 msgstr "· Thread"
+
+#: src/features/profiles/owner-label.ts
+msgid "’s agent"
+msgstr "’s agent"
 
 #: src/bundled/github/PullChecklist.tsx
 msgid "’s rules"
@@ -562,6 +562,13 @@ msgstr "{0} were stopped {causeList}."
 msgid "{0}: {reason}"
 msgstr "{0}: {reason}"
 
+#. placeholder {0}: access.label(name)
+#. placeholder {1}: detail ? `, ${detail}` : ""
+#. placeholder {2}: archives ? `. ${archives}` : ""
+#: src/bundled/channels/ChannelHeaderIdentity.tsx
+msgid "{0}{1}{2}"
+msgstr "{0}{1}{2}"
+
 #. placeholder {0}: tokens / 1000
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "{0}K tokens"
@@ -570,10 +577,6 @@ msgstr "{0}K tokens"
 #: src/features/communities/ProfileFields.tsx
 msgid "{aboutLength} of {aboutMax} characters"
 msgstr "{aboutLength} of {aboutMax} characters"
-
-#: src/bundled/channels/ChannelHeaderIdentity.tsx
-msgid "{accessLabel}, {detail}"
-msgstr "{accessLabel}, {detail}"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "{accessLabel}, {ownerLabel}"
@@ -1343,11 +1346,7 @@ msgstr "{outside} not in channel"
 msgid "{outside} not in DM · Will not be notified"
 msgstr "{outside} not in DM · Will not be notified"
 
-#: src/bundled/channels/ChannelMembersDialog.tsx
-msgid "{ownerDisplayName}{ownerSuffix}"
-msgstr "{ownerDisplayName}{ownerSuffix}"
-
-#: src/features/messages/MessageRow.tsx
+#: src/features/profiles/owner-label.ts
 msgid "{ownerName}’s agent"
 msgstr "{ownerName}’s agent"
 
@@ -1488,10 +1487,6 @@ msgstr "{sessionsCount, plural, one {# session} other {# sessions}}"
 msgid "{sharedGbRounded} GB"
 msgstr "{sharedGbRounded} GB"
 
-#: src/bundled/profiles/ProfileAgentIdentity.tsx
-msgid "{shown} (you)"
-msgstr "{shown} (you)"
-
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "{shown} after you"
 msgstr "{shown} after you"
@@ -1623,6 +1618,14 @@ msgstr "{updateSummary} available"
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "{uses} uses"
 msgstr "{uses} uses"
+
+#: src/features/profiles/owner-label.ts
+msgid "{visible}, open owner profile"
+msgstr "{visible}, open owner profile"
+
+#: src/features/profiles/owner-label.ts
+msgid "{visible}, open owner profile: {ownerName} (you)"
+msgstr "{visible}, open owner profile: {ownerName} (you)"
 
 #: src/bundled/mesh-compute/CommunityMesh.tsx
 msgid "{vramGb} GB"
@@ -2780,6 +2783,10 @@ msgid "Already deleted {deletedAt}."
 msgstr "Already deleted {deletedAt}."
 
 #: src/features/messages/MessageComposer.tsx
+msgid "already get every message in this DM, so you can't name them without notifying them"
+msgstr "already get every message in this DM, so you can't name them without notifying them"
+
+#: src/features/messages/MessageComposer.tsx
 msgid "already gets every message in this DM, so you can't name them without notifying them"
 msgstr "already gets every message in this DM, so you can't name them without notifying them"
 
@@ -3103,6 +3110,10 @@ msgstr "Archives without activity."
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
 msgid "Archiving {noun}…"
 msgstr "Archiving {noun}…"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "are already agents you're sending to, so you can't name them without notifying them. Remove them with Change agents first"
+msgstr "are already agents you're sending to, so you can't name them without notifying them. Remove them with Change agents first"
 
 #: src/app/PluginAccessReview.tsx
 msgid "Argument {position}"
@@ -4063,8 +4074,8 @@ msgid "Cached evidence; reconnect to check for updates. "
 msgstr "Cached evidence; reconnect to check for updates. "
 
 #: src/features/communities/ProfileFields.tsx
-msgid "Cached verification from {issuer}"
-msgstr "Cached verification from {issuer}"
+msgid "Cached verification from {issuer}. Your community manages this name."
+msgstr "Cached verification from {issuer}. Your community manages this name."
 
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Cached verification from {issuerLabel}"
@@ -11981,14 +11992,6 @@ msgstr "Manage this channel and its members."
 msgid "Manage your plugins and check for updates."
 msgstr "Manage your plugins and check for updates."
 
-#: src/bundled/profiles/ProfileAgentIdentity.tsx
-msgid "Managed by"
-msgstr "Managed by"
-
-#: src/bundled/channels/ChannelMembersDialog.tsx
-msgid "Managed by "
-msgstr "Managed by "
-
 #. placeholder {0}: managedLabel(managed)
 #: src/app/Settings.tsx
 msgid "Managed by {0}"
@@ -11997,10 +12000,6 @@ msgstr "Managed by {0}"
 #: src/app/Settings.tsx
 msgid "Managed by {manager}"
 msgstr "Managed by {manager}"
-
-#: src/bundled/mentions/mention-candidates.ts
-msgid "Managed by {name}"
-msgstr "Managed by {name}"
 
 #: src/app/PluginAccessReview.tsx
 msgid "Managed files:"
@@ -12577,6 +12576,10 @@ msgstr "Minimize Huddle to compact controls"
 msgid "Minimize window"
 msgstr "Minimize window"
 
+#: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
+msgid "Minimized messages"
+msgstr "Minimized messages"
+
 #: src/app/settings-sections.ts
 #: src/features/pairing/MobileApp.tsx
 msgid "Mobile app"
@@ -12880,8 +12883,8 @@ msgid "Name verified by {0}"
 msgstr "Name verified by {0}"
 
 #: src/features/communities/ProfileFields.tsx
-msgid "Name verified by {issuer}"
-msgstr "Name verified by {issuer}"
+msgid "Name verified by {issuer}. Your community manages this name."
+msgstr "Name verified by {issuer}. Your community manages this name."
 
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Name verified by {issuerLabel}"
@@ -14479,14 +14482,6 @@ msgstr "Open on Github"
 msgid "Open on GitHub"
 msgstr "Open on GitHub"
 
-#: src/bundled/profiles/ProfileAgentIdentity.tsx
-msgid "Open owner profile: {name}"
-msgstr "Open owner profile: {name}"
-
-#: src/bundled/channels/ChannelMembersDialog.tsx
-msgid "Open owner profile: {ownerName}"
-msgstr "Open owner profile: {ownerName}"
-
 #: src/app/ManagedPlugins.tsx
 msgid "Open plugin"
 msgstr "Open plugin"
@@ -15529,7 +15524,6 @@ msgstr "Profanity or hate speech"
 #: src/app/ProfileSettings.tsx
 #: src/app/settings-sections.ts
 #: src/bundled/profiles/index.tsx
-#: src/features/profiles/ProfilePeek.tsx
 msgid "Profile"
 msgstr "Profile"
 
@@ -20190,10 +20184,6 @@ msgstr "Template"
 msgid "Temporary"
 msgstr "Temporary"
 
-#: src/bundled/channels/ChannelSidebarItem.tsx
-msgid "Temporary channel. Cleans up after {duration} without activity."
-msgstr "Temporary channel. Cleans up after {duration} without activity."
-
 #: src/features/solo/DefaultLifetimeSettings.tsx
 msgid "Temporary, {duration}"
 msgstr "Temporary, {duration}"
@@ -21800,10 +21790,6 @@ msgstr "Thread reply"
 #: src/bundled/mesh-compute/meshAgentPresets.ts
 msgid "Thread summarizer"
 msgstr "Thread summarizer"
-
-#: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
-msgid "Thread titles and agent relays"
-msgstr "Thread titles and agent relays"
 
 #: src/bundled/github/PullChecklist.tsx
 #: src/bundled/inbox/InboxFilters.tsx
@@ -24112,6 +24098,7 @@ msgstr "Your account’s key isn’t on this device. Try restoring it from a bac
 
 #: src/app/shell/SearchResults.tsx
 #: src/features/messages/AgentDeclineNotes.tsx
+#: src/features/profiles/owner-label.ts
 msgid "Your agent"
 msgstr "Your agent"
 

@@ -14,6 +14,7 @@ import type { MentionPicks } from "../relay/messages";
 import type { ComposerToken } from "./composer-token";
 import { messageTokenTags } from "./message-tokens";
 import { i18n } from "../localization/service";
+import { teamMentionTags, type TeamMention } from "../relay/team-mentions";
 
 export type FollowUpMessage = {
   channelId: string;
@@ -26,6 +27,8 @@ export type FollowUpMessage = {
   picks: MentionPicks;
   /** The message's chips; publication signs them. */
   tokens?: readonly ComposerToken[];
+  /** The saved teams it tags as one chip each; publication tags them. */
+  teams?: readonly TeamMention[];
 };
 export type SavedFollowUp = FollowUpMessage & {
   id: string;
@@ -250,6 +253,10 @@ function valid(value: unknown): value is SavedFollowUp {
     if (v.tokens !== undefined) {
       if (!Array.isArray(v.tokens)) return false;
       messageTokenTags(v.tokens);
+    }
+    if (v.teams !== undefined) {
+      if (!Array.isArray(v.teams)) return false;
+      teamMentionTags(v.teams);
     }
   } catch {
     return false;

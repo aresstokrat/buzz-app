@@ -8,7 +8,6 @@ import {
 } from "react";
 import {
   AttachmentCard,
-  AttachmentView,
   attachmentSlot,
   slotSize,
 } from "../conversation/AttachmentView";
@@ -116,8 +115,8 @@ const handoffOf = (row: ChannelMessage, reader: boolean) =>
       : undefined;
 
 /** The message's file and audio cards for its preview rail, in the order it
- * lists them. The host's own cards and the renderers that set `rail` get the
- * small slot. `renderers` is `useAttachmentRenderers` of
+ * lists them. A renderer's card gets the slot its `sizes` choose, and the
+ * host's own cards the small one. `renderers` is `useAttachmentRenderers` of
  * `extensions.attachments`. */
 export function attachmentCards({
   row,
@@ -175,7 +174,6 @@ export function attachmentCards({
       return source && registry
         ? viewed((size) => (
             <AttachmentCard
-              slotted
               size={size}
               registry={registry}
               attachment={attachment}
@@ -201,7 +199,6 @@ export function attachmentCards({
       ? viewed((size) => (
           <AttachmentDownloadContext value={true}>
             <AttachmentCard
-              slotted
               size={size}
               registry={registry}
               attachment={attachment}
@@ -222,11 +219,9 @@ export function attachmentCards({
 export function MessageAttachments({
   row,
   groups,
-  drawn,
   reader = false,
   forwarded = false,
   session,
-  extensions,
   media: attachmentMedia,
   onOpenLink,
   canOpenLink,
@@ -246,14 +241,11 @@ export function MessageAttachments({
   row: ChannelMessage;
   /** The groups to list, from `useAttachmentGroups`. */
   groups: readonly (readonly Attachment[])[];
-  /** A plugin draws it itself. */
-  drawn(attachment: Attachment): boolean;
   /** Listed in the reader of a details message rather than in its row. */
   reader?: boolean;
   /** Listed inside the forwarded message card. */
   forwarded?: boolean;
   session?: RelaySession | undefined;
-  extensions?: ConversationExtensions | undefined;
   media(url: string, size?: MediaSize): string | undefined;
   onOpenLink(url: string): boolean;
   canOpenLink?: ((target: string) => boolean) | undefined;
@@ -326,7 +318,7 @@ export function MessageAttachments({
         : alpha
           ? attachmentMedia(`${alpha[1]}.thumb.webp`)
           : small;
-    const image = (
+    return (
       <AttachmentImage
         onOpenLink={canOpenLink?.(attachment.url) ? onOpenLink : undefined}
         key={url}
@@ -343,19 +335,6 @@ export function MessageAttachments({
         label={label}
         {...openReview}
       />
-    );
-    return source && extensions?.attachments && drawn(attachment) ? (
-      <AttachmentView
-        key={url}
-        registry={extensions.attachments}
-        attachment={{ ...attachment, url }}
-        source={source}
-        placement="message"
-        message={row}
-        fallback={image}
-      />
-    ) : (
-      image
     );
   };
   const videoOf = (
@@ -399,7 +378,6 @@ export function MessageAttachments({
         : t`images`
       : t`photos and videos`;
     const groupLabel = t`${groupSize} ${groupKindLabel}`;
-    const own = images && !(first && drawn(first));
     // Opening the gallery is what shows the rest, so only a host with one
     // leaves any out.
     const gallery = images && !!onOpenMediaReview;
@@ -408,7 +386,6 @@ export function MessageAttachments({
     const inMasonry =
       masonry &&
       !reader &&
-      own &&
       gallery &&
       group.length > 1 &&
       group.some((item) => item.kind === "image");
@@ -455,7 +432,7 @@ export function MessageAttachments({
           item(attachment, index, collapsed && index === 3, seek),
         )
       );
-    if (!reader && first && own)
+    if (!reader && first && images)
       return (
         <CollapsibleMediaGroup
           key={first.url}
@@ -472,7 +449,7 @@ export function MessageAttachments({
           {(allowSeek) => items(allowSeek ? mediaSeek : undefined)}
         </CollapsibleMediaGroup>
       );
-    return own && (imageOnly || group.length >= 4) ? (
+    return images && (imageOnly || group.length >= 4) ? (
       <div className={styles.imageGroup} key={first?.url}>
         {/* biome-ignore lint/a11y/useSemanticElements: This labels related media links, not a fieldset of form controls. */}
         <div

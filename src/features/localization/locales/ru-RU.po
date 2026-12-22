@@ -28,10 +28,6 @@ msgstr " · {percent}% ({receivedGb} ГБ / {totalGb} ГБ)"
 msgid " · {skipped, plural, one {# skipped} other {# skipped}}"
 msgstr " · {skipped, plural, one {# пропущено} few {# пропущено} many {# пропущено} other {# пропущено}}"
 
-#: src/features/communities/ProfileFields.tsx
-msgid " · @{handle}"
-msgstr " · @{handle}"
-
 #: src/bundled/github/PullChecklist.tsx
 msgid " · approved by {approved}"
 msgstr " · одобрено: {approved}"
@@ -270,6 +266,10 @@ msgstr "· Текущая"
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "· Thread"
 msgstr "· Тред"
+
+#: src/features/profiles/owner-label.ts
+msgid "’s agent"
+msgstr ""
 
 #: src/bundled/github/PullChecklist.tsx
 msgid "’s rules"
@@ -562,6 +562,13 @@ msgstr "{0} были остановлены — {causeList}."
 msgid "{0}: {reason}"
 msgstr "{0}: {reason}"
 
+#. placeholder {0}: access.label(name)
+#. placeholder {1}: detail ? `, ${detail}` : ""
+#. placeholder {2}: archives ? `. ${archives}` : ""
+#: src/bundled/channels/ChannelHeaderIdentity.tsx
+msgid "{0}{1}{2}"
+msgstr ""
+
 #. placeholder {0}: tokens / 1000
 #: src/bundled/agents/AgentCreateDialog.tsx
 msgid "{0}K tokens"
@@ -570,10 +577,6 @@ msgstr "{0}K токенов"
 #: src/features/communities/ProfileFields.tsx
 msgid "{aboutLength} of {aboutMax} characters"
 msgstr "{aboutLength} из {aboutMax} символов"
-
-#: src/bundled/channels/ChannelHeaderIdentity.tsx
-msgid "{accessLabel}, {detail}"
-msgstr "{accessLabel}, {detail}"
 
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "{accessLabel}, {ownerLabel}"
@@ -1343,11 +1346,7 @@ msgstr "{outside} не в канале"
 msgid "{outside} not in DM · Will not be notified"
 msgstr "{outside} не в DM · Не получит уведомление"
 
-#: src/bundled/channels/ChannelMembersDialog.tsx
-msgid "{ownerDisplayName}{ownerSuffix}"
-msgstr "{ownerDisplayName}{ownerSuffix}"
-
-#: src/features/messages/MessageRow.tsx
+#: src/features/profiles/owner-label.ts
 msgid "{ownerName}’s agent"
 msgstr "агент {ownerName}"
 
@@ -1488,10 +1487,6 @@ msgstr "{sessionsCount, plural, one {# сессия} few {# сессии} many {
 msgid "{sharedGbRounded} GB"
 msgstr "{sharedGbRounded} ГБ"
 
-#: src/bundled/profiles/ProfileAgentIdentity.tsx
-msgid "{shown} (you)"
-msgstr "{shown} (вы)"
-
 #: src/features/drafts-sent/DraftsSentPage.tsx
 msgid "{shown} after you"
 msgstr "{shown} после вас"
@@ -1623,6 +1618,14 @@ msgstr "Доступно: {updateSummary}"
 #: src/bundled/moderation/CommunityAdmin.tsx
 msgid "{uses} uses"
 msgstr "{uses} раз"
+
+#: src/features/profiles/owner-label.ts
+msgid "{visible}, open owner profile"
+msgstr ""
+
+#: src/features/profiles/owner-label.ts
+msgid "{visible}, open owner profile: {ownerName} (you)"
+msgstr ""
 
 #: src/bundled/mesh-compute/CommunityMesh.tsx
 msgid "{vramGb} GB"
@@ -2780,6 +2783,10 @@ msgid "Already deleted {deletedAt}."
 msgstr "Уже удалено {deletedAt}."
 
 #: src/features/messages/MessageComposer.tsx
+msgid "already get every message in this DM, so you can't name them without notifying them"
+msgstr ""
+
+#: src/features/messages/MessageComposer.tsx
 msgid "already gets every message in this DM, so you can't name them without notifying them"
 msgstr "уже получает все сообщения в этом DM, поэтому нельзя упомянуть их без уведомления"
 
@@ -3103,6 +3110,10 @@ msgstr "Архивируется без активности."
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
 msgid "Archiving {noun}…"
 msgstr "Архивирование {noun}…"
+
+#: src/features/messages/MessageComposer.tsx
+msgid "are already agents you're sending to, so you can't name them without notifying them. Remove them with Change agents first"
+msgstr ""
 
 #: src/app/PluginAccessReview.tsx
 msgid "Argument {position}"
@@ -4063,8 +4074,8 @@ msgid "Cached evidence; reconnect to check for updates. "
 msgstr "Кэшированные данные; переподключитесь, чтобы проверить обновления. "
 
 #: src/features/communities/ProfileFields.tsx
-msgid "Cached verification from {issuer}"
-msgstr "Сохранённое подтверждение: {issuer}"
+msgid "Cached verification from {issuer}. Your community manages this name."
+msgstr ""
 
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Cached verification from {issuerLabel}"
@@ -11981,14 +11992,6 @@ msgstr "Управлять этим каналом и его участника�
 msgid "Manage your plugins and check for updates."
 msgstr "Управляйте плагинами и проверяйте обновления."
 
-#: src/bundled/profiles/ProfileAgentIdentity.tsx
-msgid "Managed by"
-msgstr "Управляется"
-
-#: src/bundled/channels/ChannelMembersDialog.tsx
-msgid "Managed by "
-msgstr "Управляется: "
-
 #. placeholder {0}: managedLabel(managed)
 #: src/app/Settings.tsx
 msgid "Managed by {0}"
@@ -11997,10 +12000,6 @@ msgstr "Управляется: {0}"
 #: src/app/Settings.tsx
 msgid "Managed by {manager}"
 msgstr "Управляется: {manager}"
-
-#: src/bundled/mentions/mention-candidates.ts
-msgid "Managed by {name}"
-msgstr "Управляется {name}"
 
 #: src/app/PluginAccessReview.tsx
 msgid "Managed files:"
@@ -12577,6 +12576,10 @@ msgstr "Свернуть Huddle в компактный режим"
 msgid "Minimize window"
 msgstr "Свернуть окно"
 
+#: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
+msgid "Minimized messages"
+msgstr ""
+
 #: src/app/settings-sections.ts
 #: src/features/pairing/MobileApp.tsx
 msgid "Mobile app"
@@ -12880,8 +12883,8 @@ msgid "Name verified by {0}"
 msgstr "Имя проверено: {0}"
 
 #: src/features/communities/ProfileFields.tsx
-msgid "Name verified by {issuer}"
-msgstr "Имя проверено: {issuer}"
+msgid "Name verified by {issuer}. Your community manages this name."
+msgstr ""
 
 #: src/bundled/profiles/ProfilePanel.tsx
 msgid "Name verified by {issuerLabel}"
@@ -14479,14 +14482,6 @@ msgstr "Открыть в Github"
 msgid "Open on GitHub"
 msgstr "Открыть в GitHub"
 
-#: src/bundled/profiles/ProfileAgentIdentity.tsx
-msgid "Open owner profile: {name}"
-msgstr "Открыть профиль владельца: {name}"
-
-#: src/bundled/channels/ChannelMembersDialog.tsx
-msgid "Open owner profile: {ownerName}"
-msgstr "Открыть профиль владельца: {ownerName}"
-
 #: src/app/ManagedPlugins.tsx
 msgid "Open plugin"
 msgstr "Открыть плагин"
@@ -15529,7 +15524,6 @@ msgstr "Оскорбления или разжигание ненависти"
 #: src/app/ProfileSettings.tsx
 #: src/app/settings-sections.ts
 #: src/bundled/profiles/index.tsx
-#: src/features/profiles/ProfilePeek.tsx
 msgid "Profile"
 msgstr "Профиль"
 
@@ -20190,10 +20184,6 @@ msgstr "Шаблон"
 msgid "Temporary"
 msgstr "Временный"
 
-#: src/bundled/channels/ChannelSidebarItem.tsx
-msgid "Temporary channel. Cleans up after {duration} without activity."
-msgstr "Временный канал. Удаляется через {duration} без активности."
-
 #: src/features/solo/DefaultLifetimeSettings.tsx
 msgid "Temporary, {duration}"
 msgstr "Временный, {duration}"
@@ -21800,10 +21790,6 @@ msgstr "Ответ во ветке"
 #: src/bundled/mesh-compute/meshAgentPresets.ts
 msgid "Thread summarizer"
 msgstr "Суммаризатор треда"
-
-#: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
-msgid "Thread titles and agent relays"
-msgstr "Заголовки тредов и ретрансляторы агентов"
 
 #: src/bundled/github/PullChecklist.tsx
 #: src/bundled/inbox/InboxFilters.tsx
@@ -24112,6 +24098,7 @@ msgstr "Ключа вашего аккаунта нет на этом устро
 
 #: src/app/shell/SearchResults.tsx
 #: src/features/messages/AgentDeclineNotes.tsx
+#: src/features/profiles/owner-label.ts
 msgid "Your agent"
 msgstr "Ваш агент"
 

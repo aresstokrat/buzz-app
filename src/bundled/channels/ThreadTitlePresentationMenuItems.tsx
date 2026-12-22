@@ -40,7 +40,7 @@ export function ThreadTitlePresentationMenuItems({
           );
         }}
       >
-        <MenuGroupLabel>{t`Thread titles and agent relays`}</MenuGroupLabel>
+        <MenuGroupLabel>{t`Minimized messages`}</MenuGroupLabel>
         <MenuRadioItem value="rows">{t`Compact rows`}</MenuRadioItem>
         <MenuRadioItem value="gutter">{t`Gutter marks`}</MenuRadioItem>
       </MenuRadioGroup>
