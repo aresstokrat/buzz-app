@@ -3,17 +3,22 @@ import { useLingui } from "@lingui/react/macro";
 import {
   useEffect,
   useLayoutEffect,
+  useCallback,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import type { ChannelLifecycleCapability } from "../relay/channel-lifecycle";
-import { ChannelLifecycleUnconfirmed } from "../relay/channel-lifecycle";
+import { idleJoin } from "../relay/channel-join";
 import { Button } from "../../shared/design-system/ui/Button";
+import { RequestedReceipt } from "../../shared/RequestedReceipt";
 import styles from "./Messages.module.css";
 
 // The place prop is a logic key; its display word is localized separately.
 const PLACE_WORDS = { chat: msg`chat`, channel: msg`channel` } as const;
+
+const noSubscription = () => () => {};
 
 /** Archived and read-only channels share the public preview's lower notice.
  * Public previews offer Join; the admission role determines whether joining enables composition.
@@ -30,6 +35,8 @@ export function ChannelJoinNotice({
   place = "channel",
   joinRole,
   onJoin,
+  onJoinEnded,
+  onReceiptRemoved,
   onHeightChange,
   archivedMessage,
   children,
@@ -44,6 +51,16 @@ export function ChannelJoinNotice({
   place?: "chat" | "channel";
   joinRole?: "member" | "guest" | undefined;
   onJoin(): void;
+  /** The channel's join failed or waits for its membership authority, so it
+   * may not land while the person is here: drop any intent to focus after it.
+   * Every open notice for the channel hears it, not only the one that asked. */
+  onJoinEnded?(): void;
+  /** The receipt held focus when it went, because the request was decided or
+   * the notice closed: the host moves focus to what the person can now use,
+   * its composer or, while read-only, its history. A person who moved focus
+   * elsewhere hears nothing. It names the channel the receipt was for, so a
+   * host that has since moved on can ignore it. */
+  onReceiptRemoved?(channelId: string): void;
   onHeightChange?(height: number): void;
   archivedMessage?: string | undefined;
   /** The host owns archive recovery and its confirmation. */
@@ -70,35 +87,81 @@ export function ChannelJoinNotice({
     observer.observe(element);
     return () => observer.disconnect();
   }, [onHeightChange]);
-  const [state, setState] = useState<{ channelId: string; error?: string }>();
-  const controller = useRef<AbortController | undefined>(undefined);
-  useEffect(() => () => controller.current?.abort(), []);
-  const pending = state?.channelId === channelId && state.error === undefined;
-  const error = state?.channelId === channelId ? state.error : undefined;
+  // The lifecycle owns this visit's join of the channel: its progress, its
+  // error and a request waiting for the channel's membership authority. This
+  // notice renders that and keeps no copy, so every view of the channel (the
+  // preview, a thread) agrees and none sends a second request. The join also
+  // belongs to the channel, so closing the view that clicked Join leaves it
+  // running for the others.
+  const joinState = useSyncExternalStore(
+    lifecycle?.subscribe ?? noSubscription,
+    () => lifecycle?.joinState(channelId) ?? idleJoin,
+  );
+  useEffect(() => lifecycle?.watchJoin(channelId), [lifecycle, channelId]);
+  const requested = joinState.status === "requested";
+  const pending = joinState.status === "pending";
+  const showsReceipt = requested && !archived;
+  const error =
+    joinState.status !== "failed"
+      ? undefined
+      : joinState.unconfirmed
+        ? t`Join may have taken effect, but it is not confirmed yet. Try again to check.`
+        : (joinState.error ?? t`Couldn’t join this ${placeWord}.`);
+  // A join that did not land (it failed, or waits for approval) leaves no
+  // intent in any view to move focus once membership arrives later.
+  const ended = useRef(onJoinEnded);
+  ended.current = onJoinEnded;
+  useEffect(() => {
+    if (joinState.status === "requested" || joinState.status === "failed")
+      ended.current?.();
+  }, [joinState]);
+  // Join keeps focus while it loads. When the receipt replaces it, the
+  // button's ref detaches before it leaves the page: if it held focus then,
+  // the receipt takes it. A view whose Join was not focused, or whose person
+  // has moved on, keeps where they are.
+  const joinElement = useRef<HTMLButtonElement | null>(null);
+  const receipt = useRef<HTMLParagraphElement | null>(null);
+  const removed = useRef(onReceiptRemoved);
+  removed.current = onReceiptRemoved;
+  const shown = useRef(channelId);
+  shown.current = channelId;
+  // The channel the receipt was attached for: when it goes with a navigation,
+  // the props already name the next one.
+  const receiptChannel = useRef(channelId);
+  const receiptRef = useCallback((element: HTMLParagraphElement | null) => {
+    if (element) {
+      receipt.current = element;
+      receiptChannel.current = shown.current;
+      return;
+    }
+    // Detached before the receipt leaves the page: still focused, it is
+    // the focus that goes.
+    const gone = receipt.current;
+    receipt.current = null;
+    if (gone && document.activeElement === gone)
+      removed.current?.(receiptChannel.current);
+  }, []);
+  const handOffFocus = useRef(false);
+  const joinButton = useCallback((element: HTMLButtonElement | null) => {
+    if (element) {
+      joinElement.current = element;
+      // Refs that re-attach in place are not the button leaving.
+      handOffFocus.current = false;
+    } else if (
+      joinElement.current &&
+      document.activeElement === joinElement.current
+    )
+      handOffFocus.current = true;
+  }, []);
+  useLayoutEffect(() => {
+    if (!requested) return;
+    if (handOffFocus.current) receipt.current?.focus();
+    handOffFocus.current = false;
+  }, [requested]);
   const join = () => {
-    if (!lifecycle || pending) return;
-    controller.current?.abort();
-    const current = new AbortController();
-    controller.current = current;
-    setState({ channelId });
+    if (!lifecycle || pending || requested) return;
     onJoin();
-    lifecycle.run("join", channelId, current.signal).then(
-      () => {
-        if (!current.signal.aborted) setState(undefined);
-      },
-      (reason: unknown) => {
-        if (current.signal.aborted) return;
-        setState({
-          channelId,
-          error:
-            reason instanceof ChannelLifecycleUnconfirmed
-              ? t`Join may have taken effect, but it is not confirmed yet. Try again to check.`
-              : reason instanceof Error
-                ? reason.message
-                : t`Couldn’t join this ${placeWord}.`,
-        });
-      },
-    );
+    lifecycle.join(channelId);
   };
   const readOnly = guest || joinRole === "guest";
   const canJoin = !archived && !guest && joinable && !!lifecycle?.available;
@@ -123,23 +186,32 @@ export function ChannelJoinNotice({
         data-ready={visible}
         className={`${styles.channelJoinSurface} pointer-events-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-2 p-1.5`}
       >
-        <p
-          className={`max-w-md px-2 text-center text-body-sm text-subtle${archived && archivedMessage ? " my-2" : ""}`}
+        <RequestedReceipt
+          receiptRef={receiptRef}
+          className="max-w-md px-2 text-center"
         >
-          {archived
-            ? (archivedMessage ?? t`This ${placeWord} is archived`)
-            : readOnly
-              ? joinRole === "guest"
-                ? canJoin
-                  ? t`This ${placeWord} is read-only. Join to keep it in your sidebar and appear as a viewer.`
-                  : t`This ${placeWord} is read-only`
-                : t`Read-only access`
-              : canJoin
-                ? t`Join ${placeWord} to send messages`
-                : t`You’re previewing this ${placeWord}`}
-        </p>
-        {canJoin && (
+          {showsReceipt ? t`Join requested` : undefined}
+        </RequestedReceipt>
+        {!showsReceipt && (
+          <p
+            className={`max-w-md px-2 text-center text-body-sm text-subtle${archived && archivedMessage ? " my-2" : ""}`}
+          >
+            {archived
+              ? (archivedMessage ?? t`This ${placeWord} is archived`)
+              : readOnly
+                ? joinRole === "guest"
+                  ? canJoin
+                    ? t`This ${placeWord} is read-only. Join to keep it in your sidebar and appear as a viewer.`
+                    : t`This ${placeWord} is read-only`
+                  : t`Read-only access`
+                : canJoin
+                  ? t`Join ${placeWord} to send messages`
+                  : t`You’re previewing this ${placeWord}`}
+          </p>
+        )}
+        {canJoin && !requested && (
           <Button
+            ref={joinButton}
             size="sm"
             variant="prominent"
             loading={pending}

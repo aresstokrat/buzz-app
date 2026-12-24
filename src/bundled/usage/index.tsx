@@ -7,7 +7,7 @@ import type { RelayData } from "../../features/relay/service";
 import type { SettingsCard } from "../../features/settings/service";
 import { i18n } from "../../features/localization/service";
 import { ChartBarIcon } from "../../shared/design-system/icons";
-import { TodaySpend } from "./TodaySpend";
+import { TodaySpend, TodaySpendRow } from "./TodaySpend";
 import { todayStore } from "./today";
 import { UsagePage } from "./UsagePage";
 
@@ -60,6 +60,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
     title: "Today’s agent spend",
     placement: "send",
     component: () => <TodaySpend store={today} openUsage={openUsage} />,
+    menuComponent: ({ Row }) => (
+      <TodaySpendRow store={today} openUsage={openUsage} Row={Row} />
+    ),
   });
 };
 

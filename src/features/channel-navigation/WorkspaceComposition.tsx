@@ -50,8 +50,7 @@ import {
 import { WorkspaceSettings } from "../solo/WorkspaceSettings";
 import { SoloDisclosure } from "./SoloDisclosure";
 import { RegionDestinationContext } from "./SoloDestination";
-import { headerCreateAction } from "./header-create-action";
-import { workspaceContentLabel } from "./workspace-content-label";
+import { HeldHeaderAction, HeldMenuActions } from "./HeldMenuActions";
 import { soloNavigationFor } from "./solo-navigation";
 import type {
   SoloHeaderCreateAction,
@@ -220,22 +219,21 @@ function WorkspaceSourceMenuActions({
 }) {
   return (
     <>
-      {leading && (
-        <MenuItem onClick={leading.onActivate}>{leading.label}</MenuItem>
-      )}
-      {createAction && (
-        <MenuItem onClick={() => createAction.onActivate()}>
-          {createAction.label}
-        </MenuItem>
-      )}
-      {headerMenuActions?.map((action) => (
-        <MenuItem
-          key={action.id}
-          onClick={() => void runAction?.(() => action.onSelect())}
-        >
-          {action.label}
-        </MenuItem>
-      ))}
+      <HeldHeaderAction action={leading} />
+      <HeldHeaderAction action={createAction} />
+      <HeldMenuActions actions={headerMenuActions}>
+        {(saved, offered) => (
+          <MenuItem
+            key={saved.id}
+            disabled={!offered}
+            onClick={() =>
+              offered && void runAction?.(() => offered.onSelect())
+            }
+          >
+            {saved.label}
+          </MenuItem>
+        )}
+      </HeldMenuActions>
     </>
   );
 }
@@ -271,7 +269,7 @@ export function RegionWorkspace(props: SoloWorkspaceProps) {
   if (!workspace || !props.id) return null;
   const title = props.id ? workspace.name : t`Unfiled`;
   const leading = props.headerLeading;
-  const createAction = headerCreateAction(props);
+  const createAction = props.headerCreateAction;
   const accessory =
     props.headerAccessory != null && typeof props.headerAccessory !== "boolean"
       ? props.headerAccessory
@@ -279,7 +277,7 @@ export function RegionWorkspace(props: SoloWorkspaceProps) {
   const disclosure = (
     <SoloDisclosure
       leading={leading}
-      label={`${workspace.open ? "Hide" : "Show"} ${workspaceContentLabel(props)} and chats in ${title}`}
+      label={`${workspace.open ? "Hide" : "Show"} ${props.contentLabel || "content"} and chats in ${title}`}
       summary={props.id ? "" : title}
       expanded={workspace.open}
       controls={`workspace-${workspace.id || "unfiled"}`}
@@ -536,7 +534,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
         if (destination.active()) props.onSelect?.();
       }
     : undefined;
-  const sourceCreateAction = headerCreateAction(props);
+  const sourceCreateAction = props.headerCreateAction;
   const createAction = sourceCreateAction && {
     label: sourceCreateAction.label,
     onActivate: () => {
@@ -745,7 +743,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
   const disclosure = (
     <SoloDisclosure
       leading={leading}
-      label={`${open ? "Hide" : "Show"} ${workspaceContentLabel(props)} in ${title}`}
+      label={`${open ? "Hide" : "Show"} ${props.contentLabel || "content"} in ${title}`}
       summary=""
       expanded={open}
       controls={panelId}

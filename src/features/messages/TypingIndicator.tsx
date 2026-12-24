@@ -1111,7 +1111,7 @@ function AgentChooser({
     >
       <div
         ref={controls}
-        className={`${messageStyles.activityBubbleControls} ${inline ? styles.inlineControls : ""}`}
+        className={messageStyles.activityBubbleControls}
         data-stopping={inline?.stopping || undefined}
       >
         <PopoverTrigger
@@ -1162,7 +1162,9 @@ function AgentChooser({
               }}
             >
               {inline ? (
-                <span className={styles.inlineContent}>{content}</span>
+                <span className={messageStyles.inlineStopContent}>
+                  {content}
+                </span>
               ) : (
                 content
               )}
@@ -1173,8 +1175,7 @@ function AgentChooser({
           <span
             key={inline.key}
             ref={restoreFocusOnRemoval}
-            className={styles.inlineStop}
-            data-stopping={inline.stopping || undefined}
+            className={messageStyles.inlineStop}
             data-focus-handoff-skip
           >
             {inline.stop}

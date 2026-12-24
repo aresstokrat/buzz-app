@@ -1,6 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
 import { viewerMember } from "../relay/membership";
 import {
+  ArrowsDiagonalIcon,
+  ArrowsDiagonalMinimize2Icon,
   BellMinusIcon,
   BellPlusIcon,
   EnvelopeIcon,
@@ -37,10 +39,16 @@ import { PIN_KIND, refusedPinCommand, UNPIN_KIND } from "../relay/pins";
 import { RefusedPin } from "./RefusedPin";
 import { followUpQueue } from "./follow-up-queue";
 import { usePinnedMessages } from "./use-pins";
-import { MessageEditScope, useMessageEditScope } from "./MessageEditScope";
+import {
+  MessageEditScope,
+  useMessageEditScope,
+  useShownThread,
+} from "./MessageEditScope";
 import { useAfterMessageMenuClose } from "./MessageActionBar";
 import { lastEditableMessage, useCloseAfterPaint } from "./useMessageEdit";
 import { readingDocumentActive } from "./use-reading";
+import { isVerifiedRelay } from "./activity-groups";
+import { canClaimThreadTitle, isThreadTitleLine } from "./thread-title-line";
 import styles from "./Messages.module.css";
 
 // A channel tab and its thread can coexist, but unread state owns one visit.
@@ -180,6 +188,7 @@ export function useMessageKeyActions(session: RelaySession) {
   const { t } = useLingui();
   const management = useContext(Management);
   const editor = useMessageEditScope();
+  const shownThread = useShownThread();
   return useMemo(() => {
     if (!management) return undefined;
     const joined = (row: ChannelMessage) => joinedChannel(row, session);
@@ -205,11 +214,14 @@ export function useMessageKeyActions(session: RelaySession) {
       markUnread(row: ChannelMessage) {
         management.report(undefined);
         void session.unread
-          .markUnreadLocal({
-            kind: "message",
-            channelId: row.channelId,
-            messageId: row.id,
-          })
+          .markUnreadLocal(
+            {
+              kind: "message",
+              channelId: row.channelId,
+              messageId: row.id,
+            },
+            shownThread,
+          )
           .catch((cause) =>
             management.report(
               cause instanceof Error
@@ -219,7 +231,7 @@ export function useMessageKeyActions(session: RelaySession) {
           );
       },
     };
-  }, [management, editor, session, t]);
+  }, [management, editor, session, shownThread, t]);
 }
 
 /** Your own messages and coordination between agents are never unread, so
@@ -537,6 +549,7 @@ export function MessageReadStateItem({
 }) {
   const { t } = useLingui();
   const management = useManagedMessage(row, session);
+  const shownThread = useShownThread();
   const target = {
     kind: "message" as const,
     channelId: row.channelId,
@@ -555,7 +568,7 @@ export function MessageReadStateItem({
         void (
           unread
             ? session.unread.markMessageRead(row.channelId, row.id)
-            : session.unread.markUnreadLocal(target)
+            : session.unread.markUnreadLocal(target, shownThread)
         ).catch((cause) =>
           management.report(
             cause instanceof Error
@@ -766,6 +779,11 @@ function EditMessageItems({
     row.channelId,
     (channel) => !!channel && !channel.readOnly && !channel.cached,
   );
+  const channelType = useListedChannel(
+    session.channels,
+    row.channelId,
+    (channel) => channel?.channelType,
+  );
   const ownership = useAgentOwnerEvidence(
     session,
     management && !archived && row.authorId !== session.viewer
@@ -780,8 +798,22 @@ function EditMessageItems({
       item.event.tags.some(([name, id]) => name === "e" && id === row.id),
   );
   const own = row.authorId === session.viewer && !archived;
-  const canEdit =
-    writable && own && editor?.current && lastEditableMessage(session, [row]);
+  const canToggleTitle =
+    writable &&
+    own &&
+    !row.threadRootId &&
+    channelType !== "dm" &&
+    channelType !== "solo" &&
+    session.outbox?.supports(40003) &&
+    !isVerifiedRelay(row) &&
+    (row.threadTitle
+      ? !row.messageData && isThreadTitleLine(row)
+      : canClaimThreadTitle(row));
+  const TitleIcon = row.threadTitle
+    ? ArrowsDiagonalIcon
+    : ArrowsDiagonalMinimize2Icon;
+  const editable = writable && own && lastEditableMessage(session, [row]);
+  const canEdit = editable && editor?.current;
   const authorization =
     row.authorId !== session.viewer &&
     session.viewer &&
@@ -793,6 +825,16 @@ function EditMessageItems({
     ((writable && own) || !!authorization) && session.outbox?.supports(5);
   const act = (action: () => void) =>
     afterClose ? afterClose(action) : action();
+  const toggleTitle = async () => {
+    management.report(undefined);
+    try {
+      await session.messages.setThreadTitle(row, !row.threadTitle);
+    } catch (error) {
+      management.report(
+        error instanceof Error ? error.message : "Couldn’t update the message",
+      );
+    }
+  };
   return (
     <>
       {canEdit && (
@@ -813,6 +855,25 @@ function EditMessageItems({
             <PencilSimpleIcon size={14} />
           </MenuIcon>
           {t`Edit message`}
+        </MenuItem>
+      )}
+      {canToggleTitle && (
+        <MenuItem
+          // A title edit copies the body, including edits awaiting recovery.
+          disabled={busy || !editable}
+          onClick={(event) => {
+            if (event.detail !== 0) return toggleTitle();
+            // The row and its menu trigger can disappear on either toggle.
+            act(() => {
+              editor?.focusTarget()?.focus({ preventScroll: true });
+              void toggleTitle();
+            });
+          }}
+        >
+          <MenuIcon>
+            <TitleIcon size={14} />
+          </MenuIcon>
+          {row.threadTitle ? "Show in full" : "Minimize"}
         </MenuItem>
       )}
       {canDelete && (

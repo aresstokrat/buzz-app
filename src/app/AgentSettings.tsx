@@ -118,7 +118,7 @@ export function AgentSettings({
         <SettingsGroup>
           <SwitchPreferenceRow
             label={t`Remember mentioned agents`}
-            description={t`Keep the same agents selected for your next message in this channel or thread.`}
+            description={t`Start your next message with the agents you last mentioned, or your agent whose message you're replying to.`}
             checked={rememberAgents}
             onCheckedChange={changeRememberAgents}
           />

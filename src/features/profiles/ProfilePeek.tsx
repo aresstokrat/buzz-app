@@ -25,6 +25,7 @@ import {
 import { AvatarArtworkContext } from "../../shared/design-system/ui/Avatar";
 import { usePlayWhilePointedAt } from "./use-pointed-play";
 import { usePresenceStatus } from "../presence/react";
+import { useProfileGeneration } from "../relay/react";
 import { useMessageDensity } from "../../shared/theme/message-density";
 import type { RelaySession } from "../relay/session";
 import { ProfileStatusBubble } from "./ProfileStatusBubble";
@@ -53,6 +54,12 @@ type ProfilePeekProps = {
   target: string;
   onOpen(target: string): boolean;
   onFocusChange?(focused: boolean): void;
+  /** A popup beside the trigger, such as its field's suggestions, that the
+   * preview shows over. */
+  ownPopup?: string;
+  /** Where the card opens; beside the trigger unless that would cover what
+   * follows it. */
+  side?: "right" | "bottom";
 };
 
 /** The verified name this reader does not go by. Mounted only in an open
@@ -138,6 +145,16 @@ function ProfilePeekContent({
     pubkey,
     true,
   );
+  // A person found through search may not be in the directory yet, and their
+  // time zone and status live in their profile.
+  const profiles = open ? session?.profiles : undefined;
+  const profileGeneration = useProfileGeneration(profiles);
+  useEffect(() => {
+    void profileGeneration;
+    void profiles
+      ?.ensure([pubkey], "background", { withStatuses: true })
+      .catch(() => {});
+  }, [profiles, pubkey, profileGeneration]);
   const message = useProfileMessage({
     session,
     pubkey,
@@ -219,9 +236,7 @@ function ProfilePeekContent({
               {name}
             </div>
             {session && <OtherName session={session} pubkey={pubkey} />}
-            {session && (
-              <ProfileHeaderTime showZone session={session} pubkey={pubkey} />
-            )}
+            {session && <ProfileHeaderTime session={session} pubkey={pubkey} />}
           </div>
         </SurfaceButton>
       </div>
@@ -307,6 +322,8 @@ export function ProfilePeek({
   channelId,
   viewer,
   onFocusChange,
+  ownPopup,
+  side = "right",
 }: ProfilePeekProps) {
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
@@ -449,12 +466,13 @@ export function ProfilePeek({
         }
         setOpen(next);
       }}
-      side="right"
+      side={side}
       className={[styles.card, handedOff && styles.handedOff]
         .filter(Boolean)
         .join(" ")}
       aria-label={t`${name} profile preview`}
       actionRef={profileButton}
+      ownPopup={ownPopup}
     >
       <ProfilePeekContent
         open={open}

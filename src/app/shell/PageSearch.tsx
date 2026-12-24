@@ -133,9 +133,13 @@ export function PageSearch({
   const selectKept = useRef(false);
   const latest = useRef({ query, scopedChannelId });
   latest.current = { query, scopedChannelId };
-  const currentTarget = useSyncExternalStore(
+  const searchScope = useSyncExternalStore(
     services?.navigation?.subscribe ?? noSubscribe,
-    () => services?.navigation?.snapshot().entry.target ?? null,
+    () => {
+      const target = services?.navigation?.snapshot().entry.target;
+      if (target?.kind === "conversation") return `channel:${target.channelId}`;
+      return isBestiePage(target) ? "bestie" : undefined;
+    },
   );
   const relaySession = useSyncExternalStore(
     services?.communities?.relay.subscribe ?? noSubscribe,
@@ -144,10 +148,10 @@ export function PageSearch({
   const bestieChannelId = useBestieConversation(relaySession);
   // The Bestie page presents its promoted DM, so it searches like that DM.
   const currentChannelId =
-    currentTarget?.kind === "conversation"
-      ? currentTarget.channelId
-      : isBestiePage(currentTarget)
-        ? bestieChannelId
+    searchScope === "bestie"
+      ? bestieChannelId
+      : searchScope?.startsWith("channel:")
+        ? searchScope.slice("channel:".length)
         : undefined;
   const input = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement>(null);

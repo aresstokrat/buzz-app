@@ -1,5 +1,6 @@
 import { Component, createRef } from "react";
 import { msg } from "@lingui/core/macro";
+import { ArrowUpIcon } from "../shared/design-system/icons";
 import { Button } from "../shared/design-system/ui/Button";
 import { i18n } from "../features/localization/service";
 
@@ -51,15 +52,18 @@ export class TranscriptPreviewNotice extends Component<{
   render() {
     if (!this.props.partial) return null;
     return (
-      <div className="text-body-sm text-subtle" lang={i18n.locale}>
-        {i18n._(msg`Earlier activity is not loaded.`)}{" "}
+      <div className="flex items-center justify-center" lang={i18n.locale}>
+        <span className="sr-only">
+          {i18n._(msg`Earlier activity is not loaded.`)}
+        </span>
         <Button
           ref={this.load}
-          variant="plain"
-          size="inline"
+          variant="outline-subtle"
+          size="xs"
           loading={this.props.loading ?? false}
           onClick={this.props.onLoad}
         >
+          <ArrowUpIcon size={12} aria-hidden="true" />
           {i18n._(msg`Load earlier activity`)}
         </Button>
       </div>

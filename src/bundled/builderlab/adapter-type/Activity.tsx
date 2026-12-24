@@ -8,6 +8,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -18,9 +19,12 @@ import type { RelayData } from "../../../features/relay/service";
 import type { RelaySession } from "../../../features/relay/session";
 import {
   activityTranscript,
+  type Transcript,
   type TranscriptTurn,
 } from "../../../features/agents/activity-transcript";
 import { ActivityTranscript } from "../../../features/agents/ActivityTranscript";
+import { reuseTurns } from "../../../features/agents/TranscriptPanel";
+import { usePanelShown } from "../../../features/panels/pane-shown";
 import type {
   Agent,
   AgentConversation,
@@ -147,19 +151,30 @@ function ActivityFeed({
   const channelId = here?.channelId;
   const rootId = here?.rootId;
   // The Agent Activity plugin owns the feed's lease; this only reads it.
-  const snapshot = useSyncExternalStore(
-    activity.subscribe,
+  // Skip subscribing and rebuilding turns while this tab is covered.
+  const panelShown = usePanelShown();
+  const subscribe = useCallback(
+    (onStoreChange: () => void) =>
+      panelShown ? activity.subscribe(onStoreChange) : () => {},
+    [activity, panelShown],
+  );
+  const liveSnapshot = useSyncExternalStore(
+    subscribe,
     activity.snapshot,
     activity.snapshot,
   );
+  const lastShownSnapshot = useRef(liveSnapshot);
+  if (panelShown) lastShownSnapshot.current = liveSnapshot;
+  const snapshot = panelShown ? liveSnapshot : lastShownSnapshot.current;
   // A stable resolver and the snapshot's own records array let the transcript
   // cache answer; the scope already limits it to this agent's records.
   const name = useCallback(
     (pubkey: string) => resolve(pubkey, "") || undefined,
     [resolve],
   );
+  const priorTranscript = useRef<Transcript | undefined>(undefined);
   const transcript = useMemo(() => {
-    const transcript = activityTranscript(
+    const raw = activityTranscript(
       snapshot.records,
       { agent: agent.pubkey, channelId },
       name,
@@ -169,8 +184,8 @@ function ActivityFeed({
     for (const row of snapshot.turns)
       if (row.agent === agent.pubkey && !retainedTurns.has(row.turnId))
         retainedTurns.set(row.turnId, row);
-    return {
-      turns: transcript.turns.flatMap((turn): TranscriptTurn[] => {
+    const next: Transcript = {
+      turns: raw.turns.flatMap((turn): TranscriptTurn[] => {
         if (channelId && !inConversation(turn, channelId, rootId)) return [];
         const retained = retainedTurns.get(turn.turnId);
         return [
@@ -178,6 +193,11 @@ function ActivityFeed({
         ];
       }),
     };
+    const stable = priorTranscript.current
+      ? reuseTurns(priorTranscript.current, next)
+      : next;
+    priorTranscript.current = stable;
+    return stable;
   }, [snapshot.records, snapshot.turns, agent.pubkey, name, channelId, rootId]);
   if (snapshot.status === "unavailable") return <Note>{t(UNAVAILABLE)}</Note>;
   if (snapshot.status === "disabled")

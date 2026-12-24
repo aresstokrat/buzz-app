@@ -50,7 +50,7 @@ export function setRememberAgentsPreference(enabled: boolean): string | null {
 export const rememberAgentsSetting = {
   key: "agents.remember_mentioned",
   description: i18n._(
-    msg`Keep the same agents selected for your next message in this channel or thread.`,
+    msg`Start your next message with the agents you last mentioned, or your agent whose message you're replying to.`,
   ),
   schema: { type: "boolean" },
   read: () => ({

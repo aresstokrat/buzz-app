@@ -1,6 +1,6 @@
 import { SidebarNavigation } from "../shared/design-system/ui/SidebarNavigation";
 import { CommunityAddress } from "./CommunityAddress";
-import { useMemo, useSyncExternalStore } from "react";
+import { memo, useMemo, useSyncExternalStore } from "react";
 import { NavigationItem } from "../shared/design-system/ui/NavigationItem";
 import { NavigationSection } from "../shared/design-system/ui/NavigationSection";
 import { ChatCircleIcon } from "../shared/design-system/icons";
@@ -9,6 +9,40 @@ import type { SettingsCards } from "../features/settings/service";
 import { RecommendationCount } from "./RecommendationCount";
 import { settingsSections, type SettingsSection } from "./settings-sections";
 import { useLingui } from "@lingui/react/macro";
+
+const MemoCommunityAddress = memo(CommunityAddress);
+
+const SettingsSidebarItem = memo(function SettingsSidebarItem({
+  id,
+  label,
+  lang,
+  icon: Icon = ChatCircleIcon,
+  selected,
+  recommendations,
+  onSection,
+}: {
+  id: string;
+  label: string;
+  lang?: string | undefined;
+  icon?: SettingsSection["icon"];
+  selected: boolean;
+  recommendations: number;
+  onSection: (section: string) => void;
+}) {
+  return (
+    <NavigationItem
+      label={label}
+      lang={lang}
+      icon={<Icon aria-hidden="true" size={18} />}
+      selected={selected}
+      {...(recommendations > 0
+        ? { trailing: <RecommendationCount count={recommendations} /> }
+        : {})}
+      aria-current={selected ? "page" : undefined}
+      onClick={() => onSection(id)}
+    />
+  );
+});
 
 export function SettingsSidebar({
   cards,
@@ -40,31 +74,12 @@ export function SettingsSidebar({
     [contributed, selectedCommunity, i18n, lang],
   );
   const current = selected ?? defaultSection;
-  const section = ({
-    id,
-    label,
-    lang: sectionLang,
-    icon: Icon = ChatCircleIcon,
-  }: SettingsSection) => (
-    <NavigationItem
-      key={id}
-      label={label}
-      lang={sectionLang}
-      icon={<Icon aria-hidden="true" size={18} />}
-      selected={current === id}
-      {...(id === "plugins" && recommendations > 0
-        ? { trailing: <RecommendationCount count={recommendations} /> }
-        : {})}
-      aria-current={current === id ? "page" : undefined}
-      onClick={() => onSection(id)}
-    />
-  );
 
   return (
     <SidebarNavigation wrapSections>
       {selectedCommunity && (
         <NavigationSection>
-          <CommunityAddress
+          <MemoCommunityAddress
             communities={communities}
             community={selectedCommunity}
           />
@@ -72,7 +87,18 @@ export function SettingsSidebar({
       )}
       {groups.map((group) => (
         <NavigationSection key={group.id} label={group.label} lang={group.lang}>
-          {group.sections.map(section)}
+          {group.sections.map(({ id, label, lang: sectionLang, icon }) => (
+            <SettingsSidebarItem
+              key={id}
+              id={id}
+              label={label}
+              lang={sectionLang}
+              icon={icon}
+              selected={current === id}
+              recommendations={id === "plugins" ? recommendations : 0}
+              onSection={onSection}
+            />
+          ))}
         </NavigationSection>
       ))}
     </SidebarNavigation>

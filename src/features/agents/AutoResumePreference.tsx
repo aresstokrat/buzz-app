@@ -36,7 +36,7 @@ export function AutoResumePreference({
     <>
       <SwitchPreferenceRow
         label={t`Resume interrupted agents automatically`}
-        description={t`Agents carry on with requests they were working on when Buzz closed or reloaded, or their harness signed out, without asking. Some still ask first, such as old requests.`}
+        description={t`Agents carry on with requests they were working on when Buzz closed or reloaded, their harness signed out, or the connection was lost, without asking. Some still ask first, such as old requests.`}
         checked={checked}
         onCheckedChange={change}
       />

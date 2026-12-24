@@ -108,6 +108,7 @@ export function ChannelLifecycleDialog({
   lifecycle,
   close,
   completed,
+  requested,
   onSubmit,
   failed,
   finalFocus,
@@ -123,6 +124,9 @@ export function ChannelLifecycleDialog({
   lifecycle: ChannelLifecycleCapability;
   close(): void;
   completed(): void;
+  /** The relay stored a leave for the channel's membership authority to
+   * decide: nothing changed yet. Defaults to `close`. */
+  requested?(): void;
   onSubmit?(): void;
   finalFocus?: DialogProps["finalFocus"];
   /** `unconfirmed`: the relay may have applied it anyway
@@ -144,9 +148,13 @@ export function ChannelLifecycleDialog({
   visibility?: "public" | "private" | undefined;
 }) {
   const { t } = useLingui();
-  const callbacks = useRef({ completed, failed });
+  const callbacks = useRef({
+    completed,
+    failed,
+    requested: requested ?? close,
+  });
   useLayoutEffect(() => {
-    callbacks.current = { completed, failed };
+    callbacks.current = { completed, failed, requested: requested ?? close };
   });
   const cancel = useRef<HTMLButtonElement>(null);
   const confirm = useRef<HTMLButtonElement>(null);
@@ -216,8 +224,12 @@ export function ChannelLifecycleDialog({
     setError("");
     setPausedUntil(undefined);
     try {
-      await lifecycle.run(action, channelId, controller.signal);
-      if (!controller.signal.aborted) {
+      const outcome = await lifecycle.run(action, channelId, controller.signal);
+      if (!controller.signal.aborted && outcome === "requested") {
+        // Only a leave can wait for a membership authority.
+        notify(t`Leave requested: ${channelName}`, "success");
+        callbacks.current.requested();
+      } else if (!controller.signal.aborted) {
         notify(
           t`${doneLabel}: ${channelName}`,
           "success",

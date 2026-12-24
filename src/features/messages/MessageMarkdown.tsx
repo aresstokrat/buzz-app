@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { useChannelIdentityNames } from "../identity-names/react";
 import {
   createContext,
+  Fragment,
   isValidElement,
   memo,
   useContext,
@@ -537,6 +538,7 @@ const MESSAGE_CODE_CLASSES = {
   frame: styles.codeBlock,
   actions: styles.codeActions,
 };
+const emptyMentions: readonly string[] = Object.freeze([]);
 const MessageComponentsContext = createContext<MessageComponents | null>(null);
 function useMessageComponents() {
   const components = useContext(MessageComponentsContext);
@@ -767,12 +769,12 @@ const PreparedMessageMarkdown = memo(function PreparedMessageMarkdown({
           offset += part.text.length;
           return part.url ? (
             <span key={key}>{renderLink(part.url, part.label)}</span>
-          ) : (
+          ) : part.text.includes("#") ? (
             <ReferenceText
               channelId={row.channelId}
               key={key}
               text={part.text}
-              mentions={[]}
+              mentions={emptyMentions}
               directory={directory}
               renderText={renderInline}
               onOpenLink={onOpenLink}
@@ -782,6 +784,8 @@ const PreparedMessageMarkdown = memo(function PreparedMessageMarkdown({
               interactive={interactive}
               previewLink={previewLink}
             />
+          ) : (
+            <Fragment key={key}>{renderInline(part.text)}</Fragment>
           );
         });
     };

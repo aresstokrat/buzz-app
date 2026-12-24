@@ -9,6 +9,7 @@ import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
 import { useToastNotification } from "../../shared/design-system/ui/Toast";
+import { i18n } from "../localization/service";
 import type { Agent, Agents } from "./service";
 
 const message = (error: unknown) =>
@@ -42,6 +43,11 @@ export const sameAgent = (
   many
     ? `${t(sharedAgentSettings)} ${t(sameAgentChange.many)}`
     : `${t(sharedAgentSettings)} ${t(sameAgentChange.one)}`;
+
+/** What becomes of a channel only the agent owns: see `removeAgentFromChannels`. */
+const takesOver = i18n._(
+  msg`You'll become the owner of channels only it owns where you're a member or admin.`,
+);
 
 /** Delete, after a confirmation that says what it does. One that cannot
  * finish keeps the dialog open with what is left; the agent stays listed.
@@ -154,8 +160,8 @@ export function AgentDelete({
           agent.place === "hosted"
             ? t`Permanently deletes ${agent.name} and removes it from all channels. This can’t be undone.`
             : several
-              ? t`Stops ${agent.name}, removes it from every community below and all their channels, and deletes it from this device. This can’t be undone.`
-              : t`Stops ${agent.name}, removes it from all channels, and deletes it from this device. This can’t be undone.`
+              ? t`Stops ${agent.name}, removes it from every community below and all their channels, and deletes it from this device. ${takesOver} This can’t be undone.`
+              : t`Stops ${agent.name}, removes it from all channels, and deletes it from this device. ${takesOver} This can’t be undone.`
         }
         preventClose={busy}
         actions={
@@ -315,7 +321,7 @@ export function AgentRemoveHere({
         initialFocus={cancel}
         onOpenChange={setConfirming}
         title={t`Remove ${agentName} from ${place}?`}
-        description={t`It stops here, leaves this community's channels and is archived here. It stays in your other communities with the same name, type and settings. Add it here again and its memory and conversations here come back, but what it paid attention to here doesn't.`}
+        description={t`It stops here, leaves this community's channels and is archived here. ${takesOver} It stays in your other communities with the same name, type and settings. Add it here again and its memory and conversations here come back, but what it paid attention to here doesn't.`}
         preventClose={removing}
         actions={
           <>

@@ -16,6 +16,7 @@ import type {
   SessionUsage,
 } from "../../features/agents/service";
 import { relayOrigin } from "../../features/communities/destination";
+import { PROCESS_LIMIT } from "../../features/host/service";
 import { ownerUsage } from "../../features/agents/owner-view";
 import { ownerReads } from "../../features/agents/reads";
 import { usageCacheGeneration } from "../../features/agents/session-usage";
@@ -210,9 +211,10 @@ const keptFor = (scope: string | undefined) => {
 /** Reads each agent's sessions from its type, from `from`, again when the
  * agents or `reload` change, and for agents not yet read from that far back
  * when `from` moves earlier; earlier results stay shown meanwhile. Each
- * agent's read is shown as it finishes, merged over what earlier ones found,
- * so a slow harness holds up only its own agents; an agent that cannot be
- * read keeps what was found before. */
+ * agent's read is shown as it finishes, and what it has so far as its type
+ * gives it, merged over what earlier ones found, so a slow harness holds up
+ * only its own agents; an agent that cannot be read keeps what was found
+ * before. */
 function useUsage(
   agents: Agents,
   keys: string,
@@ -274,6 +276,39 @@ function useUsage(
       () => false,
       () => true,
     );
+    const withRead = (
+      current: Load | undefined,
+      agent: Agent,
+      sessions?: readonly SessionUsage[],
+    ) =>
+      present.flatMap((target) => {
+        const kept = current?.usage.find(
+          (entry) => keyOf(entry.agent) === keyOf(target),
+        );
+        if (keyOf(target) !== keyOf(agent) || !sessions)
+          return kept ? [kept] : [];
+        return [
+          {
+            agent: target,
+            harness: target.type,
+            sessions: merge(kept?.sessions ?? [], sessions),
+          },
+        ];
+      });
+    // What a read under way has so far: its agent stays pending.
+    const show = (agent: Agent, sessions: readonly SessionUsage[]) =>
+      prices.then((unpriced) => {
+        if (controller.signal.aborted || !pending.has(keyOf(agent))) return;
+        setLoad((current) => ({
+          failed: [],
+          reasons: new Map(),
+          pending: present.filter((target) => pending.has(keyOf(target))),
+          widening,
+          unpriced,
+          ...current,
+          usage: withRead(current, agent, sessions),
+        }));
+      });
     const settle = (
       agent: Agent,
       sessions?: readonly SessionUsage[],
@@ -294,19 +329,7 @@ function useUsage(
           Math.min(store.covered.get(readKey(agent)) ?? Infinity, from),
         );
         setLoad((current) => ({
-          usage: present.flatMap((target) => {
-            const kept = current?.usage.find(
-              (entry) => keyOf(entry.agent) === keyOf(target),
-            );
-            if (keyOf(target) !== key || !sessions) return kept ? [kept] : [];
-            return [
-              {
-                agent: target,
-                harness: target.type,
-                sessions: merge(kept?.sessions ?? [], sessions),
-              },
-            ];
-          }),
+          usage: withRead(current, agent, sessions),
           // Earlier failures stay named until every read ends, so the Try
           // again that started them stays put.
           failed: present.filter(
@@ -338,19 +361,23 @@ function useUsage(
       );
     const attempt = (agent: Agent, retry: boolean) => {
       const read = types.find((type) => type.key === agent.type)?.usage;
+      const owned = (sessions: readonly SessionUsage[]) =>
+        ownerUsage(
+          sessions,
+          agents.conversationReads?.(agent.key) ??
+            ownerReads(agents.relay(agent.key), agent.pubkey),
+        );
       (read
-        ? read(agent, { since: from, signal: controller.signal })
+        ? read(agent, {
+            since: from,
+            signal: controller.signal,
+            // The page is open on these, so a start may stop an idle chat.
+            waiting: true,
+            partial: (sessions) => void show(agent, owned(sessions)),
+          })
         : Promise.reject(new Error("No usage"))
       ).then(
-        (sessions) =>
-          settle(
-            agent,
-            ownerUsage(
-              sessions,
-              agents.conversationReads?.(agent.key) ??
-                ownerReads(agents.relay(agent.key), agent.pubkey),
-            ),
-          ),
+        (sessions) => settle(agent, owned(sessions)),
         (error: unknown) => {
           if (controller.signal.aborted) return;
           if (!read || !retry) return settle(agent, undefined, error);
@@ -526,17 +553,13 @@ export function UsagePage({
       (harnessFilter === ALL || agent.type === harnessFilter);
     const failed = load.failed.filter(included);
     const reading = load.pending.filter(included);
-    const unseen = reading.filter(
-      (agent) =>
-        !load.usage.some((entry) => keyOf(entry.agent) === keyOf(agent)),
-    );
     return {
       reading,
-      // Agents not yet read, with nothing read before to show meanwhile.
-      unseen,
-      // And those whose earlier read falls short of the period.
+      // Agents not yet read, or whose earlier read falls short of the period.
       missing: reading.filter(
-        (agent) => unseen.includes(agent) || load.widening?.has(keyOf(agent)),
+        (agent) =>
+          load.widening?.has(keyOf(agent)) ||
+          !load.usage.some((entry) => keyOf(entry.agent) === keyOf(agent)),
       ),
       result: stats(
         load.usage.filter((entry) => included(entry.agent)),
@@ -583,10 +606,15 @@ export function UsagePage({
       (harnessFilter === ALL || agent.type === harnessFilter),
   ).length;
   const failed = load?.failed ?? [];
+  // Said once when every failed read gave it.
+  const reasons = new Set(
+    failed.map((agent) => load?.reasons.get(keyOf(agent))),
+  );
+  const shared = reasons.size === 1 ? [...reasons][0] : undefined;
   const reason =
-    failed.length === 1 && failed[0]
-      ? load?.reasons.get(keyOf(failed[0]))
-      : undefined;
+    shared === PROCESS_LIMIT
+      ? t`Buzz is running as many programs as it can`
+      : shared;
   const failedCount = failed.length;
   const failedNames = failed.map((agent) => agent.name).join(", ");
   const reasonText = reason?.replace(/\.$/, "");
@@ -777,7 +805,7 @@ export function UsagePage({
         }
         notice={failure}
         progress={partial ? { done: total - reading.length, total } : undefined}
-        waiting={shown?.unseen ?? []}
+        waiting={missing}
       />
     );
 
@@ -867,10 +895,10 @@ function Dashboard({
   open: Navigation["open"];
   filters: ReactNode;
   notice: ReactNode;
-  /** While agents with nothing to show yet are read: how many are done. The
-   * totals wait for them; the chart and each agent read show meanwhile. */
+  /** While agents are read for the period: how many are done. The totals wait
+   * for them; the chart and what each agent has so far show meanwhile. */
   progress: { done: number; total: number } | undefined;
-  /** The agents still read, with nothing to show yet. */
+  /** The agents still read for the period: their costs may yet rise. */
   waiting: readonly Agent[];
 }) {
   const { t } = useLingui();
@@ -886,6 +914,9 @@ function Dashboard({
     ...result.agents.map((entry) => entry.cost.value ?? 0),
     0,
   );
+  const unfinished = new Set(waiting.map(keyOf));
+  const listed = new Set(result.agents.map((entry) => keyOf(entry.agent)));
+  const unlisted = waiting.filter((agent) => !listed.has(keyOf(agent)));
   const harnessCount = new Set(result.agents.map((entry) => entry.harness))
     .size;
   const agentsCount = result.agents.length;
@@ -1053,6 +1084,7 @@ function Dashboard({
                   const agentName = entry.agent.name;
                   const harness = titleOf(entry.harness);
                   const costTotal = costLabel(entry.cost);
+                  const readingAgent = unfinished.has(keyOf(entry.agent));
                   return (
                     <li key={entry.agent.pubkey}>
                       <NavigationItem
@@ -1068,7 +1100,12 @@ function Dashboard({
                           <span className={styles.agentText}>
                             <span className={styles.name}>{agentName}</span>
                             <span className={styles.label}>
-                              {[harness, entry.model && modelName(entry.model)]
+                              {[
+                                harness,
+                                readingAgent
+                                  ? t`Reading…`
+                                  : entry.model && modelName(entry.model),
+                              ]
                                 .filter(Boolean)
                                 .join(" · ")}
                             </span>
@@ -1084,7 +1121,11 @@ function Dashboard({
                           </span>
                         }
                         trailing={<Amount total={entry.cost} />}
-                        aria-label={t`${agentName}, ${harness}, ${costTotal}. Open in Agents`}
+                        aria-label={
+                          readingAgent
+                            ? t`${agentName}, ${harness}, ${costTotal} so far. Open in Agents`
+                            : t`${agentName}, ${harness}, ${costTotal}. Open in Agents`
+                        }
                         onClick={() =>
                           void open({
                             ...agentTarget(entry.agent.pubkey),
@@ -1095,7 +1136,7 @@ function Dashboard({
                     </li>
                   );
                 })}
-                {waiting.map((agent) => {
+                {unlisted.map((agent) => {
                   const harness = titleOf(agent.type);
                   return (
                     <li key={agent.pubkey} className={styles.agentRow}>
