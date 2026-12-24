@@ -79,10 +79,6 @@ msgstr " · partial"
 msgid " · Pending"
 msgstr " · Pending"
 
-#: src/features/agents/ActivityTranscript.tsx
-msgid " · Posted"
-msgstr " · Posted"
-
 #: src/features/agents/AgentConfigHistory.tsx
 msgid " · Restored"
 msgstr " · Restored"
@@ -287,10 +283,6 @@ msgstr "(deleted)"
 msgid "(none)}"
 msgstr "(none)}"
 
-#: src/features/agents/ActivityTranscript.tsx
-msgid "(steer) "
-msgstr "(steer) "
-
 #: src/features/identity/KeyImport.tsx
 msgid "(the key on your other device)."
 msgstr "(the key on your other device)."
@@ -332,6 +324,12 @@ msgstr "{0} (unavailable)"
 #: src/features/agents/InterruptedNotice.tsx
 msgid "{0} {1, plural, one {picked up where it left off.} other {picked up where they left off.}}"
 msgstr "{0} {1, plural, one {picked up where it left off.} other {picked up where they left off.}}"
+
+#. placeholder {0}: names(agents)
+#. placeholder {1}: agents.length
+#: src/features/agents/InterruptedNotice.tsx
+msgid "{0} {1, plural, one {was stopped around the time the connection was lost.} other {were stopped around the time the connection was lost.}}"
+msgstr "{0} {1, plural, one {was stopped around the time the connection was lost.} other {were stopped around the time the connection was lost.}}"
 
 #. placeholder {0}: names(agents)
 #. placeholder {1}: agents.length
@@ -424,6 +422,11 @@ msgstr "{0} is empty."
 #: src/features/marketplace/PluginProductDialog.tsx
 msgid "{0} is enabled. "
 msgstr "{0} is enabled. "
+
+#. placeholder {0}: team.name
+#: src/bundled/channels/ChannelMembersDialog.tsx
+msgid "{0} is in the channel."
+msgstr "{0} is in the channel."
 
 #. placeholder {0}: setup.name
 #: src/features/marketplace/PluginProductDialog.tsx
@@ -611,6 +614,10 @@ msgstr "{agentName} identity"
 #: src/bundled/agents/AgentTabs.tsx
 msgid "{agentName} sections"
 msgstr "{agentName} sections"
+
+#: src/bundled/usage/UsagePage.tsx
+msgid "{agentName}, {harness}, {costTotal} so far. Open in Agents"
+msgstr "{agentName}, {harness}, {costTotal} so far. Open in Agents"
 
 #: src/bundled/usage/UsagePage.tsx
 msgid "{agentName}, {harness}, {costTotal}. Open in Agents"
@@ -847,6 +854,10 @@ msgstr "{displayName} was moved or changed. Download it again."
 msgid "{dms, plural, one {# DM} other {# DMs}}"
 msgstr "{dms, plural, one {# DM} other {# DMs}}"
 
+#: src/features/agents/ActivityTranscript.tsx
+msgid "{done}/{total} completed"
+msgstr "{done}/{total} completed"
+
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
 msgid "{doneLabel}: {channelName}"
 msgstr "{doneLabel}: {channelName}"
@@ -891,7 +902,7 @@ msgstr "{failed, plural, one {# failed} other {# failed}}"
 msgid "{failed} {detail}"
 msgstr "{failed} {detail}"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/TranscriptToolRow.tsx
 msgid "{failedChildren, plural, one {# failed call} other {# failed calls}}"
 msgstr "{failedChildren, plural, one {# failed call} other {# failed calls}}"
 
@@ -1504,17 +1515,9 @@ msgstr "{skipped} opens not timed: no visible messages to paint."
 msgid "{statusWord} {fileName}"
 msgstr "{statusWord} {fileName}"
 
-#: src/features/agents/ActivityTranscript.tsx
-msgid "{steps} steps"
-msgstr "{steps} steps"
-
 #: src/bundled/webhooks/ChannelSubscriptions.tsx
 msgid "{subscriptionCount, plural, one {# subscription} other {# subscriptions}}"
 msgstr "{subscriptionCount, plural, one {# subscription} other {# subscriptions}}"
-
-#: src/bundled/channels/ChannelMembersDialog.tsx
-msgid "{teamName} is in the channel."
-msgstr "{teamName} is in the channel."
 
 #: src/features/messages/MessageRow.tsx
 msgid "{threadAgentCount} agents are waiting"
@@ -1675,6 +1678,11 @@ msgstr "# Goal\n"
 "# Scope\n"
 "\n"
 "# Success criteria"
+
+#. placeholder {0}: channel.name
+#: src/bundled/workflows/WorkflowLanding.tsx
+msgid "#{0} returned a partial workflow list."
+msgstr "#{0} returned a partial workflow list."
 
 #: src/app/AppearanceSettings.tsx
 msgid "%"
@@ -2002,6 +2010,7 @@ msgstr "Active restrictions"
 #: src/bundled/inbox/InboxPreview.tsx
 #: src/bundled/inbox/index.tsx
 #: src/bundled/watching/Activity.tsx
+#: src/features/agents/transcript-presentation.ts
 msgid "Activity"
 msgstr "Activity"
 
@@ -2605,8 +2614,8 @@ msgid "Agents aren’t available"
 msgstr "Agents aren’t available"
 
 #: src/features/agents/AutoResumePreference.tsx
-msgid "Agents carry on with requests they were working on when Buzz closed or reloaded, or their harness signed out, without asking. Some still ask first, such as old requests."
-msgstr "Agents carry on with requests they were working on when Buzz closed or reloaded, or their harness signed out, without asking. Some still ask first, such as old requests."
+msgid "Agents carry on with requests they were working on when Buzz closed or reloaded, their harness signed out, or the connection was lost, without asking. Some still ask first, such as old requests."
+msgstr "Agents carry on with requests they were working on when Buzz closed or reloaded, their harness signed out, or the connection was lost, without asking. Some still ask first, such as old requests."
 
 #: src/bundled/agents/AgentsPage.tsx
 msgid "Agents could not load"
@@ -3128,6 +3137,10 @@ msgstr "Arguments:"
 msgid "Arguments: none"
 msgstr "Arguments: none"
 
+#: src/features/agents/InterruptedNotice.tsx
+msgid "around the time the connection was lost"
+msgstr "around the time the connection was lost"
+
 #: src/features/pairing/MobileApp.tsx
 msgid "as {email}"
 msgstr "as {email}"
@@ -3256,6 +3269,10 @@ msgstr "Attention"
 #: src/bundled/watching/Tab.tsx
 msgid "Attention settings"
 msgstr "Attention settings"
+
+#: src/features/agents/transcript-presentation.ts
+msgid "Attention watch"
+msgstr "Attention watch"
 
 #: src/features/messages/MediaDownloadAction.tsx
 msgid "audio"
@@ -3979,6 +3996,10 @@ msgstr "Buzz identity connected"
 msgid "Buzz is better with your agents. Create one to get started."
 msgstr "Buzz is better with your agents. Create one to get started."
 
+#: src/bundled/usage/UsagePage.tsx
+msgid "Buzz is running as many programs as it can"
+msgstr "Buzz is running as many programs as it can"
+
 #: src/bundled/builderlab/login/Login.tsx
 msgid "Buzz keeps your sign-in in your system keychain until you sign out."
 msgstr "Buzz keeps your sign-in in your system keychain until you sign out."
@@ -4086,7 +4107,11 @@ msgstr "Cached verification from {issuerLabel}"
 msgid "call a webhook"
 msgstr "call a webhook"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Call title"
+msgstr "Call title"
+
+#: src/features/agents/TranscriptToolRow.tsx
 msgid "Calls recorded during this script"
 msgstr "Calls recorded during this script"
 
@@ -4392,7 +4417,6 @@ msgid "Change your files"
 msgstr "Change your files"
 
 #: src/app/PluginAccessReview.tsx
-#: src/features/agents/ActivityTranscript.tsx
 msgid "Changed"
 msgstr "Changed"
 
@@ -5880,6 +5904,10 @@ msgstr "Compact shows conversations as a flat list that fits more messages on sc
 msgid "Compacting session…"
 msgstr "Compacting session…"
 
+#: src/features/agents/transcript-presentation.ts
+msgid "Compaction"
+msgstr "Compaction"
+
 #: src/bundled/channels/CanvasDiff.tsx
 msgid "Comparison too large; showing full content."
 msgstr "Comparison too large; showing full content."
@@ -5896,7 +5924,7 @@ msgstr "Complete sign-in in your browser if prompted."
 msgid "completed"
 msgstr "completed"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
 msgid "Completed"
 msgstr "Completed"
 
@@ -6196,6 +6224,10 @@ msgstr "Continue without this secret?"
 msgid "Continued on a later message"
 msgstr "Continued on a later message"
 
+#: src/features/agents/transcript-presentation.ts
+msgid "Continued session"
+msgstr "Continued session"
+
 #: src/bundled/huddles/HuddleCapsule.tsx
 #: src/features/messages/TypingIndicator.tsx
 msgid "conversation"
@@ -6311,6 +6343,7 @@ msgstr "Copy code"
 msgid "Copy code block"
 msgstr "Copy code block"
 
+#: src/features/agents/TranscriptToolRow.tsx
 #: src/features/marketplace/PluginProductDialog.tsx
 msgid "Copy command"
 msgstr "Copy command"
@@ -6322,6 +6355,10 @@ msgstr "Copy community URL"
 #: src/app/CommunityAddress.tsx
 msgid "Copy community URL, {host}"
 msgstr "Copy community URL, {host}"
+
+#: src/features/agents/TranscriptDiffBlock.tsx
+msgid "Copy diff"
+msgstr "Copy diff"
 
 #: src/features/agents/MemoryPanel.tsx
 msgid "Copy full body"
@@ -6343,6 +6380,10 @@ msgstr "Copy image"
 #: src/features/messages/MediaContextMenu.tsx
 msgid "Copy image URL"
 msgstr "Copy image URL"
+
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Copy input"
+msgstr "Copy input"
 
 #: src/bundled/builderlab/agents/RemoteAgents.tsx
 msgid "Copy key"
@@ -6388,6 +6429,10 @@ msgstr "Copy NIP-05: {nip05}"
 msgid "Copy npub"
 msgstr "Copy npub"
 
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Copy output"
+msgstr "Copy output"
+
 #: src/app/ExternalIdentityAuthorization.tsx
 msgid "Copy ownership proof"
 msgstr "Copy ownership proof"
@@ -6395,6 +6440,14 @@ msgstr "Copy ownership proof"
 #: src/features/pairing/PairingSettings.tsx
 msgid "Copy pairing code"
 msgstr "Copy pairing code"
+
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Copy path"
+msgstr "Copy path"
+
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Copy paths"
+msgstr "Copy paths"
 
 #: src/bundled/agents/AgentDetails.tsx
 #: src/bundled/agents/AgentsPage.tsx
@@ -6413,6 +6466,10 @@ msgstr "Copy text"
 #: src/app/ExternalIdentityAuthorization.tsx
 msgid "Copy this public key from the application’s identity settings."
 msgstr "Copy this public key from the application’s identity settings."
+
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Copy title"
+msgstr "Copy title"
 
 #: src/features/marketplace/PluginProductDialog.tsx
 msgid "Copy to clipboard"
@@ -7418,6 +7475,10 @@ msgstr "Couldn't save team {teamErrorName}. Imported {came}; add them in Teams."
 msgid "Couldn’t save the move for {failedMoveSectionName}. {failedMoveError}"
 msgstr "Couldn’t save the move for {failedMoveSectionName}. {failedMoveError}"
 
+#: src/bundled/channels/useConversationTabs.tsx
+msgid "Couldn’t save the thread name on this device."
+msgstr "Couldn’t save the thread name on this device."
+
 #: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
 msgid "Couldn’t save this choice on this device. Try again."
 msgstr "Couldn’t save this choice on this device. Try again."
@@ -7908,8 +7969,8 @@ msgstr "Delay duration"
 #: src/bundled/relay-staff/Reports.tsx
 #: src/bundled/watching/Tab.tsx
 #: src/bundled/watching/WatchRow.tsx
-#: src/features/agents/ActivityTranscript.tsx
 #: src/features/agents/AgentManage.tsx
+#: src/features/agents/transcript-presentation.ts
 #: src/features/messages/MessageManagement.tsx
 msgid "Delete"
 msgstr "Delete"
@@ -8739,7 +8800,7 @@ msgstr "Earlier reply unavailable in loaded history."
 
 #: src/bundled/channels/ChannelSettingsPanel.tsx
 #: src/bundled/channels/ChannelTemplateSettings.tsx
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
 #: src/features/messages/MessageComposer.tsx
 msgid "Edit"
 msgstr "Edit"
@@ -8848,6 +8909,10 @@ msgstr "Edit trigger: {triggerLabel}"
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Edit workflow"
 msgstr "Edit workflow"
+
+#: src/features/agents/ActivityTranscript.tsx
+msgid "Edited files"
+msgstr "Edited files"
 
 #: src/bundled/agents/AgentBrowse.tsx
 msgid "Edited. Changes only affect your copy."
@@ -9263,6 +9328,10 @@ msgstr "Existing interval"
 msgid "Existing members keep their access."
 msgstr "Existing members keep their access."
 
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "exit {exitCode}"
+msgstr "exit {exitCode}"
+
 #: src/bundled/agent-activity/activity-presentation.ts
 msgid "Exit code {exitCodeText}"
 msgstr "Exit code {exitCodeText}"
@@ -9384,6 +9453,8 @@ msgstr "failed"
 
 #: src/app/ClientMetricsPanel.tsx
 #: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
+#: src/features/agents/TranscriptToolRow.tsx
 msgid "Failed"
 msgstr "Failed"
 
@@ -9465,7 +9536,7 @@ msgstr "Feedback text goes to this Buzz deployment's feedback inbox, not a chann
 msgid "Feedback was not delivered. {failureDetail}"
 msgstr "Feedback was not delivered. {failureDetail}"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
 msgid "Fetch"
 msgstr "Fetch"
 
@@ -9855,6 +9926,10 @@ msgstr "Full access as the selected agent: the app can use every Buzz tool the a
 msgid "Full Buzz ID:"
 msgstr "Full Buzz ID:"
 
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Full command"
+msgstr "Full command"
+
 #: src/app/AppearanceSettings.tsx
 msgid "Full name"
 msgstr "Full name"
@@ -9998,6 +10073,10 @@ msgstr "Got a weird idea? I’m listening."
 #: src/bundled/channels/ThreadTitlePresentationMenuItems.tsx
 msgid "Gutter marks"
 msgstr "Gutter marks"
+
+#: src/features/agents/transcript-presentation.ts
+msgid "Handoff"
+msgstr "Handoff"
 
 #: src/bundled/composer/lab/ComposerStateGallery.tsx
 msgid "Hard-to-reach states of the same production composer."
@@ -10666,7 +10745,7 @@ msgstr "Info shows lifecycle messages; Debug shows every broker HTTP request and
 msgid "Inline"
 msgstr "Inline"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/TranscriptToolRow.tsx
 msgid "Input"
 msgstr "Input"
 
@@ -10816,6 +10895,11 @@ msgstr "Interface size"
 #: src/app/AppearanceSettings.tsx
 msgid "Interface size wasn’t saved"
 msgstr "Interface size wasn’t saved"
+
+#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
+msgid "Interrupted"
+msgstr "Interrupted"
 
 #: src/features/agents/InterruptedNotice.tsx
 msgid "Interrupted conversations"
@@ -10967,8 +11051,8 @@ msgid "It reads the sessions your agents run on your computer."
 msgstr "It reads the sessions your agents run on your computer."
 
 #: src/features/agents/AgentManage.tsx
-msgid "It stops here, leaves this community's channels and is archived here. It stays in your other communities with the same name, type and settings. Add it here again and its memory and conversations here come back, but what it paid attention to here doesn't."
-msgstr "It stops here, leaves this community's channels and is archived here. It stays in your other communities with the same name, type and settings. Add it here again and its memory and conversations here come back, but what it paid attention to here doesn't."
+msgid "It stops here, leaves this community's channels and is archived here. {takesOver} It stays in your other communities with the same name, type and settings. Add it here again and its memory and conversations here come back, but what it paid attention to here doesn't."
+msgstr "It stops here, leaves this community's channels and is archived here. {takesOver} It stays in your other communities with the same name, type and settings. Add it here again and its memory and conversations here come back, but what it paid attention to here doesn't."
 
 #: src/bundled/workflows/workflowActivationWarning.ts
 msgid "It will run for every new message in this channel. Review the trigger before turning it on."
@@ -11088,6 +11172,10 @@ msgstr "Join huddle"
 msgid "Join may have taken effect, but it is not confirmed yet. Try again to check."
 msgstr "Join may have taken effect, but it is not confirmed yet. Try again to check."
 
+#: src/features/messages/ChannelJoinNotice.tsx
+msgid "Join requested"
+msgstr "Join requested"
+
 #: src/bundled/channels/ChannelMembersDialog.tsx
 msgid "Join this channel to add people and agents."
 msgstr "Join this channel to add people and agents."
@@ -11166,11 +11254,6 @@ msgstr "Keep my draft"
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Keep off"
 msgstr "Keep off"
-
-#: src/app/AgentSettings.tsx
-#: src/features/messages/mention-preferences.ts
-msgid "Keep the same agents selected for your next message in this channel or thread."
-msgstr "Keep the same agents selected for your next message in this channel or thread."
 
 #: src/bundled/workflows/WorkflowScheduleFields.tsx
 msgid "Keep this legacy interval or choose a repeat option above. All schedules use UTC."
@@ -11339,6 +11422,10 @@ msgstr "Leave huddle"
 #: src/app/settings-sections.ts
 msgid "Leave or remove"
 msgstr "Leave or remove"
+
+#: src/bundled/channels/ChannelLifecycleDialog.tsx
+msgid "Leave requested: {channelName}"
+msgstr "Leave requested: {channelName}"
 
 #: src/bundled/channels/ChannelLifecycleDialog.tsx
 msgid "Leave this channel and remove it from your sidebar. You may need an invitation to rejoin a private channel."
@@ -12752,7 +12839,7 @@ msgid "Mouse-wheel scrolling through messages glides instead of jumping. Trackpa
 msgstr "Mouse-wheel scrolling through messages glides instead of jumping. Trackpad scrolling is unchanged, and Reduce motion turns this off."
 
 #: src/app/shell/SearchChoices.tsx
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
 msgid "Move"
 msgstr "Move"
 
@@ -12957,6 +13044,10 @@ msgstr "Never"
 msgid "Never expires"
 msgstr "Never expires"
 
+#: src/features/agents/TranscriptDiffBlock.tsx
+msgid "New"
+msgstr "New"
+
 #: src/bundled/agents/AgentCreateDialog.tsx
 #: src/bundled/agents/NewAgentTile.tsx
 msgid "New agent"
@@ -13034,10 +13125,6 @@ msgstr "New community members are added to this channel automatically."
 #: src/bundled/channels/WorkspaceNewMenu.tsx
 msgid "New DM"
 msgstr "New DM"
-
-#: src/features/agents/ActivityTranscript.tsx
-msgid "New file"
-msgstr "New file"
 
 #: src/app/ShortcutSettings.tsx
 msgid "New line"
@@ -13630,6 +13717,10 @@ msgstr "No recent activity yet."
 msgid "No reports found."
 msgstr "No reports found."
 
+#: src/features/agents/ActivityTranscript.tsx
+msgid "No result"
+msgstr "No result"
+
 #: src/bundled/emoji/CustomEmojiSettings.tsx
 msgid "No results"
 msgstr "No results"
@@ -13723,6 +13814,7 @@ msgid "none"
 msgstr "none"
 
 #: src/bundled/channels/CreateChannelDialog.tsx
+#: src/features/solo/WorkspaceControl.tsx
 msgid "None"
 msgstr "None"
 
@@ -13880,6 +13972,7 @@ msgid "Not yet added"
 msgstr "Not yet added"
 
 #: src/bundled/relay-staff/Reports.tsx
+#: src/features/agents/ActivityTranscript.tsx
 msgid "Note"
 msgstr "Note"
 
@@ -14712,9 +14805,13 @@ msgstr "Out sick"
 msgid "Outbox · {count, plural, one {# item} other {# items}}"
 msgstr "Outbox · {count, plural, one {# item} other {# items}}"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/TranscriptToolRow.tsx
 msgid "Output"
 msgstr "Output"
+
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Output (truncated)"
+msgstr "Output (truncated)"
 
 #: src/bundled/mesh-compute/ComputeActivity.tsx
 msgid "Output tokens"
@@ -14864,10 +14961,6 @@ msgstr "Part of a name"
 msgid "Part of it is missing, so it reads as off. Remove clears the rest."
 msgstr "Part of it is missing, so it reads as off. Remove clears the rest."
 
-#: src/features/agents/ActivityTranscript.tsx
-msgid "Part of this tool call was too large and was elided by the agent."
-msgstr "Part of this tool call was too large and was elided by the agent."
-
 #: src/bundled/usage/UsagePage.tsx
 msgid "Partial"
 msgstr "Partial"
@@ -14953,6 +15046,14 @@ msgstr "Paste your community link. Continue shares your Buzz identity with the c
 msgid "Paste your private key to sign in to Buzz. You can also select or drop a text file with your key."
 msgstr "Paste your private key to sign in to Buzz. You can also select or drop a text file with your key."
 
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Path"
+msgstr "Path"
+
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Paths"
+msgstr "Paths"
+
 #. placeholder {0}: policy.pathPrefixes.join(", ")
 #: src/features/host/SecretEntryForm.tsx
 msgid "Paths starting with {0}"
@@ -15007,7 +15108,7 @@ msgstr "Paused: watches aren't running on this device. Turn on the Attention plu
 msgid "PDF file"
 msgstr "PDF file"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/TranscriptToolRow.tsx
 msgid "Pending"
 msgstr "Pending"
 
@@ -15081,11 +15182,11 @@ msgstr "Period"
 msgid "Permanently deletes {0} and removes it from all channels. This can’t be undone."
 msgstr "Permanently deletes {0} and removes it from all channels. This can’t be undone."
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/TranscriptToolRow.tsx
 msgid "Permission options: {permissionOptions}"
 msgstr "Permission options: {permissionOptions}"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/TranscriptToolRow.tsx
 msgid "Permission requested"
 msgstr "Permission requested"
 
@@ -15334,6 +15435,10 @@ msgstr "Plugins installed"
 msgid "Post only"
 msgstr "Post only"
 
+#: src/features/agents/ActivityTranscript.tsx
+msgid "Posted"
+msgstr "Posted"
+
 #: src/bundled/channels/useSoloShare.ts
 msgid "Posting chat link…"
 msgstr "Posting chat link…"
@@ -15565,6 +15670,7 @@ msgid "Program: "
 msgstr "Program: "
 
 #: src/bundled/mesh-compute/MeshAgentTab.tsx
+#: src/features/agents/ActivityTranscript.tsx
 msgid "Prompt"
 msgstr "Prompt"
 
@@ -15785,10 +15891,23 @@ msgstr "Quote highlight"
 msgid "ran"
 msgstr "ran"
 
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Raw data"
+msgstr "Raw data"
+
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Raw data (truncated)"
+msgstr "Raw data (truncated)"
+
 #: src/bundled/diffs/LazyDiffViewer.tsx
 #: src/features/messages/MessageRow.tsx
 msgid "Raw diff"
 msgstr "Raw diff"
+
+#. placeholder {0}: humanized.rawName
+#: src/features/agents/TranscriptToolRow.tsx
+msgid "Raw tool: {0}"
+msgstr "Raw tool: {0}"
 
 #: src/features/messages/VideoReviewReactions.tsx
 msgid "React {emoji} at current frame"
@@ -15831,7 +15950,7 @@ msgstr "Reactions"
 msgid "Reactions unavailable"
 msgstr "Reactions unavailable"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
 msgid "Read"
 msgstr "Read"
 
@@ -16804,7 +16923,7 @@ msgstr "Repository default"
 msgid "repository unavailable. {0}"
 msgstr "repository unavailable. {0}"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
 msgid "Request"
 msgstr "Request"
 
@@ -17039,6 +17158,10 @@ msgstr "Resume interrupted agents automatically"
 #: src/features/agents/InterruptedNotice.tsx
 msgid "Resume interrupted agents?"
 msgstr "Resume interrupted agents?"
+
+#: src/features/agents/ActivityTranscript.tsx
+msgid "Resumed"
+msgstr "Resumed"
 
 #: src/features/agents/InterruptedNotice.tsx
 msgid "Resumed interrupted agent"
@@ -17500,10 +17623,6 @@ msgstr "Retry voice note upload"
 msgid "Retry workspaces"
 msgstr "Retry workspaces"
 
-#: src/bundled/workflows/WorkflowLanding.tsx
-msgid "returned a partial workflow list."
-msgstr "returned a partial workflow list."
-
 #: src/bundled/workflows/WorkflowOperations.tsx
 msgid "Returned run ID:"
 msgstr "Returned run ID:"
@@ -17674,7 +17793,7 @@ msgid "Rules"
 msgstr "Rules"
 
 #: src/bundled/goose/tabs.tsx
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
 msgid "Run"
 msgstr "Run"
 
@@ -17752,7 +17871,7 @@ msgstr "Run requested. Inspect run history for its result."
 msgid "Run time (UTC)"
 msgstr "Run time (UTC)"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/TranscriptToolRow.tsx
 msgid "Running"
 msgstr "Running"
 
@@ -18141,6 +18260,10 @@ msgstr "Scheduled for {0}"
 msgid "Scheduled message updated"
 msgstr "Scheduled message updated"
 
+#: src/features/agents/transcript-presentation.ts
+msgid "Scheduled timer"
+msgstr "Scheduled timer"
+
 #: src/app/AppearanceSettings.tsx
 msgid "Scrolling preference wasn’t saved"
 msgstr "Scrolling preference wasn’t saved"
@@ -18148,7 +18271,7 @@ msgstr "Scrolling preference wasn’t saved"
 #: src/app/shell/PageSearch.tsx
 #: src/app/shell/SearchChoices.tsx
 #: src/bundled/builderlab/communities/HostedCommunities.tsx
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
 #: src/shared/design-system/ui/Combobox.tsx
 #: src/shared/design-system/ui/SearchField.tsx
 msgid "Search"
@@ -18985,6 +19108,10 @@ msgstr "Show all"
 msgid "Show all {0}"
 msgstr "Show all {0}"
 
+#: src/features/agents/TranscriptDiffBlock.tsx
+msgid "Show all {total} lines ({hiddenCount} more)"
+msgstr "Show all {total} lines ({hiddenCount} more)"
+
 #: src/bundled/workflows/WorkflowLanding.tsx
 msgid "Show all channel workflows"
 msgstr "Show all channel workflows"
@@ -19767,6 +19894,11 @@ msgstr "Start with the default assistant instructions."
 msgid "Start with your local profile, or choose how you appear in this community."
 msgstr "Start with your local profile, or choose how you appear in this community."
 
+#: src/app/AgentSettings.tsx
+#: src/features/messages/mention-preferences.ts
+msgid "Start your next message with the agents you last mentioned, or your agent whose message you're replying to."
+msgstr "Start your next message with the agents you last mentioned, or your agent whose message you're replying to."
+
 #: src/bundled/channels/ChannelSettingsPanel.tsx
 msgid "Starter channel"
 msgstr "Starter channel"
@@ -19850,7 +19982,7 @@ msgstr "Status message"
 msgid "status unknown"
 msgstr "status unknown"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
 msgid "Status unknown"
 msgstr "Status unknown"
 
@@ -19861,6 +19993,10 @@ msgstr "Status updates are unavailable in this community."
 #: src/app/AgentSettings.tsx
 msgid "Stay awake after agents finish"
 msgstr "Stay awake after agents finish"
+
+#: src/features/agents/ActivityTranscript.tsx
+msgid "Steer"
+msgstr "Steer"
 
 #: src/bundled/workflows/WorkflowForm.tsx
 msgid "STEP {stepNumber}"
@@ -19949,8 +20085,8 @@ msgid "Stop the old runtime before importing, or both may answer. Imports keep e
 msgstr "Stop the old runtime before importing, or both may answer. Imports keep each agent’s key, name and picture. Instructions and workspace come over only if the chosen type supports them; choose provider, model and other settings afterward. An archived agent is unarchived here when possible."
 
 #: src/bundled/agent-activity/ActivityAccessory.tsx
-#: src/features/agents/ActivityTranscript.tsx
 #: src/features/agents/local-activity.ts
+#: src/features/agents/transcript-presentation.ts
 #: src/features/messages/ActivityOutcome.tsx
 msgid "Stopped"
 msgstr "Stopped"
@@ -19967,13 +20103,13 @@ msgstr "Stopping…"
 
 #. placeholder {0}: agent.name
 #: src/features/agents/AgentManage.tsx
-msgid "Stops {0}, removes it from all channels, and deletes it from this device. This can’t be undone."
-msgstr "Stops {0}, removes it from all channels, and deletes it from this device. This can’t be undone."
+msgid "Stops {0}, removes it from all channels, and deletes it from this device. {takesOver} This can’t be undone."
+msgstr "Stops {0}, removes it from all channels, and deletes it from this device. {takesOver} This can’t be undone."
 
 #. placeholder {0}: agent.name
 #: src/features/agents/AgentManage.tsx
-msgid "Stops {0}, removes it from every community below and all their channels, and deletes it from this device. This can’t be undone."
-msgstr "Stops {0}, removes it from every community below and all their channels, and deletes it from this device. This can’t be undone."
+msgid "Stops {0}, removes it from every community below and all their channels, and deletes it from this device. {takesOver} This can’t be undone."
+msgstr "Stops {0}, removes it from every community below and all their channels, and deletes it from this device. {takesOver} This can’t be undone."
 
 #: src/bundled/watching/Tab.tsx
 msgid "Stray watches"
@@ -20214,7 +20350,7 @@ msgstr "Terminal input is full. End this session and start again."
 msgid "Terminal text size, independent of interface text size. Default: {DEFAULT_FONT_SIZE} px."
 msgstr "Terminal text size, independent of interface text size. Default: {DEFAULT_FONT_SIZE} px."
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/TranscriptToolRow.tsx
 msgid "Terminated"
 msgstr "Terminated"
 
@@ -20823,7 +20959,7 @@ msgstr "They lose access to this community until they are invited again."
 msgid "They will no longer be able to invite people or manage members."
 msgstr "They will no longer be able to invite people or manage members."
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
 msgid "Think"
 msgstr "Think"
 
@@ -21825,6 +21961,10 @@ msgstr "timeout"
 msgid "Timeout"
 msgstr "Timeout"
 
+#: src/features/agents/transcript-presentation.ts
+msgid "Timer"
+msgstr "Timer"
+
 #: src/app/AppearanceSettings.tsx
 msgid "Timestamps"
 msgstr "Timestamps"
@@ -21911,10 +22051,6 @@ msgstr "Too large"
 #: src/bundled/mesh-compute/ShareModelPicker.tsx
 msgid "too large for this machine"
 msgstr "too large for this machine"
-
-#: src/features/agents/ActivityTranscript.tsx
-msgid "Tool"
-msgstr "Tool"
 
 #: src/bundled/mesh-compute/MeshHelpers.tsx
 msgid "Tools"
@@ -23342,6 +23478,10 @@ msgstr "Waiting for you to finish signing in."
 msgid "Waiting on {waiting}"
 msgstr "Waiting on {waiting}"
 
+#: src/features/agents/transcript-presentation.ts
+msgid "Wake"
+msgstr "Wake"
+
 #: src/bundled/github/AuthorSettings.tsx
 msgid "Wake the agent"
 msgstr "Wake the agent"
@@ -23353,6 +23493,10 @@ msgstr "Wakes on"
 #: src/features/credential-pairing/PairingPrompt.tsx
 msgid "wants to use Buzz as you on"
 msgstr "wants to use Buzz as you on"
+
+#: src/features/agents/transcript-presentation.ts
+msgid "Watch"
+msgstr "Watch"
 
 #: src/bundled/watching/WatchRow.tsx
 msgid "Watch details"
@@ -23715,6 +23859,7 @@ msgstr "working"
 #: src/bundled/claude-code/tabs.tsx
 #: src/bundled/goose/tabs.tsx
 #: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/transcript-presentation.ts
 msgid "Working"
 msgstr "Working"
 
@@ -23744,6 +23889,7 @@ msgstr "workspace"
 #: src/bundled/mesh-compute/MeshAgentTab.tsx
 #: src/bundled/pi/tabs.tsx
 #: src/features/agents/ActivityTranscript.tsx
+#: src/features/solo/WorkspaceControl.tsx
 msgid "Workspace"
 msgstr "Workspace"
 
@@ -23840,6 +23986,10 @@ msgstr "Worktree location"
 msgid "Worktree location: {worktreeLocation}"
 msgstr "Worktree location: {worktreeLocation}"
 
+#: src/features/agents/transcript-presentation.ts
+msgid "Write"
+msgstr "Write"
+
 #: src/bundled/workflows/WorkflowForm.tsx
 msgid "Write a message…"
 msgstr "Write a message…"
@@ -23867,7 +24017,7 @@ msgstr "X-Webhook-Secret header"
 msgid "Yesterday"
 msgstr "Yesterday"
 
-#: src/features/agents/ActivityTranscript.tsx
+#: src/features/agents/TranscriptToolRow.tsx
 msgid "Yielded"
 msgstr "Yielded"
 
@@ -24021,6 +24171,10 @@ msgstr "You were no longer a member of {name}, so it was removed from this devic
 #: src/bundled/channels/ChannelGeneralAccess.tsx
 msgid "You won’t be able to switch back to Public here."
 msgstr "You won’t be able to switch back to Public here."
+
+#: src/features/agents/AgentManage.tsx
+msgid "You'll become the owner of channels only it owns where you're a member or admin."
+msgstr "You'll become the owner of channels only it owns where you're a member or admin."
 
 #: src/bundled/inbox/InboxPreview.tsx
 #: src/bundled/reminders/RemindersPage.tsx

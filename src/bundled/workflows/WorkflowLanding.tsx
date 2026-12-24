@@ -1413,7 +1413,7 @@ function WorkflowPartialLists({
       key={channel.id}
       className="workflow-state-card text-body-sm text-secondary"
     >
-      {t`#{channel.name} returned a partial workflow list.`}
+      {t`#${channel.name} returned a partial workflow list.`}
     </div>
   ));
 }

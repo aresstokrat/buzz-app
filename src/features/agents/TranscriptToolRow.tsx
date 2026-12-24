@@ -256,7 +256,7 @@ export const ToolRow = memo(function ToolRow({
   const h = useMemo(() => humanizeTool(item), [item]);
   const ownFailed = isToolOwnFailure(item);
   const isEdit = item.kind === "edit";
-  const failedKids = countFailedChildren(item);
+  const failedChildren = countFailedChildren(item);
   const noResult = useContext(NoResultLabel);
   const running = isToolRunning(item) && !noResult;
   const statusWord = Object.hasOwn(STATUS_BADGE, item.status)
@@ -336,10 +336,10 @@ export const ToolRow = memo(function ToolRow({
             </span>
           </>
         )}
-        {failedKids > 0 && (
+        {failedChildren > 0 && (
           <span className="text-danger">
             {" · "}
-            {plural(failedKids, {
+            {plural(failedChildren, {
               one: "# failed call",
               other: "# failed calls",
             })}
