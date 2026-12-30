@@ -5,7 +5,6 @@ import { Header } from "../shared/design-system/ui/Header";
 import { PreferenceRow } from "../shared/design-system/ui/PreferenceRow";
 import { Select } from "../shared/design-system/ui/Select";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
-import { ToastNotice } from "../shared/design-system/ui/Toast";
 import { locales } from "../features/localization/locales";
 import { localization } from "../features/localization/service";
 
@@ -41,19 +40,22 @@ export function LanguageSettings({ active = true }: { active?: boolean }) {
               onValueChange={choose}
             />
           }
+          feedback={
+            active &&
+            unsaved && (
+              <div className="flex flex-col items-start gap-2">
+                <p role="alert" className="m-0 text-body-sm text-danger">
+                  <span className="block text-label-sm">{t`Language wasn’t saved`}</span>
+                  {t`This language is active, but could not be saved on this device. Try again.`}
+                </p>
+                <Button type="button" size="sm" onClick={() => choose(lang)}>
+                  {t`Retry saving language`}
+                </Button>
+              </div>
+            )
+          }
         />
       </SettingsGroup>
-      {active && unsaved && (
-        <ToastNotice
-          lang={lang}
-          title={t`Language wasn’t saved`}
-          description={t`This language is active, but could not be saved on this device. Try again.`}
-        >
-          <Button type="button" size="sm" onClick={() => choose(lang)}>
-            {t`Retry saving language`}
-          </Button>
-        </ToastNotice>
-      )}
     </section>
   );
 }

@@ -32,10 +32,6 @@ msgstr "Appearance"
 msgid "Buzz"
 msgstr "Buzz"
 
-#: src/app/settings-sections.ts
-msgid "Channel templates"
-msgstr "Channel templates"
-
 #: src/shared/design-system/ui/SearchField.tsx
 msgid "Clear {clearLabel}"
 msgstr "Clear {clearLabel}"

@@ -5,6 +5,7 @@ import { msg } from "@lingui/core/macro";
 import { isTauri } from "@tauri-apps/api/core";
 import { nativeBuilderlab } from "../bundled/builderlab/session";
 import { developerMode } from "../features/developer/mode";
+import { sourceLocale } from "../features/localization/locales";
 import {
   DeviceMobileIcon,
   BellIcon,
@@ -128,13 +129,13 @@ export function settingsSections(
   community: Community | undefined,
   i18n?: I18n,
 ) {
-  const lang = i18n?.locale;
-  const text = (descriptor: MessageDescriptor) =>
-    i18n ? i18n._(descriptor) : (descriptor.message ?? descriptor.id);
+  const translated = (descriptor: MessageDescriptor) => ({
+    label: i18n ? i18n._(descriptor) : (descriptor.message ?? descriptor.id),
+    lang: i18n?.locale ?? sourceLocale,
+  });
   const label = (item: BuiltIn): SettingsSection => ({
     ...item,
-    label: text(item.label),
-    ...(lang ? { lang } : {}),
+    ...translated(item.label),
   });
   const section = (
     card: Contribution<SettingsCard>,
@@ -143,14 +144,10 @@ export function settingsSections(
     const resolvedIcon = card.icon ?? icon;
     return {
       id: card.key,
-      // The known first-party card renders its cataloged title; external
-      // plugin cards keep their raw registered titles.
-      label:
-        card.key === "buzz.channels/templates"
-          ? text(msg`Channel templates`)
-          : card.title,
+      // Plugin copy must not inherit the language of a translated group.
+      label: card.title,
+      lang: sourceLocale,
       ...(resolvedIcon ? { icon: resolvedIcon } : {}),
-      ...(lang ? { lang } : {}),
     };
   };
   const administration = community
@@ -163,7 +160,7 @@ export function settingsSections(
       ? [
           {
             id: "community",
-            label: text(msg`Community`),
+            ...translated(msg`Community`),
             sections: [
               label(profile),
               label(local),
@@ -185,7 +182,7 @@ export function settingsSections(
           // cards that supply their own address, such as Pair mobile.
           {
             id: "personal",
-            label: text(msg`Personal space`),
+            ...translated(msg`Personal space`),
             sections: [
               label(profile),
               ...cards
@@ -199,14 +196,14 @@ export function settingsSections(
       ? [
           {
             id: "administration",
-            label: text(msg`Community admin`),
+            ...translated(msg`Community admin`),
             sections: administration,
           },
         ]
       : []),
     {
       id: "app",
-      label: text(msg`Buzz`),
+      ...translated(msg`Buzz`),
       sections: [
         label(identity),
         // Paired command-line tools exist only in the desktop app.
@@ -221,7 +218,7 @@ export function settingsSections(
     },
     {
       id: "plugins",
-      label: text(msg`Plugins`),
+      ...translated(msg`Plugins`),
       sections: [
         label(plugins),
         ...cards
@@ -241,12 +238,12 @@ export function settingsSections(
     ].map((groupLabel) => ({
       id: `group:${groupLabel}`,
       label: groupLabel,
+      lang: sourceLocale,
       sections: cards
         .filter((card) => card.group === groupLabel)
         .map((card) => section(card)),
     })),
   ];
-  if (lang) for (const group of groups) group.lang = lang;
   return {
     groups,
     sections: groups.flatMap((group) => group.sections),

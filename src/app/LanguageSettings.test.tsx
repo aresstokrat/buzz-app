@@ -8,7 +8,6 @@ import { SettingsSidebar } from "./SettingsSidebar";
 import type { Communities } from "../features/communities/service";
 import type { SettingsCards } from "../features/settings/service";
 import { localization } from "../features/localization/service";
-import { ToastProvider } from "../shared/design-system/ui/Toast";
 
 afterEach(async () => {
   cleanup();
@@ -19,10 +18,9 @@ afterEach(async () => {
 
 const client = { selected: null, memberships: [] };
 const connection = { scope: "language-settings-test" };
-const cards: ReturnType<SettingsCards["snapshot"]> = [];
-const renderSettings = () =>
+const renderSettings = (cards: ReturnType<SettingsCards["snapshot"]> = []) =>
   render(
-    <ToastProvider>
+    <>
       <SettingsSidebar
         communities={
           {
@@ -44,7 +42,7 @@ const renderSettings = () =>
         onSection={() => {}}
       />
       <LanguageSettings />
-    </ToastProvider>,
+    </>,
   );
 
 const choose = async (label: string, option: string, user?: UserEvent) => {
@@ -111,44 +109,49 @@ it("shows a retry when the choice cannot be saved", async () => {
     });
   await choose("App language", "Русский");
 
-  const notice = await screen.findByRole("dialog", {
-    name: "Язык не сохранён",
+  const notice = await screen.findByRole("alert");
+  expect(notice).toHaveTextContent("Язык не сохранён");
+  expect(notice.closest("[lang]")).toHaveAttribute("lang", "ru-RU");
+  const retry = screen.getByRole("button", {
+    name: "Повторить сохранение языка",
   });
-  expect(notice).toHaveAttribute("lang", "ru-RU");
-  expect(
-    screen.getByText(
-      "Язык включён, но не удалось сохранить его на этом устройстве. Попробуйте ещё раз.",
-    ),
-  ).toBeInTheDocument();
-  // The notice renders in the toast viewport, outside the section's `lang`;
-  // its card declares the language and the button inherits it.
-  expect(
-    screen
-      .getByRole("button", { name: "Повторить сохранение языка" })
-      .closest("[lang]"),
-  ).toHaveAttribute("lang", "ru-RU");
+  expect(retry.closest("[lang]")).toHaveAttribute("lang", "ru-RU");
 
   write.mockRestore();
-  await userEvent.click(
-    screen.getByRole("button", { name: "Повторить сохранение языка" }),
-  );
-  expect(
-    screen.queryByRole("dialog", { name: "Язык не сохранён" }),
-  ).not.toBeInTheDocument();
+  await userEvent.click(retry);
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(retry).not.toBeInTheDocument();
   expect(localStorage.getItem("buzz-language.v1")).toBe("ru-RU");
 });
 
-it("keeps English metadata on untranslated sections after switching", () => {
-  localization.setLocale("ru-RU");
-  renderSettings();
-  const appearance = screen.getByRole("button", { name: "Оформление" });
-  expect(appearance).toHaveAttribute("lang", "ru-RU");
-  expect(
-    screen.getByRole("button", { name: "Управление плагинами" }),
-  ).toHaveAttribute("lang", "ru-RU");
-  const groups = screen
-    .getAllByRole("button")
-    .map((item) => item.closest("section[lang]"))
-    .filter((section) => section !== null);
-  expect(new Set(groups).size).toBeGreaterThan(0);
+it("keeps plugin titles and group names in English when Settings switches to Russian", async () => {
+  renderSettings([
+    {
+      id: "templates",
+      key: "buzz.channels/templates",
+      pluginId: "buzz.channels",
+      revision: "one",
+      title: "Saved templates",
+      group: "App",
+      component: () => null,
+    },
+    {
+      id: "hosted",
+      key: "example/hosted",
+      pluginId: "example",
+      revision: "one",
+      title: "Hosted communities",
+      group: "Communities",
+      component: () => null,
+    },
+  ]);
+  await choose("App language", "Русский");
+  const heading = (name: string) =>
+    screen.getByRole("heading", { name }).closest("[lang]");
+  expect(heading("Плагины")).toHaveAttribute("lang", "ru-RU");
+  expect(heading("Communities")).toHaveAttribute("lang", "en-US");
+  for (const name of ["Saved templates", "Hosted communities"]) {
+    const row = screen.getByRole("button", { name });
+    expect(row.closest("[lang]")).toHaveAttribute("lang", "en-US");
+  }
 });
