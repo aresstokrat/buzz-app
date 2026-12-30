@@ -10,7 +10,7 @@ export default defineConfig({
     react(),
     // Shared controls call useLingui/t through the Lingui macro; the transform
     // must run here or the macro shim throws in the viewer at runtime.
-    linguiPlugin(),
+    linguiPlugin({ keepSource: true }),
     {
       name: "design-system-boundary",
       generateBundle() {

@@ -6,7 +6,7 @@ import { linguiPlugin } from "./tests/lingui-plugin.mjs";
 // Product specimens have their own document, CSS reset and bundle. The design
 // viewer's core-only import guard remains unchanged.
 export default defineConfig({
-  plugins: [react(), linguiPlugin()],
+  plugins: [react(), linguiPlugin({ keepSource: true })],
   resolve: {
     alias: {
       // Specimens render shared controls that call useLingui/t; point the

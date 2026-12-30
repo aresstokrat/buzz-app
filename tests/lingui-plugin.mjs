@@ -10,8 +10,9 @@ const { lingui } = require(["@lingui", "vite-plugin"].join("/"));
 
 /** Host source uses Lingui macros and imports `.po` catalogs; fixture servers
  * that skip `vite.config.ts` need the same transform. */
-export const linguiPlugin = () =>
+export const linguiPlugin = ({ keepSource = false } = {}) =>
   lingui({
-    macroTransform: true,
+    // The catalog-free design fixtures render descriptors even in production.
+    macroTransform: keepSource ? { macro: { descriptorFields: "all" } } : true,
     configPath: fileURLToPath(new URL("../lingui.config.ts", import.meta.url)),
   });

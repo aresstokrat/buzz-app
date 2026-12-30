@@ -1,3 +1,3 @@
 import type { Plugin } from "vite";
 
-export function linguiPlugin(): Plugin[];
+export function linguiPlugin(options?: { keepSource?: boolean }): Plugin[];
