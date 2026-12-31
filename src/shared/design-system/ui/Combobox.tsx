@@ -127,10 +127,11 @@ function Trigger({
 }
 
 function Search() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   return (
     <div className="p-2">
       <BaseCombobox.Input
+        lang={i18n.locale}
         aria-label={t`Search`}
         placeholder={t`Search`}
         data-buzz-ui=""
