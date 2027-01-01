@@ -40,7 +40,7 @@ export function Composer({
   sending = false,
   rows = 1,
 }: ComposerProps) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const resolvedLabel = label ?? t`Message`;
   const resolvedPlaceholder = placeholder ?? t`Send a message`;
   const inputId = useId();
@@ -63,7 +63,11 @@ export function Composer({
         onSubmit?.(event);
       }}
     >
-      <label className="sr-only" htmlFor={inputId}>
+      <label
+        className="sr-only"
+        htmlFor={inputId}
+        lang={label == null ? i18n.locale : undefined}
+      >
         {resolvedLabel}
       </label>
       <textarea
@@ -83,6 +87,7 @@ export function Composer({
           hint="familiar"
           type="submit"
           size="toolbar"
+          lang={i18n.locale}
           aria-label={sending ? t`Sending message` : t`Send message`}
           title={sending ? undefined : t`Send message`}
           disabled={sendDisabled}

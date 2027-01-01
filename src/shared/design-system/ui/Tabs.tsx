@@ -136,7 +136,7 @@ export function Tabs<Value extends string>({
   /** Brief visual confirmation of a tab arriving after a completed move. */
   arrivalValue?: Value | undefined;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const iconOnly = variant === "segmented-icons" || variant === "dock";
   const [renaming, setRenaming] = useState<Value>();
   if (renaming !== undefined && !items.some((item) => item.value === renaming))
@@ -294,6 +294,7 @@ export function Tabs<Value extends string>({
                 <IconButton
                   size="xs"
                   data-tab-close=""
+                  lang={i18n.locale}
                   aria-label={t`Close ${tabName} tab`}
                   title={t`Close tab`}
                   onClick={item.onClose}
@@ -399,7 +400,7 @@ function TabMenu({
   closeOthers: (() => boolean) | undefined;
   children: ReactNode;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLElement>(null);
   const [anchor, setAnchor] = useState<HTMLElement>();
@@ -483,15 +484,22 @@ function TabMenu({
             {action.label}
           </MenuItem>
         ))}
-        {onRename && <MenuItem onClick={onRename}>{t`Rename tab`}</MenuItem>}
+        {onRename && (
+          <MenuItem onClick={onRename} lang={i18n.locale}>
+            {t`Rename tab`}
+          </MenuItem>
+        )}
         {closeOthers && (
-          <MenuItem onClick={closeOthers}>{t`Close other tabs`}</MenuItem>
+          <MenuItem onClick={closeOthers} lang={i18n.locale}>
+            {t`Close other tabs`}
+          </MenuItem>
         )}
         {closeAll && (
           <MenuItem
             onClick={() => {
               closingAll.current = closeAll();
             }}
+            lang={i18n.locale}
           >
             {t`Close all tabs`}
           </MenuItem>
@@ -509,7 +517,7 @@ function TabRename({
   label: string;
   onDone(name: string | undefined): void;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const done = useRef(false);
   const initial = useRef(label);
   const finish = (input: HTMLInputElement, name: string | undefined) => {
@@ -526,6 +534,7 @@ function TabRename({
     <span className="buzz-tabs-rename">
       <Input
         controlSize="sm"
+        lang={i18n.locale}
         aria-label={t`Tab name`}
         defaultValue={label}
         autoFocus

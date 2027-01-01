@@ -288,6 +288,8 @@ it.each([
     expect(trigger.isConnected).toBe(false);
     expect(view.result.current.lifecycleDialog?.focusFallback).toBe(close);
     expect(close.isConnected).toBe(true);
+    // The translated close control carries its own language metadata.
+    expect(close).toHaveAttribute("lang", locale);
   },
 );
 

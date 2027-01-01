@@ -36,7 +36,7 @@ export function SearchField({
   ComponentProps<typeof Input>,
   "value" | "onValueChange" | "className" | "ref" | "render" | "type" | "prefix"
 >) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const fieldLabel = label ?? t`Search`;
   const fieldPlaceholder = placeholder ?? t`Search`;
   const clearLabel = fieldLabel.toLowerCase();
@@ -48,6 +48,7 @@ export function SearchField({
         data-empty={!value ? "" : undefined}
         tabIndex={!value ? -1 : 0}
         aria-hidden={!value || undefined}
+        lang={i18n.locale}
         aria-label={t`Clear ${clearLabel}`}
         icon={<XIcon size={16} aria-hidden="true" />}
         size="sm"
@@ -83,7 +84,9 @@ export function SearchField({
     );
   return (
     <Field
-      label={fieldLabel}
+      // The default label is host copy; a caller-provided label keeps the
+      // caller's language.
+      label={label ?? <span lang={i18n.locale}>{fieldLabel}</span>}
       labelVisibility="hidden"
       description={description}
       error={error}
