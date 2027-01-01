@@ -132,7 +132,22 @@ function keepIdleConnections(httpServer) {
   httpServer.keepAliveTimeout = 0;
 }
 
-export const build = (config) => keepNodeEnv(() => viteBuild(config));
+// Fixture builds transform Lingui macros. Journeys that build directly pass
+// their own plugin list, so the transform is added here unless the config
+// already carries it (fixtureConfig and the app fixture build do).
+const hasLinguiPlugin = (plugins) =>
+  plugins.some((plugin) => plugin?.name?.startsWith("vite-plugin-lingui"));
+
+export const build = (config) =>
+  keepNodeEnv(() => {
+    const plugins = (config.plugins ?? []).flat(Infinity).filter(Boolean);
+    return viteBuild({
+      ...config,
+      plugins: hasLinguiPlugin(plugins)
+        ? plugins
+        : [...plugins, linguiPlugin()],
+    });
+  });
 export const preview = (config) =>
   keepNodeEnv(() =>
     vitePreview({
